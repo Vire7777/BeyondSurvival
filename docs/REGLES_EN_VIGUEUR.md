@@ -1,0 +1,146 @@
+# SOUPIR : Beyond Survival — règles en vigueur
+
+Version du jeu : **0.0.66** (11 décembre 2026).
+
+Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
+
+Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équilibrées.
+
+---
+
+## 1. Le joueur et la partie
+
+- **Le dirigeant est le joueur.** C'est un profil à part (nom, âge, genre, passé, traits), pas un habitant : il ne mange pas, ne meurt pas, n'a ni logement, ni emploi, ni argent personnel.
+- **Défaite** : la partie se termine si le joueur perd le pouvoir. Aujourd'hui, une seule cause est en place : un assaut des Brûleurs qui submerge le bastion. La révolution est prévue, mais pas encore implémentée.
+- **Départ normal** : 50 habitants. Les départs à 75 et 100 habitants existent mais ne sont pas viables *(provisoire)*.
+- **Temps** : la simulation avance heure par heure ; une année dure 30 jours.
+
+## 2. Besoins vitaux
+
+- **Repas** : deux par jour, de 4 quarts de portion chacun. La politique de rations (0 à 125 %) règle ce qui est réellement distribué.
+- **Prix de base** : repas 1 j, repas premium 2 j, eau 1 j la boisson. Tous les prix sont des jetons entiers.
+- **Loyer** : 1 j par jour en logement populaire, 2 j en logement aisé.
+- **Faim et soif** : la faim dépend de ce qui a été réellement mangé. Les manques s'accumulent ; au-delà d'un seuil, l'habitant meurt de faim ou de soif. Un habitant en grande détresse peut aussi émigrer.
+- **Survie** : un habitant qui a de l'argent achète d'abord ses besoins vitaux ; les enfants sont servis en priorité dans le foyer.
+
+## 3. L'argent : une boucle fermée
+
+- **Trésors** : le Conseil (trésor public), chaque habitant, la mafia et chacun des quatre cultes ont leur compte. L'argent ne bouge que par des transferts, et rien n'est créé.
+- **Circuit** : le Conseil paie les salaires ; les habitants achètent leurs besoins puis leurs aspirations ; l'argent revient au Conseil, aux factions et aux ateliers.
+- **Destructions et sorties** :
+  - la mort d'un habitant fait disparaître son argent ;
+  - restent volontairement en place : l'argent des émigrants, celui des habitants livrés aux Brûleurs, les achats à l'extérieur et le coût d'achat de la contrebande.
+- **Immigration** : 0 à 3 adultes par jour s'il reste des lits et 3 jours de vivres et d'eau. Ils arrivent avec 3 à 17 j environ.
+- **Partage dans le foyer** : au-delà de 35 j, un habitant donne le surplus aux membres de son foyer qui en ont moins, à parts égales, chacun jusqu'à 35 j. Si tout le foyer est déjà au-dessus, ou si l'habitant vit seul, il garde son argent.
+
+## 4. Salaires et impôt
+
+- **Salaires** : de 7 à 20 j par jour selon le métier et l'expérience (grilles dans `game/content/economy.json`). Un habitant en expédition garde son salaire.
+- **Qui paie** :
+  - le Conseil paie les employés de ses bâtiments ;
+  - la mafia paie ceux de B28, B30, B31, B43 et B45 ;
+  - chaque culte paie ceux de son lieu (B24 à B27) ;
+  - la maison des assemblées (B23) est payée à parts égales par les quatre cultes.
+- **Impôt sur le revenu** : choisi par le joueur, de 0 à 80 % (20 % au départ), dans l'onglet Politiques. Il est prélevé sur chaque salaire.
+  - **Effet sur l'opinion des travailleurs adultes** : neutre à 20 %. Chaque point d'impôt en dessous de 20 % rapporte +0,03 point d'opinion par jour, chaque point au-dessus en coûte autant. Exemples : +0,6 par jour à 0 %, −0,6 à 40 %, −1,8 à 80 %.
+  - **Risque** : un impôt bas peut vider le trésor ; c'est au joueur de l'équilibrer.
+- **Ponction sur les factions** : le Conseil peut prélever chaque semaine une part (0 à 50 %) du bénéfice net de la mafia ou d'un culte, au prix de leur mécontentement. L'argent que le Conseil leur verse lui-même ne compte pas dans ce bénéfice.
+
+## 5. Aspirations
+
+- **Le cycle se joue au coucher et prépare le lendemain** :
+  - l'habitant tire une aspiration, pondérée par ses traits ;
+  - **indisponible** : il en tire une autre, jusqu'à 3 tirages différents ; après 3 échecs, il s'arrête et perd 0,5 point d'opinion ;
+  - **trop chère** : il la garde comme objectif d'épargne et s'arrête ;
+  - **payable** avec l'argent au-delà de sa réserve vitale : elle s'ajoute à sa liste d'achats du lendemain, et le cycle recommence.
+- **Le lendemain**, pendant son temps libre, il exécute sa liste et se déplace quand l'achat se fait sur place.
+- **Désirs courants** : repas premium, cadeau, sortie au restaurant, bar, casino, culture, soins, don, épargne. Un habitant modeste ne tire que parmi ceux-ci.
+- **Désirs de riches** : outils (10 j), vêtements (8 j), meubles (16 j), relique (30 j). Un habitant aisé (au moins 8 j d'épargne au-delà de sa réserve, ou de classe aisée) tire parmi les deux familles.
+
+## 6. Où s'achètent les biens
+
+| Bien | Vendeur officiel (prix du bastion) | En dernier recours |
+|---|---|---|
+| Outils | Forge (B12) | Contrebandiers (B28) |
+| Vêtements | Séchoir (B11) | Contrebandiers (B28) |
+| Meubles | Atelier bois (B13) | Contrebandiers (B28) |
+| Biens importés sans atelier dans le bastion | Comptoir (B36) | Contrebandiers (B28) |
+| Reliques | Cour des expéditions (B20), comptoir (B36) | Contrebandiers (B28) |
+
+- **Contrebandiers** : un habitant ne s'adresse à eux que si aucun vendeur officiel ne peut le servir. Ils vendent entre 1,5 et 2 fois le prix du bastion, un facteur qui varie dans le temps. Leur stock vient de l'extérieur, acheté à 0,75 fois le prix du bastion, chaque semaine, jusqu'à 3 unités par bien. Le reste de la vente est la marge de la mafia.
+- **Marché noir de base** (vivres et eau) : seulement si la mafia est présente ; 2 j l'achat.
+
+## 7. Commerce extérieur : les bastions partenaires
+
+- **La carte régionale** porte trois bastions partenaires (Ferrecombe, les Salines, Hautevent) et le bastion des Brûleurs. Ils sont placés à 4 à 7 cases du bastion, au milieu d'une couronne de terrain brûlé. Seule leur propre case est connue au départ, et on ne peut pas y envoyer d'expédition.
+- **Biens propres à chaque partenaire** :
+  - vivres et eau chez les trois ;
+  - outils, vêtements, meubles, métal, carburant et bois chez deux ;
+  - reliques et pièces mécaniques chez un seul.
+- **Offres** : tous les 5 à 10 jours, chaque partenaire met en vente un lot fixe de chacun de ses biens, à 0,90 à 1,35 fois le prix du bastion. Rien n'est réapprovisionné entre deux offres.
+- **Confiance** (0 à 100, 10 au départ) : elle monte à chaque caravane arrivée. Elle baisse les prix d'achat, jusqu'à −20 % à 100, et augmente le prix payé pour les exportations.
+- **Caravanes** :
+  - un achat est payé à la commande ;
+  - le trajet dure la distance moins 2 jours, soit 2 à 5 jours ;
+  - le risque d'incident en chemin vaut 2 % par case : la moitié de la cargaison est perdue, ou toute la cargaison une fois sur trois ;
+  - si l'entrepôt est plein, la caravane attend à la porte.
+- **Exportations** : les biens partent tout de suite vers le partenaire qui a la plus grande confiance, et l'argent arrive avec la caravane.
+- **Commandes automatiques du Conseil** (il faut le comptoir B36) :
+  - vivres et eau pour 3 jours ;
+  - biens d'aspiration jusqu'à 8 unités, seulement si le prix ne dépasse pas celui du bastion ;
+  - fournitures industrielles selon les besoins des ateliers (désactivables).
+- **Pas encore d'écran de commande manuelle** : le joueur voit les offres sur la carte, mais c'est le Conseil qui commande.
+
+## 8. Expéditions
+
+- **Lancement** : depuis la cour des expéditions (B20), vers une case de la carte régionale.
+- **Types** : reconnaissance (révèle la case), récolte (terrains naturels) ou fouille (sites spéciaux).
+- **Paie** : la paie d'expédition est versée aux membres à leur retour, en plus de leur salaire.
+- **Reliques** : seules les ruines en contiennent, et rarement. Une ruine de l'ancien monde a 35 % de chances d'en abriter 1 à 3, un bâtiment en ruine 15 % de chances d'en abriter une. On les récupère par la fouille.
+
+## 9. Construction
+
+- **Coût** : le bois, le métal et la pierre sont pris dans les stocks publics à l'ouverture du chantier (`game/content/construction.json`, valeurs pilotes du GDD *(provisoire)*). Le niveau 2 coûte 2 fois le niveau 1, le niveau 3 coûte 3,5 fois.
+- **Chantier** : le bâtiment reste fermé jusqu'à la fin des travaux. Chaque jour, jusqu'à 6 chômeurs adultes en bonne santé y travaillent, payés 7 j par le Conseil. Exemple : une forge N1 demande 30 journées de travail, soit 5 jours à 6 ouvriers.
+- **Stock de départ** : 120 bois, 80 métal, 100 pierre.
+- **Mode debug** : construction gratuite et immédiate.
+- **Entretien** : les bâtiments s'usent ; l'atelier polyvalent (B15) les entretient avec des pièces mécaniques. Sans lui, la production commence à baisser vers le jour 60.
+
+## 10. Démographie (1 an = 30 jours)
+
+- **Âges** : un anniversaire par an. Un enfant devient apprenti à 12 ans et cherche du travail à 18.
+- **Vieillesse** : à partir de 60 ans, risque de mourir à chaque anniversaire, de 2 % par année au-dessus de 55 (10 % à 60 ans, 50 % à 80, 90 % au plus).
+- **Naissances** : un foyer avec une femme de 18 à 42 ans et un homme adulte, présents et nourris, a 1 % de chances par jour d'avoir un enfant. Au plus une naissance par an et par foyer, et seulement s'il reste un lit libre.
+
+## 11. Les Brûleurs
+
+- **Visites** : la première a lieu entre le jour 20 et le jour 30, puis une tous les 20 à 40 jours. Ils apportent des « dons » (rations, carburant, vêtements, outils) puis exigent un tribut :
+  - enfants : 1, plus 1 par tranche de 40 habitants ;
+  - adultes : 1, plus 1 par tranche de 60 habitants ;
+  - des vivres et du métal ;
+  - un de plus de chaque quand la relation est hostile.
+- **Réponse** : le Conseil a 3 jours pour répondre, dans l'onglet Politiques. Ne pas répondre vaut refus.
+  - **Livrer** : les plus jeunes enfants et les adultes les plus âgés partent. Un tribut complet donne +15 de relation, un tribut incomplet −15. Tout le bastion perd du soutien, et les familles concernées beaucoup plus.
+  - **Refuser** : −30 de relation.
+- **Relation** (0 à 100, 50 au départ) : cordiale à partir de 60, tendue de 35 à 59, hostile de 15 à 34, chaotique en dessous de 15.
+- **Assaut** : quand la relation est chaotique, la visite suivante est un assaut.
+  - **Défense** : 3 par garde en poste, 6 par niveau de tour (B22), 5 par niveau de porte (B04), 4 par niveau de caserne (B21) et 4 par niveau d'enceinte (B05).
+  - **Attaque** : 30, plus 1 par tranche de 6 jours écoulés, plus 2 par visite.
+  - **Issue** :
+    - au moins 1,2 fois l'attaque : assaut **repoussé**, 0 à 2 gardes tués ;
+    - de 0,8 à 1,2 fois : assaut **tenu au prix fort**, 2 à 5 morts et un tiers des stocks pillé ;
+    - en dessous de 0,8 : le bastion est **submergé** et la partie est perdue.
+- *(provisoire)* Il n'y a pas encore de vrai système de combat (armes, armures, armée).
+
+## 12. Factions
+
+- **Au départ** : ni mafia ni culte.
+- **Fonctionnement** : leurs bâtiments, leurs salaires, leurs prêts, leurs projets et la ponction existent. Leur apparition au cours de la partie reste à concevoir.
+
+## 13. Pas encore implémenté (prévu)
+
+- **Politique** : révolution et perte du pouvoir par le peuple ; lois et boucle du Conseil ; apparition de la mafia et des cultes.
+- **Combat** : armée et combat détaillé (pour les Brûleurs et au-delà).
+- **Commerce** : écran de commande manuelle auprès des partenaires.
+- **Expéditions** : expéditions vers les autres bastions (caravanes du joueur).
+- **Équilibrage** : départs à 75 et 100 habitants.
