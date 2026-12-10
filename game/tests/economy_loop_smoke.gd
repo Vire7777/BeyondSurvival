@@ -282,6 +282,66 @@ func run_test() -> void:
 				if cell.stock.has("R21"): with_relics += 1
 			elif cell.stock.has("R21") and cell.terrain != "ruined_building": elsewhere += 1
 	check(elsewhere == 0 and ruins > 0 and with_relics > 0 and with_relics < ruins,"relics only in ruins and rare (%d of %d old-world ruins)" % [with_relics,ruins])
+	# Construction costs materials and builders' work (decision 2026-12-11).
+	const Construction = preload("res://simulation/construction.gd")
+	var build_sim = Simulation.new()
+	build_sim.new_game(713,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var forge_cost: Dictionary = Construction.cost("B12",1)
+	check(forge_cost.R01 == 25000 and forge_cost.R02 == 30000 and forge_cost.R03 == 35000 and forge_cost.work == 30,"forge level 1 costs 25 wood, 30 metal, 35 stone, 30 person-days (GDD)")
+	check(build_sim.ledger.amount("R01") >= 25000 and build_sim.ledger.amount("R03") >= 35000,"the bastion starts with enough materials for a first building")
+	var free_plot: String = ""
+	for parcel in build_sim.state.map.parcels:
+		if build_sim.can_construct_at("B12",str(parcel.id)): free_plot = str(parcel.id); break
+	var wood: int = build_sim.ledger.amount("R01")
+	var site_id: String = build_sim.command_build("B12",free_plot)
+	var site: Dictionary = build_sim.agents.building_by_id(site_id)
+	check(site_id != "" and site.has("site") and build_sim.ledger.amount("R01") == wood-25000,"building opens a site and takes the materials")
+	check(build_sim.agents.workers(site).is_empty() if build_sim.agents.has_method("workers") else build_sim.state.residents.filter(func(x): return x.work_id == site_id).is_empty(),"nobody is hired in a building under construction")
+	var idle: Array = []
+	for person in build_sim.state.residents:
+		if person.alive and int(person.age) >= 18 and idle.size() < 6:
+			build_sim.agents.dismiss(person.id)
+			person.work_id = ""
+			idle.append(person)
+	var public_cash: int = build_sim.economy.balance("public")
+	var days: int = 0
+	while site.has("site") and days < 20:
+		days += 1
+		for person in idle: person.work_id = ""
+		Construction.daily(build_sim,days)
+	check(not site.has("site") and int(site.closed_until) == 0 and days == 5,"six builders finish 30 person-days in 5 days (%d)" % days)
+	check(build_sim.economy.balance("public") < public_cash,"the Council pays the builders")
+	var poor_sim = Simulation.new()
+	poor_sim.new_game(714,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	poor_sim.ledger.apply({"R03":-poor_sim.ledger.amount("R03")},"fixture")
+	var plot2: String = ""
+	for parcel in poor_sim.state.map.parcels:
+		if poor_sim.can_construct_at("B12",str(parcel.id)): plot2 = str(parcel.id); break
+	check(poor_sim.command_build("B12",plot2) == "","no stone, no forge")
+	# Demography: one year = 30 days; ageing, births, old-age deaths.
+	var life_sim = Simulation.new()
+	life_sim.new_game(715,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var ages: Dictionary = {}
+	for person in life_sim.state.residents: ages[person.id] = int(person.age)
+	var born: int = 0
+	for d in range(1,31): born += life_sim.agents.age_and_births(life_sim.economy,d).born.size()
+	var aged_once: bool = true
+	for person in life_sim.state.residents:
+		if ages.has(person.id) and person.alive and int(person.age) != int(ages[person.id])+1: aged_once = false
+	check(aged_once,"every resident is one year older after 30 days")
+	var elder: Dictionary = life_sim.state.residents[0]
+	elder.age = 85
+	var elder_dead: bool = false
+	for d in range(31,31+30*20):
+		life_sim.agents.age_and_births(life_sim.economy,d)
+		if not elder.alive: elder_dead = true; break
+	check(elder_dead and elder.death_cause == "old_age","the very old die of old age")
+	var babies: Array = life_sim.state.residents.filter(func(x): return x.has("parent_ids") and int(x.get("age",0)) < 25 and not ages.has(x.id))
+	check(not babies.is_empty(),"couples have children over the years (%d births)" % babies.size())
+	var baby: Dictionary = babies[0] if not babies.is_empty() else {}
+	check(not baby.is_empty() and baby.parent_ids.size() == 2 and life_sim.economy.balance(baby.id) == 0,"a newborn has two parents and no money")
+	var money_errors2: Array = life_sim.errors().filter(func(x): return not str(x).contains("footprint"))
+	check(money_errors2.is_empty(),"demography keeps the books consistent: "+"; ".join(money_errors2))
 	# A worker away on an expedition keeps the wage (expedition pay comes on top).
 	var away = Simulation.new()
 	away.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
@@ -296,11 +356,12 @@ func run_test() -> void:
 	var due: int = away.economy.wage(worker)
 	away.economy.pay_day(away.agents,away.ledger)
 	check(int(away.state.economy.daily.get("wages",0))-wages_before >= due,"wage paid while on expedition")
-	# A full 30-day start at 50 residents: nobody dies, the council keeps money.
+	# A full 30-day start at 50 residents: nobody starves (old age aside), the council keeps money.
 	var fresh = Simulation.new()
 	fresh.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
 	for h in range(24*30): fresh.step()
-	check(int(fresh.state.deaths) == 0,"no death in 30 days at 50 residents (deaths: %d)" % int(fresh.state.deaths))
+	var starved: int = int(fresh.state.deaths)-int(fresh.state.get("death_causes",{}).get("old_age",0))
+	check(starved == 0,"no death from hunger or thirst in 30 days at 50 residents (deaths: %d)" % starved)
 	check(fresh.economy.balance("public") > 0,"council not drained after 30 days")
 	var fractions: int = 0
 	for k in fresh.state.economy.balances: fractions += int(fresh.state.economy.balances[k]) % 100

@@ -1406,19 +1406,19 @@
       "fr": "Bois (milli-u)",
       "en": "Bois (1/1000 u)",
       "capacity": 10000000,
-      "initial": 30000
+      "initial": 120000
     },
     "R02": {
       "fr": "Métal (milli-u)",
       "en": "Métal (1/1000 u)",
       "capacity": 10000000,
-      "initial": 30000
+      "initial": 80000
     },
     "R03": {
       "fr": "Pierre (milli-u)",
       "en": "Pierre (1/1000 u)",
       "capacity": 10000000,
-      "initial": 0
+      "initial": 100000
     },
     "R04": {
       "fr": "Carburant (milli-L)",

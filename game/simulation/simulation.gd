@@ -12,6 +12,7 @@ const Production = preload("res://simulation/production.gd")
 var production
 const Maintenance = preload("res://simulation/maintenance.gd")
 const IndustrialSupply = preload("res://simulation/industrial_supply.gd")
+const Construction = preload("res://simulation/construction.gd")
 var maintenance
 var industrial_supply
 const Expeditions = preload("res://simulation/expeditions.gd")
@@ -174,6 +175,24 @@ func can_construct_at(definition_id: String, parcel_id: String, level: int = 1, 
 			var entry := Vector2i(int(pos[0])-1,int(pos[1]))
 			return town.roads.has(entry) and not town.path(entry,town.vec(state.map.gate)).is_empty()
 	return false
+
+# Player construction (decision 2026-12-11): pays wood, metal and stone from the public
+# stores and opens a site that unemployed builders finish over the following days.
+# construct() below places a finished building (debug mode, events, tests).
+func command_build(definition_id: String, parcel_id: String, level: int = 1) -> String:
+	if state.status != "active" or not can_construct_at(definition_id,parcel_id,level): return ""
+	var c: Dictionary = Construction.cost(definition_id,level)
+	if not Construction.affordable(ledger,definition_id,level): return ""
+	if not ledger.apply({"R01":-int(c.R01),"R02":-int(c.R02),"R03":-int(c.R03)},"construction","public"): return ""
+	var id: String = construct(definition_id,parcel_id,level)
+	if id == "":
+		ledger.apply({"R01":int(c.R01),"R02":int(c.R02),"R03":int(c.R03)},"construction_refund","public")
+		return ""
+	var building: Dictionary = agents.building_by_id(id)
+	building.site = {"work":maxi(1,int(c.work)),"done":0,"crew":0}
+	building.closed_until = Construction.SITE_CLOSED
+	log_fact("construction_started",{"id":id,"definition_id":definition_id,"level":level})
+	return id
 
 func construct(definition_id: String, parcel_id: String, level: int = 1, debug_override: bool = false) -> String:
 	if not can_construct_at(definition_id,parcel_id,level,debug_override):
@@ -416,12 +435,19 @@ func step() -> bool:
 		region_model.regenerate(state)
 		maintenance.close_day(production,ledger,economy,d)
 		economy.pay_day(agents,ledger)
+		Construction.daily(self,d)
 		state.production.hours.clear()
 		industrial_supply.close_day(production,ledger,economy,agents,d)
 		economy.organization_day(self)
 		for p in state.residents:
 			if p.alive:
 				agents.close_day(p)
+		var life: Dictionary = agents.age_and_births(economy,d)
+		for born_id in life.born:
+			log_fact("birth",{"id":born_id,"name":agents.person(born_id).name})
+		for dead_id in life.dead:
+			log_fact("death",{"id":dead_id,"cause":"old_age"})
+			visual_paths.erase(dead_id)
 		for departed_id in agents.close_demography(economy,d):
 			var departed: Dictionary = agents.person(departed_id)
 			if departed.presence == "deceased":
@@ -597,6 +623,7 @@ func errors() -> Array[String]:
 	var issues: Array[String] = ledger.errors()
 	issues.append_array(economy.errors())
 	issues.append_array(industrial_supply.errors())
+	issues.append_array(Construction.errors(state))
 	for b in state.map.buildings:
 		if float(b.get("condition",100)) < 0 or float(b.get("condition",100)) > 100: issues.append("Building condition "+str(b.id))
 	issues.append_array(town.errors(state.map))

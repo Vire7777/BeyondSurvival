@@ -302,3 +302,23 @@ Tout le commerce extérieur passe maintenant par les partenaires ou par la contr
   - biens d'aspiration : jusqu'à 8 unités par bien, seulement si le prix ne dépasse pas celui du bastion ;
   - commandes industrielles : comme avant, mais auprès des partenaires.
 - **Interface** : la case d'un partenaire sur la carte affiche sa confiance, la durée du trajet, le risque et son offre en cours avec le jour où elle change. Le panneau Économie liste les caravanes en route.
+
+---
+
+# Version 0.0.65 : construction payée et démographie
+
+## Construction (`game/simulation/construction.gd`, `game/content/construction.json`)
+
+- **Coût** : construire coûte du bois, du métal, de la pierre et des journées de travail. Les coûts du niveau 1 reprennent les valeurs d'exemple du GDD (03 §6) ; les autres bâtiments prennent le coût de leur famille (logement, atelier, bâtiment civique, culte, pègre). Le niveau 2 coûte 2 fois le niveau 1, et le niveau 3 coûte 3,5 fois. Exemple : forge N1 = 25 bois, 30 métal, 35 pierre, 30 journées de travail.
+- **Chantier** : les matériaux sont pris dans les stocks publics à l'ouverture du chantier. Le bâtiment apparaît sur sa parcelle mais reste fermé, sans embaucher. Chaque jour, jusqu'à 6 chômeurs adultes en bonne santé y travaillent ; le Conseil paie à chacun un salaire d'ouvrier (7 j, imposé comme les autres). La durée dépend donc de l'équipe : 30 journées de travail = 5 jours à 6 ouvriers. Sans chômeurs, le chantier n'avance pas.
+- **Stock de départ** : 120 bois, 80 métal et 100 pierre (contre 30, 30 et 0 avant), de quoi lancer 2 ou 3 premiers bâtiments.
+- **Mode debug** : la construction y reste gratuite et immédiate. Les projets des organisations et le projet automatique de comptoir gardent leurs propres règles.
+- **Interface** : le catalogue affiche le coût. Un manque de matériaux est signalé. La fiche d'un bâtiment en chantier indique l'avancement et le nombre d'ouvriers de la veille.
+
+## Démographie (1 an = 30 jours)
+
+- **Âge** : chaque habitant a un jour d'anniversaire dans l'année de 30 jours. À 12 ans, un enfant devient apprenti ; à 18 ans, il cherche du travail.
+- **Mort de vieillesse** : à partir de 60 ans, chaque anniversaire comporte un risque de mourir de vieillesse de 2 % par année au-dessus de 55 (10 % à 60 ans, 30 % à 70, 50 % à 80, 90 % au plus). Son argent disparaît avec lui.
+- **Naissances** : un foyer qui compte une femme de 18 à 42 ans et un homme adulte, tous deux présents et bien nourris, peut avoir un enfant. La chance est de 1 % par jour (environ 26 % par an), avec au plus une naissance par an et par foyer, et seulement s'il reste un lit libre dans le bastion. Le nouveau-né a deux parents et pas d'argent.
+- **Genre** : il est déduit du prénom pour les habitants existants. Un nouveau-né reçoit un prénom qui correspond à son genre.
+- **Ancien test** : « aucun mort en 30 jours » ne compte plus que les morts de faim ou de soif.

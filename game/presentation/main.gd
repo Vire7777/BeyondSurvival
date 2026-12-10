@@ -1173,7 +1173,7 @@ func build_ui() -> void:
 	construction_controls.add_theme_constant_override("separation",10)
 	buildings.add_child(construction_controls)
 	construction_controls.add_child(make_label(tr2("BUILDING CATALOGUE","CATALOGUE DES BÂTIMENTS"),15,ACCENT))
-	construction_controls.add_child(make_label(tr2("Functional buildings. Construction is free during testing.","Bâtiments fonctionnels. Construction gratuite pendant les essais."),12,MUTED))
+	construction_controls.add_child(make_label(tr2("Building costs wood, metal and stone; unemployed adults then work on the site, paid by the Council. Free and instant in debug mode.","Construire coûte du bois, du métal et de la pierre ; des chômeurs travaillent ensuite au chantier, payés par le Conseil. Gratuit et immédiat en mode debug."),12,MUTED))
 	lab_catalog = OptionButton.new()
 	lab_catalog.fit_to_longest_item = false
 	lab_catalog.clip_text = true
@@ -2136,7 +2136,7 @@ func update_art_controls() -> void:
 			level_buttons[i].tooltip_text = evolution_art.name_for(lab_type,i+1,language)
 		lab_title.text = evolution_art.name_for(lab_type,level,language)
 	var provisional: bool = bool(entry.levels[level-1].get("provisional_name",false))
-	lab_status.text = (tr2("Actual building · ","Bâtiment réel · ") if actual and not actual_building.is_empty() and sim.is_debug() else (tr2("On-map visual preview · ","Aperçu sur la carte · ") if actual else tr2("Catalogue preview · ","Aperçu catalogue · ")))+tr2("Level ","Niveau ")+str(level)
+	lab_status.text = construction_cost_text(lab_type,level)+"\n"+(tr2("Actual building · ","Bâtiment réel · ") if actual and not actual_building.is_empty() and sim.is_debug() else (tr2("On-map visual preview · ","Aperçu sur la carte · ") if actual else tr2("Catalogue preview · ","Aperçu catalogue · ")))+tr2("Level ","Niveau ")+str(level)
 	if provisional:
 		lab_status.text += tr2(" · proposed art variant"," · variante graphique proposée")
 	if lab_type == "B28":
@@ -2214,7 +2214,7 @@ func place_lab_preview() -> void:
 		return
 	if lab_type == "B22":
 		for id in sim.state.map.get("tower_slots",{}):
-			if sim.construct("B22",str(id),lab_level) != "":
+			if (sim.construct("B22",str(id),lab_level) if sim.is_debug() else sim.command_build("B22",str(id),lab_level)) != "":
 				refresh(false,true)
 				minimap.set_town(snapshot.map)
 				populate_people()
@@ -2243,9 +2243,12 @@ func place_lab_preview() -> void:
 		lab_status.text = tr2("No free plot. Remove a test building first.","Aucune parcelle libre. Retire d'abord un bâtiment test.")
 		return
 	var pid: String = str(parcel.id)
-	var bid: String = sim.construct(lab_type,pid,lab_level,sim.is_debug())
+	var bid: String = sim.construct(lab_type,pid,lab_level,true) if sim.is_debug() else sim.command_build(lab_type,pid,lab_level)
 	if bid.is_empty():
-		lab_status.text = tr2("Plot inaccessible","Parcelle inaccessible")
+		if not sim.is_debug() and not Simulation.Construction.affordable(sim.ledger,lab_type,lab_level):
+			lab_status.text = tr2("Not enough materials: ","Matériaux insuffisants : ")+construction_cost_text(lab_type,lab_level)
+		else:
+			lab_status.text = tr2("Plot inaccessible","Parcelle inaccessible")
 		return
 	refresh(false,true)
 	minimap.set_town(snapshot.map)
@@ -2254,6 +2257,10 @@ func place_lab_preview() -> void:
 	apply_lab_previews()
 	set_view_mode(2)
 	select_building(bid)
+
+func construction_cost_text(definition_id: String, level: int) -> String:
+	var c: Dictionary = Simulation.Construction.cost(definition_id,level)
+	return tr2("Cost: %d wood, %d metal, %d stone, %d person-days","Coût : %d bois, %d métal, %d pierre, %d journées de travail") % [int(c.R01)/1000,int(c.R02)/1000,int(c.R03)/1000,int(c.work)]
 
 func ask_demolish() -> void:
 	if not selected_art_type().is_empty() and not sim.agents.building_by_id(selected_building).is_empty():
@@ -2356,6 +2363,8 @@ func update_building() -> void:
 	if b.definition_id in ["B08","B38"]:
 		building_label.text += "\n"+tr2("Shared storage: ","Stockage commun : ")+"%.1f / %.1f" % [sim.ledger.storage_used()/1000.0,sim.ledger.storage_capacity()/1000.0]
 	building_label.text += "\n"+tr2("Condition: ","État du bâtiment : ")+"%.1f%%" % float(b.get("condition",100))
+	if b.has("site"):
+		building_label.text += "\n"+tr2("Under construction: %d / %d person-days (%d builders yesterday)","En chantier : %d / %d journées de travail (%d ouvriers hier)") % [int(b.site.done),int(b.site.work),int(b.site.get("crew",0))]
 	var upkeep: Dictionary = sim.state.maintenance.last.get(b.id,{})
 	if not upkeep.is_empty():
 		building_label.text += "\n"+tr2("Daily maintenance (parts): ","Entretien quotidien (pièces) : ")+"%.3f / %.3f" % [float(upkeep.used)/1000.0,float(upkeep.required)/1000.0]

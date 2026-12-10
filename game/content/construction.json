@@ -1,0 +1,31 @@
+{
+  "_note": "Level 1 construction cost: wood, metal, stone in whole units; work in person-days. Pilot values from GDD 03 section 6; other buildings use their family. Not balanced yet.",
+  "buildings": {
+    "B02": {"wood": 70, "metal": 10, "stone": 50, "work": 24},
+    "B06": {"wood": 20, "metal": 12, "stone": 45, "work": 15},
+    "B09": {"wood": 35, "metal": 10, "stone": 15, "work": 24},
+    "B12": {"wood": 25, "metal": 30, "stone": 35, "work": 30},
+    "B17": {"wood": 35, "metal": 10, "stone": 25, "work": 20},
+    "B27": {"wood": 40, "metal": 15, "stone": 60, "work": 35},
+    "B30": {"wood": 60, "metal": 15, "stone": 30, "work": 30},
+    "B42": {"wood": 10, "metal": 0, "stone": 40, "work": 12},
+    "B44": {"wood": 15, "metal": 5, "stone": 10, "work": 8},
+    "B22": {"wood": 30, "metal": 20, "stone": 40, "work": 20}
+  },
+  "families": {
+    "housing": {"wood": 90, "metal": 15, "stone": 70, "work": 30},
+    "workshop": {"wood": 40, "metal": 15, "stone": 30, "work": 24},
+    "civic": {"wood": 40, "metal": 15, "stone": 35, "work": 24},
+    "faith": {"wood": 40, "metal": 15, "stone": 60, "work": 35},
+    "underworld": {"wood": 50, "metal": 15, "stone": 30, "work": 30}
+  },
+  "family": {
+    "B01": "civic", "B03": "housing", "B04": "civic", "B05": "civic",
+    "B07": "workshop", "B08": "workshop", "B10": "workshop", "B11": "workshop", "B13": "workshop",
+    "B14": "workshop", "B15": "workshop", "B16": "workshop", "B18": "workshop", "B19": "workshop",
+    "B20": "civic", "B21": "civic", "B23": "civic", "B24": "faith", "B25": "faith", "B26": "faith",
+    "B28": "underworld", "B29": "workshop", "B31": "underworld", "B32": "civic", "B33": "civic",
+    "B34": "civic", "B35": "civic", "B36": "civic", "B37": "civic", "B38": "workshop", "B39": "workshop",
+    "B40": "civic", "B41": "civic", "B43": "underworld", "B45": "underworld"
+  }
+}

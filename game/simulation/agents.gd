@@ -590,6 +590,97 @@ func immigrate(economy, day_index: int) -> int:
 	reconcile()
 	return count
 
+# Demography (decision 2026-12-11): one year lasts 30 days.
+# - Each resident has a birthday day in the 30-day year (from the id). On it the age
+#   rises by one: a child becomes an apprentice at 12 and looks for work at 18.
+# - From 60, each birthday carries a risk of dying of old age: 2 % per year above 55
+#   (10 % at 60, 30 % at 70, 50 % at 80), at most 90 %.
+# - A household with a woman of 18 to 42 and a man of 18 or more, both at home and
+#   fed, may have a child: 1 % a day (about 26 % a year), at most one a year, and only
+#   while the bastion has a free bed.
+const DAYS_PER_YEAR := 30
+const FEMALE_NAMES = ["Lina","Nika","Ana","Sara","Mila","Eva","Tara","Vera","Ada","Mira","Klara","Nora","Iris","Lena","Mara","Alina"]
+
+static func gender_of(p: Dictionary) -> String:
+	if p.has("gender"): return str(p.gender)
+	return "female" if str(p.name).get_slice(" ",0) in FEMALE_NAMES else "male"
+
+func birthday_offset(p: Dictionary) -> int:
+	return (str(p.id).get_slice("_",1).to_int()*7) % DAYS_PER_YEAR
+
+func free_beds() -> int:
+	var alive: int = 0
+	for p in state.residents:
+		if p.alive and p.presence != "departed": alive += 1
+	var beds: int = 0
+	for b in state.map.buildings: beds += resident_capacity(b)
+	return beds-alive
+
+func die(p: Dictionary, cause: String, economy) -> void:
+	p.death_cause = cause
+	p.death_tick = int(state.tick)
+	p.health = 0
+	p.alive = false
+	p.presence = "deceased"
+	p.activity = "deceased"
+	p.work_id = ""
+	p.inside_id = ""
+	p.target_id = ""
+	economy.close_wallet(p)
+	state.deaths = int(state.deaths)+1
+	var counts: Dictionary = state.get("death_causes",{})
+	counts[cause] = int(counts.get(cause,0))+1
+	state.death_causes = counts
+
+# Returns {"born":[ids],"dead":[ids]} for the day.
+func age_and_births(economy, day_index: int) -> Dictionary:
+	var result: Dictionary = {"born":[],"dead":[]}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(state.seed)*6007 + day_index*15485863
+	for p in state.residents.duplicate():
+		if not p.alive or p.presence == "departed": continue
+		if (day_index+birthday_offset(p)) % DAYS_PER_YEAR != 0: continue
+		p.age = int(p.age)+1
+		if int(p.age) == 12 and p.occupation_id == "child": p.occupation_id = "apprentice"
+		if int(p.age) == 18 and p.occupation_id in ["child","apprentice"]: p.occupation_id = "unemployed"
+		if int(p.age) >= 60 and rng.randf() < minf(0.9,float(int(p.age)-55)*0.02):
+			die(p,"old_age",economy)
+			result.dead.append(p.id)
+	var beds: int = free_beds()
+	for hh in state.households:
+		if beds <= 0: break
+		if str(hh.get("home_id","")) == "" or day_index-int(hh.get("last_birth_day",-1000)) < DAYS_PER_YEAR: continue
+		var mother: Dictionary = {}
+		var father: Dictionary = {}
+		for id in hh.members:
+			var m: Dictionary = person(id)
+			if m.is_empty() or not m.alive or m.presence != "resident" or int(m.get("hunger_stress",0)) >= 10 or int(m.get("thirst_stress",0)) >= 10: continue
+			if gender_of(m) == "female" and int(m.age) >= 18 and int(m.age) <= 42 and mother.is_empty(): mother = m
+			elif gender_of(m) == "male" and int(m.age) >= 18 and father.is_empty(): father = m
+		if mother.is_empty() or father.is_empty() or rng.randf() >= 0.01: continue
+		var home: Dictionary = building_by_id(str(hh.home_id))
+		if home.is_empty(): continue
+		var baby: Dictionary = _add_person(hh,home,0,rng)
+		var female: bool = rng.randf() < 0.5
+		var pool: Array = FIRST_NAMES.filter(func(n): return (n in FEMALE_NAMES) == female)
+		baby.name = str(pool[rng.randi_range(0,pool.size()-1)])+" "+str(hh.name)
+		baby.gender = "female" if female else "male"
+		baby.parent_ids = [mother.id,father.id]
+		baby.economic_traits = {}
+		for key in ["alcohol","gambling","risk","brothel","culture","thrift","fervor"]:
+			baby.economic_traits[key] = rng.randf()
+		baby.faith = int(mother.get("faith",-1))
+		baby.job_xp = {}
+		baby.profession_hours = {}
+		baby.mafia_support = false
+		state.economy.balances[baby.id] = 0
+		state.money[baby.id] = 0
+		hh.last_birth_day = day_index
+		beds -= 1
+		result.born.append(baby.id)
+	if not result.born.is_empty() or not result.dead.is_empty(): reconcile()
+	return result
+
 # Daily deprivation and mortality follow the active Lab.
 func close_demography(economy, day_index: int) -> Array:
 	var departed: Array = []
