@@ -121,6 +121,36 @@ func run_test() -> void:
 		Aspirations.choose(modest,[],shopper.state,shopper.economy,shopper.ledger,shopper.agents,family_rng)
 		seen["luxury" if modest.aspiration.dream in Aspirations.LUXURY else "everyday"] = true
 	check(seen.has("luxury") and seen.has("everyday"),"a well-off resident has luxury and everyday wishes")
+	# Household sharing: above 35 j, the surplus goes to the
+	# other members of the household who hold less.
+	var home_sim = Simulation.new()
+	home_sim.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var giver: Dictionary = {}
+	var kin: Dictionary = {}
+	for p in home_sim.state.residents:
+		if not p.alive or int(p.age) < 18: continue
+		for o in home_sim.state.residents:
+			if o.alive and o.id != p.id and o.household_id == p.household_id:
+				giver = p
+				kin = o
+				break
+		if not giver.is_empty(): break
+	var ceiling: int = home_sim.economy.HOUSEHOLD_CEILING
+	var e2: Dictionary = home_sim.state.economy
+	e2.balances["public"] += home_sim.economy.balance(giver.id)+home_sim.economy.balance(kin.id)
+	e2.balances[giver.id] = ceiling+1000
+	e2.balances[kin.id] = 0
+	e2.balances["public"] -= ceiling+1000
+	var kin_before: int = 0
+	for o in home_sim.state.residents:
+		if o.id != giver.id and o.household_id == giver.household_id: kin_before += home_sim.economy.balance(o.id)
+	home_sim.economy.share_household_surplus()
+	var kin_after: int = 0
+	for o in home_sim.state.residents:
+		if o.id != giver.id and o.household_id == giver.household_id: kin_after += home_sim.economy.balance(o.id)
+	check(home_sim.economy.balance(giver.id) == ceiling,"a resident keeps at most 35 j when kin can receive")
+	check(kin_after-kin_before == 1000,"the whole surplus goes to the household (%d)" % (kin_after-kin_before))
+	check(home_sim.errors().is_empty(),"sharing conserves money")
 	# A worker away on an expedition keeps the wage (expedition pay comes on top).
 	var away = Simulation.new()
 	away.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})

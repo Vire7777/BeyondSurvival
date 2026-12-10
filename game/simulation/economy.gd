@@ -170,6 +170,33 @@ func active(org: String) -> bool:
 func basics_cost(p: Dictionary, agents) -> int:
 	return MEAL_PRICE*2+WATER_PRICE*2+rent_for(agents.building_by_id(str(p.get("home_id",""))))
 
+# Household sharing (decision 2026-12-10): 35 j buy any wish (relic 30 j plus the
+# vital reserve), so a resident holding more passes the surplus to the other members of
+# the household who hold less, in equal shares, each up to that same ceiling. A resident whose tastes
+# find nothing to buy (culture lover without any art venue) stays discontent but no
+# longer hoards. Someone living alone keeps the money.
+const HOUSEHOLD_CEILING := 3500
+
+func share_household_surplus() -> void:
+	for p in state.residents:
+		if not npc(p) or int(p.age) < 18 or p.presence == "expedition": continue
+		var ceiling: int = HOUSEHOLD_CEILING
+		var surplus: int = whole(balance(p.id)-ceiling)
+		if surplus <= 0: continue
+		var others: Array = []
+		for o in state.residents:
+			if o.id != p.id and npc(o) and o.household_id == p.household_id and balance(o.id) < ceiling: others.append(o)
+		while surplus >= TOKEN and not others.is_empty():
+			var share: int = maxi(TOKEN,whole(int(surplus/others.size())))
+			var next: Array = []
+			for o in others:
+				if surplus < TOKEN: break
+				var room: int = whole(ceiling-balance(o.id))
+				var given: int = transfer(p.id,o.id,mini(share,mini(room,surplus)),"household_sharing")
+				surplus -= given
+				if balance(o.id) < ceiling and given > 0: next.append(o)
+			others = next
+
 # Subsistence allowance: after wages, any resident left without the means of one day of
 # basics (unemployed adult, unpaid worker, child whose parents cannot pay) is topped up to that amount. The money
 # returns to the council the same day through meals, water and rent, so the loop
@@ -441,6 +468,7 @@ func pay_day(agents, ledger = null) -> void:
 			if paid == due and p.presence != "expedition": p.job_xp[p.occupation_id] = int(p.job_xp.get(p.occupation_id,0))+1
 			else: e.arrears[p.id] = int(e.arrears.get(p.id,0))+due-paid
 			for shortfall in shortfalls: religious_shortfall(p,int(shortfall[0]),int(shortfall[1]),int(shortfall[2]),agents)
+	share_household_surplus()
 	subsistence_day(agents)
 	for p in state.residents:
 		if not npc(p): continue

@@ -192,3 +192,21 @@ Le cycle se joue maintenant **au moment où l'habitant se couche**, et règle sa
 - 3 morts ;
 - Conseil entre 715 et 973 j ;
 - impôt entre 33 et 46 %.
+
+---
+
+# Version 0.0.58 : partage du surplus dans le foyer
+
+- **Règle** : chaque jour après la paie, un habitant qui détient plus de **35 j** donne le surplus aux autres membres de son foyer qui ont moins de 35 j. Le partage se fait à parts égales, chacun recevant au plus jusqu'au plafond.
+- **Pourquoi 35 j** : c'est le prix de l'objet le plus cher (la relique, 30 j) plus la réserve vitale.
+- **Exceptions** : si tout le foyer est déjà au-dessus du plafond, ou si l'habitant vit seul, il garde son argent. Cette épargne sera dépensée quand le dirigeant construira les bâtiments qui manquent.
+- **Mécontentement** : un habitant dont les goûts ne trouvent rien à acheter perd toujours 0,5 point d'opinion chaque soir où ses 3 tirages échouent.
+
+**Ce qui a été observé** (graine 715, jours 30 à 45) : seuls 2 foyers dépassent le plafond. Ce sont deux couples d'éleveurs d'insectes bien payés (11 j par jour), dont chaque trait vise un bâtiment absent au départ (culture, outils, meubles, casino, dons). Ils achètent environ une chose tous les 2 à 3 jours et épargnent environ 1,3 j de plus par jour chacun.
+
+**Chaîne des désirs de biens** : les outils (forge B12), les vêtements (séchoir B11) et les meubles (atelier bois B13) ne s'achètent qu'au comptoir B36. Construire l'atelier de production ne suffit donc pas : il faut aussi le comptoir.
+
+**Résultats** (8 graines, 50 jours, avec un plafond de 30 j au-delà de la réserve, très proche de 35 j) :
+- 3 morts ;
+- Conseil entre 682 et 942 j ;
+- impôt entre 15 et 38 %, contre 33 à 46 % en 0.0.57.
