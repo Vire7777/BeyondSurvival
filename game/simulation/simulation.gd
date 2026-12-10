@@ -128,6 +128,15 @@ func command_industrial_import(enabled: bool) -> void:
 	state.industrial_supply.enabled = enabled
 	log_fact("industrial_import_policy",{"enabled":enabled})
 
+func command_tax(percent: int) -> bool:
+	if state.status != "active": return false
+	var old: int = economy.tax_percent()
+	if not economy.set_tax(percent): return false
+	if old != percent:
+		state.command_seq = int(state.command_seq)+1
+		log_fact("tax",{"old":old,"new":percent,"sequence":state.command_seq})
+	return true
+
 func command_ration(quarters: int) -> bool:
 	if state.status != "active" or quarters not in [0,1,2,3,4,5]:
 		return false

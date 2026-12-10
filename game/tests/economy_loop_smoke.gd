@@ -30,17 +30,14 @@ func run_test() -> void:
 	check(sim.economy.balance(poor.id) == sim.economy.basics_cost(poor,sim.agents),"subsistence tops up to one day of basics")
 	sim.state.economy.balances[poor.id] = 0
 	sim.state.economy.balances["public"] = before_public
-	# Adaptive tax rises while the treasury is below its opening level, never above 80 %.
-	var target: int = int(e.public_target)
-	var spare: int = sim.economy.balance("public")
-	sim.state.economy.balances["external"] += spare
-	sim.state.economy.balances["public"] = 0
-	for i in range(60): sim.economy.adjust_tax_rate()
-	check(is_equal_approx(sim.economy.tax_rate(),0.80),"tax capped at 80 %")
-	sim.state.economy.balances["public"] = target*2
-	sim.state.economy.balances["external"] -= target*2-spare
-	for i in range(80): sim.economy.adjust_tax_rate()
-	check(is_equal_approx(sim.economy.tax_rate(),0.15),"tax falls back to the catalogue rate")
+	# Income tax is the player's choice (0 to 80 %), with an effect on opinion.
+	check(sim.economy.tax_percent() == 20,"default income tax 20 %")
+	check(sim.command_tax(35) and sim.economy.tax_percent() == 35,"player sets the tax to 35 %")
+	check(not sim.command_tax(81) and sim.economy.tax_percent() == 35,"tax above 80 % refused")
+	check(sim.economy.tax_mood() < 0,"a high tax lowers opinion")
+	sim.command_tax(5)
+	check(sim.economy.tax_mood() > 0,"a low tax raises opinion")
+	sim.command_tax(20)
 	# Immigration needs free housing and three days of food and water.
 	var room: int = sim.agents.immigration_room()
 	sim.state.stocks["R06.potable"] = 0
@@ -248,6 +245,19 @@ func run_test() -> void:
 	var profit_before: int = int(market_sim.state.economy.profit.mafia)
 	market_sim.economy.transfer("public","mafia",500,"test_purchase")
 	check(int(market_sim.state.economy.profit.mafia) == profit_before,"no levy on what the council itself pays the mafia")
+	# Relics: only ruins hold some, rarely (about a third of old-world ruins).
+	var ruins: int = 0
+	var with_relics: int = 0
+	var elsewhere: int = 0
+	for sd in range(700,720):
+		var rs = Simulation.new()
+		rs.new_game(sd,{"mode":"sandbox","population":50,"difficulty":"normal"})
+		for cell in rs.state.region.values():
+			if cell.terrain == "old_world_ruins":
+				ruins += 1
+				if cell.stock.has("R21"): with_relics += 1
+			elif cell.stock.has("R21") and cell.terrain != "ruined_building": elsewhere += 1
+	check(elsewhere == 0 and ruins > 0 and with_relics > 0 and with_relics < ruins,"relics only in ruins and rare (%d of %d old-world ruins)" % [with_relics,ruins])
 	# A worker away on an expedition keeps the wage (expedition pay comes on top).
 	var away = Simulation.new()
 	away.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})

@@ -42,6 +42,7 @@ func initialize() -> void:
 	e.rng = str(rng.state)
 	e.individual_wallets = true
 	e.public_target = balance("public")
+	e.tax_percent = TAX_DEFAULT
 	sync_public()
 	ensure_audit()
 
@@ -425,29 +426,36 @@ func religious_shortfall(p: Dictionary, faith: int, due: int, paid: int, agents)
 	if Beliefs.employer(p) == faith and Beliefs.value(p,faith) < 0.199999:
 		agents.dismiss(p.id)
 
-# Balanced loop (decision 2026-12-10): the council must not drain over time. The
-# income tax starts at the catalogue rate (15 %) and rises by 2 points a day, up to
-# 80 %, while the treasury is below its opening level; it falls back by 1 point a day
-# once the treasury is 20 % above it. No money is created.
-const TAX_MAX := 0.80
-func tax_rate() -> float:
-	return float(state.economy.get("tax_rate",config.income_tax))
-
-func adjust_tax_rate() -> void:
+# Income tax (decision 2026-12-11): the player chooses the rate, in whole percent from
+# 0 to 80. A high tax makes the taxed residents a little less content, a low one a
+# little more; TAX_NEUTRAL is the rate with no effect on opinion.
+const TAX_MAX := 80
+const TAX_DEFAULT := 20
+const TAX_NEUTRAL := 20
+func tax_percent() -> int:
 	var e: Dictionary = state.economy
-	if not e.has("public_target"): e.public_target = balance("public")
-	var rate: float = tax_rate()
-	# Proportional to the gap with the opening treasury: up to +3 points a day when the
-	# council is short, down to -2 points when it holds more, so it settles at the
-	# lowest rate that keeps the council whole.
-	var target: float = maxf(1.0,float(e.public_target))
-	var gap: float = (target-float(balance("public")))/target
-	rate = clampf(rate+clampf(gap*0.1,-0.02,0.03),float(config.income_tax),TAX_MAX)
-	e.tax_rate = snappedf(rate,0.01)
+	if not e.has("tax_percent"):
+		# Older saves kept an automatic rate as a fraction.
+		e.tax_percent = clampi(int(round(float(e.get("tax_rate",float(TAX_DEFAULT)/100.0))*100.0)),0,TAX_MAX) if e.has("tax_rate") else TAX_DEFAULT
+		e.erase("tax_rate")
+	return int(e.tax_percent)
+
+func tax_rate() -> float:
+	return float(tax_percent())/100.0
+
+func set_tax(percent: int) -> bool:
+	if percent < 0 or percent > TAX_MAX: return false
+	tax_percent()
+	state.economy.tax_percent = percent
+	return true
+
+# Daily opinion change from the tax for a taxed resident, in hundredths of a point:
+# +0.6 a day at 0 %, nothing at 20 %, -0.6 at 40 %, -1.8 at 80 %.
+func tax_mood() -> int:
+	return (TAX_NEUTRAL-tax_percent())*3
 
 func pay_day(agents, ledger = null) -> void:
 	var e: Dictionary = state.economy
-	adjust_tax_rate()
 	var workers: Array = []
 	for p in state.residents:
 		# A resident with a job keeps the wage while away on an expedition; the

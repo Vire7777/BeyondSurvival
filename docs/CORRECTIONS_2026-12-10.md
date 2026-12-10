@@ -276,3 +276,12 @@ Tous les prix sont des jetons entiers.
 - **Plafonds de stock des partenaires, par bien** : outils et vêtements 10 à 40 unités, meubles 5 à 30, reliques 1 à 8.
 - **Ponction** : l'argent que le Conseil verse lui-même à la mafia ou à un culte (par exemple un achat chez les contrebandiers) ne compte plus dans leur bénéfice. Le Conseil ne prélève donc jamais de ponction sur ses propres achats.
 - **Déterminisme** : le compteur de réapprovisionnement des partenaires est un entier, pour qu'une partie rechargée reste identique.
+
+---
+
+# Version 0.0.63 : reliques dans les ruines, impôt choisi par le joueur, Lab supprimé
+
+- **Reliques** : seules les ruines peuvent en contenir, et rarement. Chaque ruine de l'ancien monde a 35 % de chances d'en abriter 1 à 3 ; un bâtiment en ruine a 15 % de chances d'en abriter une. Elles se récupèrent par une expédition de fouille, et le rapport d'expédition affiche leur nombre exact. Les anciennes sauvegardes reçoivent leurs reliques au chargement.
+- **Salaires des factions** : vérifiés, ils sont conformes au GDD. La mafia paie les employés de B28, B30, B31, B43 et B45 ; chaque culte paie ceux de son lieu (B24 à B27) ; la maison des assemblées (B23) est payée à parts égales par les quatre cultes.
+- **Impôt sur le revenu** : l'impôt automatique est supprimé. Le joueur choisit le taux, de 0 à 80 %, dans l'onglet Politiques (20 % au départ). Chaque jour, un travailleur adulte gagne 0,03 point d'opinion par point d'impôt sous 20 %, et en perd autant par point au-dessus (+0,6 par jour à 0 %, −0,6 à 40 %, −1,8 à 80 %). À 20 % fixe, sur 8 parties de 50 jours sans construction, le Conseil passe d'environ 1 000 j à 400–800 j.
+- **Lab Python** (`SOUPIR_Economic_Lab/`) : supprimé du projet. Il reste récupérable dans l'historique git.

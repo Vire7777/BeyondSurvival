@@ -59,6 +59,7 @@ var journal_label: Label
 var debug_label: Label
 var seed_input: LineEdit
 var ration_choice: OptionButton
+var tax_spin: SpinBox
 var time_buttons: Dictionary = {}
 var compact_button: Button
 var compact_details: bool = false
@@ -1268,6 +1269,15 @@ func build_ui() -> void:
 	laws.add_child(ration_choice)
 	ration_label = make_label("",14,TEXT)
 	laws.add_child(ration_label)
+	laws.add_child(make_label(tr2("INCOME TAX","IMPÔT SUR LE REVENU"),16,ACCENT))
+	laws.add_child(make_label(tr2("Share of every wage paid to the Council. A high tax makes workers a little less content, a low one a little more (neutral at 20%).","Part de chaque salaire versée au Conseil. Un impôt élevé rend les travailleurs un peu moins contents, un impôt faible un peu plus (neutre à 20 %)."),14,MUTED))
+	tax_spin = SpinBox.new()
+	tax_spin.min_value = 0
+	tax_spin.max_value = 80
+	tax_spin.step = 1
+	tax_spin.suffix = "%"
+	tax_spin.value_changed.connect(change_tax)
+	laws.add_child(tax_spin)
 	laws.add_child(make_label(tr2("ORGANIZATIONS","ORGANISATIONS"),16,ACCENT))
 	org_policy_controls.clear()
 	for org in ["mafia","faith0","faith1","faith2","faith3"]:
@@ -1814,6 +1824,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			toggle_city_focus()
 			get_viewport().set_input_as_handled()
 
+func change_tax(value: float) -> void:
+	if sim.command_tax(int(value)): refresh(false)
+
 func set_org_control(value: int, org: String) -> void:
 	if sim.economy.policy(org,value,int(sim.state.economy.policies[org].levy)): refresh(false)
 
@@ -1857,6 +1870,7 @@ func update_economy() -> void:
 			project_label.text += "\n"+tr2("The organization demands an answer before day ","L'organisation exige une réponse avant le jour ")+str(int(request.deadline))
 		else:
 			project_label.text += "\n"+tr2("We believe this investment could benefit the bastion.","Nous pensons que cet investissement pourrait profiter au bastion.")
+	if is_instance_valid(tax_spin): tax_spin.set_value_no_signal(float(sim.economy.tax_percent()))
 	for org in org_policy_controls:
 		var pol: Dictionary = sim.state.economy.policies[org]
 		org_policy_controls[org][0].select(int(pol.control))
@@ -2479,6 +2493,7 @@ func open_expedition_contract(coord: Vector2i) -> void:
 		if known:
 			for k in current.get("report",{}):
 				var amount: String = Simulation.Region.abundance(float(current.report[k]),float(Simulation.Region.catalog().get(terrain,{}).get("stock",{}).get(k,1)) * (5.0 if terrain in ["burned_plains","burned_forest"] else 1.0),language)
+				if k == "R21": amount = str(int(current.report[k])) # relics are counted one by one
 				lines.append(Simulation.Region.resource_name(k,language)+": "+amount+(" ?" if age>30 else ""))
 			lines.append(tr2("Report age: ","Âge du rapport : ")+str(age)+tr2(" days"," jours"))
 		else: lines.append(tr2("Unexplored — reconnaissance required","Inexplorée — reconnaissance nécessaire"))

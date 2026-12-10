@@ -8,8 +8,8 @@ static func catalog() -> Dictionary:
 		cached_catalog = parsed if parsed is Dictionary else {}
 	return cached_catalog
 static func resource_name(key: String, language: String) -> String:
-	var fr = {"R01":"Bois","R02":"Métal","R03":"Pierre","R04":"Carburant","R05.raw":"Nourriture","R06.raw":"Eau brute","R09":"Vêtements","R10":"Médicaments","R11":"Outils","R15":"Pièces mécaniques","R16":"Jetons","R17":"Rondes","R18":"Cuir"}
-	var en = {"R01":"Wood","R02":"Metal","R03":"Stone","R04":"Fuel","R05.raw":"Food","R06.raw":"Raw water","R09":"Clothing","R10":"Medicine","R11":"Tools","R15":"Mechanical parts","R16":"Tokens","R17":"Rondes","R18":"Leather"}
+	var fr = {"R01":"Bois","R02":"Métal","R03":"Pierre","R04":"Carburant","R05.raw":"Nourriture","R06.raw":"Eau brute","R09":"Vêtements","R10":"Médicaments","R11":"Outils","R15":"Pièces mécaniques","R16":"Jetons","R17":"Rondes","R18":"Cuir","R20":"Meubles","R21":"Reliques"}
+	var en = {"R01":"Wood","R02":"Metal","R03":"Stone","R04":"Fuel","R05.raw":"Food","R06.raw":"Raw water","R09":"Clothing","R10":"Medicine","R11":"Tools","R15":"Mechanical parts","R16":"Tokens","R17":"Rondes","R18":"Leather","R20":"Furniture","R21":"Relics"}
 	return str((fr if language == "fr" else en).get(key,key))
 
 const RADIUS = 8
@@ -123,6 +123,17 @@ func generate_region(seed_value: int) -> Dictionary:
 	return cells
 
 
+# Relics (decision 2026-12-10): only ruins may hold some, and rarely. Each ruin
+# rolls once, from the seed and its position: chance of holding relics, and how many.
+const RELICS = {"old_world_ruins":{"chance":0.35,"max":3},"ruined_building":{"chance":0.15,"max":1}}
+
+static func relic_count(seed_value: int, coord: Vector2i, terrain: String) -> int:
+	if not RELICS.has(terrain): return 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value*1000003 + coord.x*7919 + coord.y*104729 + 4242
+	if rng.randf() >= float(RELICS[terrain].chance): return 0
+	return rng.randi_range(1,int(RELICS[terrain].max))
+
 const REGEN = {"R01":0.0005,"R17":0.002,"R05.raw":0.002,"R18":0.001,"R06.raw":0.01}
 static func key(coord: Vector2i) -> String:
 	return "%d,%d" % [coord.x,coord.y]
@@ -138,6 +149,7 @@ func initialize(state: Dictionary) -> void:
 					if cell.report.has(k): cell.report[k] = minf(float(cell.report[k]),float(caps[k]))
 			state.burned_balance_v049k = true
 		if not state.has("foreign_bastions_v061"): add_foreign_bastions(state)
+		if not state.has("relics_v063"): add_relics(state)
 		return
 	var specs: Dictionary = catalog()
 	var cells: Dictionary = {}
@@ -146,11 +158,24 @@ func initialize(state: Dictionary) -> void:
 		var terrain: String = generated[coord]
 		var spec: Dictionary = specs.get(terrain,{})
 		var stock: Dictionary = spec.get("stock",{}).duplicate(true)
+		var relics: int = relic_count(int(state.seed),coord,terrain)
+		if relics > 0: stock["R21"] = relics
 		var known: bool = hex_distance(coord) <= 1 or terrain in SETTLEMENTS
 		cells[key(coord)] = {"terrain":terrain,"stock":stock,"report":stock.duplicate(true) if known else {},"visited":1 if known else -1,"danger":int(spec.get("danger",0)),"reported_danger":int(spec.get("danger",0)) if known else -1}
 	state.region = cells
 	state.burned_balance_v049k = true
 	state.foreign_bastions_v061 = true
+	state.relics_v063 = true
+
+# Saves made before relics: roll the relics of ruins not dug yet.
+func add_relics(state: Dictionary) -> void:
+	for k in state.region:
+		var cell: Dictionary = state.region[k]
+		var parts: PackedStringArray = str(k).split(",")
+		var coord := Vector2i(int(parts[0]),int(parts[1]))
+		var relics: int = relic_count(int(state.seed),coord,str(cell.terrain))
+		if relics > 0 and not cell.stock.has("R21"): cell.stock["R21"] = relics
+	state.relics_v063 = true
 
 # Saves made before the foreign bastions: put them and their burned rings on the map.
 func add_foreign_bastions(state: Dictionary) -> void:

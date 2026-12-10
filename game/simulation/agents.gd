@@ -527,6 +527,13 @@ func close_day(p: Dictionary) -> void:
 		var delta: int = int(opinion-previous)
 		change += delta
 		p.aspiration.applied_opinion = previous+delta
+	# Income tax: residents who earn a wage feel the rate chosen by the player. The
+	# effect is kept in hundredths of a point and applied as it reaches whole points.
+	if p.work_id != "" and int(p.age) >= 18:
+		var percent: int = int(state.economy.get("tax_percent",20))
+		var mood: int = int(p.get("tax_mood",0)) + (20-percent)*3
+		change += int(mood/100)
+		p.tax_mood = mood % 100
 	p.support = clampi(int(p.support)+change,0,100)
 	p.food_received_today = 0
 	p.missed_food_today = 0
