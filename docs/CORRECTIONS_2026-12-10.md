@@ -115,3 +115,43 @@ Les besoins de base coûtent maintenant 5 j par jour et par habitant : 2 repas, 
 - **Atelier B15** : sans lui, l'état des bâtiments baisse d'environ 1 point par jour. La production chute vers le jour 60, ce qui laisse quelques semaines pour le construire.
 - **Expéditions** : le benchmark n'en lance pas. Les ressources récoltées (vente, construction, bonus de production) ne sont donc pas mesurées.
 - **Lab Python** : 151 tests sur 159 passent. Les 8 échecs sont d'anciens tests de parité ou de référence, périmés. Le Lab n'a pas été mis à jour avec ces nouvelles règles.
+
+---
+
+# Version 0.0.55 : cycle quotidien des aspirations
+
+## La règle mise en place
+
+C'est la règle déjà écrite dans le GDD (section v0.0.49v), qui n'avait été que partiellement portée dans Godot.
+
+Chaque jour, pendant son temps libre, un habitant qui travaille :
+
+1. **tire une aspiration**, pondérée par ses traits ;
+2. si elle est **indisponible**, il en tire une autre (jamais la même deux fois dans la journée), **jusqu'à 3 fois**. Après 3 tirages impossibles, il s'arrête jusqu'au lendemain et perd 0,5 point d'opinion, une fois par jour ;
+3. si elle est disponible mais **trop chère**, il la **garde et économise** pour se l'offrir ;
+4. s'il a **assez d'argent**, il l'achète (en se rendant sur place si l'achat se fait en personne), puis **recommence le cycle** avec 3 nouveaux tirages.
+
+Avant, l'habitant choisissait une seule aspiration au coucher et la gardait même quand elle était impossible : au jour 30, 27 habitants sur 50 attendaient ainsi indéfiniment.
+
+## Autres changements
+
+- **Sortie au restaurant** : le restaurant public (B10) propose maintenant une sortie détente (2 j), disponible dès le départ. L'argent revient au Conseil.
+- **Impôt adaptatif proportionnel** :
+  - il varie de +3 points par jour au plus quand le trésor est sous son niveau de départ, et de −2 points au plus quand il le dépasse ;
+  - il reste borné entre 15 % et 80 % ;
+  - il n'a plus de zone morte, ce qui l'empêchait de redescendre après un creux.
+
+## Résultats (8 graines, 50 jours, 50 habitants, sans construction)
+
+| | v0.0.54 | v0.0.55 |
+|---|---|---|
+| Morts | 7 | 2 |
+| Trésor du Conseil au jour 50 | 1 043 à 1 189 j | 748 à 1 047 j |
+| Impôt au jour 50 | 58 % à 68 % | 32 % à 48 % |
+| Achats d'aspiration (graine 711, 45 jours) | environ 300 en 30 jours, puis presque plus rien | 1 343 |
+
+## Ce que cela révèle
+
+Au départ, seules 3 aspirations sur 13 sont accessibles : le repas premium, le cadeau et la sortie au restaurant. Les autres demandent un bâtiment que le bastion n'a pas encore : comptoir B36 pour les outils, vêtements et meubles, clinique, culture, bar, casino, sanctuaires.
+
+Les habitants les mieux payés accumulent donc de l'argent (jusqu'à environ 190 j), et c'est l'impôt qui le ramène au Conseil. Construire des commerces et des services est la réponse du joueur : l'argent est alors dépensé plutôt que taxé, et l'impôt baisse.

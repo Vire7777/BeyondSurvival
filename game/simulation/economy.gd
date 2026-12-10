@@ -399,8 +399,12 @@ func adjust_tax_rate() -> void:
 	var e: Dictionary = state.economy
 	if not e.has("public_target"): e.public_target = balance("public")
 	var rate: float = tax_rate()
-	if balance("public") < int(e.public_target): rate = minf(TAX_MAX,rate+0.02)
-	elif balance("public") > int(e.public_target)*1.2: rate = maxf(float(config.income_tax),rate-0.01)
+	# Proportional to the gap with the opening treasury: up to +3 points a day when the
+	# council is short, down to -2 points when it holds more, so it settles at the
+	# lowest rate that keeps the council whole.
+	var target: float = maxf(1.0,float(e.public_target))
+	var gap: float = (target-float(balance("public")))/target
+	rate = clampf(rate+clampf(gap*0.1,-0.02,0.03),float(config.income_tax),TAX_MAX)
 	e.tax_rate = snappedf(rate,0.01)
 
 func pay_day(agents, ledger = null) -> void:

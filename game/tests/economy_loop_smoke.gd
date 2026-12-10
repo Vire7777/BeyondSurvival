@@ -58,6 +58,44 @@ func run_test() -> void:
 	sim.state.economy.balances["public"] -= 37
 	sim.economy.migrate_whole_tokens()
 	check(sim.economy.balance(rich.id) % 100 == 0 and sim.economy.balance("public") % 100 == 0,"old cent fractions are cleared on load")
+	# Daily aspiration cycle: up to three impossible draws, keep a too-expensive wish,
+	# buy an affordable one and start again.
+	const Aspirations = preload("res://simulation/aspirations.gd")
+	var shopper = Simulation.new()
+	shopper.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var buyer: Dictionary = {}
+	for p in shopper.state.residents:
+		if p.alive and int(p.age) >= 18 and p.work_id != "":
+			buyer = p
+			break
+	var seed_rng := RandomNumberGenerator.new()
+	seed_rng.seed = 5
+	Aspirations.initialize(buyer,seed_rng)
+	buyer.activity = "home"
+	shopper.state.economy.balances[buyer.id] = 5000
+	shopper.state.economy.balances["public"] -= 5000
+	var before_done: int = int(buyer.aspiration.completed)
+	Aspirations.free_hour(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents)
+	var status: String = str(buyer.aspiration.last_status)
+	check(status in ["unavailable","cash","travel"],"the cycle stops on three misses, money or a trip (%s)" % status)
+	check(status != "unavailable" or int(buyer.aspiration.misses) == 3,"three impossible draws end the day")
+	check(int(buyer.aspiration.misses) <= 3,"never more than three misses in a row")
+	var done_first: int = int(buyer.aspiration.completed)
+	Aspirations.free_hour(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents)
+	check(status != "unavailable" or (int(buyer.aspiration.completed) == done_first and str(buyer.aspiration.dream).is_empty()),"no new draw the same day after three misses")
+	check(int(buyer.aspiration.completed) >= before_done,"purchases counted")
+	buyer.aspiration.dream = "gift"
+	buyer.aspiration.cycle_day = int(shopper.state.tick/24)
+	buyer.aspiration.misses = 0
+	var reserve: int = Aspirations.reserve_for(buyer,shopper.state)
+	shopper.state.economy.balances["public"] += shopper.economy.balance(buyer.id)-reserve
+	shopper.state.economy.balances[buyer.id] = reserve
+	Aspirations.free_hour(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents)
+	check(buyer.aspiration.dream == "gift" and buyer.aspiration.last_status == "cash","a too-expensive wish is kept while saving")
+	shopper.state.economy.balances[buyer.id] = reserve+200
+	shopper.state.economy.balances["public"] -= 200
+	Aspirations.free_hour(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents)
+	check(buyer.aspiration.dream != "gift" or buyer.aspiration.last_status != "cash","the saved-for wish is bought once affordable")
 	# A worker away on an expedition keeps the wage (expedition pay comes on top).
 	var away = Simulation.new()
 	away.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})

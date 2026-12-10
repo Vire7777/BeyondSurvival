@@ -25,7 +25,8 @@ static func recipient(p: Dictionary, state: Dictionary, economy) -> String:
 
 # Finite service offers from actual recorded work, not nominal building capacity.
 static func service_venue(item: String, state: Dictionary, require_slots: bool = true, location: String = "") -> Dictionary:
-	var bid: String = {"culture":"B32","care":"B17","bar":"B31","casino":"B30"}.get(item,"")
+	# Leisure: an evening out at the public restaurant, open from the first day.
+	var bid: String = {"culture":"B32","care":"B17","bar":"B31","casino":"B30","leisure":"B10"}.get(item,"")
 	if bid.is_empty(): return {}
 	for b in state.map.buildings:
 		if b.definition_id == bid and (location.is_empty() or b.id == location) and (not require_slots or int(state.production.get("service_slots",{}).get(b.id,0)) > 0) and int(b.get("closed_until",0)) <= int(state.tick/24)+1: return b
@@ -62,7 +63,7 @@ static func travel_plan(p: Dictionary, state: Dictionary, economy, ledger, agent
 		if int(p.aspiration.wear[worn]) <= 0 and not retail_venue(worn,state,economy,ledger,false).is_empty():
 			item = worn
 			break
-	if item not in ["culture","care","bar","casino","donation"] and not (GOODS.has(item) and item != "premium"): return {}
+	if item not in ["culture","care","bar","casino","donation","leisure"] and not (GOODS.has(item) and item != "premium"): return {}
 	if economy.balance(p.id)-reserve_for(p,state) < offer_price(item,economy,ledger): return {}
 	var venue: Dictionary = donation_venue(p,state,economy) if item == "donation" else service_venue(item,state,false)
 	if GOODS.has(item) and item != "premium": venue = retail_venue(item,state,economy,ledger,false)
@@ -70,7 +71,8 @@ static func travel_plan(p: Dictionary, state: Dictionary, economy, ledger, agent
 	return {"activity":"aspiration_visit","target":venue,"meal":""}
 
 static func available(item: String, p: Dictionary, state: Dictionary, economy, ledger, agents) -> bool:
-	if item in ["leisure","reserve"]: return false # No active Lab offer; never invent a sale.
+	if item == "reserve": return false # No active Lab offer; never invent a sale.
+	if item == "leisure": return not service_venue(item,state,false).is_empty()
 	if item == "donation":
 		return (Beliefs.value(p,4) > 0.0 and economy.active("root")) or not donation_venue(p,state,economy).is_empty()
 	if item in ["bar","casino"]:
@@ -82,17 +84,13 @@ static func available(item: String, p: Dictionary, state: Dictionary, economy, l
 		return ledger.amount(GOODS[item]) >= (4 if item == "premium" else 1000) or (item != "premium" and economy.black_retail_count(GOODS[item]) > 0 and not agents.building_for("B28").is_empty())
 	return false # Other services remain unavailable until their rules are ported.
 
+# One draw among every aspiration not already found out of reach today, weighted by
+# the resident's traits. Availability is checked by the caller (daily cycle).
 static func choose(p: Dictionary, failed: Array, state: Dictionary, economy, ledger, agents, rng: RandomNumberGenerator) -> void:
 	var a: Dictionary = p.aspiration
-	var local: Array = []
-	var all: Array = []
+	var pool: Array = []
 	for item in PRICES:
-		if item in failed: continue
-		all.append(item)
-		if available(item,p,state,economy,ledger,agents): local.append(item)
-	var rank: int = Mastery.rank_for(p,p.occupation_id)
-	var chance: Array = [1.0,0.8,0.7,0.6,0.4]
-	var pool: Array = local if rng.randf()<chance[rank] else all
+		if not item in failed: pool.append(item)
 	a.dream = ""
 	if pool.is_empty(): return
 	var weights: Array = []
@@ -110,6 +108,12 @@ static func choose(p: Dictionary, failed: Array, state: Dictionary, economy, led
 			a.dream = pool[i]
 			return
 	a.dream = pool.back()
+
+# Items bought in person: the resident has to walk to the venue first.
+static func needs_visit(item: String, p: Dictionary, state: Dictionary, economy) -> bool:
+	if item in ["culture","care","bar","casino","leisure"]: return true
+	if item == "donation": return not donation_venue(p,state,economy).is_empty()
+	return GOODS.has(item) and item != "premium"
 
 static func offer_price(item: String, economy, ledger) -> int:
 	var price: int = PRICES[item]
@@ -143,8 +147,8 @@ static func buy(item: String, p: Dictionary, state: Dictionary, economy, ledger,
 			if int(state.production.service_slots.get(venue.id,0)) <= 0: return false
 			var faith: int = int(state.tick/24)%4 if venue.definition_id == "B23" else int(venue.definition_id.substr(1))-24
 			dst = "faith%d" % faith
-	elif item in ["culture","care","bar","casino"]:
-		venue = service_venue(item,state,true,p.inside_id)
+	elif item in ["culture","care","bar","casino","leisure"]:
+		venue = service_venue(item,state,item != "leisure",p.inside_id)
 		if venue.is_empty() or p.inside_id != venue.id or p.activity != "aspiration_visit": return false
 		if item in ["bar","casino"]: dst = "mafia"
 	else:
@@ -205,9 +209,14 @@ static func bedtime(p: Dictionary, state: Dictionary, economy, ledger, agents) -
 		a.opinion = maxf(0.0,float(a.opinion)-0.1)
 		a.primary_unmet_days = int(a.get("primary_unmet_days",0))+1
 	for item in LIFE: a.wear[item] = int(a.wear[item])-1
-	if a.dream == "": choose(p,[],state,economy,ledger,agents,rng)
 	state.aspiration_rng = str(rng.state)
 
+# Daily aspiration cycle (GDD v0.0.49v, confirmed 2026-12-10):
+# - the resident draws an aspiration; if it is unavailable, draws another, up to three
+#   times; after three impossible draws the cycle stops until the next day;
+# - an available but too expensive aspiration is kept: the resident saves for it;
+# - an affordable one is bought, and the cycle starts again, until three impossible
+#   draws or a lack of money stop it.
 static func free_hour(p: Dictionary, state: Dictionary, economy, ledger, agents) -> void:
 	if not p.alive or int(p.age)<18 or p.work_id == "" or not p.has("aspiration"): return
 	var a: Dictionary = p.aspiration
@@ -215,15 +224,50 @@ static func free_hour(p: Dictionary, state: Dictionary, economy, ledger, agents)
 	for item in LIFE:
 		if int(a.wear[item])<=0:
 			if buy(item,p,state,economy,ledger,agents,reserve): return
-	var item: String = a.dream
-	if item.is_empty(): return
-	if not available(item,p,state,economy,ledger,agents):
-		a.last_status = "unavailable"
-		return
-	if economy.balance(p.id)-reserve < offer_price(item,economy,ledger):
-		a.last_status = "cash"
-		return
-	if buy(item,p,state,economy,ledger,agents,reserve):
-		a.completed += 1
+	var day: int = int(state.tick/24)
+	if int(a.get("cycle_day",-1)) != day:
+		a.cycle_day = day
+		a.misses = 0
+		a.failed_today = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(state.seed)*917+31
+	if state.has("aspiration_rng"): rng.state = int(state.aspiration_rng)
+	for step in range(16):
+		if str(a.dream).is_empty():
+			if int(a.misses) >= 3:
+				a.last_status = "unavailable"
+				break
+			choose(p,a.failed_today,state,economy,ledger,agents,rng)
+			if str(a.dream).is_empty():
+				a.misses = 3
+				a.last_status = "unavailable"
+				break
+		var item: String = a.dream
+		if not available(item,p,state,economy,ledger,agents):
+			a.failed_today.append(item)
+			a.misses = int(a.misses)+1
+			a.abandoned = int(a.abandoned)+1
+			a.dream = ""
+			continue
+		if economy.balance(p.id)-reserve < offer_price(item,economy,ledger):
+			a.last_status = "cash" # kept: the resident saves for it
+			break
+		if needs_visit(item,p,state,economy) and p.activity != "aspiration_visit":
+			a.last_status = "travel" # travel_plan walks the resident to the venue
+			break
+		if not buy(item,p,state,economy,ledger,agents,reserve):
+			a.failed_today.append(item)
+			a.misses = int(a.misses)+1
+			a.dream = ""
+			continue
+		a.completed = int(a.completed)+1
 		a.last_status = "completed"
 		a.dream = ""
+		# A purchase starts the cycle again with three fresh draws.
+		a.misses = 0
+		a.failed_today = []
+	# GDD v0.0.49v: three failures in a day cost 0.5 opinion, once that day.
+	if int(a.misses) >= 3 and int(a.get("miss_penalty_day",-1)) != day:
+		a.miss_penalty_day = day
+		a.opinion = maxf(0.0,float(a.opinion)-0.5)
+	state.aspiration_rng = str(rng.state)
