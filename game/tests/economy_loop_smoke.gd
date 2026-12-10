@@ -2,6 +2,7 @@ extends "res://tests/test_base.gd"
 ## Closed money loop rules (decisions of 2026-12-10).
 const Simulation = preload("res://simulation/simulation.gd")
 const Aspirations = preload("res://simulation/aspirations.gd")
+const ExternalMarket = preload("res://simulation/external_market.gd")
 
 func run_test() -> void:
 	var sim = Simulation.new()
@@ -179,8 +180,48 @@ func run_test() -> void:
 	shop_sim.state.economy.black_retail = {"R20":2}
 	shop_sim.state.stocks["R20"] = 0 # no public furniture: no official seller
 	check(Aspirations.retail_venue("furniture",shop_sim.state,shop_sim.economy,shop_sim.ledger,true).get("id","") == "test_den","no official furniture: bought from the smugglers")
-	check(Aspirations.offer_price("furniture",shop_sim.economy,shop_sim.ledger) == 2*int(Aspirations.PRICES.furniture),"smugglers charge twice the price")
+	var dear: int = Aspirations.offer_price("furniture",shop_sim.economy,shop_sim.ledger)
+	check(dear >= 2400 and dear <= 3200 and dear % 100 == 0,"smugglers charge 1.5 to 2 times the bastion price in whole tokens (%d)" % dear)
+	check(ExternalMarket.smuggler_cost("R20") == 1200,"smugglers buy a 16 j good outside at 12 j (0.75)")
 	check(Aspirations.offer_price("tool",shop_sim.economy,shop_sim.ledger) == int(Aspirations.PRICES.tool),"official price at the forge")
+	# External market: partner prices drift between 0.90 and 1.35 times the bastion
+	# price, stocks stay within a drifting ceiling of a few dozen units.
+	var market_sim = Simulation.new()
+	market_sim.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var market: Dictionary = ExternalMarket.ensure(market_sim.state)
+	var bounded: bool = true
+	var cheapest_seen: int = 999999
+	for d in range(120):
+		market_sim.state.tick = int(market_sim.state.tick)+24
+		ExternalMarket.daily(market_sim.state)
+		for partner in market.partners:
+			for key in ExternalMarket.BASE:
+				var g: Dictionary = partner.goods[key]
+				var price: int = ExternalMarket.partner_price(market_sim.state,partner,key)
+				if float(g.factor) < 0.9 or float(g.factor) > 1.35 or int(g.stock) > int(g.ceiling) or int(g.ceiling) < 15 or int(g.ceiling) > 60 or price % 100 != 0: bounded = false
+				if key == "R20": cheapest_seen = mini(cheapest_seen,price)
+		for key in market.smuggler:
+			if float(market.smuggler[key]) < 1.5 or float(market.smuggler[key]) > 2.0: bounded = false
+	check(bounded,"external prices, ceilings and smuggler factors stay within bounds over 120 days")
+	check(cheapest_seen < 1800,"furniture is sometimes cheaper than 18 j outside (%d)" % cheapest_seen)
+	# The council imports only when an offer does not exceed the bastion price.
+	var post2: Dictionary = market_sim.state.map.buildings[0].duplicate(true)
+	post2.id = "test_post2"
+	post2.definition_id = "B36"
+	market_sim.state.map.buildings.append(post2)
+	market_sim.state.tick = int(market_sim.state.tick/(24*7)+1)*24*7
+	for partner in market.partners:
+		partner.goods["R20"].factor = 1.3
+		partner.goods["R20"].stock = 20
+	market_sim.state.stocks["R20"] = 0
+	market_sim.economy.import_retail(market_sim.agents,market_sim.ledger)
+	check(market_sim.ledger.amount("R20") == 0,"no import while every offer is dearer than at home")
+	market.partners[1].goods["R20"].factor = 0.95
+	market_sim.economy.import_retail(market_sim.agents,market_sim.ledger)
+	check(market_sim.ledger.amount("R20") == 8000 and int(market.partners[1].goods["R20"].stock) == 12,"imports 8 units from the cheaper partner, taken from its stock")
+	# The fake trading post overlaps a real building: only money errors matter here.
+	var money_errors: Array = market_sim.errors().filter(func(x): return not str(x).contains("footprint"))
+	check(money_errors.is_empty(),"imports conserve money: "+"; ".join(money_errors))
 	# A worker away on an expedition keeps the wage (expedition pay comes on top).
 	var away = Simulation.new()
 	away.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})

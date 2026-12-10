@@ -306,45 +306,54 @@ func essential_reserve(agents) -> int:
 			daily += wage(person)
 	return daily * 7
 
-# Lab retail: weekly paid imports, up to eight units per good.
+const ExternalMarket = preload("res://simulation/external_market.gd")
+
+# Weekly imports through the trading post: up to eight units of each good in stock,
+# bought from the cheapest partner bastion that has some, and only while its price
+# does not exceed the bastion price (otherwise the council waits for a better offer;
+# making the good at home stays the better deal).
 func import_retail(agents, ledger) -> void:
 	var post: Dictionary = agents.building_for("B36")
 	if post.is_empty() or int(state.tick/24)%7 != 0: return
 	if int(post.get("closed_until",0)) > int(state.tick/24): return
-	var costs: Dictionary = {"R11":500,"R09":400,"R20":800,"R21":1500}
-	for key in costs:
-		var cost: int = int(costs[key])
-		var qty: int = mini(maxi(0,8-int(ceil(float(ledger.amount(key))/1000.0))),int(ledger.room(key)/1000))
-		qty = mini(qty,int(maxi(0,balance("public")-3000)/cost))
-		if qty > 0 and ledger.apply({key:qty*1000},"retail_imports","public"):
-			transfer("public","external",qty*cost,"retail_imports",post.id)
+	for key in ExternalMarket.BASE:
+		var need: int = mini(maxi(0,8-int(ceil(float(ledger.amount(key))/1000.0))),int(ledger.room(key)/1000))
+		while need > 0:
+			var offer: Dictionary = ExternalMarket.best_offer(state,key)
+			if offer.is_empty() or int(offer.price) > int(ExternalMarket.BASE[key]): break
+			var price: int = int(offer.price)
+			var qty: int = mini(need,mini(int(offer.stock),int(maxi(0,balance("public")-3000)/price)))
+			if qty <= 0 or not ledger.apply({key:qty*1000},"retail_imports","public"): break
+			transfer("public","external",qty*price,"retail_imports",post.id)
+			ExternalMarket.take(state,int(offer.index),key,qty)
+			need -= qty
 
 # Separate mafia-owned durable inventory, sharing physical storage limits.
 func black_retail_count(key: String) -> int:
 	return int(state.economy.get("black_retail",{}).get(key,0))
 
+# The smugglers buy their stock outside at 0.75 times the bastion price, weekly.
 func import_black_retail(agents, ledger) -> void:
 	var den: Dictionary = agents.building_for("B28")
 	if den.is_empty() or int(state.tick/24)%7 != 0: return
 	if not state.economy.has("black_retail"): state.economy.black_retail = {}
-	var costs: Dictionary = {"R11":300,"R09":200,"R20":500,"R21":1000}
-	for key in costs:
-		var cost: int = costs[key]
+	for key in ExternalMarket.BASE:
+		var cost: int = ExternalMarket.smuggler_cost(key)
 		var qty: int = mini(maxi(0,3-black_retail_count(key)),int(ledger.room(key)/1000))
 		qty = mini(qty,int(maxi(0,balance("mafia")-3000)/cost))
 		if qty > 0 and transfer("mafia","external",qty*cost,"smuggling_goods",den.id) == qty*cost:
 			state.economy.black_retail[key] = black_retail_count(key)+qty
 
-func buy_black_retail(p: Dictionary, key: String, price: int, reserve: int, agents) -> bool:
-	if black_retail_count(key) <= 0 or balance(p.id)-reserve < price*2: return false
+# A sale at the smugglers' current price (1.5 to 2 times the bastion price). The whole
+# price goes to the mafia; its margin over the 0.75 cost is shared with the council
+# through the weekly levy on the mafia's net profit.
+func buy_black_retail(p: Dictionary, key: String, _price: int, reserve: int, agents) -> bool:
+	var price: int = ExternalMarket.smuggler_price(state,key)
+	if black_retail_count(key) <= 0 or balance(p.id)-reserve < price: return false
 	var den: Dictionary = agents.building_for("B28")
 	if den.is_empty(): return false
-	if transfer(p.id,"mafia",price*2,"black_retail_sales",den.id) != price*2: return false
+	if transfer(p.id,"mafia",price,"black_retail_sales",den.id) != price: return false
 	state.economy.black_retail[key] = black_retail_count(key)-1
-	# Lab restricted trade: half the gross margin goes to the Council.
-	if int(state.economy.policies.mafia.control) < 2:
-		var costs: Dictionary = {"R11":300,"R09":200,"R20":500,"R21":1000}
-		transfer("mafia","public",int((price*2-int(costs[key]))/2),"black_retail_levy",den.id)
 	return true
 
 # Weekly caravan demand, matching the integrated Lab raw-food export rule.
@@ -587,6 +596,7 @@ func project_eligible(bid: String, agents) -> bool:
 
 func organization_day(sim) -> void:
 	ensure_organizations()
+	ExternalMarket.daily(state)
 	var e: Dictionary = state.economy
 	var today: int = int(state.tick/24)
 	update_membership(today)

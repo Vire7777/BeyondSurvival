@@ -79,7 +79,8 @@ static func official_venue(item: String, state: Dictionary, ledger, require_slot
 		if b.definition_id == "B36" and (location.is_empty() or b.id == location) and open_today(b,state) and (not require_slots or int(state.production.get("service_slots",{}).get(b.id,0)) > 0): return b
 	return {}
 
-# The smugglers (B28) sell every good, at twice the price, from their own stock.
+# The smugglers (B28) sell every good from their own stock, at 1.5 to 2 times the
+# bastion price (see external_market.gd).
 static func smuggler_venue(item: String, state: Dictionary, economy, require_slots: bool = true, location: String = "") -> Dictionary:
 	if economy.black_retail_count(GOODS[item]) <= 0: return {}
 	for b in state.map.buildings:
@@ -176,7 +177,7 @@ static func needs_visit(item: String, p: Dictionary, state: Dictionary, economy)
 
 static func offer_price(item: String, economy, ledger) -> int:
 	var price: int = PRICES[item]
-	if from_smugglers(item,economy.state,economy,ledger): return price*2
+	if from_smugglers(item,economy.state,economy,ledger): return preload("res://simulation/external_market.gd").smuggler_price(economy.state,GOODS[item])
 	return price
 
 static func buy(item: String, p: Dictionary, state: Dictionary, economy, ledger, agents, reserve: int) -> bool:

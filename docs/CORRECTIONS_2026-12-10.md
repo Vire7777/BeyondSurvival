@@ -241,3 +241,29 @@ L'argent d'une vente revient au propriétaire du bâtiment, c'est-à-dire au Con
   - le comptoir (B36) pour les biens importés.
 
 Avant, les contrebandiers ne vendaient que quand le stock public était vide. Un bien présent en stock mais sans vendeur officiel dans le bastion ne pouvait donc être acheté nulle part.
+
+---
+
+# Version 0.0.61 : commerce extérieur et prix de contrebande variables
+
+Le fichier `game/simulation/external_market.gd` est nouveau.
+
+## Commerce extérieur (via le comptoir B36)
+
+- **Trois bastions partenaires** : Ferrecombe, les Salines et Hautevent. Chacun vend les outils, les vêtements, les meubles et les reliques.
+- **Prix** : environ 1,125 fois le prix du bastion en moyenne (un meuble à 16 j coûte en moyenne 18 j à l'extérieur). Il dérive chaque jour entre 0,90 et 1,35 fois, différemment selon le partenaire et le bien. Un bien est donc parfois moins cher chez un partenaire qu'au bastion.
+- **Stock** : limité, au plus 15 à 60 unités par bien et par partenaire. Ce plafond dérive avec les ressources du partenaire. Le stock se reconstitue doucement, d'environ 1/40 du plafond par jour.
+- **Importations du Conseil** : chaque semaine, il complète son stock jusqu'à 8 unités par bien. Il achète chez le partenaire le moins cher qui a du stock, **seulement si ce prix ne dépasse pas le prix du bastion**. Sinon il attend une meilleure offre, car fabriquer sur place reste plus avantageux.
+
+## Contrebande (B28)
+
+- **Prix de vente** : entre **1,5 et 2 fois** le prix du bastion, avec une dérive dans le temps (meuble : 24 à 32 j).
+- **Coût d'achat** : la mafia achète son stock à l'extérieur à **0,75 fois** le prix du bastion (meuble : 12 j). Cet argent sort du bastion.
+- **Marge** : le reste de la vente (entre 0,75 et 1,25 fois le prix du bastion) va à la mafia. Le Conseil en prélève une part par la **ponction hebdomadaire** qu'il fixe sur le bénéfice net de la mafia. L'ancienne règle du Lab, qui reversait la moitié de la marge au Conseil en cas de commerce restreint, est supprimée : la ponction joue désormais ce rôle.
+
+Tous les prix sont des jetons entiers.
+
+## Limites
+
+- **Pas d'interface** : on ne peut pas encore consulter les offres des partenaires ni décider d'un achat. Le Conseil importe automatiquement selon la règle ci-dessus.
+- **Périmètre limité aux biens d'aspiration** : les importations d'urgence de vivres et d'eau, les commandes industrielles (pièces, métal, carburant, bois) et les exportations gardent leurs prix fixes.
