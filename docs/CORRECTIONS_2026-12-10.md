@@ -175,3 +175,20 @@ Les habitants les mieux payés accumulent donc de l'argent (jusqu'à environ 190
 - impôt entre 15 et 52 %.
 
 L'effet est neutre au départ. Le blocage principal des plus riches vient de leurs traits : des traits comme « cultivé », « studieux » ou « ambitieux » donnent jusqu'à 7 fois plus de poids à la culture ou aux meubles, qui n'existent pas encore. Leurs 3 tirages du soir tombent donc souvent sur ces désirs, et le cycle ne se joue qu'une fois par jour, pendant les heures de loisir.
+
+---
+
+# Version 0.0.57 : le cycle des aspirations se joue au coucher
+
+Le cycle se joue maintenant **au moment où l'habitant se couche**, et règle sa journée du lendemain :
+
+- **Au coucher**, il tire une aspiration :
+  - indisponible : il en tire une autre, jusqu'à 3 tirages différents. Après 3 échecs, le cycle s'arrête et il perd 0,5 point d'opinion ;
+  - disponible mais trop chère pour l'argent qui lui reste au-delà de sa réserve vitale : il la garde comme **objectif d'épargne** et le cycle s'arrête. Les soirs suivants, il la retente en premier ;
+  - disponible et payable : elle s'ajoute à sa **liste d'achats du lendemain**, son budget diminue d'autant, et le cycle recommence avec 3 nouveaux tirages.
+- **Le lendemain**, pendant son temps libre, il exécute sa liste. Il se rend sur place pour les achats en personne (sortie, culture, bar…). Il retire de la liste ce qui est devenu indisponible ou qu'il ne peut plus payer.
+
+**Résultats** (8 graines, 50 jours, 50 habitants, sans construction) :
+- 3 morts ;
+- Conseil entre 715 et 973 j ;
+- impôt entre 33 et 46 %.
