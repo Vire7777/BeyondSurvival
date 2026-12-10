@@ -84,13 +84,28 @@ static func available(item: String, p: Dictionary, state: Dictionary, economy, l
 		return ledger.amount(GOODS[item]) >= (4 if item == "premium" else 1000) or (item != "premium" and economy.black_retail_count(GOODS[item]) > 0 and not agents.building_for("B28").is_empty())
 	return false # Other services remain unavailable until their rules are ported.
 
-# One draw among every aspiration not already found out of reach today, weighted by
-# the resident's traits. Availability is checked by the caller (daily cycle).
+# Expensive goods are wishes of the well-off; everything else is an everyday wish.
+const LUXURY = ["tool","clothing","furniture","relic"]
+const WEALTHY_SPARE := 800 # 8 j of savings above the vital reserve (price of clothing)
+
+# A resident is well-off with savings of at least 8 j above the vital reserve, or as
+# an upper-class resident.
+static func wealthy(p: Dictionary, state: Dictionary, economy) -> bool:
+	return str(p.get("class","")) == "upper" or economy.balance(p.id)-reserve_for(p,state) >= WEALTHY_SPARE
+
+# One draw among the aspirations not already found out of reach today. Modest residents
+# only have everyday wishes; the well-off have both families, so they keep falling back
+# on wishes within reach. The resident's traits weight the draw.
 static func choose(p: Dictionary, failed: Array, state: Dictionary, economy, ledger, agents, rng: RandomNumberGenerator) -> void:
 	var a: Dictionary = p.aspiration
-	var pool: Array = []
+	var everyday: Array = []
+	var luxury: Array = []
 	for item in PRICES:
-		if not item in failed: pool.append(item)
+		if item in failed: continue
+		if item in LUXURY: luxury.append(item)
+		else: everyday.append(item)
+	var pool: Array = everyday
+	if wealthy(p,state,economy): pool = everyday+luxury
 	a.dream = ""
 	if pool.is_empty(): return
 	var weights: Array = []

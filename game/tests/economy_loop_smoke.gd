@@ -96,6 +96,24 @@ func run_test() -> void:
 	shopper.state.economy.balances["public"] -= 200
 	Aspirations.free_hour(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents)
 	check(buyer.aspiration.dream != "gift" or buyer.aspiration.last_status != "cash","the saved-for wish is bought once affordable")
+	# Wish families: modest residents only draw everyday wishes, the well-off draw both.
+	var modest: Dictionary = buyer
+	var family_rng := RandomNumberGenerator.new()
+	family_rng.seed = 9
+	shopper.state.economy.balances["public"] += shopper.economy.balance(modest.id)
+	shopper.state.economy.balances[modest.id] = 0
+	var luxury_seen: bool = false
+	for i in range(200):
+		Aspirations.choose(modest,[],shopper.state,shopper.economy,shopper.ledger,shopper.agents,family_rng)
+		if modest.aspiration.dream in Aspirations.LUXURY and str(modest.get("class","")) != "upper": luxury_seen = true
+	check(not luxury_seen,"a modest resident has no luxury wishes")
+	shopper.state.economy.balances[modest.id] = 10000
+	shopper.state.economy.balances["public"] -= 10000
+	var seen: Dictionary = {}
+	for i in range(400):
+		Aspirations.choose(modest,[],shopper.state,shopper.economy,shopper.ledger,shopper.agents,family_rng)
+		seen["luxury" if modest.aspiration.dream in Aspirations.LUXURY else "everyday"] = true
+	check(seen.has("luxury") and seen.has("everyday"),"a well-off resident has luxury and everyday wishes")
 	# A worker away on an expedition keeps the wage (expedition pay comes on top).
 	var away = Simulation.new()
 	away.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})

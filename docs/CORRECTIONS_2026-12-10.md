@@ -155,3 +155,23 @@ Avant, l'habitant choisissait une seule aspiration au coucher et la gardait mêm
 Au départ, seules 3 aspirations sur 13 sont accessibles : le repas premium, le cadeau et la sortie au restaurant. Les autres demandent un bâtiment que le bastion n'a pas encore : comptoir B36 pour les outils, vêtements et meubles, clinique, culture, bar, casino, sanctuaires.
 
 Les habitants les mieux payés accumulent donc de l'argent (jusqu'à environ 190 j), et c'est l'impôt qui le ramène au Conseil. Construire des commerces et des services est la réponse du joueur : l'argent est alors dépensé plutôt que taxé, et l'impôt baisse.
+
+---
+
+# Version 0.0.56 : désirs courants et désirs de riches
+
+- **Deux familles de désirs** :
+  - *courants* (3 j ou moins) : repas premium, cadeau, sortie, bar, casino, culture, soins, don, épargne ;
+  - *de riches* : outils, vêtements, meubles, relique.
+- **Qui tire quoi** :
+  - un habitant modeste ne tire que des désirs courants ;
+  - un habitant aisé (au moins 8 j d'épargne au-delà de sa réserve vitale, ou de classe aisée) tire dans les deux familles réunies ;
+  - ses traits pondèrent toujours le tirage.
+- **Variante écartée** : imposer une chance sur deux entre les deux familles. Elle faisait rater davantage de tirages, puisqu'aucun désir de riche n'est disponible au départ (impôt au jour 50 : 35 à 55 %).
+
+**Résultats** (8 graines, 50 jours, 50 habitants, sans construction) :
+- 2 morts ;
+- Conseil entre 593 et 988 j ;
+- impôt entre 15 et 52 %.
+
+L'effet est neutre au départ. Le blocage principal des plus riches vient de leurs traits : des traits comme « cultivé », « studieux » ou « ambitieux » donnent jusqu'à 7 fois plus de poids à la culture ou aux meubles, qui n'existent pas encore. Leurs 3 tirages du soir tombent donc souvent sur ces désirs, et le cycle ne se joue qu'une fois par jour, pendant les heures de loisir.
