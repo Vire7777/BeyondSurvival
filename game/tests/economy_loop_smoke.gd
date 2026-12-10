@@ -181,45 +181,69 @@ func run_test() -> void:
 	check(dear >= 2400 and dear <= 3200 and dear % 100 == 0,"smugglers charge 1.5 to 2 times the bastion price in whole tokens (%d)" % dear)
 	check(ExternalMarket.smuggler_cost("R20") == 1200,"smugglers buy a 16 j good outside at 12 j (0.75)")
 	check(Aspirations.offer_price("tool",shop_sim.economy,shop_sim.ledger) == int(Aspirations.PRICES.tool),"official price at the forge")
-	# External market: partner prices drift between 0.90 and 1.35 times the bastion
-	# price, stocks stay within a drifting ceiling of a few dozen units.
+	# External market: each partner puts up a fixed offer every 5 to 10 days, at 0.90
+	# to 1.35 times the bastion price (less with trust), with no refill in between.
 	var market_sim = Simulation.new()
 	market_sim.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
 	var market: Dictionary = ExternalMarket.ensure(market_sim.state)
 	var bounded: bool = true
 	var cheapest_seen: int = 999999
-	for d in range(120):
+	var cycles_ok: bool = true
+	var sellers: Dictionary = {}
+	for partner in market.partners:
+		for key in partner.goods: sellers[key] = int(sellers.get(key,0))+1
+	for d in range(60):
 		market_sim.state.tick = int(market_sim.state.tick)+24
-		ExternalMarket.daily(market_sim.state)
-		for partner in market.partners:
-			for key in ExternalMarket.BASE:
-				var g: Dictionary = partner.goods[key]
-				var price: int = ExternalMarket.partner_price(market_sim.state,partner,key)
-				var limits: Array = ExternalMarket.CEILING[key]
-				if float(g.factor) < 0.9 or float(g.factor) > 1.35 or int(g.stock) > int(g.ceiling) or int(g.ceiling) < int(limits[0]) or int(g.ceiling) > int(limits[1]) or price % 100 != 0: bounded = false
+		var before: Array = market.partners.map(func(x): return x.offer.duplicate(true))
+		ExternalMarket.daily(market_sim.state,market_sim.economy,market_sim.ledger)
+		var today: int = int(market_sim.state.tick)/24
+		for i in range(market.partners.size()):
+			var partner: Dictionary = market.partners[i]
+			var span: int = int(partner.next)-today
+			if span < 0 or span > 10: cycles_ok = false
+			if span < 4 and partner.offer != before[i] and not before[i].is_empty(): cycles_ok = false # changed mid-cycle
+			for key in partner.offer:
+				var price: int = int(partner.offer[key].price)
+				var base: int = int(ExternalMarket.GOODS[key].price)
+				if price % 100 != 0 or price < int(base*0.9*0.8)-100 or price > int(base*1.35)+100: bounded = false
 				if key == "R20": cheapest_seen = mini(cheapest_seen,price)
 		for key in market.smuggler:
 			if float(market.smuggler[key]) < 1.5 or float(market.smuggler[key]) > 2.0: bounded = false
-	check(bounded,"external prices, ceilings and smuggler factors stay within bounds over 120 days")
+	check(bounded,"partner prices and smuggler factors stay within bounds")
+	check(cycles_ok,"offers last 5 to 10 days and do not change in between")
+	check(int(sellers.get("R21",0)) == 1 and int(sellers.get("R15",0)) == 1 and int(sellers.get("R05.portion",0)) == 3,"relics and parts at one partner only, food at all three")
 	check(cheapest_seen < 1800,"furniture is sometimes cheaper than 18 j outside (%d)" % cheapest_seen)
-	# The council imports only when an offer does not exceed the bastion price.
-	var post2: Dictionary = market_sim.state.map.buildings[0].duplicate(true)
-	post2.id = "test_post2"
-	post2.definition_id = "B36"
-	market_sim.state.map.buildings.append(post2)
-	market_sim.state.tick = int(market_sim.state.tick/(24*7)+1)*24*7
+	# Orders: paid now, carried by a caravan, never above the price cap.
 	for partner in market.partners:
-		partner.goods["R20"].factor = 1.3
-		partner.goods["R20"].stock = 20
-	market_sim.state.stocks["R20"] = 0
-	market_sim.economy.import_retail(market_sim.agents,market_sim.ledger)
-	check(market_sim.ledger.amount("R20") == 0,"no import while every offer is dearer than at home")
-	market.partners[1].goods["R20"].factor = 0.95
-	market_sim.economy.import_retail(market_sim.agents,market_sim.ledger)
-	check(market_sim.ledger.amount("R20") == 8000 and int(market.partners[1].goods["R20"].stock) == 12,"imports 8 units from the cheaper partner, taken from its stock")
-	# The fake trading post overlaps a real building: only money errors matter here.
+		partner.distance = 2 # no risk on the way, one day of travel
+		if partner.offer.has("R20"): partner.offer["R20"] = {"lots":20,"price":2000}
+	var cash: int = market_sim.economy.balance("public")
+	check(ExternalMarket.order(market_sim.state,market_sim.economy,"R20",8000,100000,"retail_imports",1600) == 0,"no order while every offer is dearer than at home")
+	var cheap: int = -1
+	for i in range(market.partners.size()):
+		if market.partners[i].offer.has("R20") and cheap < 0:
+			cheap = i
+			market.partners[i].offer["R20"].price = 1500
+	check(ExternalMarket.order(market_sim.state,market_sim.economy,"R20",8000,100000,"retail_imports",1600) == 8000 and int(market.partners[cheap].offer["R20"].lots) == 12,"orders 8 units from the cheaper partner, taken from its offer")
+	check(market_sim.economy.balance("public") == cash-8*1500 and ExternalMarket.in_transit(market_sim.state,"R20") == 8000,"paid when ordered, goods on their way")
+	var stock_before: int = market_sim.ledger.amount("R20")
+	var trust_before: int = int(market.partners[cheap].trust)
+	market_sim.state.tick = int(market_sim.state.tick)+24
+	ExternalMarket.daily(market_sim.state,market_sim.economy,market_sim.ledger)
+	check(market_sim.ledger.amount("R20") == stock_before+8000 and int(market.partners[cheap].trust) > trust_before,"the caravan delivers and trust grows")
+	# A partner far away loses caravans more often.
+	var far: Dictionary = {"distance":7}
+	var near: Dictionary = {"distance":4}
+	check(ExternalMarket.risk(far) > ExternalMarket.risk(near) and ExternalMarket.travel_days(far) > ExternalMarket.travel_days(near),"distance makes caravans slower and riskier")
+	# Exports leave now and are paid when the caravan arrives.
+	market_sim.ledger.apply({"R03":5000},"fixture")
+	var public_before: int = market_sim.economy.balance("public")
+	check(ExternalMarket.export(market_sim.state,market_sim.ledger,"R03",5000) == 5000 and market_sim.economy.balance("public") == public_before,"exports leave without immediate payment")
+	market_sim.state.tick = int(market_sim.state.tick)+24
+	ExternalMarket.daily(market_sim.state,market_sim.economy,market_sim.ledger)
+	check(market_sim.economy.balance("public") > public_before,"exports paid on arrival")
 	var money_errors: Array = market_sim.errors().filter(func(x): return not str(x).contains("footprint"))
-	check(money_errors.is_empty(),"imports conserve money: "+"; ".join(money_errors))
+	check(money_errors.is_empty(),"trade conserves money: "+"; ".join(money_errors))
 	# Foreign bastions on the regional map: three partners and the Burners, each in a
 	# burned ring; only their own hex is known; no expedition can target them.
 	const Region = preload("res://simulation/region_resources.gd")

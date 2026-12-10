@@ -1,63 +1,107 @@
 extends RefCounted
-# External trade (decision 2026-12-10).
+# External trade (decisions 2026-12-10 and 2026-12-11).
 #
-# Partner bastions sell crafted goods through the trading post B36. Each partner has,
-# for each good:
-# - a price factor around 1.125 times the bastion price (a 16 j piece of furniture
-#   costs 18 j on average outside), drifting day by day between 0.90 and 1.35, so a
-#   good is sometimes cheaper in one partner than at home;
-# - a limited stock that refills slowly every day, up to a ceiling that itself drifts
-#   with the partner's resources (furniture at most 30 units, relics at most 8).
-# Partners are the three partner bastions of the regional map (same order as
-# region_resources.foreign_bastions); the Burners' bastion does not trade.
+# Partner bastions stand on the regional map (region_resources.foreign_bastions; the
+# Burners do not trade). Each partner:
+# - sells its own goods: some goods are found at one partner only, others at several;
+# - every 5 to 10 days (it varies) puts up a new fixed offer: so many lots of each of
+#   its goods, at a price around 1.125 times the bastion price (0.90 to 1.35). There is
+#   no refill in between: what is not ordered before the offer changes is gone;
+# - grows its trust with every caravan that reaches its destination, and trust lowers
+#   its prices (up to 20 % off at full trust) and raises what it pays for exports;
+# - sends caravans that travel longer the farther it is, and the farther it is the
+#   likelier they are to run into trouble on the way (half or all of the load lost).
+#
+# Purchases are paid when ordered; exports are paid when the caravan arrives. Every
+# amount of money is a whole number of tokens.
 #
 # The smugglers sell every good at 1.5 to 2 times the bastion price (drifting over
-# time). They buy their stock outside at 0.75 times the bastion price; the rest of
-# the sale is the mafia's margin, which the council levies according to its policy
-# towards the mafia (weekly levy on the mafia's net profit).
-#
-# Every price is a whole number of tokens.
+# time) and buy their stock outside at 0.75 times; their margin is the mafia's, which
+# the council levies through its weekly levy on the mafia's net profit.
 
-# Bastion price of each crafted good, in cents (same as the aspiration prices).
-const BASE = {"R11":1000,"R09":800,"R20":1600,"R21":3000}
+const Region = preload("res://simulation/region_resources.gd")
 const PARTNERS = ["Bastion de Ferrecombe","Bastion des Salines","Bastion de Hautevent"]
-const FACTOR_MEAN := 1.125
+const VERSION := 2
+
+# For each good: ledger amount in one lot, bastion price of a lot (cents), lots offered
+# per cycle, and at how many partners it is found.
+const GOODS = {
+	"R05.portion":{"unit":40,"price":1000,"lots":[10,40],"sellers":3}, # 10 meals
+	"R06.potable":{"unit":10,"price":1000,"lots":[10,40],"sellers":3}, # 10 litres
+	"R11":{"unit":1000,"price":1000,"lots":[10,40],"sellers":2},
+	"R09":{"unit":1000,"price":800,"lots":[10,40],"sellers":2},
+	"R20":{"unit":1000,"price":1600,"lots":[5,30],"sellers":2},
+	"R21":{"unit":1000,"price":3000,"lots":[1,8],"sellers":1},
+	"R15":{"unit":1000,"price":1200,"lots":[5,25],"sellers":1},
+	"R02":{"unit":1000,"price":500,"lots":[20,80],"sellers":2},
+	"R04":{"unit":1000,"price":300,"lots":[20,80],"sellers":2},
+	"R01":{"unit":1000,"price":200,"lots":[20,80],"sellers":2},
+}
+# Crafted goods sold in the bastion (aspirations): bastion price of one unit.
+const BASE = {"R11":1000,"R09":800,"R20":1600,"R21":3000}
+# What partners pay for one exported unit, before trust (cents).
+const EXPORTS = {"R05.raw":200,"R01":200,"R02":300,"R03":100,"R04":300}
 const FACTOR_MIN := 0.90
 const FACTOR_MAX := 1.35
-# Stock ceiling per good (units): it drifts within these bounds with the partner's
-# resources.
-const CEILING = {"R11":[10,40],"R09":[10,40],"R20":[5,30],"R21":[1,8]}
+const TRUST_START := 10
 const SMUGGLER_MIN := 1.5
 const SMUGGLER_MAX := 2.0
 const SMUGGLER_COST := 0.75
 
-static func ensure(state: Dictionary) -> Dictionary:
-	if state.has("external_market"): return state.external_market
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(state.get("seed",0))*7919+17
-	var partners: Array = []
-	for name in PARTNERS:
-		var goods: Dictionary = {}
-		for key in BASE:
-			var ceiling: int = rng.randi_range(int(CEILING[key][0]),int(CEILING[key][1]))
-			goods[key] = {"factor":snappedf(rng.randf_range(1.0,1.25),0.01),"ceiling":ceiling,"stock":ceiling,"refill":0}
-		partners.append({"name":name,"goods":goods})
-	var smuggler: Dictionary = {}
-	for key in BASE: smuggler[key] = snappedf(rng.randf_range(1.6,1.9),0.01)
-	state.external_market = {"partners":partners,"smuggler":smuggler,"day":int(state.get("tick",0))/24,"rng":str(rng.state)}
-	return state.external_market
-
 static func whole(cents: float) -> int:
 	return maxi(100,int(round(cents/100.0))*100)
 
-# Random walk with a pull back towards the mean, kept inside its bounds.
+static func ensure(state: Dictionary) -> Dictionary:
+	if state.has("external_market") and int(state.external_market.get("version",1)) >= VERSION:
+		return state.external_market
+	var old: Dictionary = state.get("external_market",{})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(state.get("seed",0))*7919+17
+	var foreign: Array = Region.new().foreign_bastions(int(state.get("seed",0))).filter(func(f): return f.kind == "partner_bastion")
+	var partners: Array = []
+	for i in range(foreign.size()):
+		var coord: Vector2i = foreign[i].coord
+		partners.append({"name":PARTNERS[i % PARTNERS.size()],"coord":[coord.x,coord.y],"distance":Region.new().hex_distance(coord),"trust":TRUST_START,"goods":[],"offer":{},"next":0})
+	# Each good is given to as many partners as its "sellers" count, chosen at random.
+	for key in GOODS:
+		var order: Array = range(partners.size())
+		for j in range(order.size()-1,0,-1):
+			var k: int = rng.randi_range(0,j)
+			var t = order[j]; order[j] = order[k]; order[k] = t
+		for n in range(mini(int(GOODS[key].sellers),partners.size())):
+			partners[order[n]].goods.append(key)
+	var smuggler: Dictionary = {}
+	for key in BASE:
+		smuggler[key] = float(old.get("smuggler",{}).get(key,snappedf(rng.randf_range(1.6,1.9),0.01)))
+	state.external_market = {"version":VERSION,"partners":partners,"caravans":[],"smuggler":smuggler,"day":-1,"seq":0,"rng":str(rng.state)}
+	return state.external_market
+
+static func travel_days(partner: Dictionary) -> int:
+	return maxi(1,int(partner.distance)-2)
+
+# Chance, in percent, that a caravan runs into trouble on the way.
+static func risk(partner: Dictionary) -> int:
+	return int(partner.distance)*2
+
+static func trust_factor(partner: Dictionary) -> float:
+	return 1.0-float(int(partner.trust))*0.002
+
+static func refresh_offer(partner: Dictionary, today: int, rng: RandomNumberGenerator) -> void:
+	partner.next = today+rng.randi_range(5,10)
+	partner.offer = {}
+	for key in GOODS:
+		if not key in partner.goods: continue
+		var spec: Dictionary = GOODS[key]
+		var lots: int = rng.randi_range(int(spec.lots[0]),int(spec.lots[1]))
+		var factor: float = rng.randf_range(FACTOR_MIN,FACTOR_MAX)
+		partner.offer[key] = {"lots":lots,"price":whole(float(spec.price)*factor*trust_factor(partner))}
+
 static func drift(value: float, mean: float, low: float, high: float, step: float, rng: RandomNumberGenerator) -> float:
 	var moved: float = value + rng.randf_range(-step,step) + (mean-value)*0.05
 	return snappedf(clampf(moved,low,high),0.01)
 
-# Once a day: prices, ceilings and smuggler margins drift; stocks refill slowly
-# (about a fortieth of the ceiling a day, so a few weeks to fill up).
-static func daily(state: Dictionary) -> void:
+# Once a day: new offers where the cycle ended, caravans that arrive, smuggler prices.
+static func daily(state: Dictionary, economy, ledger) -> void:
 	var m: Dictionary = ensure(state)
 	var today: int = int(state.tick)/24
 	if int(m.day) == today: return
@@ -65,44 +109,121 @@ static func daily(state: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.state = int(m.rng)
 	for partner in m.partners:
-		# Fixed order (BASE): a saved game sorts dictionary keys, and the random
-		# draws must follow the same order after a reload.
-		for key in BASE:
-			var g: Dictionary = partner.goods[key]
-			g.factor = drift(float(g.factor),FACTOR_MEAN,FACTOR_MIN,FACTOR_MAX,0.04,rng)
-			var low: float = float(CEILING[key][0])
-			var high: float = float(CEILING[key][1])
-			g.ceiling = int(round(drift(float(g.ceiling),(low+high)/2.0,low,high,maxf(1.0,(high-low)/10.0),rng)))
-			# Whole-number counter in fortieths of a unit, so a reloaded game refills
-			# exactly like the original (no float rounding through the save).
-			g.refill = int(g.refill) + int(g.ceiling)
-			var units: int = int(g.refill)/40
-			g.refill = int(g.refill) % 40
-			g.stock = mini(int(g.ceiling),int(g.stock)+units)
+		if int(partner.next) <= today: refresh_offer(partner,today,rng)
+	var waiting: Array = []
+	for caravan in m.caravans:
+		if int(caravan.arrival) > today or not arrive(state,m,caravan,economy,ledger,rng):
+			waiting.append(caravan)
+	m.caravans = waiting
 	for key in BASE:
 		m.smuggler[key] = drift(float(m.smuggler[key]),(SMUGGLER_MIN+SMUGGLER_MAX)/2.0,SMUGGLER_MIN,SMUGGLER_MAX,0.05,rng)
 	m.rng = str(rng.state)
 
-static func partner_price(state: Dictionary, partner: Dictionary, key: String) -> int:
-	return whole(float(BASE[key])*float(partner.goods[key].factor))
+# Returns true once the caravan is done (delivered, paid or lost).
+static func arrive(state: Dictionary, m: Dictionary, caravan: Dictionary, economy, ledger, rng: RandomNumberGenerator) -> bool:
+	var partner: Dictionary = m.partners[int(caravan.partner)]
+	if not caravan.get("rolled",false):
+		caravan.rolled = true
+		if rng.randi_range(1,100) <= risk(partner):
+			var all_lost: bool = rng.randi_range(1,3) == 1
+			caravan.trouble = "lost" if all_lost else "half"
+			for key in caravan.items:
+				caravan.items[key] = 0 if all_lost else int(caravan.items[key])/2
+			caravan.value = 0 if all_lost else int(caravan.value)/2
+	if caravan.kind == "sell":
+		var paid: int = mini(int(caravan.value),economy.balance("external"))
+		paid = int(paid/100)*100
+		if paid > 0: economy.transfer("external","public",paid,"exports")
+		gain_trust(partner,int(caravan.value))
+		log_caravan(state,caravan)
+		return true
+	var done: bool = true
+	for key in caravan.items:
+		var qty: int = mini(int(caravan.items[key]),ledger.room(key))
+		if qty > 0 and ledger.apply({key:qty},str(caravan.reason),"external"):
+			caravan.items[key] = int(caravan.items[key])-qty
+		if int(caravan.items[key]) > 0: done = false # waits at the gate until there is room
+	if done:
+		gain_trust(partner,int(caravan.value))
+		log_caravan(state,caravan)
+	return done
 
-# Cheapest partner that still has the good in stock: {"index","price","stock"} or {}.
-static func best_offer(state: Dictionary, key: String) -> Dictionary:
+static func gain_trust(partner: Dictionary, value: int) -> void:
+	partner.trust = mini(100,int(partner.trust)+1+int(value/5000))
+
+static func log_caravan(state: Dictionary, caravan: Dictionary) -> void:
+	if not state.has("history"): return
+	state.history.append({"tick":int(state.tick),"kind":"caravan","data":{"partner":int(caravan.partner),"kind":caravan.kind,"trouble":caravan.get("trouble","")}})
+	if state.history.size() > 200: state.history.pop_front()
+
+# Ledger amount of a good already ordered and on its way.
+static func in_transit(state: Dictionary, key: String) -> int:
+	var total: int = 0
+	for caravan in ensure(state).caravans:
+		if caravan.kind == "buy": total += int(caravan.items.get(key,0))
+	return total
+
+# Orders up to `need` (ledger amount) of a good from the cheapest partners offering
+# it, within `budget` cents, never above `max_price` per lot when it is given.
+# Pays now; the goods come with a caravan. Returns the ledger amount ordered.
+static func order(state: Dictionary, economy, key: String, need: int, budget: int, reason: String, max_price: int = -1) -> int:
 	var m: Dictionary = ensure(state)
-	var best: Dictionary = {}
-	for i in range(m.partners.size()):
-		var partner: Dictionary = m.partners[i]
-		if int(partner.goods[key].stock) <= 0: continue
-		var price: int = partner_price(state,partner,key)
-		if best.is_empty() or price < int(best.price): best = {"index":i,"price":price,"stock":int(partner.goods[key].stock)}
-	return best
+	var spec: Dictionary = GOODS[key]
+	var unit: int = int(spec.unit)
+	var ordered: int = 0
+	var tried: Array = []
+	while need-ordered > 0:
+		var best: int = -1
+		for i in range(m.partners.size()):
+			if i in tried: continue
+			var offer: Dictionary = m.partners[i].offer.get(key,{})
+			if offer.is_empty() or int(offer.lots) <= 0: continue
+			if max_price >= 0 and int(offer.price) > max_price: continue
+			if best < 0 or int(offer.price) < int(m.partners[best].offer[key].price): best = i
+		if best < 0: break
+		tried.append(best)
+		var partner: Dictionary = m.partners[best]
+		var offer: Dictionary = partner.offer[key]
+		var price: int = int(offer.price)
+		var lots: int = mini(ceili(float(need-ordered)/unit),mini(int(offer.lots),int(budget/price)))
+		if lots <= 0: continue
+		var cost: int = lots*price
+		if economy.transfer("public","external",cost,reason) != cost: break
+		budget -= cost
+		offer.lots = int(offer.lots)-lots
+		m.seq = int(m.seq)+1
+		var today: int = int(state.tick)/24
+		m.caravans.append({"id":int(m.seq),"partner":best,"kind":"buy","items":{key:lots*unit},"value":cost,"arrival":today+travel_days(partner),"reason":reason})
+		ordered += lots*unit
+	return ordered
 
-static func take(state: Dictionary, index: int, key: String, qty: int) -> void:
-	var g: Dictionary = ensure(state).partners[index].goods[key]
-	g.stock = maxi(0,int(g.stock)-qty)
+# Sells goods to the partner that pays best (trust raises the price). The goods leave
+# now; the money comes when the caravan arrives. Returns the ledger amount sent.
+static func export(state: Dictionary, ledger, key: String, qty: int) -> int:
+	var m: Dictionary = ensure(state)
+	if qty < 1000 or m.partners.is_empty(): return 0
+	var best: int = 0
+	for i in range(m.partners.size()):
+		if int(m.partners[i].trust) > int(m.partners[best].trust): best = i
+	var partner: Dictionary = m.partners[best]
+	var units: int = int(qty/1000)
+	var value: int = int(round(float(EXPORTS[key])*units*(0.8+float(int(partner.trust))*0.002)/100.0))*100
+	if value <= 0 or not ledger.apply({key:-units*1000},"exports","public"): return 0
+	m.seq = int(m.seq)+1
+	m.caravans.append({"id":int(m.seq),"partner":best,"kind":"sell","items":{key:units*1000},"value":value,"arrival":int(state.tick)/24+travel_days(partner),"reason":"exports"})
+	return units*1000
 
 static func smuggler_price(state: Dictionary, key: String) -> int:
 	return whole(float(BASE[key])*float(ensure(state).smuggler[key]))
 
 static func smuggler_cost(key: String) -> int:
 	return whole(float(BASE[key])*SMUGGLER_COST)
+
+static func errors(state: Dictionary) -> Array[String]:
+	var issues: Array[String] = []
+	if not state.has("external_market"): return issues
+	for caravan in state.external_market.get("caravans",[]):
+		if caravan.kind not in ["buy","sell"] or int(caravan.value) < 0: issues.append("Invalid caravan")
+		for key in caravan.items:
+			if int(caravan.items[key]) < 0: issues.append("Invalid caravan load "+str(key))
+	return issues

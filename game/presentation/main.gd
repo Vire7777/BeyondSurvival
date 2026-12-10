@@ -13,6 +13,7 @@ const SaveSystem = preload("res://persistence/save_system.gd")
 const TownView = preload("res://presentation/graphic_lab_view.gd")
 const NavigationMap = preload("res://presentation/navigation_map.gd")
 const StrategicPlan = preload("res://presentation/strategic_plan.gd")
+const ExternalMarket = preload("res://simulation/external_market.gd")
 const WorldMap = preload("res://presentation/world_map.gd")
 const BACK = MenuStyle.DARK
 const PANEL = MenuStyle.PANEL
@@ -1898,16 +1899,26 @@ func update_economy() -> void:
 		var amount: String = "%.1f" % (float(snapshot.stocks[id])/4.0) if id == Simulation.FOOD else str(int(snapshot.stocks[id]))
 		lines.append(title+": "+amount)
 	lines.append("")
-	lines.append(tr2("INDUSTRIAL SUPPLY","APPROVISIONNEMENT INDUSTRIEL"))
+	lines.append(tr2("CARAVANS","CARAVANES"))
 	var supply: Dictionary = sim.state.industrial_supply
-	if supply.pending.is_empty(): lines.append(tr2("No shipment pending","Aucune livraison en attente"))
+	var market: Dictionary = ExternalMarket.ensure(sim.state)
+	if market.caravans.is_empty() and supply.pending.is_empty(): lines.append(tr2("No caravan on the way","Aucune caravane en route"))
+	for caravan in market.caravans:
+		var goods: Array[String] = []
+		for key in caravan.items: goods.append(trade_amount(str(key),int(caravan.items[key])))
+		var who: String = str(market.partners[int(caravan.partner)].name)
+		lines.append(("%s %s — %s — J%d" % [tr2("From","De") if caravan.kind == "buy" else tr2("To","Vers"),who,", ".join(goods),int(caravan.arrival)+1]))
 	for shipment in supply.pending:
 		lines.append("%s: %.3f — J%d" % [sim.catalog.label("resources",shipment.resource,language),float(shipment.quantity)/1000.0,int(shipment.arrival)])
-	for key in supply.last:
-		lines.append(tr2("Delivered: ","Livré : ")+sim.catalog.label("resources",key,language)+" %.3f" % (float(supply.last[key])/1000.0))
 	import_toggle.set_pressed_no_signal(bool(supply.enabled))
 	import_toggle.disabled = sim.state.status != "active"
 	economy_label.text = "\n".join(lines)
+
+# A ledger amount of a traded good, in the unit players read (meals, litres, units).
+func trade_amount(key: String, amount: int) -> String:
+	if key == Simulation.FOOD: return "%d %s" % [int(amount/4),tr2("meals","repas")]
+	if key == "R06.potable": return "%d L" % amount
+	return "%d %s" % [int(amount/1000),sim.catalog.label("resources",key,language)]
 
 func person_list_line(p: Dictionary) -> String:
 	return "%s · %s%s" % [p.name,job_label(p.occupation_id),"" if p.alive else " †"]
@@ -2445,6 +2456,15 @@ func open_expedition_contract(coord: Vector2i) -> void:
 			column.add_child(make_label(region_view.foreign_name(foreign),14,TEXT))
 			if foreign.kind == "partner_bastion":
 				column.add_child(make_label(tr2("Trade partner: its goods are bought through the trading post (B36).","Partenaire commercial : ses biens s'achètent par le comptoir (B36)."),13,TEXT))
+				var market: Dictionary = ExternalMarket.ensure(sim.state)
+				var partner: Dictionary = market.partners[int(foreign.index)]
+				column.add_child(make_label(tr2("Trust: %d/100 · caravan: %d days · risk on the way: %d%%","Confiance : %d/100 · caravane : %d jours · risque en chemin : %d %%") % [int(partner.trust),ExternalMarket.travel_days(partner),ExternalMarket.risk(partner)],13,TEXT))
+				column.add_child(make_label(tr2("Current offer (changes on day %d):","Offre en cours (change le jour %d) :") % (int(partner.next)+1),13,ACCENT))
+				for key in partner.goods:
+					var offer: Dictionary = partner.offer.get(key,{})
+					if offer.is_empty(): continue
+					var unit: int = int(ExternalMarket.GOODS[key].unit)
+					column.add_child(make_label("%s × %d — %d j" % [trade_amount(key,unit),int(offer.lots),int(offer.price)/100],13,TEXT))
 			else:
 				column.add_child(make_label(tr2("The Burners do not trade.","Les Brûleurs ne commercent pas."),13,TEXT))
 		return

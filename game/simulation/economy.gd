@@ -311,25 +311,16 @@ func essential_reserve(agents) -> int:
 
 const ExternalMarket = preload("res://simulation/external_market.gd")
 
-# Weekly imports through the trading post: up to eight units of each good in stock,
-# bought from the cheapest partner bastion that has some, and only while its price
-# does not exceed the bastion price (otherwise the council waits for a better offer;
-# making the good at home stays the better deal).
+# Weekly orders through the trading post: up to eight units of each crafted good,
+# from the cheapest partner offering it, only while its price does not exceed the
+# bastion price (making the good at home stays the better deal).
 func import_retail(agents, ledger) -> void:
 	var post: Dictionary = agents.building_for("B36")
 	if post.is_empty() or int(state.tick/24)%7 != 0: return
 	if int(post.get("closed_until",0)) > int(state.tick/24): return
 	for key in ExternalMarket.BASE:
-		var need: int = mini(maxi(0,8-int(ceil(float(ledger.amount(key))/1000.0))),int(ledger.room(key)/1000))
-		while need > 0:
-			var offer: Dictionary = ExternalMarket.best_offer(state,key)
-			if offer.is_empty() or int(offer.price) > int(ExternalMarket.BASE[key]): break
-			var price: int = int(offer.price)
-			var qty: int = mini(need,mini(int(offer.stock),int(maxi(0,balance("public")-3000)/price)))
-			if qty <= 0 or not ledger.apply({key:qty*1000},"retail_imports","public"): break
-			transfer("public","external",qty*price,"retail_imports",post.id)
-			ExternalMarket.take(state,int(offer.index),key,qty)
-			need -= qty
+		var need: int = mini(maxi(0,8000-ledger.amount(key)-ExternalMarket.in_transit(state,key)),ledger.room(key))
+		if need >= 1000: ExternalMarket.order(state,self,key,need,maxi(0,balance("public")-3000),"retail_imports",int(ExternalMarket.BASE[key]))
 
 # Separate mafia-owned durable inventory, sharing physical storage limits.
 func black_retail_count(key: String) -> int:
@@ -368,39 +359,32 @@ func export_food_surplus(agents, ledger) -> void:
 	for person in state.residents:
 		if npc(person): population += 1
 	var qty: int = mini(40, maxi(0, int(ledger.amount("R05.raw")/1000)-population*2))
-	qty = mini(qty, int(balance("external")/200))
-	if qty <= 0: return
-	if ledger.apply({"R05.raw":-qty*1000},"exports","public"):
-		transfer("external","public",qty*200,"exports",post.id)
+	if qty > 0: ExternalMarket.export(state,ledger,"R05.raw",qty*1000)
 
-# Weekly material exports: preserve 80% of each allocated storage quota.
+# Weekly material exports through partner caravans: keep 80% of each storage quota.
 func export_material_surplus(agents, ledger) -> void:
 	var post: Dictionary = agents.building_for("B36")
 	var today: int = int(state.tick/24)
 	if post.is_empty() or today % 7 != 0 or int(post.get("closed_until",0)) > today: return
 	var remaining: int = 40
-	var prices: Dictionary = {"R01":200,"R02":300,"R03":100,"R04":300}
 	var policy: Dictionary = ledger.storage_policy()
-	for key in prices:
+	for key in ["R01","R02","R03","R04"]:
 		var reserve: float = float(ledger.storage_capacity()) * float(policy.get(key,0)) / 100.0 * 0.8
 		var qty: int = mini(remaining, maxi(0, int((ledger.amount(key)-reserve)/1000.0)))
-		qty = mini(qty, int(balance("external")/int(prices[key])))
-		if qty > 0 and ledger.apply({key:-qty*1000},"exports","public"):
-			transfer("external","public",qty*int(prices[key]),"exports",post.id)
-			remaining -= qty
+		if qty > 0: remaining -= int(ExternalMarket.export(state,ledger,key,qty*1000)/1000)
 
+# Emergency food and water: ordered from the partners to keep three days of needs,
+# counting what is already on its way.
 func import_essentials(agents, ledger) -> void:
 	if agents.building_for("B36").is_empty(): return
-	var reserve: int = essential_reserve(agents)
+	var budget: int = maxi(0,balance("public")-essential_reserve(agents))
 	for key in ["R05.portion", "R06.potable"]:
-		var target: int = living_count() * (8 if key == "R05.portion" else 3)
-		# Whole-token lots: 4 quarter-portions (one meal) for 2 j, one litre of water for 1 j.
-		var lot: int = 4 if key == "R05.portion" else 1
-		var price: int = 200 if key == "R05.portion" else 100
-		var lots: int = mini(int(maxi(0,target-ledger.amount(key))/lot), int(maxi(0,balance("public")-reserve)/price))
-		var qty: int = lots*lot
-		if qty > 0 and ledger.apply({key:qty},"official_import","public"):
-			transfer("public","external",lots*price,"official_import")
+		var target: int = living_count() * (24 if key == "R05.portion" else 9)
+		var need: int = target-ledger.amount(key)-ExternalMarket.in_transit(state,key)
+		if need <= 0 or budget <= 0: continue
+		var before: int = balance("public")
+		ExternalMarket.order(state,self,key,need,budget,"official_import")
+		budget -= before-balance("public")
 
 # Direct consumption: goods imported from outside and immediately consumed.
 func clandestine_supply(person: Dictionary, key: String, requested: int, agents, ledger) -> int:
@@ -606,7 +590,7 @@ func project_eligible(bid: String, agents) -> bool:
 
 func organization_day(sim) -> void:
 	ensure_organizations()
-	ExternalMarket.daily(state)
+	ExternalMarket.daily(state,self,sim.ledger)
 	var e: Dictionary = state.economy
 	var today: int = int(state.tick/24)
 	update_membership(today)

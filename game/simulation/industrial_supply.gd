@@ -1,14 +1,14 @@
 extends RefCounted
-# Abstract finite external supplier until regional trade and expeditions exist.
-const PRICES = {"R15":1200,"R02":500,"R04":300,"R01":200}
-const INITIAL = {"R15":100000,"R02":400000,"R04":400000,"R01":400000}
+# Industrial orders (parts, metal, fuel, wood) go to the partner bastions
+# (external_market.gd); shipments ordered before v0.0.64 are still delivered here.
+const ExternalMarket = preload("res://simulation/external_market.gd")
 const ORDER = ["R15","R02","R04","R01"]
 var state: Dictionary
 
 func _init(shared: Dictionary) -> void:
 	state = shared
 	if not state.has("industrial_supply"):
-		state.industrial_supply = {"external":INITIAL.duplicate(),"pending":[],"last":{},"delivered_total":{"R15":0,"R02":0,"R04":0,"R01":0},"enabled":true}
+		state.industrial_supply = {"pending":[],"last":{},"delivered_total":{"R15":0,"R02":0,"R04":0,"R01":0},"enabled":true}
 
 func close_day(production, ledger, economy, agents, day: int) -> void:
 	var data: Dictionary = state.industrial_supply
@@ -44,35 +44,19 @@ func close_day(production, ledger, economy, agents, day: int) -> void:
 				if key in ORDER: target[key] = int(target.get(key,0))+ceili(float(recipe.inputs[key])*production.recipe_share(b,recipe))
 	var reserve: int = economy.essential_reserve(agents)
 	for key in ORDER:
-		var in_transit: int = 0
+		var in_transit: int = ExternalMarket.in_transit(state,key)
 		for shipment in pending:
 			if shipment.resource == key: in_transit += int(shipment.quantity)
 		var shortage: int = maxi(0,int(target.get(key,0))*3-ledger.amount(key)-in_transit)
-		shortage = ceili(shortage/1000.0)*1000
-		var budget: int = maxi(0,economy.balance("public")-reserve)
-		var qty: int = mini(shortage,mini(int(data.external[key]),floori(float(budget)*1000.0/int(PRICES[key]))))
-		# Whole-unit orders; no fractional monetary transfers or spending on zero quantity.
-		var reserved: int = 0
-		for shipment in pending: reserved += int(shipment.quantity)
-		qty = mini(qty,mini(maxi(0,ledger.room(key)-in_transit),maxi(0,ledger.storage_capacity()-ledger.storage_used()-reserved)))
-		qty = int(qty/1000)*1000
-		if qty <= 0: continue
-		var cost: int = int(qty/1000)*int(PRICES[key])
-		if economy.transfer("public","external",cost,"industrial_order") == cost:
-			data.external[key] = int(data.external[key])-qty
-			pending.append({"resource":key,"quantity":qty,"arrival":day+2,"cost":cost})
+		shortage = mini(ceili(shortage/1000.0)*1000,maxi(0,ledger.room(key)-in_transit))
+		if shortage < 1000: continue
+		ExternalMarket.order(state,economy,key,shortage,maxi(0,economy.balance("public")-reserve),"industrial_order")
 
 
 func errors() -> Array[String]:
 	var issues: Array[String] = []
-	var data: Dictionary = state.industrial_supply
-	for key in ORDER:
-		var transit: int = 0
-		for shipment in data.pending:
-			if shipment.resource == key: transit += int(shipment.quantity)
-		if int(data.external[key]) < 0 or int(data.delivered_total[key]) < 0 or int(data.external[key])+transit+int(data.delivered_total[key]) != int(INITIAL[key]):
-			issues.append("Industrial supply conservation "+key)
-	for shipment in data.pending:
+	for shipment in state.industrial_supply.pending:
 		if shipment.resource not in ORDER or int(shipment.quantity)<=0 or int(shipment.cost)<=0:
 			issues.append("Invalid industrial shipment")
+	issues.append_array(ExternalMarket.errors(state))
 	return issues

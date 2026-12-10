@@ -1,4 +1,5 @@
 extends "res://tests/test_base.gd"
+const ExternalMarket = preload("res://simulation/external_market.gd")
 const Simulation = preload("res://simulation/simulation.gd")
 
 func run_test() -> void:
@@ -52,19 +53,23 @@ func run_test() -> void:
 	check(sim.ledger.apply({"R15":-sim.ledger.amount("R15")},"fixture"), "maintenance_supply_smoke:50")
 	sim.economy.transfer("external","public",sim.economy.balance("external"),"fixture")
 	var cash: int = sim.economy.balance("public")
-	var foreign: int = sim.state.industrial_supply.external.R15
+	# Industrial orders go to a partner bastion; a caravan brings them.
+	var market: Dictionary = ExternalMarket.ensure(sim.state)
+	sim.state.tick = 6*24
+	ExternalMarket.daily(sim.state,sim.economy,sim.ledger)
+	for partner in market.partners: partner.distance = 2 # one day, no risk
 	sim.industrial_supply.close_day(sim.production,sim.ledger,sim.economy,sim.agents,6)
-	check(sim.state.industrial_supply.pending.size()>0, "maintenance_supply_smoke:55")
-	check(sim.state.industrial_supply.external.R15<foreign, "maintenance_supply_smoke:56")
+	check(ExternalMarket.in_transit(sim.state,"R15")>0, "maintenance_supply_smoke:55")
 	check(sim.ledger.amount("R15")==0 and sim.economy.balance("public")<cash, "maintenance_supply_smoke:57")
 	var paid: int = sim.economy.balance("public")
 	sim.command_industrial_import(false)
 	sim.industrial_supply.close_day(sim.production,sim.ledger,sim.economy,sim.agents,7)
 	check(sim.ledger.amount("R15")==0, "maintenance_supply_smoke:61")
-	sim.industrial_supply.close_day(sim.production,sim.ledger,sim.economy,sim.agents,8)
+	sim.state.tick = 7*24
+	ExternalMarket.daily(sim.state,sim.economy,sim.ledger)
 	check(sim.ledger.amount("R15")>0, "maintenance_supply_smoke:63")
 	check(sim.economy.balance("public")==paid, "maintenance_supply_smoke:64")
-	check(sim.state.industrial_supply.pending.is_empty(), "maintenance_supply_smoke:65")
+	check(ExternalMarket.in_transit(sim.state,"R15")==0, "maintenance_supply_smoke:65")
 	check(sim.ledger.errors().is_empty() and sim.economy.errors().is_empty() and sim.industrial_supply.errors().is_empty(), "maintenance_supply_smoke:66")
 	# Migration and replay with a real unmodified map.
 	var fresh = Simulation.new()

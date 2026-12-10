@@ -285,3 +285,20 @@ Tous les prix sont des jetons entiers.
 - **Salaires des factions** : vérifiés, ils sont conformes au GDD. La mafia paie les employés de B28, B30, B31, B43 et B45 ; chaque culte paie ceux de son lieu (B24 à B27) ; la maison des assemblées (B23) est payée à parts égales par les quatre cultes.
 - **Impôt sur le revenu** : l'impôt automatique est supprimé. Le joueur choisit le taux, de 0 à 80 %, dans l'onglet Politiques (20 % au départ). Chaque jour, un travailleur adulte gagne 0,03 point d'opinion par point d'impôt sous 20 %, et en perd autant par point au-dessus (+0,6 par jour à 0 %, −0,6 à 40 %, −1,8 à 80 %). À 20 % fixe, sur 8 parties de 50 jours sans construction, le Conseil passe d'environ 1 000 j à 400–800 j.
 - **Lab Python** (`SOUPIR_Economic_Lab/`) : supprimé du projet. Il reste récupérable dans l'historique git.
+
+---
+
+# Version 0.0.64 : commerce par caravanes avec les bastions partenaires
+
+Tout le commerce extérieur passe maintenant par les partenaires ou par la contrebande : biens d'aspiration, vivres et eau d'urgence, commandes industrielles et exportations.
+
+- **Biens propres à chaque partenaire** : vivres et eau chez les trois ; outils, vêtements, meubles, métal, carburant et bois chez deux ; reliques et pièces mécaniques chez un seul. La répartition dépend de la graine.
+- **Offres par cycle** : tous les 5 à 10 jours (la durée varie), chaque partenaire met en vente un lot fixe de chacun de ses biens, à un prix de 0,90 à 1,35 fois le prix du bastion. Rien n'est réapprovisionné entre deux cycles : ce qui n'est pas commandé avant le changement d'offre est perdu.
+- **Confiance** (de 0 à 100, 10 au départ) : chaque caravane arrivée la fait monter (+1, plus 1 par tranche de 50 j échangés). Elle baisse les prix d'achat, jusqu'à −20 % à 100, et augmente le prix payé pour les exportations.
+- **Caravanes** : un achat est payé à la commande et livré par caravane. Le trajet dure la distance moins 2 jours (2 à 5 jours). Le risque d'incident en chemin vaut 2 % par case de distance (8 à 14 %) : la moitié de la cargaison est perdue, ou toute la cargaison une fois sur trois. Si l'entrepôt est plein, la caravane attend à la porte.
+- **Exportations** : les biens partent tout de suite vers le partenaire qui a la plus grande confiance, et l'argent arrive avec la caravane.
+- **Commandes automatiques du Conseil** (via le comptoir B36) :
+  - vivres et eau : de quoi tenir 3 jours, en comptant ce qui est déjà en route ;
+  - biens d'aspiration : jusqu'à 8 unités par bien, seulement si le prix ne dépasse pas celui du bastion ;
+  - commandes industrielles : comme avant, mais auprès des partenaires.
+- **Interface** : la case d'un partenaire sur la carte affiche sa confiance, la durée du trajet, le risque et son offre en cours avec le jour où elle change. Le panneau Économie liste les caravanes en route.
