@@ -61,6 +61,33 @@ func special_terrain(terrain: String, rng: RandomNumberGenerator) -> String:
 	var options: Array = SPECIAL_BY_BIOME[terrain]
 	return str(options[rng.randi_range(0, options.size()-1)])
 
+# Foreign bastions (decision 2026-12-10): three trade partners and the Burners'
+# bastion stand on the regional map, 4 to 7 hexes from home and at least 4 hexes
+# from one another, each in a ring of burned land like the home bastion. Only their
+# own hex is known at the start; the Burners do not trade.
+const SETTLEMENTS = ["partner_bastion","burner_bastion"]
+const FOREIGN_KINDS = ["partner_bastion","partner_bastion","partner_bastion","burner_bastion"]
+
+func foreign_bastions(seed_value: int) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value + 55219
+	var candidates: Array = []
+	for r in range(-RADIUS,RADIUS+1):
+		for q in range(-RADIUS,RADIUS+1):
+			var coord := Vector2i(q,r)
+			var distance: int = hex_distance(coord)
+			if distance >= 4 and distance <= RADIUS-1: candidates.append(coord)
+	var chosen: Array = []
+	var guard: int = 0
+	while chosen.size() < FOREIGN_KINDS.size() and not candidates.is_empty() and guard < 1000:
+		guard += 1
+		var coord: Vector2i = candidates.pop_at(rng.randi_range(0,candidates.size()-1))
+		var apart: bool = true
+		for other in chosen:
+			if hex_distance(coord-other.coord) < 4: apart = false
+		if apart: chosen.append({"coord":coord,"kind":FOREIGN_KINDS[chosen.size()],"index":chosen.size()})
+	return chosen
+
 func generate_region(seed_value: int) -> Dictionary:
 	var cells: Dictionary = {}
 	var elevation: FastNoiseLite = make_noise(seed_value+18472,0.085)
@@ -86,6 +113,13 @@ func generate_region(seed_value: int) -> Dictionary:
 			if distance > 1:
 				terrain = special_terrain(terrain, special_rng)
 			cells[coord] = terrain
+	for foreign in foreign_bastions(seed_value):
+		for coord in cells.keys():
+			var d: int = hex_distance(coord-foreign.coord)
+			if d == 0: cells[coord] = foreign.kind
+			elif d == 1 and not cells[coord] in SETTLEMENTS and hex_distance(coord) > 1:
+				var natural: String = natural_terrain(coord,elevation,moisture,detail)
+				cells[coord] = "burned_forest" if natural in ["forest","dense_forest"] else "burned_plains"
 	return cells
 
 
@@ -103,6 +137,7 @@ func initialize(state: Dictionary) -> void:
 					cell.stock[k] = minf(float(cell.stock.get(k,0)),float(caps[k]))
 					if cell.report.has(k): cell.report[k] = minf(float(cell.report[k]),float(caps[k]))
 			state.burned_balance_v049k = true
+		if not state.has("foreign_bastions_v061"): add_foreign_bastions(state)
 		return
 	var specs: Dictionary = catalog()
 	var cells: Dictionary = {}
@@ -111,10 +146,27 @@ func initialize(state: Dictionary) -> void:
 		var terrain: String = generated[coord]
 		var spec: Dictionary = specs.get(terrain,{})
 		var stock: Dictionary = spec.get("stock",{}).duplicate(true)
-		var known: bool = hex_distance(coord) <= 1
+		var known: bool = hex_distance(coord) <= 1 or terrain in SETTLEMENTS
 		cells[key(coord)] = {"terrain":terrain,"stock":stock,"report":stock.duplicate(true) if known else {},"visited":1 if known else -1,"danger":int(spec.get("danger",0)),"reported_danger":int(spec.get("danger",0)) if known else -1}
 	state.region = cells
 	state.burned_balance_v049k = true
+	state.foreign_bastions_v061 = true
+
+# Saves made before the foreign bastions: put them and their burned rings on the map.
+func add_foreign_bastions(state: Dictionary) -> void:
+	var specs: Dictionary = catalog()
+	var generated: Dictionary = generate_region(int(state.seed))
+	for foreign in foreign_bastions(int(state.seed)):
+		for coord in generated:
+			if hex_distance(coord-foreign.coord) > 1: continue
+			var cell: Dictionary = state.region.get(key(coord),{})
+			var terrain: String = generated[coord]
+			if cell.is_empty() or cell.terrain == terrain: continue
+			var spec: Dictionary = specs.get(terrain,{})
+			var stock: Dictionary = spec.get("stock",{}).duplicate(true)
+			var known: bool = terrain in SETTLEMENTS
+			state.region[key(coord)] = {"terrain":terrain,"stock":stock,"report":stock.duplicate(true) if known else {},"visited":1 if known else -1,"danger":int(spec.get("danger",0)),"reported_danger":int(spec.get("danger",0)) if known else -1}
+	state.foreign_bastions_v061 = true
 func regenerate(state: Dictionary) -> void:
 	var specs: Dictionary = catalog()
 	for cell in state.region.values():

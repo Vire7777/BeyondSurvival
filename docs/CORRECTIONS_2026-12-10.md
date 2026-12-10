@@ -267,3 +267,12 @@ Tous les prix sont des jetons entiers.
 
 - **Pas d'interface** : on ne peut pas encore consulter les offres des partenaires ni décider d'un achat. Le Conseil importe automatiquement selon la règle ci-dessus.
 - **Périmètre limité aux biens d'aspiration** : les importations d'urgence de vivres et d'eau, les commandes industrielles (pièces, métal, carburant, bois) et les exportations gardent leurs prix fixes.
+
+---
+
+# Version 0.0.62 : bastions étrangers sur la carte, plafonds de stock, ponction
+
+- **Bastions sur la carte régionale** : les trois partenaires (Ferrecombe, les Salines, Hautevent) et le bastion des Brûleurs sont placés à partir de la graine, entre 4 et 7 cases du bastion principal et à au moins 4 cases les uns des autres. Chacun est entouré d'une couronne de terrain brûlé, comme le bastion principal. Seule leur propre case est connue au départ ; la couronne reste à explorer. Leur nom s'affiche sur la carte, et le panneau de la case indique si c'est un partenaire commercial (achats par le comptoir B36) ou les Brûleurs, qui ne commercent pas. On ne peut pas y envoyer d'expédition. Les anciennes sauvegardes reçoivent ces bastions au chargement.
+- **Plafonds de stock des partenaires, par bien** : outils et vêtements 10 à 40 unités, meubles 5 à 30, reliques 1 à 8.
+- **Ponction** : l'argent que le Conseil verse lui-même à la mafia ou à un culte (par exemple un achat chez les contrebandiers) ne compte plus dans leur bénéfice. Le Conseil ne prélève donc jamais de ponction sur ses propres achats.
+- **Déterminisme** : le compteur de réapprovisionnement des partenaires est un entier, pour qu'une partie rechargée reste identique.

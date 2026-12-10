@@ -198,7 +198,8 @@ func run_test() -> void:
 			for key in ExternalMarket.BASE:
 				var g: Dictionary = partner.goods[key]
 				var price: int = ExternalMarket.partner_price(market_sim.state,partner,key)
-				if float(g.factor) < 0.9 or float(g.factor) > 1.35 or int(g.stock) > int(g.ceiling) or int(g.ceiling) < 15 or int(g.ceiling) > 60 or price % 100 != 0: bounded = false
+				var limits: Array = ExternalMarket.CEILING[key]
+				if float(g.factor) < 0.9 or float(g.factor) > 1.35 or int(g.stock) > int(g.ceiling) or int(g.ceiling) < int(limits[0]) or int(g.ceiling) > int(limits[1]) or price % 100 != 0: bounded = false
 				if key == "R20": cheapest_seen = mini(cheapest_seen,price)
 		for key in market.smuggler:
 			if float(market.smuggler[key]) < 1.5 or float(market.smuggler[key]) > 2.0: bounded = false
@@ -222,6 +223,31 @@ func run_test() -> void:
 	# The fake trading post overlaps a real building: only money errors matter here.
 	var money_errors: Array = market_sim.errors().filter(func(x): return not str(x).contains("footprint"))
 	check(money_errors.is_empty(),"imports conserve money: "+"; ".join(money_errors))
+	# Foreign bastions on the regional map: three partners and the Burners, each in a
+	# burned ring; only their own hex is known; no expedition can target them.
+	const Region = preload("res://simulation/region_resources.gd")
+	const Expeditions = preload("res://simulation/expeditions.gd")
+	var foreign: Array = Region.new().foreign_bastions(int(market_sim.state.seed))
+	var kinds: Array = foreign.map(func(f): return f.kind)
+	check(kinds.count("partner_bastion") == 3 and kinds.count("burner_bastion") == 1,"three partner bastions and the Burners' bastion")
+	var rings_ok: bool = true
+	var known_ok: bool = true
+	for f in foreign:
+		var own: Dictionary = market_sim.state.region.get(Region.key(f.coord),{})
+		if own.get("terrain","") != f.kind or int(own.get("visited",-1)) < 0: known_ok = false
+		for d in [Vector2i(1,0),Vector2i(0,1),Vector2i(-1,1),Vector2i(-1,0),Vector2i(0,-1),Vector2i(1,-1)]:
+			var ring: Dictionary = market_sim.state.region.get(Region.key(f.coord+d),{})
+			if ring.is_empty() or ring.terrain in Region.SETTLEMENTS: continue
+			if not ring.terrain in ["burned_plains","burned_forest"]: rings_ok = false
+			if int(ring.get("visited",-1)) >= 0: known_ok = false
+	check(rings_ok,"burned land around every foreign bastion")
+	check(known_ok,"only the foreign bastions' own hex is known")
+	check(not Expeditions.launch(market_sim,foreign[0].coord,"scout",[],1,0),"no expedition to a foreign bastion")
+	# The council's own payments to the mafia are not levied profit.
+	market_sim.economy.ensure_organizations()
+	var profit_before: int = int(market_sim.state.economy.profit.mafia)
+	market_sim.economy.transfer("public","mafia",500,"test_purchase")
+	check(int(market_sim.state.economy.profit.mafia) == profit_before,"no levy on what the council itself pays the mafia")
 	# A worker away on an expedition keeps the wage (expedition pay comes on top).
 	var away = Simulation.new()
 	away.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})

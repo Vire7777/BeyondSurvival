@@ -6,8 +6,10 @@ extends RefCounted
 # - a price factor around 1.125 times the bastion price (a 16 j piece of furniture
 #   costs 18 j on average outside), drifting day by day between 0.90 and 1.35, so a
 #   good is sometimes cheaper in one partner than at home;
-# - a limited stock (a few dozen units) that refills slowly every day, up to a
-#   ceiling that itself drifts with the partner's resources.
+# - a limited stock that refills slowly every day, up to a ceiling that itself drifts
+#   with the partner's resources (furniture at most 30 units, relics at most 8).
+# Partners are the three partner bastions of the regional map (same order as
+# region_resources.foreign_bastions); the Burners' bastion does not trade.
 #
 # The smugglers sell every good at 1.5 to 2 times the bastion price (drifting over
 # time). They buy their stock outside at 0.75 times the bastion price; the rest of
@@ -22,8 +24,9 @@ const PARTNERS = ["Bastion de Ferrecombe","Bastion des Salines","Bastion de Haut
 const FACTOR_MEAN := 1.125
 const FACTOR_MIN := 0.90
 const FACTOR_MAX := 1.35
-const CEILING_MIN := 15
-const CEILING_MAX := 60
+# Stock ceiling per good (units): it drifts within these bounds with the partner's
+# resources.
+const CEILING = {"R11":[10,40],"R09":[10,40],"R20":[5,30],"R21":[1,8]}
 const SMUGGLER_MIN := 1.5
 const SMUGGLER_MAX := 2.0
 const SMUGGLER_COST := 0.75
@@ -36,8 +39,8 @@ static func ensure(state: Dictionary) -> Dictionary:
 	for name in PARTNERS:
 		var goods: Dictionary = {}
 		for key in BASE:
-			var ceiling: int = rng.randi_range(CEILING_MIN+5,CEILING_MAX-10)
-			goods[key] = {"factor":snappedf(rng.randf_range(1.0,1.25),0.01),"ceiling":ceiling,"stock":ceiling,"refill":0.0}
+			var ceiling: int = rng.randi_range(int(CEILING[key][0]),int(CEILING[key][1]))
+			goods[key] = {"factor":snappedf(rng.randf_range(1.0,1.25),0.01),"ceiling":ceiling,"stock":ceiling,"refill":0}
 		partners.append({"name":name,"goods":goods})
 	var smuggler: Dictionary = {}
 	for key in BASE: smuggler[key] = snappedf(rng.randf_range(1.6,1.9),0.01)
@@ -67,10 +70,14 @@ static func daily(state: Dictionary) -> void:
 		for key in BASE:
 			var g: Dictionary = partner.goods[key]
 			g.factor = drift(float(g.factor),FACTOR_MEAN,FACTOR_MIN,FACTOR_MAX,0.04,rng)
-			g.ceiling = int(round(drift(float(g.ceiling),(CEILING_MIN+CEILING_MAX)/2.0,CEILING_MIN,CEILING_MAX,3.0,rng)))
-			g.refill = float(g.refill) + float(g.ceiling)/40.0
-			var units: int = floori(g.refill)
-			g.refill = float(g.refill) - units
+			var low: float = float(CEILING[key][0])
+			var high: float = float(CEILING[key][1])
+			g.ceiling = int(round(drift(float(g.ceiling),(low+high)/2.0,low,high,maxf(1.0,(high-low)/10.0),rng)))
+			# Whole-number counter in fortieths of a unit, so a reloaded game refills
+			# exactly like the original (no float rounding through the save).
+			g.refill = int(g.refill) + int(g.ceiling)
+			var units: int = int(g.refill)/40
+			g.refill = int(g.refill) % 40
 			g.stock = mini(int(g.ceiling),int(g.stock)+units)
 	for key in BASE:
 		m.smuggler[key] = drift(float(m.smuggler[key]),(SMUGGLER_MIN+SMUGGLER_MAX)/2.0,SMUGGLER_MIN,SMUGGLER_MAX,0.05,rng)

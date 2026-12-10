@@ -68,6 +68,7 @@ static func launch(sim, coord: Vector2i, mission: String, priorities: Array, cou
 	var cell: Dictionary = s.region.get(key,{})
 	if s.status != "active" or coord == Vector2i.ZERO or cell.is_empty() or count < 1 or count > 6 or preferred_rank < 0 or preferred_rank > 5: return false
 	var spec: Dictionary = Region.catalog().get(cell.terrain,{})
+	if spec.get("kind","") == "settlement": return false # foreign bastions are not expedition targets
 	if mission not in ["scout","harvest","dig"]: return false
 	if mission != "scout" and (int(cell.visited)<0 or mission != ("dig" if spec.get("kind") == "special" else "harvest")): return false
 	for k in priorities:

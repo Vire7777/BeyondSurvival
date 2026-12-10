@@ -10,10 +10,10 @@ const REVEAL_RADIUS: int = 1 # Home and its six adjacent hexes only.
 const CAMERA_REFERENCE_RADIUS: int = 6
 const HEX_RADIUS: float = 42.0
 const SPRITE_WIDTH: float = 102.0
-const TERRAIN_IDS: Array[String] = ["plains","hill","forest","dense_forest","marsh","mountain","burned_plains","burned_forest","bastion","water","unknown","old_world_ruins","ruined_building","abandoned_industrial_site","abandoned_mine","lake","volcanic_fissures"]
-const EN: Dictionary = {"plains":"Plains","hill":"Hills","forest":"Forest","dense_forest":"Dense forest","marsh":"Marsh","mountain":"Mountains","burned_plains":"Burned plains","burned_forest":"Burned forest","bastion":"Your bastion","water":"Water","unknown":"Unexplored","old_world_ruins":"Old World Ruins","ruined_building":"Ruined Building","abandoned_industrial_site":"Abandoned Industrial Site","abandoned_mine":"Abandoned Mine","lake":"Lake","volcanic_fissures":"Volcanic Fissures"}
-const FR: Dictionary = {"plains":"Plaine","hill":"Collines","forest":"Forêt","dense_forest":"Forêt dense","marsh":"Marais","mountain":"Montagnes","burned_plains":"Plaine brûlée","burned_forest":"Forêt brûlée","bastion":"Ton bastion","water":"Eau","unknown":"Inexploré","old_world_ruins":"Ruines de l’ancien monde","ruined_building":"Bâtiment en ruine","abandoned_industrial_site":"Site industriel abandonné","abandoned_mine":"Mine abandonnée","lake":"Lac","volcanic_fissures":"Fissures volcaniques"}
-const COLORS: Dictionary = {"plains":"#8b8170","hill":"#746d63","forest":"#51564e","dense_forest":"#3b463e","marsh":"#5b635b","mountain":"#a19e96","burned_plains":"#69594a","burned_forest":"#4f4540","bastion":"#c4a06b","water":"#3c525b","unknown":"#343333","old_world_ruins":"#82776b","ruined_building":"#746b60","abandoned_industrial_site":"#77706a","abandoned_mine":"#655d54","lake":"#465e65","volcanic_fissures":"#805348"}
+const TERRAIN_IDS: Array[String] = ["plains","hill","forest","dense_forest","marsh","mountain","burned_plains","burned_forest","bastion","water","unknown","old_world_ruins","ruined_building","abandoned_industrial_site","abandoned_mine","lake","volcanic_fissures","partner_bastion","burner_bastion"]
+const EN: Dictionary = {"plains":"Plains","hill":"Hills","forest":"Forest","dense_forest":"Dense forest","marsh":"Marsh","mountain":"Mountains","burned_plains":"Burned plains","burned_forest":"Burned forest","bastion":"Your bastion","water":"Water","unknown":"Unexplored","old_world_ruins":"Old World Ruins","ruined_building":"Ruined Building","abandoned_industrial_site":"Abandoned Industrial Site","abandoned_mine":"Abandoned Mine","lake":"Lake","volcanic_fissures":"Volcanic Fissures","partner_bastion":"Partner bastion","burner_bastion":"Burners' bastion"}
+const FR: Dictionary = {"plains":"Plaine","hill":"Collines","forest":"Forêt","dense_forest":"Forêt dense","marsh":"Marais","mountain":"Montagnes","burned_plains":"Plaine brûlée","burned_forest":"Forêt brûlée","bastion":"Ton bastion","water":"Eau","unknown":"Inexploré","old_world_ruins":"Ruines de l’ancien monde","ruined_building":"Bâtiment en ruine","abandoned_industrial_site":"Site industriel abandonné","abandoned_mine":"Mine abandonnée","lake":"Lac","volcanic_fissures":"Fissures volcaniques","partner_bastion":"Bastion partenaire","burner_bastion":"Bastion des Brûleurs"}
+const COLORS: Dictionary = {"plains":"#8b8170","hill":"#746d63","forest":"#51564e","dense_forest":"#3b463e","marsh":"#5b635b","mountain":"#a19e96","burned_plains":"#69594a","burned_forest":"#4f4540","bastion":"#c4a06b","water":"#3c525b","unknown":"#343333","old_world_ruins":"#82776b","ruined_building":"#746b60","abandoned_industrial_site":"#77706a","abandoned_mine":"#655d54","lake":"#465e65","volcanic_fissures":"#805348","partner_bastion":"#b08f62","burner_bastion":"#8a4a36"}
 # Special terrain replaces only compatible natural biomes, outside the burned ring.
 const SPECIAL_CHANCE: float = 0.12
 const SPECIAL_BY_BIOME: Dictionary = {
@@ -61,7 +61,8 @@ func prepare_art() -> void:
 	art_attempted = true
 	# Load the normal terrain set and six compatible special tiles.
 	for id in TERRAIN_IDS:
-		var path: String = ART+id+".png"
+		# Foreign bastions reuse the bastion tile.
+		var path: String = ART+("bastion" if id in REGION_SPEC.SETTLEMENTS else id)+".png"
 		if ResourceLoader.exists(path):
 			var texture: Texture2D = load(path) as Texture2D
 			if texture != null:
@@ -255,6 +256,18 @@ func _draw() -> void:
 	var center: Vector2 = home+Vector2(0,-SPRITE_WIDTH*draw_scale*0.49)
 	draw_rect(Rect2(center-Vector2(tw*0.5+8,18),Vector2(tw+16,23)),Color("181411ee"))
 	draw_string(font,center-Vector2(tw*0.5,2),label_text,HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("eed4a6"))
+	# Names of the foreign bastions whose hex is known.
+	for foreign in REGION_SPEC.new().foreign_bastions(seed_value):
+		if visible_terrain(foreign.coord) == "unknown": continue
+		var name: String = foreign_name(foreign)
+		var w: float = font.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x
+		var at: Vector2 = draw_origin+world_point(foreign.coord)*draw_scale+Vector2(0,-SPRITE_WIDTH*draw_scale*0.49)
+		draw_rect(Rect2(at-Vector2(w*0.5+6,16),Vector2(w+12,20)),Color("181411dd"))
+		draw_string(font,at-Vector2(w*0.5,2),name,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("d9c29a") if foreign.kind == "partner_bastion" else Color("e08a6a"))
+
+func foreign_name(foreign: Dictionary) -> String:
+	if foreign.kind == "burner_bastion": return tr2("Burners' bastion","Bastion des Brûleurs")
+	return str(preload("res://simulation/external_market.gd").PARTNERS[int(foreign.index)])
 
 func select_at(p: Vector2) -> void:
 	var coord: Vector2i = surface_coord_at((p-draw_origin)/maxf(draw_scale,0.001))

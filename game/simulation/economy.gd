@@ -138,8 +138,10 @@ func transfer(src: String,dst: String,cents: int,reason: String, building_id: St
 		var flows: Dictionary = e.building_flows[building_id]
 		flows[reason] = int(flows.get(reason,0))+paid
 	if reason not in ["levy", "project_investment", "project_refund", "loan_principal", "loan_issued"]:
-		if dst in ORGS: e.profit[dst] += paid
-		if src in ORGS: e.profit[src] -= paid
+		# Money between the council and an organisation is not levied profit: when the
+		# council itself buys from the mafia, it earns no levy on that purchase.
+		if dst in ORGS and src != "public": e.profit[dst] += paid
+		if src in ORGS and dst != "public": e.profit[src] -= paid
 	return paid
 
 func policy(org: String,control: int,levy: int) -> bool:

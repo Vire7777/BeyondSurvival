@@ -146,7 +146,7 @@ func run() -> void:
 	var initial_state: String = JSON.stringify(main.sim.snapshot(),"",true,true)
 	main.set_view_mode(0)
 	await process_frame
-	if main.map_view.visible or main.strategic_view.visible or not main.region_view.visible or not main.minimap.regional or main.region_view.textures.size() != 17 or main.region_view.cells.size() != 217:
+	if main.map_view.visible or main.strategic_view.visible or not main.region_view.visible or not main.minimap.regional or main.region_view.textures.size() != 19 or main.region_view.cells.size() != 217:
 		printerr("FAIL distinct world view, original Haven textures or generated region")
 		quit(1)
 		return
@@ -169,7 +169,7 @@ func run() -> void:
 				quit(1)
 				return
 			known_count += 1
-		elif visible_id != "unknown":
+		elif visible_id != "unknown" and not str(main.region_view.cells[coord]) in ["partner_bastion","burner_bastion"]: # foreign bastions are known
 			printerr("FAIL fog leaks underlying terrain ",coord)
 			quit(1)
 			return

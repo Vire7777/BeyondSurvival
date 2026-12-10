@@ -136,5 +136,15 @@
       "R03": 600,
       "R02": 200
     }
+  },
+  "partner_bastion": {
+    "kind": "settlement",
+    "danger": 0,
+    "stock": {}
+  },
+  "burner_bastion": {
+    "kind": "settlement",
+    "danger": 0,
+    "stock": {}
   }
 }

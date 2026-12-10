@@ -2425,6 +2425,15 @@ func open_expedition_contract(coord: Vector2i) -> void:
 	var known: bool = int(cell.get("visited",-1)) >= 0
 	var terrain: String = str(cell.get("terrain","unknown")) if known else "unknown"
 	column.add_child(make_label(str((WorldMap.FR if language == "fr" else WorldMap.EN).get(terrain,terrain))+" · %d, %d" % [coord.x,coord.y],15,ACCENT))
+	if terrain in Simulation.Region.SETTLEMENTS:
+		for foreign in Simulation.Region.new().foreign_bastions(int(sim.state.seed)):
+			if foreign.coord != coord: continue
+			column.add_child(make_label(region_view.foreign_name(foreign),14,TEXT))
+			if foreign.kind == "partner_bastion":
+				column.add_child(make_label(tr2("Trade partner: its goods are bought through the trading post (B36).","Partenaire commercial : ses biens s'achètent par le comptoir (B36)."),13,TEXT))
+			else:
+				column.add_child(make_label(tr2("The Burners do not trade.","Les Brûleurs ne commercent pas."),13,TEXT))
+		return
 	var report_label := make_label("",13,TEXT)
 	column.add_child(report_label)
 	var mission := OptionButton.new()
