@@ -3,7 +3,7 @@ const LeaderProfiles = preload("res://simulation/leader_profiles.gd")
 const MenuStyle = preload("res://presentation/menu_style.gd")
 const FrontStyle = preload("res://presentation/front_menu_style.gd")
 const ProfessionalMastery = preload("res://simulation/production.gd")
-const FRONT_VERSION := "v0.0.49q"
+const FRONT_VERSION: String = "v"+preload("res://version.gd").GAME
 const BastionSetup = preload("res://simulation/bastion_setup.gd")
 const Encyclopedia = preload("res://presentation/encyclopedia.gd")
 var encyclopedia_overlay: Control
@@ -1846,12 +1846,12 @@ func update_economy() -> void:
 	var debt: Dictionary = sim.state.economy.loan
 	loan_button.disabled = offer<=0
 	loan_label.text = tr2("Loan unavailable","Prêt indisponible")
-	if offer>0: loan_label.text = tr2("Loan offer: ","Offre de prêt : ")+"%.2f — 35%% / 20 days" % (offer/100.0)
-	if not debt.is_empty(): loan_label.text = tr2("Debt: ","Dette : ")+"%.2f — J%d" % [(int(debt.principal)+int(debt.interest))/100.0,int(debt.due)]
+	if offer>0: loan_label.text = tr2("Loan offer: ","Offre de prêt : ")+"%d — 35%% / 20 days" % (offer/100.0)
+	if not debt.is_empty(): loan_label.text = tr2("Debt: ","Dette : ")+"%d — J%d" % [(int(debt.principal)+int(debt.interest))/100.0,int(debt.due)]
 	var request: Dictionary = sim.state.economy.project
 	project_accept.disabled = request.is_empty() or request.get("approved",false)
 	project_refuse.disabled = project_accept.disabled
-	project_label.text = tr2("No pending project","Aucun projet en attente") if request.is_empty() else "%s — %s L%d — %.2f tokens%s" % [request.org,request.bid,int(request.level),float(request.cost)/100.0,tr2(" (under construction)"," (en construction)") if request.get("approved",false) else ""]
+	project_label.text = tr2("No pending project","Aucun projet en attente") if request.is_empty() else "%s — %s L%d — %d tokens%s" % [request.org,request.bid,int(request.level),float(request.cost)/100.0,tr2(" (under construction)"," (en construction)") if request.get("approved",false) else ""]
 	if not request.is_empty() and not request.get("approved",false):
 		if int(request.get("deadline",-1)) >= 0:
 			project_label.text += "\n"+tr2("The organization demands an answer before day ","L'organisation exige une réponse avant le jour ")+str(int(request.deadline))
@@ -1863,7 +1863,7 @@ func update_economy() -> void:
 		org_policy_controls[org][1].set_value_no_signal(float(pol.levy))
 	var lines: Array[String] = [tr2("Public tokens: ","Jetons publics : ")+str(int(sim.overview().public_money)),""]
 	for org in ["mafia","faith0","faith1","faith2","faith3"]:
-		lines.append("%s: %.2f | %s %.1f" % [org,sim.economy.balance(org)/100.0,tr2("Relations","Relations"),float(sim.state.economy.relations[org])])
+		lines.append("%s: %d | %s %.1f" % [org,sim.economy.balance(org)/100.0,tr2("Relations","Relations"),float(sim.state.economy.relations[org])])
 		lines.append("  %s %.1f / %.1f %%" % [tr2("Influence","Influence"),float(sim.state.economy.influence[org]),float(sim.state.economy.ceiling[org])])
 	lines.append("")
 	var audit: Array = sim.state.economy.get("audit_history",[])
@@ -1871,11 +1871,11 @@ func update_economy() -> void:
 		var a: Dictionary = audit.back()
 		lines.append(tr2("DAILY PUBLIC ACCOUNTS","COMPTES PUBLICS DU JOUR"))
 		for key in ["opening","receipts","outflow","closing","household_outflow","public_wages_due","public_wages_paid","expedition_reserve","expedition_refund","external_in","external_out","residual"]:
-			lines.append("%s: %.2f" % [key,float(a.get(key,0))/100.0])
+			lines.append("%s: %d" % [key,float(a.get(key,0))/100.0])
 		lines.append("")
 	for reason in sim.state.economy.last_daily:
 		if str(reason).begins_with("root_"): continue
-		lines.append("%s: %.2f" % [reason,float(sim.state.economy.last_daily[reason])/100.0])
+		lines.append("%s: %d" % [reason,float(sim.state.economy.last_daily[reason])/100.0])
 	lines.append("")
 	# Current stock keys are authoritative; portions are stored in quarter units.
 	for id in snapshot.stocks:
@@ -1975,10 +1975,10 @@ func update_person() -> void:
 		if hh.id == p.household_id:
 			people_in_household = hh.members.size()
 			break
-	var text_lines: Array[String] = [str(p.name),"%d %s · %s" % [int(p.age),tr2("years","ans"),job_label(p.occupation_id)],tr2("Status: ","État : ")+activity_label(p.activity),tr2("Health: ","Santé : ")+"%d%%" % int(p.health),tr2("Satiety: ","Satiété : ")+"%d%%" % int(p.satiety),tr2("Hydration: ","Hydratation : ")+"%d%%" % int(p.hydration),tr2("Energy: ","Énergie : ")+"%d%%" % int(p.energy),tr2("Est. satisfaction: ","Satisfaction estimée : ")+"%d%%" % int(p.satisfaction),tr2("Est. support: ","Soutien estimé : ")+"%d%%" % int(p.support),tr2("Household tokens: ","Jetons du ménage : ")+ ("%.2f" % (sim.economy.household_balance(p.household_id)/100.0)),tr2("Personal tokens: ","Jetons personnels : ")+ ("%.2f" % (sim.economy.balance(p.id)/100.0)),tr2("Household members: ","Membres du ménage : ")+str(people_in_household),tr2("Home: ","Logement : ")+building_name(p.home_id),tr2("Work: ","Travail : ")+building_name(p.work_id),tr2("Destination: ","Destination : ")+building_name(p.target_id),tr2("Last ration: ","Dernière ration : ")+"%.2f" % (float(p.last_ration)/4.0),str(p.id)]
+	var text_lines: Array[String] = [str(p.name),"%d %s · %s" % [int(p.age),tr2("years","ans"),job_label(p.occupation_id)],tr2("Status: ","État : ")+activity_label(p.activity),tr2("Health: ","Santé : ")+"%d%%" % int(p.health),tr2("Satiety: ","Satiété : ")+"%d%%" % int(p.satiety),tr2("Hydration: ","Hydratation : ")+"%d%%" % int(p.hydration),tr2("Energy: ","Énergie : ")+"%d%%" % int(p.energy),tr2("Est. satisfaction: ","Satisfaction estimée : ")+"%d%%" % int(p.satisfaction),tr2("Est. support: ","Soutien estimé : ")+"%d%%" % int(p.support),tr2("Household tokens: ","Jetons du ménage : ")+ ("%d" % (sim.economy.household_balance(p.household_id)/100.0)),tr2("Personal tokens: ","Jetons personnels : ")+ ("%d" % (sim.economy.balance(p.id)/100.0)),tr2("Household members: ","Membres du ménage : ")+str(people_in_household),tr2("Home: ","Logement : ")+building_name(p.home_id),tr2("Work: ","Travail : ")+building_name(p.work_id),tr2("Destination: ","Destination : ")+building_name(p.target_id),tr2("Last ration: ","Dernière ration : ")+"%d" % (float(p.last_ration)/4.0),str(p.id)]
 	text_lines.append("")
 	text_lines.append(tr2("ECONOMIC PROFILE","PROFIL ÉCONOMIQUE"))
-	text_lines.append(tr2("Daily wage entitlement: ","Salaire journalier théorique : ")+"%.2f" % (sim.economy.wage(p)/100.0))
+	text_lines.append(tr2("Daily wage entitlement: ","Salaire journalier théorique : ")+"%d" % (sim.economy.wage(p)/100.0))
 	if p.has("aspiration"):
 		var a: Dictionary = p.aspiration
 		var dream: String = str(a.get("dream",""))
@@ -2005,14 +2005,14 @@ func update_person() -> void:
 		text_lines.append("%s: %s · %.1f%%" % [title,ranks[ProfessionalMastery.rank_for(p,str(role))],value])
 		shown_count += 1
 	if shown_count == 0: text_lines.append(tr2("No professional knowledge yet.","Aucune connaissance professionnelle acquise."))
-	text_lines.append(tr2("Unpaid wages recorded: ","Salaires impayés enregistrés : ")+"%.2f" % (float(sim.state.economy.arrears.get(p.id,0))/100.0))
+	text_lines.append(tr2("Unpaid wages recorded: ","Salaires impayés enregistrés : ")+"%d" % (float(sim.state.economy.arrears.get(p.id,0))/100.0))
 	var traits: Dictionary = p.get("economic_traits",{})
 	var trait_names: Dictionary = {"alcohol":"Alcool","gambling":"Jeu","risk":"Risque","brothel":"Maison de passe","culture":"Culture","thrift":"Épargne","fervor":"Ferveur"}
 	for key in traits:
 		text_lines.append("%s: %d%%" % [str(trait_names.get(key,key)) if language == "fr" else str(key),roundi(float(traits[key])*100)])
 	# Hidden affiliations are deliberately not exposed to the leader.
 	var flows: Dictionary = sim.state.economy.get("account_flows",{}).get(p.id,{})
-	text_lines.append(tr2("Personal recorded inflows / outflows: ","Entrées / sorties personnelles enregistrées : ")+"%.2f / %.2f" % [float(flows.get("in",0))/100.0,float(flows.get("out",0))/100.0])
+	text_lines.append(tr2("Personal recorded inflows / outflows: ","Entrées / sorties personnelles enregistrées : ")+"%d / %d" % [float(flows.get("in",0))/100.0,float(flows.get("out",0))/100.0])
 	person_label.text = "\n".join(text_lines)
 
 func preview_by_id(id: String) -> Dictionary:
@@ -2360,12 +2360,12 @@ func update_building() -> void:
 		var receipts: int = int(daily.get("in",0))
 		var outflow: int = int(daily.get("out",0))
 		building_label.text += "\n\n"+tr2("Last day, attributed cash flows only: ","Dernier jour, flux attribués uniquement : ")
-		building_label.text += "\n"+tr2("Receipts / outflow / net: ","Recettes / sorties / solde : ")+"%.2f / %.2f / %.2f" % [receipts/100.0,outflow/100.0,(receipts-outflow)/100.0]
+		building_label.text += "\n"+tr2("Receipts / outflow / net: ","Recettes / sorties / solde : ")+"%d / %d / %d" % [receipts/100.0,outflow/100.0,(receipts-outflow)/100.0]
 	var flows: Dictionary = sim.state.economy.get("building_flows",{}).get(b.id,{})
 	building_label.text += "\n\n"+tr2("Recorded transactions (since update)","Transactions enregistrées (depuis la mise à jour)")
 	if flows.is_empty(): building_label.text += "\n"+tr2("No recorded transactions","Aucune transaction enregistrée")
 	for reason in flows:
-		building_label.text += "\n%s: %.2f" % [reason,float(flows[reason])/100.0]
+		building_label.text += "\n%s: %d" % [reason,float(flows[reason])/100.0]
 
 func update_journal() -> void:
 	var lines: Array[String] = []
@@ -2545,7 +2545,7 @@ func update_expedition_log() -> void:
 		active.append(expedition_mission_name(str(job.mission))+" · "+str(job.key))
 		active.append(tr2("Team: ","Équipe : ")+", ".join(names))
 		active.append(tr2("Estimated return: ","Retour estimé : ")+str(maxi(0,int(job.due)-int(sim.state.tick)))+" h")
-		active.append(tr2("Reserved pay: ","Rémunération réservée : ")+"%.2f" % (sim.economy.balance(str(job.account))/100.0))
+		active.append(tr2("Reserved pay: ","Rémunération réservée : ")+"%d" % (sim.economy.balance(str(job.account))/100.0))
 		active.append("")
 	expedition_active_label.text = tr2("No active expedition.","Aucune expédition en cours.") if active.is_empty() else "\n".join(active)
 	var history: Array[String] = []
@@ -2557,10 +2557,10 @@ func update_expedition_log() -> void:
 			history.append(str(report.get("outcome",tr2("Success","Réussite") if report.success else tr2("Failure","Échec"))))
 			history.append(tr2("Injured: ","Blessés : ")+str(report.get("injured",[]).size()))
 			history.append(tr2("Survivors / team: ","Survivants / équipe : ")+"%d / %d" % [report.survivors.size(),report.team.size()])
-			history.append(tr2("Pay: ","Rémunération : ")+"%.2f" % (float(report.paid)/100.0))
+			history.append(tr2("Pay: ","Rémunération : ")+"%d" % (float(report.paid)/100.0))
 		if report.has("reserved"):
-			history.append(tr2("Reserved: ","Budget réservé : ")+"%.2f" % (float(report.reserved)/100.0))
-			history.append(tr2("Refunded: ","Budget remboursé : ")+"%.2f" % (float(report.refunded)/100.0))
+			history.append(tr2("Reserved: ","Budget réservé : ")+"%d" % (float(report.reserved)/100.0))
+			history.append(tr2("Refunded: ","Budget remboursé : ")+"%d" % (float(report.refunded)/100.0))
 		for k in report.get("losses",{}):
 			history.append(tr2("Overflow: ","Excédent perdu : ")+Simulation.Region.resource_name(str(k),language)+": %.2f" % float(report.losses[k]))
 		var loot: Dictionary = report.get("loot",{})

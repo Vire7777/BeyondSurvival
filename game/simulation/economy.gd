@@ -41,6 +41,7 @@ func initialize() -> void:
 		e.initial += int(e.balances[k])
 	e.rng = str(rng.state)
 	e.individual_wallets = true
+	e.public_target = balance("public")
 	sync_public()
 	ensure_audit()
 
@@ -71,7 +72,7 @@ func fund_child(p: Dictionary, cost: int) -> void:
 	for donor in state.residents:
 		if not donor.alive or int(donor.age)<18 or not donor.id in p.get("parent_ids",[]) or donor.presence == "expedition": continue
 		var need: int = maxi(0,cost-balance(p.id))
-		var reserve: int = 200 + (90 if donor["class"] == "upper" else 35)
+		var reserve: int = 200 + (RENT_HIGH if donor["class"] == "upper" else RENT_LOW)
 		transfer(donor.id,p.id,mini(need,maxi(0,balance(donor.id)-reserve)),"child_support")
 		if balance(p.id)>=cost: break
 
@@ -115,7 +116,8 @@ func transfer(src: String,dst: String,cents: int,reason: String, building_id: St
 	var e: Dictionary = state.economy
 	if src == dst or not e.balances.has(src) or not e.balances.has(dst):
 		return 0
-	var paid: int = mini(maxi(cents,0),balance(src))
+	# Every movement of money is a whole number of tokens.
+	var paid: int = whole(mini(maxi(cents,0),balance(src)))
 	ensure_audit()
 	audit_transfer(src,dst,paid,reason,building_id)
 	e.balances[src] = balance(src)-paid
@@ -148,6 +150,77 @@ func policy(org: String,control: int,levy: int) -> bool:
 
 func factor(org: String) -> float:
 	return float(config.controls[int(state.economy.policies[org].control)])
+
+# An organization acts in the bastion only once it is present there: the mafia with
+# one of its buildings, a faith with its shrine or the shared assembly (B23), the
+# root faith once any religion exists. Before that its capital stays dormant (it can
+# still propose its first project). Decision 2026-12-10: no mafia or religion at start.
+func active(org: String) -> bool:
+	if org == "root":
+		for faith in range(4):
+			if active("faith%d" % faith): return true
+		return false
+	for b in state.map.buildings:
+		var o: String = owner(str(b.definition_id))
+		if o == org or (o == "assembly" and org.begins_with("faith")): return true
+	return false
+
+# Daily cost of the basics for one resident: two meals at the current ration, two
+# drinks and rent. All of it is paid to the council.
+func basics_cost(p: Dictionary, agents) -> int:
+	return MEAL_PRICE*2+WATER_PRICE*2+rent_for(agents.building_by_id(str(p.get("home_id",""))))
+
+# Subsistence allowance: after wages, any resident left without the means of one day of
+# basics (unemployed adult, unpaid worker, child whose parents cannot pay) is topped up to that amount. The money
+# returns to the council the same day through meals, water and rent, so the loop
+# stays closed; it only prevents a penniless resident from starving.
+func subsistence_day(agents) -> void:
+	if not bool(state.economy.get("subsistence",true)): return
+	# Children first: parents fund them, then the council covers the rest. Adults come
+	# after, so a parent emptied by a child's needs is topped up in turn.
+	for children in [true,false]:
+		for p in state.residents:
+			if not npc(p) or p.presence == "expedition" or (int(p.age) < 18) != children: continue
+			var need: int = basics_cost(p,agents)
+			# Parents fund their children at pay time, so the child holds the money at
+			# the fixed meal and drinking hours; the council only covers the remainder.
+			if children: fund_child(p,need)
+			var missing: int = need-balance(p.id)
+			if missing > 0: transfer("public",p.id,missing,"subsistence")
+
+# Whole-token prices (cents). Nothing in the bastion costs a fraction of a token
+# (decision 2026-12-10): a meal costs 1 j at any ration, water 1 j a drink.
+const TOKEN := 100
+const MEAL_PRICE := 100
+const PREMIUM_MEAL_PRICE := 200
+const WATER_PRICE := 100
+const RENT_LOW := 100
+const RENT_HIGH := 200
+
+static func whole(cents: int) -> int:
+	return int(cents/TOKEN)*TOKEN
+
+static func whole_round(cents: float) -> int:
+	return int(round(cents/float(TOKEN)))*TOKEN
+
+func rent_for(home: Dictionary) -> int:
+	if home.is_empty(): return 0
+	return RENT_HIGH if home.definition_id == "B03" else RENT_LOW
+
+# Old saves held cent fractions: the odd cents of each account go to the outside so
+# every balance is a whole number of tokens and the total stays conserved.
+func migrate_whole_tokens() -> void:
+	var e: Dictionary = state.economy
+	if not e.has("balances") or not e.balances.has("external"): return
+	for k in e.balances.keys():
+		if k == "external": continue
+		var rest: int = int(e.balances[k]) % TOKEN
+		if rest != 0:
+			e.balances[k] = int(e.balances[k])-rest
+			e.balances.external = int(e.balances.external)+rest
+	if e.has("loan") and not e.loan.is_empty():
+		e.loan.principal = whole(int(e.loan.principal))
+		e.loan.interest = whole(int(e.loan.interest))
 
 func owner(bid: String) -> String:
 	if bid in MAFIA: return "mafia"
@@ -282,25 +355,30 @@ func import_essentials(agents, ledger) -> void:
 	var reserve: int = essential_reserve(agents)
 	for key in ["R05.portion", "R06.potable"]:
 		var target: int = living_count() * (8 if key == "R05.portion" else 3)
-		var price: int = 38 if key == "R05.portion" else 25
-		var qty: int = mini(maxi(0,target-ledger.amount(key)), int(maxi(0,balance("public")-reserve)/price))
+		# Whole-token lots: 4 quarter-portions (one meal) for 2 j, one litre of water for 1 j.
+		var lot: int = 4 if key == "R05.portion" else 1
+		var price: int = 200 if key == "R05.portion" else 100
+		var lots: int = mini(int(maxi(0,target-ledger.amount(key))/lot), int(maxi(0,balance("public")-reserve)/price))
+		var qty: int = lots*lot
 		if qty > 0 and ledger.apply({key:qty},"official_import","public"):
-			transfer("public","external",qty*price,"official_import")
+			transfer("public","external",lots*price,"official_import")
 
 # Direct consumption: goods imported from outside and immediately consumed.
 func clandestine_supply(person: Dictionary, key: String, requested: int, agents, ledger) -> int:
-	var price: int = 38 if key == "R05.portion" else 25
+	if not active("mafia"): return 0 # No mafia in the bastion yet: no black market.
+	# One purchase covers the shortfall: sold 2 j, bought 1 j outside (whole tokens).
+	var price: int = TOKEN
 	var rng := RandomNumberGenerator.new()
 	rng.state = int(state.economy.rng)
 	var chance: float = minf(1.0, factor("mafia") * (0.65 if agents.building_for("B28").is_empty() else 1.0))
 	var accepted: bool = rng.randf() < chance
 	state.economy.rng = str(rng.state)
 	if not accepted: return 0
-	var qty: int = mini(requested, mini(int(balance(person.id)/(price*2)),int(balance("mafia")/price)))
-	if qty <= 0: return 0
+	var qty: int = requested
+	if qty <= 0 or balance(person.id) < price*2 or balance("mafia") < price: return 0
 	if not ledger.apply({key:qty},"clandestine_import","mafia"): return 0
-	transfer("mafia","external",qty*price,"clandestine_cost")
-	transfer(person.id,"mafia",qty*price*2,"clandestine_sales")
+	transfer("mafia","external",price,"clandestine_cost")
+	transfer(person.id,"mafia",price*2,"clandestine_sales")
 	return ledger.take(key,qty,"clandestine_consumption",person.id)
 
 func religious_shortfall(p: Dictionary, faith: int, due: int, paid: int, agents) -> void:
@@ -309,11 +387,30 @@ func religious_shortfall(p: Dictionary, faith: int, due: int, paid: int, agents)
 	if Beliefs.employer(p) == faith and Beliefs.value(p,faith) < 0.199999:
 		agents.dismiss(p.id)
 
+# Balanced loop (decision 2026-12-10): the council must not drain over time. The
+# income tax starts at the catalogue rate (15 %) and rises by 2 points a day, up to
+# 80 %, while the treasury is below its opening level; it falls back by 1 point a day
+# once the treasury is 20 % above it. No money is created.
+const TAX_MAX := 0.80
+func tax_rate() -> float:
+	return float(state.economy.get("tax_rate",config.income_tax))
+
+func adjust_tax_rate() -> void:
+	var e: Dictionary = state.economy
+	if not e.has("public_target"): e.public_target = balance("public")
+	var rate: float = tax_rate()
+	if balance("public") < int(e.public_target): rate = minf(TAX_MAX,rate+0.02)
+	elif balance("public") > int(e.public_target)*1.2: rate = maxf(float(config.income_tax),rate-0.01)
+	e.tax_rate = snappedf(rate,0.01)
+
 func pay_day(agents, ledger = null) -> void:
 	var e: Dictionary = state.economy
+	adjust_tax_rate()
 	var workers: Array = []
 	for p in state.residents:
-		if p.alive and int(p.work_hours_today)>0 and p.occupation_id != "scout" and p.presence != "expedition": workers.append(p)
+		# A resident with a job keeps the wage while away on an expedition; the
+		# expedition pay comes on top at the return (decision 2026-12-10).
+		if p.alive and p.work_id != "" and (int(p.work_hours_today)>0 or p.presence == "expedition"): workers.append(p)
 	# Essential production gets first claim on available public funds.
 	for essential in [true,false]:
 		for p in workers:
@@ -336,16 +433,17 @@ func pay_day(agents, ledger = null) -> void:
 			elif employer != "public" or essential or balance("public") >= due + essential_reserve(agents)/7*3:
 				paid = transfer(employer,p.id,due,"wages",p.work_id)
 			if employer.begins_with("faith") and paid < due: shortfalls.append([int(employer.substr(5)),due,paid])
-			transfer(p.id,"public",int(round(paid*float(config.income_tax))),"income_tax")
-			if paid == due: p.job_xp[p.occupation_id] = int(p.job_xp.get(p.occupation_id,0))+1
+			transfer(p.id,"public",whole_round(paid*tax_rate()),"income_tax")
+			if paid == due and p.presence != "expedition": p.job_xp[p.occupation_id] = int(p.job_xp.get(p.occupation_id,0))+1
 			else: e.arrears[p.id] = int(e.arrears.get(p.id,0))+due-paid
 			for shortfall in shortfalls: religious_shortfall(p,int(shortfall[0]),int(shortfall[1]),int(shortfall[2]),agents)
+	subsistence_day(agents)
 	for p in state.residents:
 		if not npc(p): continue
 		var home: Dictionary = agents.building_by_id(p.home_id)
 		p.daily_rent_paid = false
 		if home.is_empty(): continue
-		var due: int = 90 if home.definition_id == "B03" else 35
+		var due: int = rent_for(home)
 		fund_child(p,due)
 		var paid: int = transfer(p.id,"public",due,"rent",p.home_id)
 		p.daily_rent_paid = paid == due
@@ -355,7 +453,7 @@ func pay_day(agents, ledger = null) -> void:
 	for p in state.residents:
 		if not npc(p) or int(p.age)<18: continue
 		var faith: int = 4
-		if Beliefs.value(p,faith) > 0.0 and rng.randf()<float(p.economic_traits.fervor):
+		if Beliefs.value(p,faith) > 0.0 and rng.randf()<float(p.economic_traits.fervor) and active("root"):
 			transfer(p.id,"root",100,"root_donations")
 
 	e.rng = str(rng.state)
@@ -624,7 +722,7 @@ func finance_day(sim, today: int) -> void:
 				if transfer("mafia",recipient.id,300,"political_patronage")==300:
 					recipient.mafia_support = true
 		# Hidden faction incident: abstract temporary disruption of a workplace.
-		if today>=int(e.root_cooldown) and balance("root")>=3000 and float(e.influence.root)>=5.0 and rng.randf()<0.14:
+		if today>=int(e.root_cooldown) and active("root") and balance("root")>=3000 and float(e.influence.root)>=5.0 and rng.randf()<0.14:
 			var targets: Array = []
 			for building in state.map.buildings:
 				if building.definition_id in ["B06","B09","B10"] and int(building.get("closed_until",0))<=today: targets.append(building)
@@ -646,7 +744,7 @@ func accept_loan(sim) -> bool:
 	var amount: int = loan_offer(sim)
 	if amount<=0: return false
 	var paid: int = transfer("mafia","public",amount,"loan_issued")
-	state.economy.loan = {"principal":paid,"interest":int(round(paid*0.35)),"due":int(state.tick/24)+20}
+	state.economy.loan = {"principal":paid,"interest":whole_round(paid*0.35),"due":int(state.tick/24)+20}
 	sim.log_fact("loan_issued",{"amount":paid,"due":state.economy.loan.due})
 	sync_public()
 	return true
@@ -695,7 +793,7 @@ func settle_visit(p: Dictionary, venue: Dictionary, today: int) -> void:
 		if int(state.production.get("service_slots",{}).get(venue.id,0)) <= 0: return
 		var minimum: int = 800 if bid == "B43" else 200 if bid == "B31" else 100
 		if balance(p.id) < minimum: return
-		if bid == "B30" and balance("mafia") < mini(balance(p.id),maxi(100,int(balance(p.id)*float(p.economic_traits.risk)*0.25))): return
+		if bid == "B30" and balance("mafia") < mini(balance(p.id),maxi(100,whole(int(balance(p.id)*float(p.economic_traits.risk)*0.25)))): return
 		state.production.service_slots[venue.id] -= 1
 	if bid in ["B23","B24","B25","B26","B27"]:
 		var faith: int = (today-1)%4 if bid == "B23" else int(bid.substr(1))-24
@@ -709,7 +807,7 @@ func settle_visit(p: Dictionary, venue: Dictionary, today: int) -> void:
 	match bid:
 		"B30":
 			for i in range(rng.randi_range(1,4)):
-				var stake: int = mini(balance(p.id),maxi(100,int(balance(p.id)*float(p.economic_traits.risk)*0.25)))
+				var stake: int = mini(balance(p.id),maxi(100,whole(int(balance(p.id)*float(p.economic_traits.risk)*0.25))))
 				if stake == 0 or balance("mafia") < stake: break
 				transfer(p.id,"mafia",stake,"casino_stakes",venue.id)
 				if rng.randf() < 0.475: transfer("mafia",p.id,stake*2,"casino_payouts",venue.id)

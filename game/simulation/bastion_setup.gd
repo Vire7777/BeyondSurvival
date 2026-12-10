@@ -7,7 +7,10 @@ const DIFFICULTIES := {"easy":1.20,"normal":1.0,"hard":0.75}
 const BASE_POPULATION := 60
 const UPPER_RESIDENTS := 12
 # Fixed vital infrastructure, sized by nominal production (provisional).
-const VITAL_LEVELS := {50:[1,1,1,1],75:[1,1,1,1],100:[1,1,1,1]}
+# Levels of B06 water point, B07 filtration, B09 insect works, B10 restaurant, sized so
+# that real output (about 55-75 % of nominal: commuting, meals, mastery) covers
+# 8 quarter-portions and 2 L of water per resident and day (decision 2026-12-10).
+const VITAL_LEVELS := {50:[1,1,2,2],75:[2,2,3,2],100:[2,3,3,3]}
 const VITAL_IDS := ["B06","B07","B09","B10"]
 
 static func starting_scale(population: int, difficulty: String) -> float:

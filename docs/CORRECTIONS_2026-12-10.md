@@ -55,3 +55,63 @@ La pénurie alimentaire de début de partie reste le principal chantier d'équil
 - L'historique est plafonné à 200 faits et les transactions à 160.
 - Les numéros de version sont incohérents (`VERSION = "0.0.1"` dans le code).
 - Les tests du Lab Python n'ont pas pu être lancés, faute de Python sur ce PC.
+
+---
+
+# Version 0.0.54 : boucle monétaire, jetons entiers et viabilité du départ
+
+Le numéro de version est maintenant unique : `game/version.gd`, repris par `project.godot`, l'écran titre et les sauvegardes. Il augmente à chaque livraison.
+
+## Pourquoi la population mourait
+
+1. **Les bâtiments vitaux étaient dimensionnés trop bas.** Au départ, l'élevage d'insectes (B09) et le restaurant (B10) produisaient moins que ce que 50 habitants mangent.
+2. **L'immigration arrivait sans limite** (0 à 3 personnes par jour), même sans lits, sans vivres et sans eau.
+3. **Les membres d'une expédition ne mangeaient pas** le jour du départ et celui du retour.
+4. **Les familles s'appauvrissaient.** Un parent finançait les repas de ses enfants, puis n'avait plus de quoi manger lui-même. Affaibli, il cessait de travailler, et la production d'eau ou de vivres tombait.
+5. **Le recrutement ne donnait pas la priorité aux postes vitaux.** Avec une main-d'œuvre courte, une station d'eau pouvait rester en sous-effectif.
+
+## Ce qui a changé
+
+- **Départ à 50 habitants** : B09 et B10 démarrent au niveau 2 (B06 et B07 au niveau 1).
+- **Recrutement** : les postes vitaux (eau, vivres, entretien, soins) sont pourvus avant tous les autres.
+- **Immigration** : limitée aux lits libres. Elle s'arrête si les stocks couvrent moins de 3 jours de vivres ou d'eau.
+- **Expéditions** :
+  - les membres reçoivent leurs rations le jour du départ et celui du retour ;
+  - un membre qui a un emploi **garde son salaire** pendant l'expédition, et la paie d'expédition s'ajoute à son retour ;
+  - les éclaireurs du chantier B20 sont aussi salariés.
+- **Factions dormantes au départ** : sans bâtiment de la mafia, il n'y a ni marché noir, ni prêt, ni casino. Sans sanctuaire, il n'y a ni dons ni incidents religieux.
+- **Allocation de subsistance** : chaque jour, après la paie, le Conseil complète l'argent de quiconque n'a pas de quoi payer une journée de besoins de base. Les enfants passent en premier : les parents paient d'abord, et le Conseil comble le reste. L'argent revient au Conseil le jour même, par les repas, l'eau et le loyer.
+- **Impôt adaptatif** : entre 15 % et 80 %. Il monte quand le trésor passe sous son niveau de départ et redescend quand le trésor le dépasse de 20 %. Le Conseil ne peut donc pas se vider durablement.
+
+## Jetons entiers
+
+Plus aucun montant ne comporte de fraction de jeton. Chaque transfert est arrondi au jeton entier, et les anciennes sauvegardes sont nettoyées au chargement : les centimes restants partent vers l'extérieur, ce qui conserve le total.
+
+| Poste | Avant | Maintenant |
+|---|---|---|
+| Repas (toute ration) | 0,75 j | 1 j |
+| Repas premium | 1,75 j | 2 j |
+| Eau (par boisson) | 0,25 j | 1 j |
+| Loyer, logement populaire / aisé | 0,35 / 0,9 j par jour | 1 / 2 j par jour |
+| Importation officielle | 0,38 j le quart, 0,25 j le litre | 2 j le repas (4 quarts), 1 j le litre |
+| Marché noir | 2 fois le prix, par unité | 2 j l'achat (coût extérieur : 1 j) |
+| Salaires | grille actuelle | **+3 j à chaque échelon** (débutant : 7 à 10 j) |
+
+Les besoins de base coûtent maintenant 5 j par jour et par habitant : 2 repas, 2 eaux et 1 j de loyer. La grille des salaires a été relevée pour qu'un débutant les couvre.
+
+## Résultats (8 graines, 50 jours, départ à 50 habitants, sans construction)
+
+| | Avant | Maintenant |
+|---|---|---|
+| Morts en 50 jours (8 parties) | 321 à 49 selon le réglage | **7** |
+| Habitants au jour 50 | 1 à 50 | 49 à 50 dans chaque partie |
+| Trésor du Conseil au jour 50 | — | 1 043 à 1 189 j (départ : environ 1 000 j) |
+| Impôt au jour 50 | — | 58 % à 68 % |
+
+## Points ouverts
+
+- **Impôt élevé (environ 60 %).** Les habitants épargnent une partie de leur salaire au lieu de la dépenser en aspirations, et l'impôt compense. Pour le faire baisser, il faudrait soit plus de dépenses d'aspiration, soit des salaires plus bas.
+- **Départs à 75 et 100 habitants** : ils s'effondrent encore. Le dimensionnement de leurs bâtiments vitaux n'a pas été refait, puisque le départ normal est à 50.
+- **Atelier B15** : sans lui, l'état des bâtiments baisse d'environ 1 point par jour. La production chute vers le jour 60, ce qui laisse quelques semaines pour le construire.
+- **Expéditions** : le benchmark n'en lance pas. Les ressources récoltées (vente, construction, bonus de production) ne sont donc pas mesurées.
+- **Lab Python** : 151 tests sur 159 passent. Les 8 échecs sont d'anciens tests de parité ou de référence, périmés. Le Lab n'a pas été mis à jour avec ces nouvelles règles.

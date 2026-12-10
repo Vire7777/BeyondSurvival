@@ -124,6 +124,9 @@ func close_day(ledger, day: int, clear_hours: bool = true, hourly: Dictionary = 
 					# Four quarter-portions per meal; Lab target is 2 meals/person + 100.
 					var meal_room: int = maxi(0,(population*2+100)*4-ledger.amount("R05.portion"))
 					feasible = minf(feasible,float(meal_room)/maxf(1.0,float(recipe.outputs["R05.portion"])))
+				# Blocked means limited by inputs or storage room, measured before whole-quantum
+				# rounding: carrying a fraction of a batch to the next hour is not a blockage.
+				var limited: bool = feasible < planned-0.000001
 				var delta: Dictionary = {}
 				# Batch only whole recipe quanta; retain fractional progress, not blocked output.
 				if incremental:
@@ -153,6 +156,6 @@ func close_day(ledger, day: int, clear_hours: bool = true, hourly: Dictionary = 
 						bucket[key] = int(bucket.get(key,0))+absi(int(delta[key]))
 				else:
 					report.blocked.append(recipe.name)
-				if feasible < planned and not recipe.name in report.blocked: report.blocked.append(recipe.name)
+				if limited and not recipe.name in report.blocked: report.blocked.append(recipe.name)
 			state.production.last[b.id] = report
 	if clear_hours: state.production.hours.clear()

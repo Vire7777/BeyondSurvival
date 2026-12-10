@@ -15,7 +15,7 @@ func save_game(sim) -> bool:
 	if file == null:
 		error = "Cannot open temporary save"
 		return false
-	var envelope: Dictionary = {"save_schema_version":1,"build_version":"0.0.16","engine_version":Engine.get_version_info().string,"state":sim.snapshot()}
+	var envelope: Dictionary = {"save_schema_version":1,"build_version":preload("res://version.gd").GAME,"engine_version":Engine.get_version_info().string,"state":sim.snapshot()}
 	file.store_string(JSON.stringify(envelope,"",true,true))
 	file.flush()
 	file.close()
@@ -61,7 +61,7 @@ func load_path(path: String):
 		return null
 	var raw = JSON.parse_string(file.get_as_text())
 	file.close()
-	if not raw is Dictionary or int(raw.get("save_schema_version",-1)) != 1 or str(raw.get("build_version","")) not in ["0.0.1","0.0.2","0.0.3","0.0.4","0.0.5","0.0.6","0.0.7","0.0.8","0.0.9","0.0.10","0.0.11","0.0.12","0.0.13","0.0.14","0.0.15","0.0.16"] or not raw.get("state",{}) is Dictionary:
+	if not raw is Dictionary or int(raw.get("save_schema_version",-1)) != 1 or str(raw.get("build_version","")).is_empty() or not raw.get("state",{}) is Dictionary:
 		error = "Invalid save envelope"
 		return null
 	var candidate = Simulation.new()

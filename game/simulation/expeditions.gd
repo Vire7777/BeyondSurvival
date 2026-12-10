@@ -90,6 +90,7 @@ static func launch(sim, coord: Vector2i, mission: String, priorities: Array, cou
 		team.append(p.id)
 		p.presence = "expedition"
 		p.activity = "expedition"
+		p.expedition_tick = int(s.tick)
 		p.inside_id = ""
 		p.target_id = ""
 		sim.visual_paths.erase(p.id)
@@ -173,6 +174,7 @@ static func settle(sim) -> void:
 			remaining -= sim.economy.transfer(job.account,p.id,pay,"expedition_wages")
 			p.presence = "resident"
 			p.activity = "home"
+			p.expedition_tick = int(sim.state.tick)
 			for hour in range(int(rules.experience_hours[job.mission])):
 				Mastery.learn(p,"scout")
 		var yard: Dictionary = sim.agents.building_for("B20")

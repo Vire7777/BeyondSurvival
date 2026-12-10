@@ -2,7 +2,7 @@ extends RefCounted
 # Individual aspirations; all monetary movements use Economy.transfer.
 const Beliefs = preload("res://simulation/beliefs.gd")
 const Mastery = preload("res://simulation/mastery.gd")
-const PRICES = {"tool":1000,"clothing":800,"premium":175,"gift":200,"furniture":1600,"bar":200,"casino":300,"leisure":200,"culture":300,"relic":3000,"donation":100,"care":200,"reserve":100}
+const PRICES = {"tool":1000,"clothing":800,"premium":200,"gift":200,"furniture":1600,"bar":200,"casino":300,"leisure":200,"culture":300,"relic":3000,"donation":100,"care":200,"reserve":100}
 const TRAITS = {"luxueux":"furniture","alcoolique":"bar","peureux":"reserve","travailleur":"tool","joueur":"casino","econome":"furniture","depensier":"leisure","gourmand":"premium","ambitieux":"furniture","croyant":"donation","collectionneur":"relic","cultive":"culture","aventurier":"tool","prudent":"tool","coquet":"clothing","casanier":"furniture","sociable":"bar","genereux":"gift","hedoniste":"leisure","studieux":"culture"}
 const GOODS = {"tool":"R11","clothing":"R09","furniture":"R20","relic":"R21","premium":"R05.portion"}
 const LIFE = {"tool":60,"clothing":90,"furniture":180}
@@ -72,7 +72,7 @@ static func travel_plan(p: Dictionary, state: Dictionary, economy, ledger, agent
 static func available(item: String, p: Dictionary, state: Dictionary, economy, ledger, agents) -> bool:
 	if item in ["leisure","reserve"]: return false # No active Lab offer; never invent a sale.
 	if item == "donation":
-		return Beliefs.value(p,4) > 0.0 or not donation_venue(p,state,economy).is_empty()
+		return (Beliefs.value(p,4) > 0.0 and economy.active("root")) or not donation_venue(p,state,economy).is_empty()
 	if item in ["bar","casino"]:
 		return economy.factor("mafia") > 0.0 and not service_venue(item,state).is_empty() and (item != "casino" or economy.balance("mafia") >= int(PRICES[item]))
 	if item in ["culture","care"]: return not service_venue(item,state).is_empty()
@@ -135,7 +135,7 @@ static func buy(item: String, p: Dictionary, state: Dictionary, economy, ledger,
 	if item == "gift": dst = recipient(p,state,economy)
 	elif item == "donation":
 		venue = donation_venue(p,state,economy)
-		if venue.is_empty() and Beliefs.value(p,4) > 0.0:
+		if venue.is_empty() and Beliefs.value(p,4) > 0.0 and economy.active("root"):
 			dst = "root"
 		else:
 			venue = donation_venue(p,state,economy,p.inside_id)
@@ -181,13 +181,13 @@ static func record_meal(p: Dictionary, improved: bool) -> void:
 		if int(a.basic_meals)%3 == 0: a.opinion = maxf(0.0,float(a.opinion)-0.5)
 
 static func reserve_for(p: Dictionary, state: Dictionary) -> int:
-	var reserve: int = 200 + (90 if p["class"] == "upper" else 35)
+	var reserve: int = 200 + (200 if p["class"] == "upper" else 100)
 	for child in state.residents:
 		if not child.alive or int(child.age)>=18 or not p.id in child.get("parent_ids",[]): continue
 		var adults: int = 0
 		for adult in state.residents:
 			if adult.alive and adult.id in child.get("parent_ids",[]) and adult.work_id != "" and adult.presence != "expedition": adults += 1
-		var child_need: int = 200 + (90 if child["class"] == "upper" else 35)
+		var child_need: int = 200 + (200 if child["class"] == "upper" else 100)
 		reserve += int(ceil(float(child_need)/maxi(1,adults)))
 	return reserve
 

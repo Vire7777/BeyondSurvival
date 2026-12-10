@@ -236,14 +236,14 @@ func recruit(initial: bool = false) -> void:
 						if p.alive and p.work_id == b.id and p.occupation_id == slot.occupation and Beliefs.employer(p) == faith:
 							remaining -= 1
 					for i in range(maxi(0,mini(remaining,free_total))):
-						vacancies.append({"id":b.id,"job":slot.occupation,"faith":faith})
+						vacancies.append({"id":b.id,"job":slot.occupation,"faith":faith,"vital":b.definition_id in VITAL_JOBS})
 						free_total -= 1
 				continue
 			for p in state.residents:
 				if p.alive and p.work_id == b.id and p.occupation_id == slot.occupation:
 					count -= 1
 			for i in range(maxi(0,count)):
-				vacancies.append({"id":b.id,"job":slot.occupation})
+				vacancies.append({"id":b.id,"job":slot.occupation,"vital":b.definition_id in VITAL_JOBS})
 	var seekers: Array = []
 	for p in state.residents:
 		if not p.alive or p.presence == "expedition": continue
@@ -325,8 +325,15 @@ func slot_faith(slot: Dictionary) -> int:
 	if bid in ["B24","B25","B26","B27"]: return int(bid.substr(1))-24
 	return -1
 
+# Water, food, upkeep and care posts are filled before any other job, so that a short
+# workforce never leaves the vital chain understaffed (decision 2026-12-10).
+const VITAL_JOBS = ["B06","B07","B09","B10","B11","B14","B15","B17","B29","B39"]
 func recruitment_score(p: Dictionary, slot: Dictionary) -> int:
 	if not religious_eligible(p,slot): return -1
+	if bool(slot.get("vital",false)): return 1000000+experience_score(p,slot)
+	return experience_score(p,slot)
+
+func experience_score(p: Dictionary, slot: Dictionary) -> int:
 	var faith: int = slot_faith(slot)
 	if faith < 0: return Mastery.hours(p,str(slot.job))
 	return int(round(400.0*Beliefs.value(p,faith)+0.5*Mastery.hours(p,"clerk")))
@@ -525,6 +532,20 @@ func close_day(p: Dictionary) -> void:
 	p.missed_food_today = 0
 	p.work_hours_today = 0
 
+# Newcomers settle only where they can live: free housing, and at least three days of
+# meals and drinking water in stock for the current population (decision 2026-12-10:
+# unbounded arrivals outgrew production and caused mass starvation).
+func immigration_room() -> int:
+	var alive: int = 0
+	for p in state.residents:
+		if p.alive and p.presence != "departed": alive += 1
+	var beds: int = 0
+	for b in state.map.buildings: beds += resident_capacity(b)
+	var quarters: float = float(state.stocks.get("R05.portion",0))+float(state.stocks.get("R05.raw",0))/125.0
+	var water: float = float(state.stocks.get("R06.potable",0))
+	if quarters < alive*8*3 or water < alive*2*3: return 0
+	return maxi(0,beds-alive)
+
 # Daily spontaneous immigration, independent of B41. The external account funds arrivals.
 func immigrate(economy, day_index: int) -> int:
 	if int(state.get("last_immigration_day",-1)) >= day_index: return 0
@@ -538,7 +559,7 @@ func immigrate(economy, day_index: int) -> int:
 			if not domain in domains: domains.append(domain)
 	if not "official" in domains: domains.append("official")
 	domains.sort()
-	var count: int = rng.randi_range(0,3)
+	var count: int = mini(rng.randi_range(0,3),immigration_room())
 	for i in range(count):
 		var index: int = state.households.size()+1
 		var hh: Dictionary = {"id":"household_%02d" % index,"name":FAMILY_NAMES[rng.randi_range(0,FAMILY_NAMES.size()-1)],"home_id":"","class":"popular","members":[]}
@@ -573,6 +594,11 @@ func close_demography(economy, day_index: int) -> Array:
 		var drinks: int = clampi(int(p.get("demography_drinks",0)),0,2)
 		# Hunger follows quarters actually eaten: +2 per missing full meal, proportionally.
 		var quarters: int = clampi(int(p.get("demography_quarters",meals*4)),0,8)
+		# A member who left or came back today ate expedition rations for the meals and
+		# drinks missed at the bastion (they used to starve on departure and return days).
+		if int(state.tick)-int(p.get("expedition_tick",-1000)) <= 24:
+			quarters = 8
+			drinks = 2
 		p.hunger_stress = maxi(0,int(p.get("hunger_stress",0))+ceili((8-quarters)/2.0)-(2 if quarters>=8 else 0))
 		p.thirst_stress = maxi(0,int(p.get("thirst_stress",0))+(2-drinks)*5-(2 if drinks==2 else 0))
 		p.demography_meals = 0

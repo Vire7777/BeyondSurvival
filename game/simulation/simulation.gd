@@ -17,6 +17,8 @@ var industrial_supply
 const Expeditions = preload("res://simulation/expeditions.gd")
 const Region = preload("res://simulation/region_resources.gd")
 var region_model = Region.new()
+# Format of the saved simulation state (not the game version, see res://version.gd).
+# Change it only when the saved structure changes incompatibly.
 const VERSION = "0.0.1"
 const FOOD = "R05.portion"
 const WATER = "R06.potable"
@@ -51,7 +53,7 @@ func new_game(seed_value: int, options: Dictionary = {}) -> bool:
 	var pop := RandomNumberGenerator.new()
 	gen.seed = seed_value * 37 + 19
 	pop.seed = seed_value * 71 + 43
-	state = {"schema_version":1,"content_version":VERSION,"seed":str(seed_value),"run_id":"sandbox_%s" % seed_value,"tick":6,"status":"active","ration":4,"command_seq":0,"history":[],"daily_meals":0,"daily_shortage":0,"last_daily_meals":0,"last_daily_shortage":0,"deaths":0}
+	state = {"schema_version":1,"content_version":VERSION,"game_version":preload("res://version.gd").GAME,"seed":str(seed_value),"run_id":"sandbox_%s" % seed_value,"tick":6,"status":"active","ration":4,"command_seq":0,"history":[],"daily_meals":0,"daily_shortage":0,"last_daily_meals":0,"last_daily_shortage":0,"deaths":0}
 	region_model.initialize(state)
 	Expeditions.initialize(state)
 	state.map = town.generate(gen)
@@ -345,8 +347,8 @@ func step() -> bool:
 		var meal: String = str(plans[p.id].meal)
 		if not meal.is_empty():
 			var wanted: int = int(state.ration)
-			var premium: bool = wanted == 4 and preload("res://simulation/mastery.gd").rank_for(p,p.occupation_id)>=3 and economy.balance(p.id)>=175 and ledger.amount(FOOD)>=4
-			var price: int = 175 if premium else ceili(float(wanted)*75.0/4.0)
+			var premium: bool = wanted == 4 and preload("res://simulation/mastery.gd").rank_for(p,p.occupation_id)>=3 and economy.balance(p.id)>=economy.PREMIUM_MEAL_PRICE and ledger.amount(FOOD)>=4
+			var price: int = economy.PREMIUM_MEAL_PRICE if premium else economy.MEAL_PRICE
 			economy.fund_child(p,price)
 			# A meal is an indivisible purchase at the selected ration size.
 			var paid: int = 0
@@ -378,10 +380,10 @@ func step() -> bool:
 		# Public potable water is distributed at home/work; delivery logistics deferred.
 		if h in [8,18] and int(p.get("last_drink_tick",-1)) != int(state.tick):
 			p.last_drink_tick = int(state.tick)
-			economy.fund_child(p,25)
+			economy.fund_child(p,economy.WATER_PRICE)
 			var water_failure: String = "stockout" if ledger.amount(WATER)<1 else "insolvent"
-			var drink: int = ledger.take(WATER,1,"drink",p.id) if economy.balance(p.id)>=25 else 0
-			economy.transfer(p.id,"public",drink*25,"water")
+			var drink: int = ledger.take(WATER,1,"drink",p.id) if economy.balance(p.id)>=economy.WATER_PRICE else 0
+			economy.transfer(p.id,"public",drink*economy.WATER_PRICE,"water")
 			if drink == 0: drink = economy.clandestine_supply(p,WATER,1,agents,ledger)
 			if drink > 0: p.demography_drinks = int(p.get("demography_drinks",0))+1
 			if drink == 0:
@@ -546,6 +548,7 @@ func restore(candidate: Dictionary) -> bool:
 	economy = Economy.new(state)
 	economy.initialize()
 	economy.ensure_organizations()
+	economy.migrate_whole_tokens()
 	production = Production.new(state)
 	maintenance = Maintenance.new(state)
 	industrial_supply = IndustrialSupply.new(state)
