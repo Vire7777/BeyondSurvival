@@ -210,3 +210,21 @@ Le cycle se joue maintenant **au moment où l'habitant se couche**, et règle sa
 - 3 morts ;
 - Conseil entre 682 et 942 j ;
 - impôt entre 15 et 38 %, contre 33 à 46 % en 0.0.57.
+
+---
+
+# Version 0.0.59 : chaque atelier vend ce qu'il fabrique
+
+Le comptoir B36 sert aux échanges avec l'extérieur ; il n'est plus le point de vente unique des biens.
+
+| Bien | Vendu par |
+|---|---|
+| Outils | la forge (B12) |
+| Vêtements | le séchoir (B11) |
+| Meubles | l'atelier bois (B13) |
+| Biens importés dont le bastion n'a pas l'atelier | le comptoir (B36) |
+| Reliques | le chantier d'expéditions (B20) et le comptoir (B36), sur le stock public ; le comptoir des contrebandiers (B28), sur son propre stock de contrebande quand le stock public est vide |
+
+L'argent d'une vente revient au propriétaire du bâtiment, c'est-à-dire au Conseil pour les ateliers publics.
+
+**Point ouvert** : aucune région ne contient de reliques (R21) dans `regional_resources.json`. Les expéditions n'en rapportent donc jamais pour l'instant.

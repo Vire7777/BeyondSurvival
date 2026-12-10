@@ -47,12 +47,38 @@ static func donation_venue(p: Dictionary, state: Dictionary, economy, location: 
 			best = b
 	return best
 
-# Retail stock and hourly service are separate constraints.
+# Goods made in the bastion are sold by the workshop that makes them (decision
+# 2026-12-10): tools at the forge, clothing at the drying shed, furniture at the wood
+# workshop. The trading post B36 handles trade with the outside: it sells imported
+# goods that no workshop of the bastion makes. Relics only come from outside: sold at
+# the trading post, at the expedition yard B20 (brought back by expeditions when the
+# town has storage room), or by the smugglers of the mafia den B28, which sells its own
+# stock when the public stock is empty.
+const MAKERS = {"R11":"B12","R09":"B11","R20":"B13"}
+const RELIC_SELLERS = ["B20","B36"]
+
+static func open_today(b: Dictionary, state: Dictionary) -> bool:
+	return int(b.get("closed_until",0)) <= int(state.tick/24)+1
+
 static func retail_venue(item: String, state: Dictionary, economy, ledger, require_slots: bool = true, location: String = "") -> Dictionary:
-	var bid: String = "B36" if ledger.amount(GOODS[item]) >= 1000 else "B28"
-	if bid == "B28" and economy.black_retail_count(GOODS[item]) <= 0: return {}
+	var key: String = GOODS[item]
+	if ledger.amount(key) >= 1000:
+		var maker: String = MAKERS.get(key,"")
+		var has_maker: bool = false
+		for b in state.map.buildings:
+			if maker.is_empty() or b.definition_id != maker: continue
+			has_maker = true
+			if (location.is_empty() or b.id == location) and open_today(b,state): return b
+		if has_maker: return {}
+		if key == "R21":
+			for b in state.map.buildings:
+				if b.definition_id == "B20" and (location.is_empty() or b.id == location) and open_today(b,state): return b
+		for b in state.map.buildings:
+			if b.definition_id == "B36" and (location.is_empty() or b.id == location) and open_today(b,state) and (not require_slots or int(state.production.get("service_slots",{}).get(b.id,0)) > 0): return b
+		return {}
+	if economy.black_retail_count(key) <= 0: return {}
 	for b in state.map.buildings:
-		if b.definition_id == bid and (location.is_empty() or b.id == location) and int(b.get("closed_until",0)) <= int(state.tick/24)+1 and (not require_slots or int(state.production.service_slots.get(b.id,0)) > 0): return b
+		if b.definition_id == "B28" and (location.is_empty() or b.id == location) and open_today(b,state) and (not require_slots or int(state.production.get("service_slots",{}).get(b.id,0)) > 0): return b
 	return {}
 
 # Physical service destination; capacity is checked again after all workers arrive.
@@ -146,7 +172,7 @@ static func buy(item: String, p: Dictionary, state: Dictionary, economy, ledger,
 		if retail.is_empty() or p.activity != "aspiration_visit" or p.inside_id != retail.id: return false
 	if GOODS.has(item) and item != "premium" and ledger.amount(GOODS[item]) < 1000:
 		if not economy.buy_black_retail(p,GOODS[item],int(PRICES[item]),reserve,agents): return false
-		state.production.service_slots[retail.id] -= 1
+		if state.production.get("service_slots",{}).has(retail.id): state.production.service_slots[retail.id] -= 1
 		p.aspiration.possessions[item] = int(p.aspiration.possessions.get(item,0))+1
 		if LIFE.has(item): p.aspiration.wear[item] = LIFE[item]
 		return true
@@ -182,7 +208,7 @@ static func buy(item: String, p: Dictionary, state: Dictionary, economy, ledger,
 		rng.state = int(state.economy.rng)
 		if rng.randf() < 0.475: economy.transfer("mafia",p.id,price*2,"casino_payouts",venue.id)
 		state.economy.rng = str(rng.state)
-	if not retail.is_empty(): state.production.service_slots[retail.id] -= 1
+	if not retail.is_empty() and state.production.service_slots.has(retail.id): state.production.service_slots[retail.id] -= 1
 	var a: Dictionary = p.aspiration
 	a.possessions[item] = int(a.possessions.get(item,0))+1
 	if LIFE.has(item): a.wear[item] = LIFE[item]

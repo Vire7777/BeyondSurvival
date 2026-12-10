@@ -151,6 +151,25 @@ func run_test() -> void:
 	check(home_sim.economy.balance(giver.id) == ceiling,"a resident keeps at most 35 j when kin can receive")
 	check(kin_after-kin_before == 1000,"the whole surplus goes to the household (%d)" % (kin_after-kin_before))
 	check(home_sim.errors().is_empty(),"sharing conserves money")
+	# Made goods are sold by their workshop; the trading post only sells what no workshop makes.
+	var shop_sim = Simulation.new()
+	shop_sim.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	shop_sim.state.stocks["R11"] = 5000
+	shop_sim.state.stocks["R21"] = 5000
+	var post: Dictionary = shop_sim.state.map.buildings[0].duplicate(true)
+	post.id = "test_post"
+	post.definition_id = "B36"
+	shop_sim.state.map.buildings.append(post)
+	if not shop_sim.state.production.has("service_slots"): shop_sim.state.production.service_slots = {}
+	shop_sim.state.production.service_slots["test_post"] = 5
+	check(Aspirations.retail_venue("tool",shop_sim.state,shop_sim.economy,shop_sim.ledger,true).get("id","") == "test_post","imported tools sold at the trading post when no forge exists")
+	var forge: Dictionary = shop_sim.state.map.buildings[0].duplicate(true)
+	forge.id = "test_forge"
+	forge.definition_id = "B12"
+	shop_sim.state.map.buildings.append(forge)
+	check(Aspirations.retail_venue("tool",shop_sim.state,shop_sim.economy,shop_sim.ledger,true).get("id","") == "test_forge","tools sold at the forge that makes them")
+	var relic_at: String = Aspirations.retail_venue("relic",shop_sim.state,shop_sim.economy,shop_sim.ledger,true).get("definition_id","")
+	check(relic_at in Aspirations.RELIC_SELLERS,"relics sold at the expedition yard or the trading post (%s)" % relic_at)
 	# A worker away on an expedition keeps the wage (expedition pay comes on top).
 	var away = Simulation.new()
 	away.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
