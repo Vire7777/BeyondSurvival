@@ -4,3 +4,6 @@ exports/
 *.tmp
 *.bak
 __pycache__/
+
+# Local backup copies (history now lives in git)
+_sauvegarde_*/
