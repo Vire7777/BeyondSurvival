@@ -1,0 +1,6 @@
+# v0.0.49b — Economic Lab
+
+## v0.0.49b — tranche Lab intégrée
+Économie ouverte uniquement. Le B36 est absent au départ : aucune importation/exportation officielle. Immigration naturelle uniforme 0–3 adultes/jour, patrimoine 3–17 jetons, rangs 30/35/20/10/5. Logement populaire 50 places, haut 12; sans-abri sans loyer. Contrats régionaux avec réserve de rémunération, paiement au retour, une mission simultanée (limitation prototype), capacité 20 unités/personne, durée arrondie au jour. Scouts 10% de capacité. Stocks par case et régénération du module 49a. Pas de frais monétaires fictifs de préparation. Les matériaux bois/métal/pierre/carburant, nourriture, outils/vêtements et jetons sont raccordés; autres ressources comptées comme non modélisées, pas intégrées. Les cartes Python et Godot ne sont pas identiques. Les dangers ne produisent pas encore de blessures. Pas de construction de logements ni de B36 par le dirigeant expérimental; immigration adulte sans mortalité ni naissances; la stratégie de récolte est heuristique et les capacités vitales restent fixes. Godot inchangé dans cette tranche; portage et interface persistante à faire.
+
+40 simulations, graines 0–9, J30/J50, actif/passif, sans B36. Voir CSV et tests.

@@ -1,0 +1,3 @@
+
+## v0.0.53j — déplacements des aspirations (partiel)
+Godot : les aspirations de culture, soins, bar, casino et donation publique peuvent déclencher un déplacement vers un établissement pendant le temps libre. La transaction publique exige la présence dans le bâtiment ciblé. Les visites ordinaires sont réglées après le recalcul des capacités de service de l’heure, avant les aspirations. Les services non religieux partagent les places restantes. Les achats de biens et dons clandestins restent abstraits. Le Lab conserve son modèle agrégé ; aucune parité horaire démontrée. La sélection des destinations religieuses utilise encore la présence observée avant les déplacements de l’heure. Godot non exécuté.

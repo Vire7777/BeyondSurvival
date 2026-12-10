@@ -1,0 +1,107 @@
+{
+  "B03_L1": {
+    "source": "soupir_wealthy_housing_upgrade_set.png",
+    "source_component": 1,
+    "measured_edges": [
+      [
+        9,
+        358,
+        89,
+        404
+      ],
+      [
+        327,
+        455,
+        431,
+        424
+      ]
+    ],
+    "x_scale": 0.8730769230769231,
+    "vertical_scale": 1,
+    "shear": -0.1384615384615384,
+    "aligned_slopes": [
+      0.5,
+      -0.49999999999999994
+    ],
+    "anchor": [
+      250.0,
+      255.5
+    ],
+    "visible_width": 268,
+    "canvas": [
+      500,
+      307
+    ],
+    "forward_ground_margin_world": 15.876000000000003
+  },
+  "B03_L2": {
+    "source": "soupir_wealthy_housing_upgrade_set.png",
+    "source_component": 2,
+    "measured_edges": [
+      [
+        7,
+        482,
+        84,
+        528
+      ],
+      [
+        425,
+        548,
+        553,
+        509
+      ]
+    ],
+    "x_scale": 0.9020900974025974,
+    "vertical_scale": 1,
+    "shear": -0.1463575487012987,
+    "aligned_slopes": [
+      0.5,
+      -0.5
+    ],
+    "anchor": [
+      250.0,
+      330.5
+    ],
+    "visible_width": 342,
+    "canvas": [
+      500,
+      380
+    ],
+    "forward_ground_margin_world": 11.584000000000003
+  },
+  "B03_L3": {
+    "source": "soupir_wealthy_housing_upgrade_set.png",
+    "source_component": 3,
+    "measured_edges": [
+      [
+        9,
+        594,
+        81,
+        638
+      ],
+      [
+        520,
+        684,
+        676,
+        632
+      ]
+    ],
+    "x_scale": 0.9444444444444444,
+    "vertical_scale": 1,
+    "shear": -0.13888888888888895,
+    "aligned_slopes": [
+      0.5,
+      -0.5000000000000001
+    ],
+    "anchor": [
+      250.0,
+      385.0
+    ],
+    "visible_width": 402,
+    "canvas": [
+      500,
+      441
+    ],
+    "forward_ground_margin_world": 8.104000000000003
+  }
+}

@@ -1,0 +1,3 @@
+# v0.0.53h — aspirations religieuses (partiel)
+Les dons publics motivés par une aspiration exigent désormais un clerk de la religion concernée. Le gain de foi utilise sa maîtrise. Le Lab utilise les créneaux compatibles avec le temps libre du citoyen, Godot la présence physique du clerk au moment de la transaction. Le culte clandestin conserve son fonctionnement. Les dons volontaires ordinaires restent inchangés.
+Limites : les aspirations restent traitées en fin de journée, les visites physiques motivées par une aspiration et les capacités partagées restent à porter. Godot non exécuté. Un test ancien de comptabilité échoue sur la clé external_in absente du rapport d'audit.

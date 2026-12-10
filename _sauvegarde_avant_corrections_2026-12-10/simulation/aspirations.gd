@@ -1,0 +1,229 @@
+extends RefCounted
+# Individual aspirations; all monetary movements use Economy.transfer.
+const Beliefs = preload("res://simulation/beliefs.gd")
+const Mastery = preload("res://simulation/mastery.gd")
+const PRICES = {"tool":1000,"clothing":800,"premium":175,"gift":200,"furniture":1600,"bar":200,"casino":300,"leisure":200,"culture":300,"relic":3000,"donation":100,"care":200,"reserve":100}
+const TRAITS = {"luxueux":"furniture","alcoolique":"bar","peureux":"reserve","travailleur":"tool","joueur":"casino","econome":"furniture","depensier":"leisure","gourmand":"premium","ambitieux":"furniture","croyant":"donation","collectionneur":"relic","cultive":"culture","aventurier":"tool","prudent":"tool","coquet":"clothing","casanier":"furniture","sociable":"bar","genereux":"gift","hedoniste":"leisure","studieux":"culture"}
+const GOODS = {"tool":"R11","clothing":"R09","furniture":"R20","relic":"R21","premium":"R05.portion"}
+const LIFE = {"tool":60,"clothing":90,"furniture":180}
+
+static func initialize(p: Dictionary, rng: RandomNumberGenerator) -> void:
+	if p.has("aspiration"): return
+	var pool: Array = TRAITS.keys()
+	var traits: Dictionary = {}
+	for i in range(rng.randi_range(2,4)):
+		var trait_key: String = pool.pop_at(rng.randi_range(0,pool.size()-1))
+		traits[trait_key] = rng.randf_range(0.5,1.5)
+	p.aspiration = {"traits":traits,"dream":"","completed":0,"abandoned":0,"possessions":{},"wear":LIFE.duplicate(),"basic_meals":0,"premium_streak":0,"opinion":50.0,"applied_opinion":50.0,"unavailable_attempts":0,"secondary_unmet":0,"blocked_by_cash_days":0,"last_status":""}
+
+static func recipient(p: Dictionary, state: Dictionary, economy) -> String:
+	var best: String = ""
+	for other in state.residents:
+		if not other.alive or other.id == p.id: continue
+		if best.is_empty() or economy.balance(other.id)<economy.balance(best): best = other.id
+	return best
+
+# Finite service offers from actual recorded work, not nominal building capacity.
+static func service_venue(item: String, state: Dictionary, require_slots: bool = true, location: String = "") -> Dictionary:
+	var bid: String = {"culture":"B32","care":"B17","bar":"B31","casino":"B30"}.get(item,"")
+	if bid.is_empty(): return {}
+	for b in state.map.buildings:
+		if b.definition_id == bid and (location.is_empty() or b.id == location) and (not require_slots or int(state.production.get("service_slots",{}).get(b.id,0)) > 0) and int(b.get("closed_until",0)) <= int(state.tick/24)+1: return b
+	return {}
+
+# Public faiths require their own shrine or the assembly on their office day.
+static func donation_venue(p: Dictionary, state: Dictionary, economy, location: String = "") -> Dictionary:
+	var best: Dictionary = {}
+	var strength: float = 0.0
+	var today: int = int(state.tick/24)+1
+	for b in state.map.buildings:
+		var bid: String = b.definition_id
+		if not location.is_empty() and b.id != location: continue
+		if bid not in ["B23","B24","B25","B26","B27"] or int(b.get("closed_until",0)) > today: continue
+		var faith: int = (today-1)%4 if bid == "B23" else int(bid.substr(1))-24
+		if Beliefs.value(p,faith) > strength and not economy.attending_clerk(b,faith).is_empty():
+			strength = Beliefs.value(p,faith)
+			best = b
+	return best
+
+# Retail stock and hourly service are separate constraints.
+static func retail_venue(item: String, state: Dictionary, economy, ledger, require_slots: bool = true, location: String = "") -> Dictionary:
+	var bid: String = "B36" if ledger.amount(GOODS[item]) >= 1000 else "B28"
+	if bid == "B28" and economy.black_retail_count(GOODS[item]) <= 0: return {}
+	for b in state.map.buildings:
+		if b.definition_id == bid and (location.is_empty() or b.id == location) and int(b.get("closed_until",0)) <= int(state.tick/24)+1 and (not require_slots or int(state.production.service_slots.get(b.id,0)) > 0): return b
+	return {}
+
+# Physical service destination; capacity is checked again after all workers arrive.
+static func travel_plan(p: Dictionary, state: Dictionary, economy, ledger, agents) -> Dictionary:
+	if not p.has("aspiration") or int(p.age)<18 or p.work_id == "": return {}
+	var item: String = p.aspiration.dream
+	for worn in LIFE:
+		if int(p.aspiration.wear[worn]) <= 0 and not retail_venue(worn,state,economy,ledger,false).is_empty():
+			item = worn
+			break
+	if item not in ["culture","care","bar","casino","donation"] and not (GOODS.has(item) and item != "premium"): return {}
+	if economy.balance(p.id)-reserve_for(p,state) < offer_price(item,economy,ledger): return {}
+	var venue: Dictionary = donation_venue(p,state,economy) if item == "donation" else service_venue(item,state,false)
+	if GOODS.has(item) and item != "premium": venue = retail_venue(item,state,economy,ledger,false)
+	if venue.is_empty(): return {}
+	return {"activity":"aspiration_visit","target":venue,"meal":""}
+
+static func available(item: String, p: Dictionary, state: Dictionary, economy, ledger, agents) -> bool:
+	if item in ["leisure","reserve"]: return false # No active Lab offer; never invent a sale.
+	if item == "donation":
+		return Beliefs.value(p,4) > 0.0 or not donation_venue(p,state,economy).is_empty()
+	if item in ["bar","casino"]:
+		return economy.factor("mafia") > 0.0 and not service_venue(item,state).is_empty() and (item != "casino" or economy.balance("mafia") >= int(PRICES[item]))
+	if item in ["culture","care"]: return not service_venue(item,state).is_empty()
+	if item == "gift": return not recipient(p,state,economy).is_empty()
+	if GOODS.has(item):
+		if item != "premium": return not retail_venue(item,state,economy,ledger,false).is_empty()
+		return ledger.amount(GOODS[item]) >= (4 if item == "premium" else 1000) or (item != "premium" and economy.black_retail_count(GOODS[item]) > 0 and not agents.building_for("B28").is_empty())
+	return false # Other services remain unavailable until their rules are ported.
+
+static func choose(p: Dictionary, failed: Array, state: Dictionary, economy, ledger, agents, rng: RandomNumberGenerator) -> void:
+	var a: Dictionary = p.aspiration
+	var local: Array = []
+	var all: Array = []
+	for item in PRICES:
+		if item in failed: continue
+		all.append(item)
+		if available(item,p,state,economy,ledger,agents): local.append(item)
+	var rank: int = Mastery.rank_for(p,p.occupation_id)
+	var chance: Array = [1.0,0.8,0.7,0.6,0.4]
+	var pool: Array = local if rng.randf()<chance[rank] else all
+	a.dream = ""
+	if pool.is_empty(): return
+	var weights: Array = []
+	var total: float = 0.0
+	for item in pool:
+		var weight: float = 1.0
+		for trait_key in a.traits:
+			if TRAITS[trait_key] == item: weight += 4.0*float(a.traits[trait_key])
+		weights.append(weight)
+		total += weight
+	var draw: float = rng.randf()*total
+	for i in range(pool.size()):
+		draw -= weights[i]
+		if draw <= 0.0:
+			a.dream = pool[i]
+			return
+	a.dream = pool.back()
+
+static func offer_price(item: String, economy, ledger) -> int:
+	var price: int = PRICES[item]
+	if GOODS.has(item) and item != "premium" and ledger.amount(GOODS[item]) < 1000 and economy.black_retail_count(GOODS[item]) > 0:
+		return price*2
+	return price
+
+static func buy(item: String, p: Dictionary, state: Dictionary, economy, ledger, agents, reserve: int) -> bool:
+	var price: int = offer_price(item,economy,ledger)
+	if economy.balance(p.id)-reserve < price or not available(item,p,state,economy,ledger,agents): return false
+	var retail: Dictionary = {}
+	if GOODS.has(item) and item != "premium":
+		retail = retail_venue(item,state,economy,ledger,true,p.inside_id)
+		if retail.is_empty() or p.activity != "aspiration_visit" or p.inside_id != retail.id: return false
+	if GOODS.has(item) and item != "premium" and ledger.amount(GOODS[item]) < 1000:
+		if not economy.buy_black_retail(p,GOODS[item],int(PRICES[item]),reserve,agents): return false
+		state.production.service_slots[retail.id] -= 1
+		p.aspiration.possessions[item] = int(p.aspiration.possessions.get(item,0))+1
+		if LIFE.has(item): p.aspiration.wear[item] = LIFE[item]
+		return true
+	var dst: String = "public"
+	var venue: Dictionary = {}
+	if item == "gift": dst = recipient(p,state,economy)
+	elif item == "donation":
+		venue = donation_venue(p,state,economy)
+		if venue.is_empty() and Beliefs.value(p,4) > 0.0:
+			dst = "root"
+		else:
+			venue = donation_venue(p,state,economy,p.inside_id)
+			if venue.is_empty() or p.inside_id != venue.id or p.activity != "aspiration_visit": return false
+			if int(state.production.service_slots.get(venue.id,0)) <= 0: return false
+			var faith: int = int(state.tick/24)%4 if venue.definition_id == "B23" else int(venue.definition_id.substr(1))-24
+			dst = "faith%d" % faith
+	elif item in ["culture","care","bar","casino"]:
+		venue = service_venue(item,state,true,p.inside_id)
+		if venue.is_empty() or p.inside_id != venue.id or p.activity != "aspiration_visit": return false
+		if item in ["bar","casino"]: dst = "mafia"
+	else:
+		var qty: int = 4 if item == "premium" else 1000
+		if ledger.take(GOODS[item],qty,"aspiration_"+item,p.id) != qty: return false
+	var reason: String = {"bar":"bar","casino":"casino_stakes"}.get(item,"aspiration_"+item)
+	if economy.transfer(p.id,dst,price,reason,str(venue.get("id",""))) != price: return false
+	if item == "donation" and dst.begins_with("faith"):
+		var clerk: Dictionary = economy.attending_clerk(venue,int(dst.substr(5)))
+		Beliefs.change(p,int(dst.substr(5)),0.02*Mastery.multiplier(clerk,"clerk"))
+		state.production.service_slots[venue.id] -= 1
+	if item in ["culture","care","bar","casino"] and not venue.is_empty(): state.production.service_slots[venue.id] -= 1
+	if item == "casino":
+		var rng := RandomNumberGenerator.new()
+		rng.state = int(state.economy.rng)
+		if rng.randf() < 0.475: economy.transfer("mafia",p.id,price*2,"casino_payouts",venue.id)
+		state.economy.rng = str(rng.state)
+	if not retail.is_empty(): state.production.service_slots[retail.id] -= 1
+	var a: Dictionary = p.aspiration
+	a.possessions[item] = int(a.possessions.get(item,0))+1
+	if LIFE.has(item): a.wear[item] = LIFE[item]
+	if item == "premium": record_meal(p,true)
+	return true
+
+static func record_meal(p: Dictionary, improved: bool) -> void:
+	if not p.has("aspiration") or Mastery.rank_for(p,p.occupation_id)<3: return
+	var a: Dictionary = p.aspiration
+	if improved:
+		a.premium_streak += 1
+		if a.premium_streak>=3: a.basic_meals = 0
+	else:
+		a.premium_streak = 0
+		a.basic_meals += 1
+		if int(a.basic_meals)%3 == 0: a.opinion = maxf(0.0,float(a.opinion)-0.5)
+
+static func reserve_for(p: Dictionary, state: Dictionary) -> int:
+	var reserve: int = 200 + (90 if p["class"] == "upper" else 35)
+	for child in state.residents:
+		if not child.alive or int(child.age)>=18 or not p.id in child.get("parent_ids",[]): continue
+		var adults: int = 0
+		for adult in state.residents:
+			if adult.alive and adult.id in child.get("parent_ids",[]) and adult.work_id != "" and adult.presence != "expedition": adults += 1
+		var child_need: int = 200 + (90 if child["class"] == "upper" else 35)
+		reserve += int(ceil(float(child_need)/maxi(1,adults)))
+	return reserve
+
+static func bedtime(p: Dictionary, state: Dictionary, economy, ledger, agents) -> void:
+	if not p.alive or int(p.age)<18 or p.work_id == "": return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(state.seed)*917+31
+	if state.has("aspiration_rng"): rng.state = int(state.aspiration_rng)
+	initialize(p,rng)
+	var a: Dictionary = p.aspiration
+	if int(state.tick)-int(a.get("last_bedtime_tick",-24)) < 20: return
+	a.last_bedtime_tick = int(state.tick)
+	var primary_ok: bool = int(p.get("demography_meals",0))>=2 and int(p.get("demography_drinks",0))>=2 and bool(p.get("daily_rent_paid",true))
+	if not primary_ok:
+		a.opinion = maxf(0.0,float(a.opinion)-0.1)
+		a.primary_unmet_days = int(a.get("primary_unmet_days",0))+1
+	for item in LIFE: a.wear[item] = int(a.wear[item])-1
+	if a.dream == "": choose(p,[],state,economy,ledger,agents,rng)
+	state.aspiration_rng = str(rng.state)
+
+static func free_hour(p: Dictionary, state: Dictionary, economy, ledger, agents) -> void:
+	if not p.alive or int(p.age)<18 or p.work_id == "" or not p.has("aspiration"): return
+	var a: Dictionary = p.aspiration
+	var reserve: int = reserve_for(p,state)
+	for item in LIFE:
+		if int(a.wear[item])<=0:
+			if buy(item,p,state,economy,ledger,agents,reserve): return
+	var item: String = a.dream
+	if item.is_empty(): return
+	if not available(item,p,state,economy,ledger,agents):
+		a.last_status = "unavailable"
+		return
+	if economy.balance(p.id)-reserve < offer_price(item,economy,ledger):
+		a.last_status = "cash"
+		return
+	if buy(item,p,state,economy,ledger,agents,reserve):
+		a.completed += 1
+		a.last_status = "completed"
+		a.dream = ""

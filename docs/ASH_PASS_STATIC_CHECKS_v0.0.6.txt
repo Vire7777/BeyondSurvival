@@ -1,0 +1,61 @@
+PASS 69 baseline files byte-identical (all simulation, generation, content and original graphic assets)
+PASS environment manifest extent
+PASS 18 wall modules, 6 standalone scenery sprites
+PASS valid sprite and anchor: wall_a0_1
+PASS valid sprite and anchor: wall_b0_1
+PASS valid sprite and anchor: wall_a0_2
+PASS valid sprite and anchor: wall_b0_2
+PASS valid sprite and anchor: wall_a0_3
+PASS valid sprite and anchor: wall_b0_3
+PASS valid sprite and anchor: wall_a1_1
+PASS valid sprite and anchor: wall_b1_1
+PASS valid sprite and anchor: wall_a1_2
+PASS valid sprite and anchor: wall_b1_2
+PASS valid sprite and anchor: wall_a1_3
+PASS valid sprite and anchor: wall_b1_3
+PASS valid sprite and anchor: wall_a2_1
+PASS valid sprite and anchor: wall_b2_1
+PASS valid sprite and anchor: wall_a2_2
+PASS valid sprite and anchor: wall_b2_2
+PASS valid sprite and anchor: wall_a2_3
+PASS valid sprite and anchor: wall_b2_3
+PASS valid sprite and anchor: dead_tree
+PASS valid sprite and anchor: forest_0
+PASS valid sprite and anchor: forest_1
+PASS valid sprite and anchor: stump
+PASS valid sprite and anchor: fire
+PASS valid sprite and anchor: tower
+PASS feathered decal path_a0
+PASS feathered decal path_b0
+PASS feathered decal path_point0
+PASS feathered decal path_a1
+PASS feathered decal path_b1
+PASS feathered decal path_point1
+PASS feathered decal path_a2
+PASS feathered decal path_b2
+PASS feathered decal path_point2
+PASS feathered decal path_a3
+PASS feathered decal path_b3
+PASS feathered decal path_point3
+PASS charcoal stain 0
+PASS charcoal stain 1
+PASS charcoal stain 2
+PASS ground texture dimensions
+PASS layout 00: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 81, 'wall_modules': 49, 'burnt': 102, 'forest': 542, 'fires': 7, 'gate_cells': 65}
+PASS layout 01: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 85, 'wall_modules': 54, 'burnt': 94, 'forest': 537, 'fires': 5, 'gate_cells': 65}
+PASS layout 02: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 85, 'wall_modules': 59, 'burnt': 105, 'forest': 532, 'fires': 3, 'gate_cells': 65}
+PASS layout 03: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 83, 'wall_modules': 54, 'burnt': 89, 'forest': 539, 'fires': 7, 'gate_cells': 65}
+PASS layout 04: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 81, 'wall_modules': 53, 'burnt': 96, 'forest': 534, 'fires': 5, 'gate_cells': 65}
+PASS layout 05: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 85, 'wall_modules': 55, 'burnt': 91, 'forest': 537, 'fires': 4, 'gate_cells': 65}
+PASS layout 06: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 81, 'wall_modules': 51, 'burnt': 101, 'forest': 539, 'fires': 8, 'gate_cells': 65}
+PASS layout 07: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 81, 'wall_modules': 47, 'burnt': 77, 'forest': 529, 'fires': 3, 'gate_cells': 65}
+PASS layout 08: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 81, 'wall_modules': 53, 'burnt': 74, 'forest': 541, 'fires': 5, 'gate_cells': 65}
+PASS layout 09: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 85, 'wall_modules': 55, 'burnt': 101, 'forest': 525, 'fires': 3, 'gate_cells': 65}
+PASS layout 10: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 83, 'wall_modules': 55, 'burnt': 96, 'forest': 540, 'fires': 2, 'gate_cells': 65}
+PASS layout 11: perimeter coverage, gate corridor, exterior band, paths; {'wall_edges': 81, 'wall_modules': 53, 'burnt': 81, 'forest': 525, 'fires': 2, 'gate_cells': 65}
+PASS classic save geometry works with the same exterior rules
+PASS ground composite and rebuild path present
+PASS offscreen filtering and opaque sprite hit blocking present
+PASS separate save slots and legacy load paths
+PASS no 3D models
+ASH PASS STATIC RESULT: 60 PASS / 0 FAIL

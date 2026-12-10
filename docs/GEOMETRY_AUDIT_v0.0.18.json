@@ -1,0 +1,650 @@
+{
+  "B01_L1": {
+    "family": "B01",
+    "level": 1,
+    "file": "game/art/evolutions/b01_l1.png",
+    "source": "art_source/geometry_B01_source_v0.0.18.png",
+    "source_sha256": "e063007b2955cd609d31362545b4a79b7e0275cafff2a0c1e9ff2cea0c8c5c0b",
+    "source_crop": [
+      43,
+      337,
+      552,
+      664
+    ],
+    "mirrored_full_source": true,
+    "measured_edges": [
+      [
+        13,
+        120,
+        105,
+        169
+      ],
+      [
+        107,
+        167,
+        200,
+        143
+      ]
+    ],
+    "source_slopes": [
+      0.532608695652174,
+      -0.25806451612903225
+    ],
+    "affine_y_scale": 1.2647450110864744,
+    "affine_y_shear": -0.1736141906873614,
+    "calibrated_slopes": [
+      0.5,
+      -0.49999999999999994
+    ],
+    "canvas": [
+      500,
+      268
+    ],
+    "visible_width": 286,
+    "visible_height": 250,
+    "ground_anchor_px": [
+      194.0,
+      184.0
+    ],
+    "sha256": "d3d43c3cd3d3a5b8f92c9630e34f0fcc8a1b9951a97f0c81d8e288cb11a5b849",
+    "ground_support_radius_px": 196.0,
+    "front_support_max_px": [
+      379.0,
+      185.0
+    ]
+  },
+  "B01_L2": {
+    "family": "B01",
+    "level": 2,
+    "file": "game/art/evolutions/b01_l2.png",
+    "source": "art_source/geometry_B01_source_v0.0.18.png",
+    "source_sha256": "e063007b2955cd609d31362545b4a79b7e0275cafff2a0c1e9ff2cea0c8c5c0b",
+    "source_crop": [
+      624,
+      171,
+      1278,
+      680
+    ],
+    "mirrored_full_source": true,
+    "measured_edges": [
+      [
+        6,
+        331,
+        102,
+        373
+      ],
+      [
+        271,
+        371,
+        386,
+        350
+      ]
+    ],
+    "source_slopes": [
+      0.4375,
+      -0.1826086956521739
+    ],
+    "affine_y_scale": 1.6126205083260297,
+    "affine_y_shear": -0.20552147239263796,
+    "calibrated_slopes": [
+      0.5,
+      -0.4999999999999999
+    ],
+    "canvas": [
+      500,
+      505
+    ],
+    "visible_width": 375,
+    "visible_height": 487,
+    "ground_anchor_px": [
+      198.5,
+      400.5
+    ],
+    "sha256": "b75244342a53dea9749c1d6e65e534e30609b9d99ed4b646997626b76220721d",
+    "ground_support_radius_px": 235.5,
+    "front_support_max_px": [
+      617.5,
+      419.0
+    ]
+  },
+  "B01_L3": {
+    "family": "B01",
+    "level": 3,
+    "file": "game/art/evolutions/b01_l3.png",
+    "source": "art_source/geometry_B01_source_v0.0.18.png",
+    "source_sha256": "e063007b2955cd609d31362545b4a79b7e0275cafff2a0c1e9ff2cea0c8c5c0b",
+    "source_crop": [
+      1328,
+      12,
+      2157,
+      704
+    ],
+    "mirrored_full_source": true,
+    "measured_edges": [
+      [
+        5,
+        317,
+        110,
+        371
+      ],
+      [
+        178,
+        405,
+        474,
+        350
+      ]
+    ],
+    "source_slopes": [
+      0.5142857142857142,
+      -0.1858108108108108
+    ],
+    "affine_y_scale": 1.4283744657383155,
+    "affine_y_shear": -0.23459258237970504,
+    "calibrated_slopes": [
+      0.5,
+      -0.5000000000000001
+    ],
+    "canvas": [
+      500,
+      563
+    ],
+    "visible_width": 454,
+    "visible_height": 545,
+    "ground_anchor_px": [
+      203.138,
+      453.638
+    ],
+    "sha256": "ae4d292b95f9a4123bb2d2984204e15163e1b6bf6f0971cc409dd6b6a45b751e",
+    "ground_support_radius_px": 270.862,
+    "front_support_max_px": [
+      677.5,
+      487.5
+    ]
+  },
+  "B02_L1": {
+    "family": "B02",
+    "level": 1,
+    "file": "game/art/evolutions/b02_l1.png",
+    "source": "art_source/style_reboot_B02_workers_housing_v0.0.17a.png",
+    "source_sha256": "02de71b6438e47fcdee761805c0cad1dd24c646e6e6355172c9ea726e64dbc37",
+    "source_crop": [
+      19,
+      324,
+      521,
+      702
+    ],
+    "mirrored_full_source": false,
+    "measured_edges": [
+      [
+        12,
+        296,
+        151,
+        358
+      ],
+      [
+        254,
+        373,
+        489,
+        283
+      ]
+    ],
+    "source_slopes": [
+      0.4460431654676259,
+      -0.3829787234042553
+    ],
+    "affine_y_scale": 1.2062407680945346,
+    "affine_y_shear": -0.038035450516986646,
+    "calibrated_slopes": [
+      0.5,
+      -0.4999999999999999
+    ],
+    "canvas": [
+      500,
+      272
+    ],
+    "visible_width": 278,
+    "visible_height": 254,
+    "ground_anchor_px": [
+      246.0,
+      210.5
+    ],
+    "sha256": "e0b36cc8f7727bc46d6dc62d5979e598f2aa38b2953902d29814e76ce31242e3",
+    "ground_support_radius_px": 140.0,
+    "front_support_max_px": [
+      403.5,
+      157.5
+    ]
+  },
+  "B02_L2": {
+    "family": "B02",
+    "level": 2,
+    "file": "game/art/evolutions/b02_l2.png",
+    "source": "art_source/style_reboot_B02_workers_housing_v0.0.17a.png",
+    "source_sha256": "02de71b6438e47fcdee761805c0cad1dd24c646e6e6355172c9ea726e64dbc37",
+    "source_crop": [
+      579,
+      184,
+      1220,
+      706
+    ],
+    "mirrored_full_source": false,
+    "measured_edges": [
+      [
+        9,
+        330,
+        180,
+        405
+      ],
+      [
+        203,
+        398,
+        474,
+        297
+      ]
+    ],
+    "source_slopes": [
+      0.43859649122807015,
+      -0.3726937269372694
+    ],
+    "affine_y_scale": 1.2326045323970636,
+    "affine_y_shear": -0.040616022981168176,
+    "calibrated_slopes": [
+      0.5,
+      -0.5
+    ],
+    "canvas": [
+      500,
+      390
+    ],
+    "visible_width": 365,
+    "visible_height": 372,
+    "ground_anchor_px": [
+      217.0,
+      284.0
+    ],
+    "sha256": "a65fd694578103155be8a1b7f2a04197417a533899773ec9445f242ae6945d76",
+    "ground_support_radius_px": 213.0,
+    "front_support_max_px": [
+      499.0,
+      282.0
+    ]
+  },
+  "B02_L3": {
+    "family": "B02",
+    "level": 3,
+    "file": "game/art/evolutions/b02_l3.png",
+    "source": "art_source/style_reboot_B02_workers_housing_v0.0.17a.png",
+    "source_sha256": "02de71b6438e47fcdee761805c0cad1dd24c646e6e6355172c9ea726e64dbc37",
+    "source_crop": [
+      1266,
+      11,
+      2155,
+      709
+    ],
+    "mirrored_full_source": false,
+    "measured_edges": [
+      [
+        4,
+        311,
+        168,
+        383
+      ],
+      [
+        180,
+        381,
+        481,
+        276
+      ]
+    ],
+    "source_slopes": [
+      0.43902439024390244,
+      -0.3488372093023256
+    ],
+    "affine_y_scale": 1.269258459323254,
+    "affine_y_shear": -0.057235421166306644,
+    "calibrated_slopes": [
+      0.5,
+      -0.49999999999999994
+    ],
+    "canvas": [
+      500,
+      470
+    ],
+    "visible_width": 444,
+    "visible_height": 452,
+    "ground_anchor_px": [
+      209.0,
+      354.0
+    ],
+    "sha256": "ee44966806d41dba0a495e509313bf46ca8e002b48652714f0f604d2ae499dbf",
+    "ground_support_radius_px": 261.0,
+    "front_support_max_px": [
+      589.0,
+      380.0
+    ]
+  },
+  "B03_L1": {
+    "family": "B03",
+    "level": 1,
+    "file": "game/art/evolutions/b03_l1.png",
+    "source": "art_source/geometry_B03_source_v0.0.18.png",
+    "source_sha256": "adf0745e336c0a040ae3a34aad2d8ae434be0c4e5bceb7a29804ad6bb0596672",
+    "source_crop": [
+      24,
+      267,
+      586,
+      706
+    ],
+    "mirrored_full_source": false,
+    "measured_edges": [
+      [
+        7,
+        321,
+        155,
+        389
+      ],
+      [
+        166,
+        386,
+        488,
+        326
+      ]
+    ],
+    "source_slopes": [
+      0.4594594594594595,
+      -0.18633540372670807
+    ],
+    "affine_y_scale": 1.5484793345463999,
+    "affine_y_shear": -0.21146347803483245,
+    "calibrated_slopes": [
+      0.5,
+      -0.5000000000000001
+    ],
+    "canvas": [
+      500,
+      377
+    ],
+    "visible_width": 286,
+    "visible_height": 359,
+    "ground_anchor_px": [
+      205.5,
+      284.5
+    ],
+    "sha256": "16a74b5cb575b446cedb60b3fc572ea850c42f048af6865af58858e42fd62ca2",
+    "ground_support_radius_px": 184.5,
+    "front_support_max_px": [
+      479.5,
+      274.0
+    ]
+  },
+  "B03_L2": {
+    "family": "B03",
+    "level": 2,
+    "file": "game/art/evolutions/b03_l2.png",
+    "source": "art_source/geometry_B03_source_v0.0.18.png",
+    "source_sha256": "adf0745e336c0a040ae3a34aad2d8ae434be0c4e5bceb7a29804ad6bb0596672",
+    "source_crop": [
+      642,
+      142,
+      1301,
+      700
+    ],
+    "mirrored_full_source": false,
+    "measured_edges": [
+      [
+        7,
+        344,
+        169,
+        420
+      ],
+      [
+        173,
+        417,
+        484,
+        353
+      ]
+    ],
+    "source_slopes": [
+      0.4691358024691358,
+      -0.2057877813504823
+    ],
+    "affine_y_scale": 1.4816492177390894,
+    "affine_y_shear": -0.19509469474179497,
+    "calibrated_slopes": [
+      0.5,
+      -0.4999999999999999
+    ],
+    "canvas": [
+      500,
+      516
+    ],
+    "visible_width": 375,
+    "visible_height": 498,
+    "ground_anchor_px": [
+      194.5,
+      401.0
+    ],
+    "sha256": "242a27cd98231a77126f622b92e9892d307979ab7c4312fe09b550ba114a459e",
+    "ground_support_radius_px": 240.5,
+    "front_support_max_px": [
+      618.5,
+      424.0
+    ]
+  },
+  "B03_L3": {
+    "family": "B03",
+    "level": 3,
+    "file": "game/art/evolutions/b03_l3.png",
+    "source": "art_source/geometry_B03_source_v0.0.18.png",
+    "source_sha256": "adf0745e336c0a040ae3a34aad2d8ae434be0c4e5bceb7a29804ad6bb0596672",
+    "source_crop": [
+      1342,
+      18,
+      2154,
+      710
+    ],
+    "mirrored_full_source": false,
+    "measured_edges": [
+      [
+        5,
+        343,
+        151,
+        419
+      ],
+      [
+        156,
+        421,
+        488,
+        358
+      ]
+    ],
+    "source_slopes": [
+      0.5205479452054794,
+      -0.1897590361445783
+    ],
+    "affine_y_scale": 1.4078419982573338,
+    "affine_y_shear": -0.2328492593668312,
+    "calibrated_slopes": [
+      0.5,
+      -0.49999999999999994
+    ],
+    "canvas": [
+      500,
+      597
+    ],
+    "visible_width": 454,
+    "visible_height": 579,
+    "ground_anchor_px": [
+      204.138,
+      504.138
+    ],
+    "sha256": "e9bfa754ced35d9ce840c6d36f7949f0cf1b85ae261642a50ccbb337db6f15ed",
+    "ground_support_radius_px": 270.862,
+    "front_support_max_px": [
+      692.5,
+      537.5
+    ]
+  },
+  "B06_L1": {
+    "family": "B06",
+    "level": 1,
+    "file": "game/art/evolutions/b06_l1.png",
+    "source": "art_source/style_reboot_B06_water_filtration_v0.0.17a.png",
+    "source_sha256": "9e23d31f754444ade5af127b129d7a7bbf1d28aa3a27395ac0adb54262e6d98b",
+    "source_crop": [
+      25,
+      318,
+      515,
+      712
+    ],
+    "mirrored_full_source": false,
+    "measured_edges": [
+      [
+        5,
+        327,
+        236,
+        394
+      ],
+      [
+        236,
+        394,
+        489,
+        315
+      ]
+    ],
+    "source_slopes": [
+      0.29004329004329005,
+      -0.31225296442687744
+    ],
+    "affine_y_scale": 1.6603124999999999,
+    "affine_y_shear": 0.01843750000000005,
+    "calibrated_slopes": [
+      0.5,
+      -0.49999999999999983
+    ],
+    "canvas": [
+      500,
+      415
+    ],
+    "visible_width": 300,
+    "visible_height": 397,
+    "ground_anchor_px": [
+      229.0,
+      328.5
+    ],
+    "sha256": "a42cd93f97659dbf14cced0dc3f5a8c9b3c13dcf97f513dfab6a5c85ea53e6ae",
+    "ground_support_radius_px": 168.0,
+    "front_support_max_px": [
+      527.0,
+      298.0
+    ]
+  },
+  "B06_L2": {
+    "family": "B06",
+    "level": 2,
+    "file": "game/art/evolutions/b06_l2.png",
+    "source": "art_source/style_reboot_B06_water_filtration_v0.0.17a.png",
+    "source_sha256": "9e23d31f754444ade5af127b129d7a7bbf1d28aa3a27395ac0adb54262e6d98b",
+    "source_crop": [
+      557,
+      166,
+      1251,
+      704
+    ],
+    "mirrored_full_source": false,
+    "measured_edges": [
+      [
+        8,
+        311,
+        201,
+        383
+      ],
+      [
+        201,
+        383,
+        480,
+        302
+      ]
+    ],
+    "source_slopes": [
+      0.37305699481865284,
+      -0.2903225806451613
+    ],
+    "affine_y_scale": 1.507432602670698,
+    "affine_y_shear": -0.06235827664399096,
+    "calibrated_slopes": [
+      0.5,
+      -0.5
+    ],
+    "canvas": [
+      500,
+      477
+    ],
+    "visible_width": 390,
+    "visible_height": 459,
+    "ground_anchor_px": [
+      208.5,
+      354.0
+    ],
+    "sha256": "d666896ae74eb68ddbec3eb3cee2e80cc7bf61583c9a2ae962e0df7ec36f24bc",
+    "ground_support_radius_px": 234.5,
+    "front_support_max_px": [
+      575.5,
+      367.0
+    ]
+  },
+  "B06_L3": {
+    "family": "B06",
+    "level": 3,
+    "file": "game/art/evolutions/b06_l3.png",
+    "source": "art_source/style_reboot_B06_water_filtration_v0.0.17a.png",
+    "source_sha256": "9e23d31f754444ade5af127b129d7a7bbf1d28aa3a27395ac0adb54262e6d98b",
+    "source_crop": [
+      1287,
+      18,
+      2162,
+      715
+    ],
+    "mirrored_full_source": false,
+    "measured_edges": [
+      [
+        5,
+        321,
+        222,
+        396
+      ],
+      [
+        222,
+        396,
+        482,
+        314
+      ]
+    ],
+    "source_slopes": [
+      0.3456221198156682,
+      -0.3153846153846154
+    ],
+    "affine_y_scale": 1.512843889097442,
+    "affine_y_shear": -0.02287231190003758,
+    "calibrated_slopes": [
+      0.5,
+      -0.5
+    ],
+    "canvas": [
+      500,
+      596
+    ],
+    "visible_width": 480,
+    "visible_height": 578,
+    "ground_anchor_px": [
+      236.0,
+      485.0
+    ],
+    "sha256": "80dafed65724f75cbaff971159908ae64ff0c829d16d9c2a6e9f0132d59901b5",
+    "ground_support_radius_px": 251.0,
+    "front_support_max_px": [
+      728.5,
+      492.5
+    ]
+  }
+}

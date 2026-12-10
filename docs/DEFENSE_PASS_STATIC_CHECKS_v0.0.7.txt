@@ -1,0 +1,41 @@
+PASS 110 baseline files unchanged (simulation, generator, original catalogs, all previous runtime art)
+PASS full and compact gates in both orientations
+PASS separate future defense catalog; no active upgrade
+PASS wall: three named levels in EN/FR
+PASS gate: three named levels in EN/FR
+PASS tower: three named levels in EN/FR
+PASS valid sprite and anchor: gate_a
+PASS clear aperture for adult sprite: gate_a
+PASS visible overhead structure: gate_a
+PASS valid sprite and anchor: gate_b
+PASS clear aperture for adult sprite: gate_b
+PASS visible overhead structure: gate_b
+PASS valid sprite and anchor: gate_a_compact
+PASS clear aperture for adult sprite: gate_a_compact
+PASS visible overhead structure: gate_a_compact
+PASS valid sprite and anchor: gate_b_compact
+PASS clear aperture for adult sprite: gate_b_compact
+PASS visible overhead structure: gate_b_compact
+PASS consistent mirrored geometry: full
+PASS consistent mirrored geometry: _compact
+PASS layout 00: exact boundary coverage, open gate and four separated towers; stable IDs; 49 wall modules
+PASS layout 01: exact boundary coverage, open gate and four separated towers; stable IDs; 54 wall modules
+PASS layout 02: exact boundary coverage, open gate and four separated towers; stable IDs; 59 wall modules
+PASS layout 03: exact boundary coverage, open gate and four separated towers; stable IDs; 54 wall modules
+PASS layout 04: exact boundary coverage, open gate and four separated towers; stable IDs; 53 wall modules
+PASS layout 05: exact boundary coverage, open gate and four separated towers; stable IDs; 55 wall modules
+PASS layout 06: exact boundary coverage, open gate and four separated towers; stable IDs; 51 wall modules
+PASS layout 07: exact boundary coverage, open gate and four separated towers; stable IDs; 47 wall modules
+PASS layout 08: exact boundary coverage, open gate and four separated towers; stable IDs; 53 wall modules
+PASS layout 09: exact boundary coverage, open gate and four separated towers; stable IDs; 55 wall modules
+PASS layout 10: exact boundary coverage, open gate and four separated towers; stable IDs; 55 wall modules
+PASS layout 11: exact boundary coverage, open gate and four separated towers; stable IDs; 53 wall modules
+PASS legacy classic plan: complete perimeter, gate and four towers
+PASS larger standalone towers installed on perimeter
+PASS gate replaces exact flanking edges
+PASS derived level-1 defenses with stable geometry references
+PASS clickable opaque defense sprites with upgrade preview
+PASS separate slot and legacy save versions accepted
+PASS runtime smoke test includes defenses (not executed here)
+PASS cached ground generation retained
+DEFENSE PASS STATIC RESULT: 40 PASS / 0 FAIL

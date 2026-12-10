@@ -1,0 +1,296 @@
+{
+  "B01_L1": {
+    "source": "art_source/B01_parcel_reference_v0.0.18b.png",
+    "source_sha256": "cba755abdef4c8f4582ff914a02717d39b2db318363d193e2ad01d9296147a49",
+    "source_crop_width": 500,
+    "measured_edges": [
+      [
+        6,
+        264,
+        90,
+        300
+      ],
+      [
+        365,
+        355,
+        470,
+        320
+      ]
+    ],
+    "source_slopes": [
+      0.42857142857142855,
+      -0.3333333333333333
+    ],
+    "column_translation_slopes": [
+      0.07142857142857145,
+      -0.16666666666666669
+    ],
+    "split_x": 270,
+    "vertical_scale": 1.0,
+    "calibrated_reference_slopes": [
+      0.5,
+      -0.5
+    ],
+    "canvas": [
+      500,
+      227
+    ],
+    "visible_bbox": [
+      107,
+      10,
+      393,
+      219
+    ],
+    "ground_anchor_px": [
+      250.0,
+      163.0
+    ],
+    "ground_width_px": 298,
+    "sha256": "9ec15db3589699231de18f79e3fae03e4a3b3bc21c5447354b9d1c82aa8d74d5"
+  },
+  "B01_L2": {
+    "source": "art_source/B01_parcel_reference_v0.0.18b.png",
+    "source_sha256": "cba755abdef4c8f4582ff914a02717d39b2db318363d193e2ad01d9296147a49",
+    "source_crop_width": 500,
+    "measured_edges": [
+      [
+        18,
+        300,
+        72,
+        325
+      ],
+      [
+        338,
+        369,
+        432,
+        338
+      ]
+    ],
+    "source_slopes": [
+      0.46296296296296297,
+      -0.32978723404255317
+    ],
+    "column_translation_slopes": [
+      0.037037037037037035,
+      -0.17021276595744683
+    ],
+    "split_x": 270,
+    "vertical_scale": 1.0,
+    "calibrated_reference_slopes": [
+      0.5,
+      -0.5
+    ],
+    "canvas": [
+      500,
+      302
+    ],
+    "visible_bbox": [
+      62,
+      10,
+      437,
+      294
+    ],
+    "ground_anchor_px": [
+      250.0,
+      226.25
+    ],
+    "ground_width_px": 387,
+    "sha256": "9e44229bb3bbb7f16eb37a28460df9b0d3250cfc71fd066517521740e7fb786d"
+  },
+  "B01_L3": {
+    "source": "art_source/B01_parcel_reference_v0.0.18b.png",
+    "source_sha256": "cba755abdef4c8f4582ff914a02717d39b2db318363d193e2ad01d9296147a49",
+    "source_crop_width": 500,
+    "measured_edges": [
+      [
+        12,
+        245,
+        79,
+        278
+      ],
+      [
+        316,
+        370,
+        455,
+        326
+      ]
+    ],
+    "source_slopes": [
+      0.4925373134328358,
+      -0.31654676258992803
+    ],
+    "column_translation_slopes": [
+      0.007462686567164201,
+      -0.18345323741007197
+    ],
+    "split_x": 255,
+    "vertical_scale": 1.0,
+    "calibrated_reference_slopes": [
+      0.5,
+      -0.5
+    ],
+    "canvas": [
+      500,
+      356
+    ],
+    "visible_bbox": [
+      23,
+      10,
+      477,
+      348
+    ],
+    "ground_anchor_px": [
+      250.0,
+      263.0
+    ],
+    "ground_width_px": 466,
+    "sha256": "a0ec86a686f093d612344537cb632356b60ded2ad6d72270301ebc330d375609"
+  },
+  "B03_L1": {
+    "source": "art_source/B03_parcel_reference_v0.0.18b.png",
+    "source_sha256": "6374545b4e8390c6f26892f01f96bcdda21c9ecf20efe19866dad5356de0a7a7",
+    "source_crop_width": 500,
+    "measured_edges": [
+      [
+        10,
+        300,
+        100,
+        341
+      ],
+      [
+        315,
+        402,
+        418,
+        374
+      ]
+    ],
+    "source_slopes": [
+      0.45555555555555555,
+      -0.27184466019417475
+    ],
+    "column_translation_slopes": [
+      0.04444444444444445,
+      -0.22815533980582525
+    ],
+    "split_x": 235,
+    "vertical_scale": 1.0,
+    "calibrated_reference_slopes": [
+      0.5,
+      -0.5
+    ],
+    "canvas": [
+      500,
+      272
+    ],
+    "visible_bbox": [
+      107,
+      10,
+      393,
+      264
+    ],
+    "ground_anchor_px": [
+      250.0,
+      206.5
+    ],
+    "ground_width_px": 298,
+    "sha256": "93850b3eba15a8223f57d94f16857a8b082c48863379c0a0509c120511bdcc71"
+  },
+  "B03_L2": {
+    "source": "art_source/B03_parcel_reference_v0.0.18b.png",
+    "source_sha256": "6374545b4e8390c6f26892f01f96bcdda21c9ecf20efe19866dad5356de0a7a7",
+    "source_crop_width": 500,
+    "measured_edges": [
+      [
+        10,
+        340,
+        75,
+        375
+      ],
+      [
+        325,
+        405,
+        401,
+        384
+      ]
+    ],
+    "source_slopes": [
+      0.5384615384615384,
+      -0.27631578947368424
+    ],
+    "column_translation_slopes": [
+      -0.038461538461538436,
+      -0.22368421052631576
+    ],
+    "split_x": 220,
+    "vertical_scale": 1.0,
+    "calibrated_reference_slopes": [
+      0.5,
+      -0.5
+    ],
+    "canvas": [
+      500,
+      367
+    ],
+    "visible_bbox": [
+      62,
+      10,
+      437,
+      359
+    ],
+    "ground_anchor_px": [
+      250.0,
+      305.25
+    ],
+    "ground_width_px": 387,
+    "sha256": "36f238fce8e117462cc7e2b9dbad7da1e8d32ba10f399e67bffc30c77415c8f1"
+  },
+  "B03_L3": {
+    "source": "art_source/B03_parcel_reference_v0.0.18b.png",
+    "source_sha256": "6374545b4e8390c6f26892f01f96bcdda21c9ecf20efe19866dad5356de0a7a7",
+    "source_crop_width": 500,
+    "measured_edges": [
+      [
+        15,
+        358,
+        105,
+        401
+      ],
+      [
+        332,
+        424,
+        441,
+        394
+      ]
+    ],
+    "source_slopes": [
+      0.4777777777777778,
+      -0.27522935779816515
+    ],
+    "column_translation_slopes": [
+      0.0222222222222222,
+      -0.22477064220183485
+    ],
+    "split_x": 205,
+    "vertical_scale": 1.0,
+    "calibrated_reference_slopes": [
+      0.5,
+      -0.5
+    ],
+    "canvas": [
+      500,
+      460
+    ],
+    "visible_bbox": [
+      23,
+      10,
+      477,
+      452
+    ],
+    "ground_anchor_px": [
+      250.0,
+      385.0
+    ],
+    "ground_width_px": 466,
+    "sha256": "4d33a0a7d9590699fdc61f3c48a2bd4dfcedfdfc441202d30fe1a8e57b01daa6"
+  }
+}

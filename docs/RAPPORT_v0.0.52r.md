@@ -1,0 +1,3 @@
+
+## v0.0.52r — Marché noir des biens durables (partiel)
+Stocks mafieux séparés, maximum trois unités par produit, imports hebdomadaires avec B36 ouvert et B28 existant, réserve de 30 jetons. Coûts outils 3, vêtements 2, mobilier 5, reliques 10. Vente à deux fois le prix public, priorité au stock public, réserve vitale respectée. Stock mafieux inclus dans les limites physiques communes; transactions via Economy.transfer. Le contrôle mafieux inférieur à 2 est utilisé provisoirement comme équivalent du mode restricted du Lab (prélèvement de la moitié de la marge brute). Le stock clandestin n'est pas encore affiché séparément dans l'interface ni journalisé dans le registre matériel. Pas de test Godot; pas de changement du Lab.

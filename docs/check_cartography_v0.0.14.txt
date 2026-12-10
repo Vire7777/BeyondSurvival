@@ -1,0 +1,23 @@
+PASS bastion: calibrated six-corner surface meets PNG silhouette and contains logical centre
+PASS burned_forest: calibrated six-corner surface meets PNG silhouette and contains logical centre
+PASS burned_plains: calibrated six-corner surface meets PNG silhouette and contains logical centre
+PASS dense_forest: calibrated six-corner surface meets PNG silhouette and contains logical centre
+PASS forest: calibrated six-corner surface meets PNG silhouette and contains logical centre
+PASS hill: calibrated six-corner surface meets PNG silhouette and contains logical centre
+PASS marsh: calibrated six-corner surface meets PNG silhouette and contains logical centre
+PASS mountain: calibrated six-corner surface meets PNG silhouette and contains logical centre
+PASS plains: calibrated six-corner surface meets PNG silhouette and contains logical centre
+PASS unknown: calibrated six-corner surface meets PNG silhouette and contains logical centre
+PASS water: calibrated six-corner surface meets PNG silhouette and contains logical centre
+PASS 217 logical tile centres pick the correct visible face in reverse paint order
+PASS sprite and selection share one calibrated destination rectangle
+PASS selection painted with its own tile and pointer uses projected face
+PASS real paper asset: 1536x1024 RGB
+PASS paper is a light background, not dark ash
+PASS independent paper renderer explicitly used
+PASS charcoal marks, hatching and matching legend
+PASS classic plan remains available
+PASS accessible plan-style button, language rebuild retains preference
+PASS targeted Godot runtime tests shipped (not executed)
+PASS new save slot and previous nine versions accepted
+CARTOGRAPHY RESULT: 22 PASS / 0 FAIL

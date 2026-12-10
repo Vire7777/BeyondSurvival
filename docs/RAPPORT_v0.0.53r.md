@@ -1,0 +1,4 @@
+# v0.0.53r
+
+### v0.0.53r — Construction autonome du comptoir B36
+Projet expérimental unique : potentiel hebdomadaire d’exportation >= 40 jetons, trésorerie >= 50 jetons, au moins un adulte disponible et apte, coût matériel 25 bois / 10 métal / 15 pierre. Le Lab soumet le projet aux priorités existantes et active le commerce après construction. Godot vérifie une parcelle accessible et débite le registre physique ; le projet est évalué à minuit en sandbox. Godot ne possède pas encore les priorités générales du Lab, ni sa réserve de projets ; le déclenchement reste donc partiellement synchronisé. Prix et seuils provisoires. Godot non exécuté. Deux simulations Lab de 30 jours (graines 1 et 42) n’ont pas construit le B36 : les autres besoins restent prioritaires. Les tests ciblés vérifient les règles, pas une construction effective en simulation.

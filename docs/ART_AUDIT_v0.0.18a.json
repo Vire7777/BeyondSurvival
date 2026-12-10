@@ -1,0 +1,110 @@
+{
+  "B01_L1": {
+    "source": "art_source/B01_council_assembly_v0.0.18a.png",
+    "source_sha256": "bf66f480a200e1bf9929264fa3cfa7db06049571c3130ac30c34f14840ef75d6",
+    "crop_box": [
+      13,
+      348,
+      472,
+      649
+    ],
+    "source_edge_slopes": [
+      0.5703703703703704,
+      -0.25862068965517243
+    ],
+    "affine_y_scale": 1.2062856262517332,
+    "affine_y_shear": -0.1880295794176553,
+    "reference_slopes_after": [
+      0.5,
+      -0.5000000000000001
+    ],
+    "canvas": [
+      500,
+      257
+    ],
+    "alpha_bbox": [
+      107,
+      10,
+      393,
+      249
+    ],
+    "anchor": [
+      250.0,
+      207.0
+    ],
+    "ground_width": 298.0,
+    "sha256": "5066ad0d7c806dcc64becc6bb21c06c40dbe833204ea81d5e336513384845d1e"
+  },
+  "B01_L2": {
+    "source": "art_source/B01_council_assembly_v0.0.18a.png",
+    "source_sha256": "bf66f480a200e1bf9929264fa3cfa7db06049571c3130ac30c34f14840ef75d6",
+    "crop_box": [
+      529,
+      212,
+      1187,
+      648
+    ],
+    "source_edge_slopes": [
+      0.635593220338983,
+      -0.28484848484848485
+    ],
+    "affine_y_scale": 1.086434908766252,
+    "affine_y_shear": -0.19053066235143123,
+    "reference_slopes_after": [
+      0.5,
+      -0.49999999999999994
+    ],
+    "canvas": [
+      500,
+      309
+    ],
+    "alpha_bbox": [
+      62,
+      10,
+      437,
+      301
+    ],
+    "anchor": [
+      250.0,
+      265.75
+    ],
+    "ground_width": 387.0,
+    "sha256": "69d6c8b63af1b988f2038c3fd72852ad1a4584fffb716b5109de1a0c9e3ae83b"
+  },
+  "B01_L3": {
+    "source": "art_source/B01_council_assembly_v0.0.18a.png",
+    "source_sha256": "bf66f480a200e1bf9929264fa3cfa7db06049571c3130ac30c34f14840ef75d6",
+    "crop_box": [
+      1224,
+      68,
+      2164,
+      659
+    ],
+    "source_edge_slopes": [
+      0.6260869565217392,
+      -0.3212121212121212
+    ],
+    "affine_y_scale": 1.055632823365786,
+    "affine_y_shear": -0.16091794158553552,
+    "reference_slopes_after": [
+      0.5,
+      -0.5000000000000001
+    ],
+    "canvas": [
+      500,
+      347
+    ],
+    "alpha_bbox": [
+      23,
+      10,
+      477,
+      339
+    ],
+    "anchor": [
+      250.0,
+      281.5
+    ],
+    "ground_width": 466.0,
+    "sha256": "5dfc53ebd0fbdbc36ff0d8d6ffb78cafe9f76ea21fb5358f7f3e4b751c1c0270"
+  }
+}

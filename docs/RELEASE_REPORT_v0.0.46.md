@@ -1,0 +1,2 @@
+# v0.0.46 — Economic Lab
+Patch differentiel apres v0.0.45. 720 simulations Python, 13 tests cibles reussis. Aucun Godot, aucune creation automatique de monnaie. Voir results_v046.csv et tests_v046.txt. Le marche des biens secondaires reste absent; les aspirations sont suspendues lorsque ces besoins bloquent. Patience uniforme, opinion -0.5 experimentale. Les dons et repas premium sont les seules offres locales du prototype; pas de nouveau circuit de production. Les versions historiques restent intactes.

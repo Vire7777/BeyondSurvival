@@ -1,0 +1,6 @@
+v0.0.17e targeted checks
+- Target families updated: B01, B03, B17, B18
+- PNG canvases preserved
+- Transparent backgrounds preserved
+- Version string updated to v0.0.17e
+- QA preview generated: docs/QA_v0.0.17e_targeted_buildings.png

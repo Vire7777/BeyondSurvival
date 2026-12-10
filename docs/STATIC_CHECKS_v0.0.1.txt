@@ -1,0 +1,28 @@
+PASS catalog schema/version
+PASS 38 occupation IDs and 32 skill IDs
+PASS eight accepted building types
+PASS job catalog references resolve
+PASS assigned jobs fit adult population
+PASS initial resource bounds
+PASS recipe references and positive quantities
+PASS food transformation consumes insects
+PASS filtration consumes raw water
+PASS all 16 template parcels reachable from gate (independent geometry check)
+PASS no template footprint on street/wall
+PASS template parcels do not overlap
+PASS nine building instances and seven vacant slots
+PASS all literal res:// paths exist: []
+PASS main scene and script present
+PASS no 3D runtime classes
+PASS delimiter scan simulation/simulation.gd
+PASS delimiter scan simulation/agents.gd
+PASS delimiter scan simulation/catalog.gd
+PASS delimiter scan simulation/ledger.gd
+PASS delimiter scan tests/ui_smoke.gd
+PASS delimiter scan tests/run_tests.gd
+PASS delimiter scan persistence/save_system.gd
+PASS delimiter scan presentation/town_view.gd
+PASS delimiter scan presentation/main.gd
+PASS delimiter scan generation/town_generator.gd
+PASS no editor cache shipped
+STATIC RESULT: 27 PASS / 0 FAIL

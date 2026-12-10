@@ -1,0 +1,15 @@
+test_consumption (test_lab.TestLab.test_consumption) ... ok
+test_determinism (test_lab.TestLab.test_determinism) ... ok
+test_family_log (test_lab.TestLab.test_family_log) ... ok
+test_invariants (test_lab.TestLab.test_invariants) ... ok
+test_payment (test_lab.TestLab.test_payment) ... ok
+test_reference (test_lab.TestLab.test_reference) ... ok
+test_ban (test_v04.TestOrganizations.test_ban) ... ok
+test_shared_accounts (test_v04.TestOrganizations.test_shared_accounts) ... ok
+test_banned (test_v041.TestIndividualConsumption.test_banned) ... ok
+test_rounds_and_accounts (test_v041.TestIndividualConsumption.test_rounds_and_accounts) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.155s
+
+OK

@@ -1,0 +1,125 @@
+PASS complete revised catalogue
+PASS B01: three distinct sprites, engravings and functional SVG
+PASS B01: one fixed 2x2 ground footprint and bounded display width
+PASS B02: three distinct sprites, engravings and functional SVG
+PASS B02: one fixed 2x2 ground footprint and bounded display width
+PASS B03: three distinct sprites, engravings and functional SVG
+PASS B03: one fixed 2x2 ground footprint and bounded display width
+PASS B04: three distinct sprites, engravings and functional SVG
+PASS B05: three distinct sprites, engravings and functional SVG
+PASS B06: three distinct sprites, engravings and functional SVG
+PASS B06: one fixed 2x2 ground footprint and bounded display width
+PASS B07: three distinct sprites, engravings and functional SVG
+PASS B07: one fixed 2x2 ground footprint and bounded display width
+PASS B08: three distinct sprites, engravings and functional SVG
+PASS B08: one fixed 2x2 ground footprint and bounded display width
+PASS B09: three distinct sprites, engravings and functional SVG
+PASS B09: one fixed 2x2 ground footprint and bounded display width
+PASS B10: three distinct sprites, engravings and functional SVG
+PASS B10: one fixed 2x2 ground footprint and bounded display width
+PASS B11: three distinct sprites, engravings and functional SVG
+PASS B11: one fixed 2x2 ground footprint and bounded display width
+PASS B12: three distinct sprites, engravings and functional SVG
+PASS B12: one fixed 2x2 ground footprint and bounded display width
+PASS B13: three distinct sprites, engravings and functional SVG
+PASS B13: one fixed 2x2 ground footprint and bounded display width
+PASS B14: three distinct sprites, engravings and functional SVG
+PASS B14: one fixed 2x2 ground footprint and bounded display width
+PASS B15: three distinct sprites, engravings and functional SVG
+PASS B15: one fixed 2x2 ground footprint and bounded display width
+PASS B16: three distinct sprites, engravings and functional SVG
+PASS B16: one fixed 2x2 ground footprint and bounded display width
+PASS B17: three distinct sprites, engravings and functional SVG
+PASS B17: one fixed 2x2 ground footprint and bounded display width
+PASS B18: three distinct sprites, engravings and functional SVG
+PASS B18: one fixed 2x2 ground footprint and bounded display width
+PASS B19: three distinct sprites, engravings and functional SVG
+PASS B19: one fixed 2x2 ground footprint and bounded display width
+PASS B20: three distinct sprites, engravings and functional SVG
+PASS B20: one fixed 2x2 ground footprint and bounded display width
+PASS B21: three distinct sprites, engravings and functional SVG
+PASS B21: one fixed 2x2 ground footprint and bounded display width
+PASS B22: three distinct sprites, engravings and functional SVG
+PASS B23: three distinct sprites, engravings and functional SVG
+PASS B23: one fixed 2x2 ground footprint and bounded display width
+PASS B24: three distinct sprites, engravings and functional SVG
+PASS B24: one fixed 2x2 ground footprint and bounded display width
+PASS B25: three distinct sprites, engravings and functional SVG
+PASS B25: one fixed 2x2 ground footprint and bounded display width
+PASS B26: three distinct sprites, engravings and functional SVG
+PASS B26: one fixed 2x2 ground footprint and bounded display width
+PASS B27: three distinct sprites, engravings and functional SVG
+PASS B27: one fixed 2x2 ground footprint and bounded display width
+PASS B28: three distinct sprites, engravings and functional SVG
+PASS B28: one fixed 2x2 ground footprint and bounded display width
+PASS B29: three distinct sprites, engravings and functional SVG
+PASS B29: one fixed 2x2 ground footprint and bounded display width
+PASS B30: three distinct sprites, engravings and functional SVG
+PASS B30: one fixed 2x2 ground footprint and bounded display width
+PASS B31: three distinct sprites, engravings and functional SVG
+PASS B31: one fixed 2x2 ground footprint and bounded display width
+PASS B32: three distinct sprites, engravings and functional SVG
+PASS B32: one fixed 2x2 ground footprint and bounded display width
+PASS B33: three distinct sprites, engravings and functional SVG
+PASS B33: one fixed 2x2 ground footprint and bounded display width
+PASS B34: three distinct sprites, engravings and functional SVG
+PASS B34: one fixed 2x2 ground footprint and bounded display width
+PASS B35: three distinct sprites, engravings and functional SVG
+PASS B35: one fixed 2x2 ground footprint and bounded display width
+PASS B36: three distinct sprites, engravings and functional SVG
+PASS B36: one fixed 2x2 ground footprint and bounded display width
+PASS B37: three distinct sprites, engravings and functional SVG
+PASS B37: one fixed 2x2 ground footprint and bounded display width
+PASS B38: three distinct sprites, engravings and functional SVG
+PASS B38: one fixed 2x2 ground footprint and bounded display width
+PASS B39: three distinct sprites, engravings and functional SVG
+PASS B39: one fixed 2x2 ground footprint and bounded display width
+PASS B40: three distinct sprites, engravings and functional SVG
+PASS B40: one fixed 2x2 ground footprint and bounded display width
+PASS B41: three distinct sprites, engravings and functional SVG
+PASS B41: one fixed 2x2 ground footprint and bounded display width
+PASS B42: three distinct sprites, engravings and functional SVG
+PASS B42: one fixed 2x2 ground footprint and bounded display width
+PASS B43: three distinct sprites, engravings and functional SVG
+PASS B43: one fixed 2x2 ground footprint and bounded display width
+PASS B44: three distinct sprites, engravings and functional SVG
+PASS B44: one fixed 2x2 ground footprint and bounded display width
+PASS B06: new identity cutout provenance
+PASS B10: new identity cutout provenance
+PASS B24: new identity cutout provenance
+PASS B25: new identity cutout provenance
+PASS B27: new identity cutout provenance
+PASS B32: new identity cutout provenance
+PASS B33: new identity cutout provenance
+PASS B42: new identity cutout provenance
+PASS B44: new identity cutout provenance
+PASS targeted facade axis adjustments recorded
+PASS 44 distinct SVG silhouettes
+PASS wall_a0_1: exact span held across wood, metal and concrete
+PASS wall_b0_1: exact span held across wood, metal and concrete
+PASS wall_a0_2: exact span held across wood, metal and concrete
+PASS wall_b0_2: exact span held across wood, metal and concrete
+PASS wall_a0_3: exact span held across wood, metal and concrete
+PASS wall_b0_3: exact span held across wood, metal and concrete
+PASS wall_a1_1: exact span held across wood, metal and concrete
+PASS wall_b1_1: exact span held across wood, metal and concrete
+PASS wall_a1_2: exact span held across wood, metal and concrete
+PASS wall_b1_2: exact span held across wood, metal and concrete
+PASS wall_a1_3: exact span held across wood, metal and concrete
+PASS wall_b1_3: exact span held across wood, metal and concrete
+PASS wall_a2_1: exact span held across wood, metal and concrete
+PASS wall_b2_1: exact span held across wood, metal and concrete
+PASS wall_a2_2: exact span held across wood, metal and concrete
+PASS wall_b2_2: exact span held across wood, metal and concrete
+PASS wall_a2_3: exact span held across wood, metal and concrete
+PASS wall_b2_3: exact span held across wood, metal and concrete
+PASS tower base anchor and width unchanged
+PASS illustrated worn paper texture
+PASS fixed projected width and common foot anchor for all levels
+PASS selection-aware foreground alpha and click-through
+PASS reversible demolition across city, plan and minimap
+PASS two live plan styles with icons, illustrated paper and miniatures (v013 atlas accepted)
+PASS material level-1 assets loaded before wall geometry
+PASS separate slot and all prior save versions
+PASS targeted Godot checks included, not executed
+IDENTITY RESULT: 124 PASS / 0 FAIL

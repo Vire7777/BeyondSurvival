@@ -1,0 +1,4 @@
+# Rapport v0.0.49c
+
+## v0.0.49c — Persistance régionale Godot (candidat)
+La génération hexagonale existante est déplacée dans region_resources.gd et partagée avec la présentation. Les 217 cases ont des stocks persistants, un rapport séparé et une date de visite. Les sauvegardes anciennes sans région sont initialisées à partir de leur graine. Régénération quotidienne selon les coefficients du Lab. La fiche affiche les estimations textuelles, le danger rapporté et le trajet aller-retour indicatif (3 h par case et par sens), sans barres ni quantités exactes. Un symbole × indique un rapport d’épuisement encore pertinent. Les contrats, le retour des missions et l’immigration Godot restent à raccorder : aucun nouveau rapport ne peut encore être produit par une mission native. Aucun test Godot exécuté. Six tests Python régionaux existants réussis ; ils ne valident pas le portage GDScript.

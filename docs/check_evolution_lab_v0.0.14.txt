@@ -1,0 +1,211 @@
+PASS 44 GDD IDs, ordered and art-only
+PASS clandestine type kept off public map, perimeter types use real defenses
+PASS B01: three distinct transparent PNGs, bilingual levels
+PASS B02: three distinct transparent PNGs, bilingual levels
+PASS B03: three distinct transparent PNGs, bilingual levels
+PASS B04: three distinct transparent PNGs, bilingual levels
+PASS B05: three distinct transparent PNGs, bilingual levels
+PASS B06: three distinct transparent PNGs, bilingual levels
+PASS B07: three distinct transparent PNGs, bilingual levels
+PASS B08: three distinct transparent PNGs, bilingual levels
+PASS B09: three distinct transparent PNGs, bilingual levels
+PASS B10: three distinct transparent PNGs, bilingual levels
+PASS B11: three distinct transparent PNGs, bilingual levels
+PASS B12: three distinct transparent PNGs, bilingual levels
+PASS B13: three distinct transparent PNGs, bilingual levels
+PASS B14: three distinct transparent PNGs, bilingual levels
+PASS B15: three distinct transparent PNGs, bilingual levels
+PASS B16: three distinct transparent PNGs, bilingual levels
+PASS B17: three distinct transparent PNGs, bilingual levels
+PASS B18: three distinct transparent PNGs, bilingual levels
+PASS B19: three distinct transparent PNGs, bilingual levels
+PASS B20: three distinct transparent PNGs, bilingual levels
+PASS B21: three distinct transparent PNGs, bilingual levels
+PASS B22: three distinct transparent PNGs, bilingual levels
+PASS B23: three distinct transparent PNGs, bilingual levels
+PASS B24: three distinct transparent PNGs, bilingual levels
+PASS B25: three distinct transparent PNGs, bilingual levels
+PASS B26: three distinct transparent PNGs, bilingual levels
+PASS B27: three distinct transparent PNGs, bilingual levels
+PASS B28: three distinct transparent PNGs, bilingual levels
+PASS B29: three distinct transparent PNGs, bilingual levels
+PASS B30: three distinct transparent PNGs, bilingual levels
+PASS B31: three distinct transparent PNGs, bilingual levels
+PASS B32: three distinct transparent PNGs, bilingual levels
+PASS B33: three distinct transparent PNGs, bilingual levels
+PASS B34: three distinct transparent PNGs, bilingual levels
+PASS B35: three distinct transparent PNGs, bilingual levels
+PASS B36: three distinct transparent PNGs, bilingual levels
+PASS B37: three distinct transparent PNGs, bilingual levels
+PASS B38: three distinct transparent PNGs, bilingual levels
+PASS B39: three distinct transparent PNGs, bilingual levels
+PASS B40: three distinct transparent PNGs, bilingual levels
+PASS B41: three distinct transparent PNGs, bilingual levels
+PASS B42: three distinct transparent PNGs, bilingual levels
+PASS B43: three distinct transparent PNGs, bilingual levels
+PASS B44: three distinct transparent PNGs, bilingual levels
+PASS wall_a0_1_l2: valid defense art, dimensions and anchor
+PASS wall_a0_1_l3: valid defense art, dimensions and anchor
+PASS wall_b0_1_l2: valid defense art, dimensions and anchor
+PASS wall_b0_1_l3: valid defense art, dimensions and anchor
+PASS wall_a0_2_l2: valid defense art, dimensions and anchor
+PASS wall_a0_2_l3: valid defense art, dimensions and anchor
+PASS wall_b0_2_l2: valid defense art, dimensions and anchor
+PASS wall_b0_2_l3: valid defense art, dimensions and anchor
+PASS wall_a0_3_l2: valid defense art, dimensions and anchor
+PASS wall_a0_3_l3: valid defense art, dimensions and anchor
+PASS wall_b0_3_l2: valid defense art, dimensions and anchor
+PASS wall_b0_3_l3: valid defense art, dimensions and anchor
+PASS wall_a1_1_l2: valid defense art, dimensions and anchor
+PASS wall_a1_1_l3: valid defense art, dimensions and anchor
+PASS wall_b1_1_l2: valid defense art, dimensions and anchor
+PASS wall_b1_1_l3: valid defense art, dimensions and anchor
+PASS wall_a1_2_l2: valid defense art, dimensions and anchor
+PASS wall_a1_2_l3: valid defense art, dimensions and anchor
+PASS wall_b1_2_l2: valid defense art, dimensions and anchor
+PASS wall_b1_2_l3: valid defense art, dimensions and anchor
+PASS wall_a1_3_l2: valid defense art, dimensions and anchor
+PASS wall_a1_3_l3: valid defense art, dimensions and anchor
+PASS wall_b1_3_l2: valid defense art, dimensions and anchor
+PASS wall_b1_3_l3: valid defense art, dimensions and anchor
+PASS wall_a2_1_l2: valid defense art, dimensions and anchor
+PASS wall_a2_1_l3: valid defense art, dimensions and anchor
+PASS wall_b2_1_l2: valid defense art, dimensions and anchor
+PASS wall_b2_1_l3: valid defense art, dimensions and anchor
+PASS wall_a2_2_l2: valid defense art, dimensions and anchor
+PASS wall_a2_2_l3: valid defense art, dimensions and anchor
+PASS wall_b2_2_l2: valid defense art, dimensions and anchor
+PASS wall_b2_2_l3: valid defense art, dimensions and anchor
+PASS wall_a2_3_l2: valid defense art, dimensions and anchor
+PASS wall_a2_3_l3: valid defense art, dimensions and anchor
+PASS wall_b2_3_l2: valid defense art, dimensions and anchor
+PASS wall_b2_3_l3: valid defense art, dimensions and anchor
+PASS tower_l2: valid defense art, dimensions and anchor
+PASS tower_l3: valid defense art, dimensions and anchor
+PASS gate_a: valid defense art, dimensions and anchor
+PASS gate_b: valid defense art, dimensions and anchor
+PASS gate_a_open: valid defense art, dimensions and anchor
+PASS gate_b_open: valid defense art, dimensions and anchor
+PASS gate_a_l2: valid defense art, dimensions and anchor
+PASS gate_b_l2: valid defense art, dimensions and anchor
+PASS gate_a_l2_open: valid defense art, dimensions and anchor
+PASS gate_b_l2_open: valid defense art, dimensions and anchor
+PASS gate_a_l3: valid defense art, dimensions and anchor
+PASS gate_b_l3: valid defense art, dimensions and anchor
+PASS gate_a_l3_open: valid defense art, dimensions and anchor
+PASS gate_b_l3_open: valid defense art, dimensions and anchor
+PASS gate_a_compact: valid defense art, dimensions and anchor
+PASS gate_b_compact: valid defense art, dimensions and anchor
+PASS gate_a_compact_open: valid defense art, dimensions and anchor
+PASS gate_b_compact_open: valid defense art, dimensions and anchor
+PASS gate_a_compact_l2: valid defense art, dimensions and anchor
+PASS gate_b_compact_l2: valid defense art, dimensions and anchor
+PASS gate_a_compact_l2_open: valid defense art, dimensions and anchor
+PASS gate_b_compact_l2_open: valid defense art, dimensions and anchor
+PASS gate_a_compact_l3: valid defense art, dimensions and anchor
+PASS gate_b_compact_l3: valid defense art, dimensions and anchor
+PASS gate_a_compact_l3_open: valid defense art, dimensions and anchor
+PASS gate_b_compact_l3_open: valid defense art, dimensions and anchor
+PASS wall_a0_1: valid defense art, dimensions and anchor
+PASS wall_b0_1: valid defense art, dimensions and anchor
+PASS wall_a0_2: valid defense art, dimensions and anchor
+PASS wall_b0_2: valid defense art, dimensions and anchor
+PASS wall_a0_3: valid defense art, dimensions and anchor
+PASS wall_b0_3: valid defense art, dimensions and anchor
+PASS wall_a1_1: valid defense art, dimensions and anchor
+PASS wall_b1_1: valid defense art, dimensions and anchor
+PASS wall_a1_2: valid defense art, dimensions and anchor
+PASS wall_b1_2: valid defense art, dimensions and anchor
+PASS wall_a1_3: valid defense art, dimensions and anchor
+PASS wall_b1_3: valid defense art, dimensions and anchor
+PASS wall_a2_1: valid defense art, dimensions and anchor
+PASS wall_b2_1: valid defense art, dimensions and anchor
+PASS wall_a2_2: valid defense art, dimensions and anchor
+PASS wall_b2_2: valid defense art, dimensions and anchor
+PASS wall_a2_3: valid defense art, dimensions and anchor
+PASS wall_b2_3: valid defense art, dimensions and anchor
+PASS tower: valid defense art, dimensions and anchor
+PASS gate full L1: exact mirrored orientations
+PASS gate full L1: closed leaves present and open passage transparent
+PASS gate full L2: exact mirrored orientations
+PASS gate full L2: closed leaves present and open passage transparent
+PASS gate full L3: exact mirrored orientations
+PASS gate full L3: closed leaves present and open passage transparent
+PASS gate _compact L1: exact mirrored orientations
+PASS gate _compact L1: closed leaves present and open passage transparent
+PASS gate _compact L2: exact mirrored orientations
+PASS gate _compact L2: closed leaves present and open passage transparent
+PASS gate _compact L3: exact mirrored orientations
+PASS gate _compact L3: closed leaves present and open passage transparent
+PASS 16 simulation, gameplay catalogue and Haven runtime files byte-identical to v0.0.10
+PASS plan 00: original plots, roads and gate unchanged
+PASS plan 00: building paths and all footprints valid
+PASS plan 00: no U-shaped recesses, nine straight central rows
+PASS plan 00: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 00: four inside watchtowers, separated from gate
+PASS plan 01: original plots, roads and gate unchanged
+PASS plan 01: building paths and all footprints valid
+PASS plan 01: no U-shaped recesses, nine straight central rows
+PASS plan 01: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 01: four inside watchtowers, separated from gate
+PASS plan 02: original plots, roads and gate unchanged
+PASS plan 02: building paths and all footprints valid
+PASS plan 02: no U-shaped recesses, nine straight central rows
+PASS plan 02: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 02: four inside watchtowers, separated from gate
+PASS plan 03: original plots, roads and gate unchanged
+PASS plan 03: building paths and all footprints valid
+PASS plan 03: no U-shaped recesses, nine straight central rows
+PASS plan 03: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 03: four inside watchtowers, separated from gate
+PASS plan 04: original plots, roads and gate unchanged
+PASS plan 04: building paths and all footprints valid
+PASS plan 04: no U-shaped recesses, nine straight central rows
+PASS plan 04: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 04: four inside watchtowers, separated from gate
+PASS plan 05: original plots, roads and gate unchanged
+PASS plan 05: building paths and all footprints valid
+PASS plan 05: no U-shaped recesses, nine straight central rows
+PASS plan 05: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 05: four inside watchtowers, separated from gate
+PASS plan 06: original plots, roads and gate unchanged
+PASS plan 06: building paths and all footprints valid
+PASS plan 06: no U-shaped recesses, nine straight central rows
+PASS plan 06: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 06: four inside watchtowers, separated from gate
+PASS plan 07: original plots, roads and gate unchanged
+PASS plan 07: building paths and all footprints valid
+PASS plan 07: no U-shaped recesses, nine straight central rows
+PASS plan 07: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 07: four inside watchtowers, separated from gate
+PASS plan 08: original plots, roads and gate unchanged
+PASS plan 08: building paths and all footprints valid
+PASS plan 08: no U-shaped recesses, nine straight central rows
+PASS plan 08: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 08: four inside watchtowers, separated from gate
+PASS plan 09: original plots, roads and gate unchanged
+PASS plan 09: building paths and all footprints valid
+PASS plan 09: no U-shaped recesses, nine straight central rows
+PASS plan 09: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 09: four inside watchtowers, separated from gate
+PASS plan 10: original plots, roads and gate unchanged
+PASS plan 10: building paths and all footprints valid
+PASS plan 10: no U-shaped recesses, nine straight central rows
+PASS plan 10: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 10: four inside watchtowers, separated from gate
+PASS plan 11: original plots, roads and gate unchanged
+PASS plan 11: building paths and all footprints valid
+PASS plan 11: no U-shaped recesses, nine straight central rows
+PASS plan 11: exact perimeter coverage, one gate, no duplicate wall edges
+PASS plan 11: four inside watchtowers, separated from gate
+PASS fog leaves the whole bastion and first ten road cells clear
+PASS fog transitions at the road end and obscures outer forest cutoff
+PASS fixed wall order, moving residents merged independently
+PASS shared wall silhouette across both city views and minimap
+PASS world-anchored fog drawn over trees
+PASS live building and defense variant wiring
+PASS temporary plot test, map and plan display, removal wiring
+PASS separate release save slot
+PASS all earlier save envelopes accepted, old slots not overwritten
+PASS targeted runtime smoke cases delivered, not executed
+EVOLUTION LAB RESULT: 210 PASS / 0 FAIL

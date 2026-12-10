@@ -1,0 +1,476 @@
+{
+  "terrain": {
+    "plains": [
+      "Open ash-covered ground; potential gathering and relatively unobstructed travel.",
+      "Terrain ouvert couvert de cendre ; collecte potentielle et déplacement relativement dégagé."
+    ],
+    "hill": [
+      "Uneven slopes offering observation points; travel may be slower.",
+      "Relief irrégulier offrant des points d’observation ; déplacement potentiellement ralenti."
+    ],
+    "forest": [
+      "Wooded terrain, potential timber and biological resources; limited visibility.",
+      "Terrain boisé, bois et ressources biologiques potentielles ; visibilité réduite."
+    ],
+    "dense_forest": [
+      "Thick vegetation offers potential resources but obstructs movement and visibility.",
+      "Végétation dense offrant des ressources potentielles mais gênant déplacement et visibilité."
+    ],
+    "marsh": [
+      "Wet ground with potential water resources; unstable footing and contamination risks.",
+      "Sol humide, eau potentielle ; terrain instable et risque de contamination."
+    ],
+    "mountain": [
+      "Steep rocky terrain, potential minerals; difficult travel.",
+      "Relief rocheux escarpé, minerais potentiels ; déplacement difficile."
+    ],
+    "burned_plains": [
+      "Fire-scarred open ground with reduced vegetation and exposure to ash.",
+      "Terrain ouvert brûlé, végétation réduite et exposition à la cendre."
+    ],
+    "burned_forest": [
+      "Charred woodland; potential salvage but unstable trees and limited living vegetation.",
+      "Bois calciné ; récupération possible, arbres instables et végétation vivante réduite."
+    ],
+    "bastion": [
+      "Home settlement and departure point for regional exploration.",
+      "Implantation du joueur et point de départ des explorations régionales."
+    ],
+    "water": [
+      "Water-covered terrain; crossing and potability cannot be assumed.",
+      "Terrain couvert d’eau ; franchissement et potabilité non garantis."
+    ],
+    "unknown": [
+      "Unexplored cell: its actual terrain and resources are not yet known.",
+      "Case inexplorée : terrain et ressources encore inconnus."
+    ],
+    "old_world_ruins": [
+      "Remains of former settlements; potential salvage and unstable structures.",
+      "Vestiges d’anciennes implantations ; récupération potentielle et structures instables."
+    ],
+    "ruined_building": [
+      "Isolated damaged structure; potential salvage, with collapse risks.",
+      "Structure isolée endommagée ; récupération potentielle et risque d’effondrement."
+    ],
+    "abandoned_industrial_site": [
+      "Former industrial facilities; potential metal and mechanical salvage, contamination risks.",
+      "Anciennes installations industrielles ; métaux et pièces potentiels, risques de contamination."
+    ],
+    "abandoned_mine": [
+      "Former extraction site; potential minerals, unstable galleries.",
+      "Ancien site d’extraction ; minerais potentiels, galeries instables."
+    ],
+    "lake": [
+      "Standing water; potential water supply, subject to treatment and access.",
+      "Étendue d’eau stagnante ; approvisionnement potentiel sous réserve d’accès et de traitement."
+    ],
+    "volcanic_fissures": [
+      "Fractured volcanic ground; heat and unstable terrain make exploration hazardous.",
+      "Sol volcanique fracturé ; chaleur et instabilité rendent l’exploration dangereuse."
+    ]
+  },
+  "needs": {
+    "meal": [
+      "Food sustains residents and their ability to work.",
+      "L’alimentation entretient la santé et la capacité de travail."
+    ],
+    "water": [
+      "Potable water meets drinking needs; raw water requires treatment.",
+      "L’eau potable répond à la soif ; l’eau brute nécessite un traitement."
+    ],
+    "wash": [
+      "Water for washing and maintaining hygiene.",
+      "Eau destinée à la toilette et à l’hygiène."
+    ],
+    "rent_low": [
+      "Affordable housing for households with limited means.",
+      "Logement accessible aux ménages modestes."
+    ],
+    "rent_high": [
+      "Higher-cost housing for wealthier households.",
+      "Logement plus coûteux destiné aux ménages aisés."
+    ],
+    "clothing": [
+      "Clothing protects residents and must be replaced as it wears.",
+      "Les vêtements protègent les habitants et doivent être renouvelés avec l’usure."
+    ],
+    "furniture": [
+      "Household furnishings improve domestic comfort.",
+      "Le mobilier améliore le confort du foyer."
+    ],
+    "care": [
+      "Medical services address illness and injury.",
+      "Les soins répondent aux maladies et blessures."
+    ],
+    "leisure": [
+      "Recreation satisfies personal preferences and consumes household funds.",
+      "Les loisirs répondent aux préférences individuelles et mobilisent le budget familial."
+    ],
+    "culture": [
+      "Art and cultural activities provide recreation and expression.",
+      "Les activités artistiques et culturelles offrent détente et expression."
+    ],
+    "donation": [
+      "Religious participation and voluntary contributions support faith organisations.",
+      "La pratique religieuse et les dons volontaires soutiennent les organisations cultuelles."
+    ],
+    "tool": [
+      "Professional equipment supports work; no personal item inventory is required.",
+      "Les équipements professionnels soutiennent le travail, sans inventaire individuel d’objets."
+    ]
+  },
+  "resources": {
+    "R05.portion": [
+      "Prepared food, measured in quarter portions; produced from insects and potable water.",
+      "Vivres préparés, comptés en quarts de portion ; produits à partir d’insectes et d’eau potable."
+    ],
+    "R06.raw": [
+      "Collected untreated water, input for filtration.",
+      "Eau collectée non traitée, utilisée pour la filtration."
+    ],
+    "R06.potable": [
+      "Filtered water for drinking, food preparation and insect breeding.",
+      "Eau filtrée destinée à la boisson, à la cuisine et à l’élevage d’insectes."
+    ],
+    "R07.insects": [
+      "Farmed insects used as food-production inputs.",
+      "Insectes d’élevage utilisés pour produire les vivres."
+    ]
+  },
+  "jobs": {
+    "guard": [
+      "Protect residents and watch access points",
+      "Protège les habitants et surveille les accès"
+    ],
+    "clerk": [
+      "Maintain administrative records",
+      "Tient les registres administratifs"
+    ],
+    "scout": [
+      "Reconnoitre routes and terrain",
+      "Reconnaît les itinéraires et terrains"
+    ],
+    "scavenger": [
+      "Recover useful materials",
+      "Récupère les matériaux utiles"
+    ],
+    "hunter": [
+      "Seek game and food outside",
+      "Recherche du gibier et des vivres"
+    ],
+    "rondeRunner": [
+      "Collect Rondes in exposed areas",
+      "Collecte les Rondes en zone exposée"
+    ],
+    "driver": [
+      "Transport people and supplies",
+      "Transporte personnes et ressources"
+    ],
+    "medic": [
+      "Treat illness and injury",
+      "Soigne maladies et blessures"
+    ],
+    "pharmacist": [
+      "Prepare and distribute remedies",
+      "Prépare et distribue les remèdes"
+    ],
+    "orderly": [
+      "Assist medical staff",
+      "Assiste le personnel soignant"
+    ],
+    "vendor": [
+      "Sell goods to residents",
+      "Vend des marchandises aux habitants"
+    ],
+    "courier": [
+      "Carry messages and deliveries",
+      "Transmet messages et livraisons"
+    ],
+    "artist": [
+      "Create cultural works",
+      "Crée des œuvres culturelles"
+    ],
+    "insectKeeper": [
+      "Raise insects for food",
+      "Élève les insectes alimentaires"
+    ],
+    "repairer": [
+      "Maintain and repair equipment",
+      "Entretient et répare les équipements"
+    ],
+    "myceliumWorker": [
+      "Work with mycelium resources",
+      "Travaille les ressources mycéliennes"
+    ],
+    "rondeCutter": [
+      "Cut and process Rondes",
+      "Découpe et transforme les Rondes"
+    ],
+    "chemist": [
+      "Study and process substances",
+      "Étudie et transforme les substances"
+    ],
+    "porter": [
+      "Carry supplies and water",
+      "Transporte les ressources et l’eau"
+    ],
+    "storekeeper": [
+      "Manage stored supplies",
+      "Gère les stocks"
+    ],
+    "blacksmith": [
+      "Work metal",
+      "Travaille le métal"
+    ],
+    "mechanic": [
+      "Maintain machinery",
+      "Entretient les machines"
+    ],
+    "cook": [
+      "Prepare meals",
+      "Prépare les repas"
+    ],
+    "server": [
+      "Serve customers",
+      "Assure le service aux clients"
+    ],
+    "dealer": [
+      "Run gambling tables",
+      "Anime les tables de jeu"
+    ],
+    "escort": [
+      "Accompany and protect clients",
+      "Accompagne les clients"
+    ],
+    "smuggler": [
+      "Trade outside official channels",
+      "Commerce hors des circuits officiels"
+    ],
+    "fence": [
+      "Trade recovered goods",
+      "Écoule les marchandises récupérées"
+    ],
+    "adviser": [
+      "Advise the leader",
+      "Conseille le dirigeant"
+    ],
+    "secretary": [
+      "Organise administrative work",
+      "Organise le travail administratif"
+    ],
+    "official": [
+      "Carry out public administration",
+      "Assure les fonctions publiques"
+    ],
+    "priest": [
+      "Conduct religious ceremonies",
+      "Célèbre les cérémonies religieuses"
+    ],
+    "preacher": [
+      "Teach and spread beliefs",
+      "Transmet les croyances"
+    ],
+    "caretaker": [
+      "Maintain premises",
+      "Entretient les locaux"
+    ],
+    "servant": [
+      "Provide personal services",
+      "Assure les services personnels"
+    ],
+    "unemployed": [
+      "Has no current paid occupation",
+      "Ne dispose pas d’emploi rémunéré"
+    ],
+    "apprentice": [
+      "Learn a profession",
+      "Apprend un métier"
+    ],
+    "child": [
+      "Young resident not yet in a regular profession",
+      "Jeune habitant sans profession régulière"
+    ],
+    "teacher": [
+      "Educate residents",
+      "Assure l’éducation"
+    ]
+  },
+  "buildings": {
+    "B01": [
+      "Council administration and political decisions",
+      "Administration du Conseil et décisions politiques"
+    ],
+    "B02": [
+      "Affordable household accommodation",
+      "Logement des ménages modestes"
+    ],
+    "B03": [
+      "Higher-comfort accommodation",
+      "Logement des ménages aisés"
+    ],
+    "B04": [
+      "Controls entry and houses guards",
+      "Contrôle les entrées et accueille les gardes"
+    ],
+    "B05": [
+      "Protective perimeter against external threats",
+      "Enceinte protectrice contre les menaces extérieures"
+    ],
+    "B06": [
+      "Collects and filters water",
+      "Collecte et filtre l’eau"
+    ],
+    "B07": [
+      "Treats raw water",
+      "Traite l’eau brute"
+    ],
+    "B08": [
+      "Expands shared storage beyond the fixed 1,000-unit bastion reserve",
+      "Augmente le stockage commun au-delà de la réserve fixe de 1 000 unités du bastion"
+    ],
+    "B09": [
+      "Raises insects for food production",
+      "Élève les insectes destinés à l’alimentation"
+    ],
+    "B10": [
+      "Prepares communal meals",
+      "Prépare les repas collectifs"
+    ],
+    "B11": [
+      "Dries supplies for preservation",
+      "Sèche les ressources pour leur conservation"
+    ],
+    "B12": [
+      "Processes metal and produces equipment",
+      "Transforme le métal et produit des équipements"
+    ],
+    "B13": [
+      "Processes wood and Rondes",
+      "Transforme le bois et les Rondes"
+    ],
+    "B14": [
+      "Processes mycelium resources",
+      "Transforme les ressources mycéliennes"
+    ],
+    "B15": [
+      "Supports general repairs and fabrication",
+      "Assure réparations et fabrication générale"
+    ],
+    "B16": [
+      "Maintains machinery",
+      "Entretient les machines"
+    ],
+    "B17": [
+      "Provides medical care",
+      "Dispense les soins médicaux"
+    ],
+    "B18": [
+      "Provides medicines",
+      "Fournit les médicaments"
+    ],
+    "B19": [
+      "Supports local trade",
+      "Accueille le commerce local"
+    ],
+    "B20": [
+      "Organises expeditions",
+      "Organise les expéditions"
+    ],
+    "B21": [
+      "Houses and trains guards",
+      "Héberge et entraîne les gardes"
+    ],
+    "B22": [
+      "Observes the perimeter",
+      "Surveille les abords"
+    ],
+    "B23": [
+      "Shared venue for public religious ceremonies",
+      "Lieu partagé des cérémonies religieuses publiques"
+    ],
+    "B24": [
+      "Dedicated Circle worship venue",
+      "Lieu de culte du Cercle"
+    ],
+    "B25": [
+      "Dedicated Memory worship venue",
+      "Lieu de culte de la Mémoire"
+    ],
+    "B26": [
+      "Dedicated Listening worship venue",
+      "Lieu de culte de l’Écoute"
+    ],
+    "B27": [
+      "Dedicated Flame worship venue",
+      "Lieu de culte de la Flamme"
+    ],
+    "B28": [
+      "Black market for scarce goods",
+      "Marché noir des marchandises rares"
+    ],
+    "B29": [
+      "Association meals and social activity",
+      "Repas associatifs et sociabilité"
+    ],
+    "B30": [
+      "Gambling venue with stakes and payouts",
+      "Lieu de jeu avec mises et gains"
+    ],
+    "B31": [
+      "Drinks and social activity",
+      "Boissons et sociabilité"
+    ],
+    "B32": [
+      "Artistic production and culture",
+      "Production artistique et culture"
+    ],
+    "B33": [
+      "Education and learning",
+      "Éducation et apprentissage"
+    ],
+    "B34": [
+      "Preserves books and records",
+      "Conserve livres et archives"
+    ],
+    "B35": [
+      "Research and analysis",
+      "Recherche et analyse"
+    ],
+    "B36": [
+      "Trade with other settlements",
+      "Commerce avec les autres implantations"
+    ],
+    "B37": [
+      "Credit and financial services",
+      "Crédit et services financiers"
+    ],
+    "B38": [
+      "Cooperative organisation and meetings",
+      "Organisation coopérative et réunions"
+    ],
+    "B39": [
+      "Protected cultivation of roots",
+      "Culture protégée des racines"
+    ],
+    "B40": [
+      "Justice and public decisions",
+      "Justice et décisions publiques"
+    ],
+    "B41": [
+      "Relay for messages and exchanges",
+      "Relais des messages et échanges"
+    ],
+    "B42": [
+      "Public gatherings and recreation",
+      "Rassemblements et loisirs publics"
+    ],
+    "B43": [
+      "Paid adult services",
+      "Services payants pour adultes"
+    ],
+    "B44": [
+      "Public sanctions",
+      "Sanctions publiques"
+    ]
+  }
+}

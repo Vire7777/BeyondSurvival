@@ -1,0 +1,3 @@
+
+## v0.0.52s — Satisfaction et opinion (partiel)
+Les missions en cours ne subissent plus la clôture politique locale fondée sur des repas non pris au bastion. Le déficit alimentaire politique utilise les repas effectivement servis (deux attendus), et une ration nulle ne compte plus comme repas. Les jours de besoins vitaux insatisfaits des adultes employés sont suivis dans la fiche citoyen. Les rêves loisirs génériques et réserve restent explicitement indisponibles : le Lab actif ne fournit aucune offre correspondante. Aucun service fictif ni changement de prix. La formule politique générale de Godot reste distincte du Lab; les pénalités d’aspiration existantes sont conservées. Pas de test Godot ni de modification Python.

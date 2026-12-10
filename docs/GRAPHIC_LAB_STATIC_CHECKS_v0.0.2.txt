@@ -1,0 +1,81 @@
+PASS 12 versioned layout templates
+PASS nine buildings, eight existing types
+PASS all layouts distinct
+PASS layout 00 21x21
+PASS layout 00 irregular enclosure
+PASS layout 00 all 16 nonoverlapping accessible parcels
+PASS layout 00 connected network and unique gate
+PASS layout 00 closed enclosure except gate
+PASS layout 00 occupied-entry path length <=28 (16)
+PASS layout 01 21x21
+PASS layout 01 irregular enclosure
+PASS layout 01 all 16 nonoverlapping accessible parcels
+PASS layout 01 connected network and unique gate
+PASS layout 01 closed enclosure except gate
+PASS layout 01 occupied-entry path length <=28 (18)
+PASS layout 02 21x21
+PASS layout 02 irregular enclosure
+PASS layout 02 all 16 nonoverlapping accessible parcels
+PASS layout 02 connected network and unique gate
+PASS layout 02 closed enclosure except gate
+PASS layout 02 occupied-entry path length <=28 (19)
+PASS layout 03 21x21
+PASS layout 03 irregular enclosure
+PASS layout 03 all 16 nonoverlapping accessible parcels
+PASS layout 03 connected network and unique gate
+PASS layout 03 closed enclosure except gate
+PASS layout 03 occupied-entry path length <=28 (19)
+PASS layout 04 21x21
+PASS layout 04 irregular enclosure
+PASS layout 04 all 16 nonoverlapping accessible parcels
+PASS layout 04 connected network and unique gate
+PASS layout 04 closed enclosure except gate
+PASS layout 04 occupied-entry path length <=28 (22)
+PASS layout 05 21x21
+PASS layout 05 irregular enclosure
+PASS layout 05 all 16 nonoverlapping accessible parcels
+PASS layout 05 connected network and unique gate
+PASS layout 05 closed enclosure except gate
+PASS layout 05 occupied-entry path length <=28 (21)
+PASS layout 06 21x21
+PASS layout 06 irregular enclosure
+PASS layout 06 all 16 nonoverlapping accessible parcels
+PASS layout 06 connected network and unique gate
+PASS layout 06 closed enclosure except gate
+PASS layout 06 occupied-entry path length <=28 (18)
+PASS layout 07 21x21
+PASS layout 07 irregular enclosure
+PASS layout 07 all 16 nonoverlapping accessible parcels
+PASS layout 07 connected network and unique gate
+PASS layout 07 closed enclosure except gate
+PASS layout 07 occupied-entry path length <=28 (21)
+PASS layout 08 21x21
+PASS layout 08 irregular enclosure
+PASS layout 08 all 16 nonoverlapping accessible parcels
+PASS layout 08 connected network and unique gate
+PASS layout 08 closed enclosure except gate
+PASS layout 08 occupied-entry path length <=28 (22)
+PASS layout 09 21x21
+PASS layout 09 irregular enclosure
+PASS layout 09 all 16 nonoverlapping accessible parcels
+PASS layout 09 connected network and unique gate
+PASS layout 09 closed enclosure except gate
+PASS layout 09 occupied-entry path length <=28 (18)
+PASS layout 10 21x21
+PASS layout 10 irregular enclosure
+PASS layout 10 all 16 nonoverlapping accessible parcels
+PASS layout 10 connected network and unique gate
+PASS layout 10 closed enclosure except gate
+PASS layout 10 occupied-entry path length <=28 (19)
+PASS layout 11 21x21
+PASS layout 11 irregular enclosure
+PASS layout 11 all 16 nonoverlapping accessible parcels
+PASS layout 11 connected network and unique gate
+PASS layout 11 closed enclosure except gate
+PASS layout 11 occupied-entry path length <=28 (15)
+Maximum occupied-entry path over all templates: 22
+PASS all 61 runtime image assets present
+PASS all PNG sprites carry an alpha channel
+PASS no 3D model assets
+PASS simulation scripts and content catalog byte-identical to v0.0.1
+GRAPHIC LAB STATIC RESULT: 79 PASS / 0 FAIL

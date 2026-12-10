@@ -1,0 +1,2 @@
+# v0.0.28 - Physical paid visits
+Casino, bar, brothel and public worship are selected during free time, once per resident per day. Settlement requires arrival inside the selected venue. Closed venues are excluded. Removed matching abstract daily charges; clandestine Root donations remain daily. Existing hourly movement completes connected journeys in one tick. Meals and water retain existing behavior. No capacity scheduling or physical clandestine shopping yet. No Godot executable available; runtime validation required.

@@ -1,0 +1,4 @@
+
+## v0.0.49t — Priorités du dirigeant expérimental
+Le Lab applique trois groupes stricts : besoins primaires (B02/B03/B06/B07/B09/B10/B17/B18), secondaires et logistique (B11/B12/B13/B14/B15/B08), puis autres services. Un besoin positif du groupe supérieur bloque les investissements inférieurs, même si les matériaux manquent. Les expéditions privilégient la nourriture puis les matériaux manquants du projet, en conservant la reconnaissance préventive. Les logements aisés répondent à la demande solvable. Construction sans jetons, coûts matériels existants. Seuils et estimation des capacités nominales expérimentaux ; pas de nouveau portage Godot. Les services non simulés ne sont pas ajoutés.
+Tests : 4/4 ciblés ; 12 simulations ouvertes, 3 graines, J30/J50/J180/J365. La mortalité et les impayés restent excessifs ; la hiérarchie stricte peut bloquer des infrastructures de soutien.

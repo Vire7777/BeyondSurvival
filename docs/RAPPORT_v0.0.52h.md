@@ -1,0 +1,5 @@
+# Rapport v0.0.52h
+
+## v0.0.52h — Audit monétaire Godot (partiel)
+Registre des transferts réels en centièmes, clôture quotidienne avec ouverture, recettes, dépenses, clôture et résidu. Salaires dus et payés distingués (Conseil et ensemble des employeurs), réservations, remboursements et rémunérations des expéditions séparés. Sorties des foyers hors transferts internes et décès/départs. Flux du compte extérieur et contrôle de conservation globale. Historique de 365 clôtures, détail des transactions du dernier jour et du jour courant. Les anciennes sauvegardes démarrent l'audit au solde et tick effectifs; première période éventuellement incomplète. Affichage dans le panneau économique et correction des flux personnels dans la fiche citoyen.
+Limites : attribution par bâtiment uniquement lorsque le transfert fournit un identifiant; recettes non attribuées (notamment repas/eau) non ventilées. Les flux par bâtiment sont des transferts étiquetés, pas un compte de résultat complet. Aucun changement de comportement ni du Lab. Aucun test Godot; vérification statique uniquement.

@@ -1,0 +1,1603 @@
+{
+  "schema_version": 1,
+  "content_version": "0.0.1",
+  "buildings": {
+    "B01": {
+      "fr": "Maison du Conseil",
+      "en": "Council House",
+      "color": "#949080",
+      "household_capacity": 0,
+      "primary_job": "clerk",
+      "source": "GDD v0.2 §03 (B/H/P)",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "administration",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "clerk",
+          "count": 4,
+          "levels": [
+            4,
+            7,
+            11
+          ]
+        }
+      ]
+    },
+    "B02": {
+      "fr": "Logements populaires",
+      "en": "Workers’ housing",
+      "color": "#88735d",
+      "household_capacity": 38,
+      "primary_job": "",
+      "source": "GDD v0.2 §03 (B/H/P)",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": []
+    },
+    "B03": {
+      "fr": "Logements aisés",
+      "en": "Upper housing",
+      "color": "#9d8e75",
+      "household_capacity": 12,
+      "primary_job": "",
+      "source": "GDD v0.2 §03 (B/H/P)",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": []
+    },
+    "B04": {
+      "fr": "Porte et caserne",
+      "en": "Gate & barracks",
+      "color": "#65726e",
+      "household_capacity": 0,
+      "primary_job": "guard",
+      "source": "GDD v0.2 §03 (B/H/P)",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": false,
+      "job_slots": [
+        {
+          "occupation": "guard",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B06": {
+      "fr": "Point d’eau",
+      "en": "Water collection",
+      "color": "#577c83",
+      "household_capacity": 0,
+      "primary_job": "porter",
+      "source": "GDD v0.2 §03 (B/H/P)",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "porter",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B08": {
+      "fr": "Entrepôt",
+      "en": "Warehouse",
+      "color": "#887d60",
+      "household_capacity": 0,
+      "primary_job": "storekeeper",
+      "source": "GDD v0.2 §03 (B/H/P)",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "storekeeper",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B09": {
+      "fr": "Manufacture d’insectes",
+      "en": "Insect works",
+      "color": "#727a59",
+      "household_capacity": 0,
+      "primary_job": "insectKeeper",
+      "source": "GDD v0.2 §03 (B/H/P)",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "insectKeeper",
+          "count": 8,
+          "levels": [
+            8,
+            14,
+            22
+          ]
+        }
+      ]
+    },
+    "B10": {
+      "fr": "Restaurant commun",
+      "en": "Communal restaurant",
+      "color": "#a17b51",
+      "household_capacity": 0,
+      "primary_job": "cook",
+      "source": "GDD v0.2 §03 (B/H/P)",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "cook",
+          "count": 4,
+          "levels": [
+            4,
+            8,
+            12
+          ]
+        },
+        {
+          "occupation": "server",
+          "count": 2,
+          "levels": [
+            2,
+            4,
+            6
+          ]
+        }
+      ]
+    },
+    "B05": {
+      "fr": "Enceinte",
+      "en": "Salvaged perimeter",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": false,
+      "job_slots": []
+    },
+    "B07": {
+      "fr": "Filtration",
+      "en": "Filtration",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "porter",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "porter",
+          "count": 5,
+          "levels": [
+            5,
+            10,
+            15
+          ]
+        }
+      ]
+    },
+    "B11": {
+      "fr": "Séchoir",
+      "en": "Drying rack",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "insectKeeper",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "insectKeeper",
+          "count": 6,
+          "levels": [
+            6,
+            10,
+            16
+          ]
+        }
+      ]
+    },
+    "B12": {
+      "fr": "Forge",
+      "en": "Forge",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "blacksmith",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "blacksmith",
+          "count": 6,
+          "levels": [
+            6,
+            12,
+            20
+          ]
+        }
+      ]
+    },
+    "B13": {
+      "fr": "Atelier bois",
+      "en": "Wood workshop",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "rondeCutter",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "rondeCutter",
+          "count": 8,
+          "levels": [
+            8,
+            14,
+            22
+          ]
+        }
+      ]
+    },
+    "B14": {
+      "fr": "Atelier mycélium",
+      "en": "Mycelium workshop",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "myceliumWorker",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "myceliumWorker",
+          "count": 8,
+          "levels": [
+            8,
+            14,
+            22
+          ]
+        }
+      ]
+    },
+    "B15": {
+      "fr": "Atelier polyvalent",
+      "en": "General workshop",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "repairer",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "repairer",
+          "count": 6,
+          "levels": [
+            6,
+            12,
+            18
+          ]
+        }
+      ]
+    },
+    "B16": {
+      "fr": "Atelier de réparation",
+      "en": "Repair workshop",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "mechanic",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "mechanic",
+          "count": 6,
+          "levels": [
+            6,
+            12,
+            18
+          ]
+        }
+      ]
+    },
+    "B17": {
+      "fr": "Dispensaire",
+      "en": "Dispensary",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "medic",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "care",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "medic",
+          "count": 5,
+          "levels": [
+            5,
+            10,
+            15
+          ]
+        }
+      ]
+    },
+    "B18": {
+      "fr": "Pharmacie",
+      "en": "Pharmacy",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "pharmacist",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "care",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "pharmacist",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B19": {
+      "fr": "Marché",
+      "en": "Market",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "vendor",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "shopping",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "vendor",
+          "count": 6,
+          "levels": [
+            6,
+            12,
+            18
+          ]
+        }
+      ]
+    },
+    "B20": {
+      "fr": "Cour des expéditions",
+      "en": "Expedition yard",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "scout",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "expedition",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "scout",
+          "count": 5,
+          "levels": [
+            5,
+            10,
+            15
+          ]
+        }
+      ]
+    },
+    "B21": {
+      "fr": "Caserne",
+      "en": "Barracks",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "guard",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "training",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "guard",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B22": {
+      "fr": "Tour de guet",
+      "en": "Watchtower",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "guard",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": false,
+      "job_slots": [
+        {
+          "occupation": "guard",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B23": {
+      "fr": "Maison des assemblées",
+      "en": "Assembly house",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "clerk",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "assembly",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "clerk",
+          "count": 4,
+          "levels": [
+            4,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B24": {
+      "fr": "Salle du Cercle",
+      "en": "Circle hall",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "caretaker",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "spiritual",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "caretaker",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B25": {
+      "fr": "Salle de mémoire",
+      "en": "Memory hall",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "caretaker",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "memory",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "caretaker",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B26": {
+      "fr": "Salle d’écoute",
+      "en": "Listening hall",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "clerk",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "spiritual",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "clerk",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B27": {
+      "fr": "Chapelle de la Flamme",
+      "en": "Flame chapel",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "priest",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "spiritual",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "priest",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B28": {
+      "fr": "Marché de contrebande",
+      "en": "Smugglers market",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "smuggler",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "secret",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "smuggler",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B29": {
+      "fr": "Cantine associative",
+      "en": "Association canteen",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "server",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "leisure",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "server",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B30": {
+      "fr": "Tripot",
+      "en": "Gambling den",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "caretaker",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "adult_leisure",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "caretaker",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B31": {
+      "fr": "Bar",
+      "en": "Bar",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "server",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "adult_leisure",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "server",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B32": {
+      "fr": "Atelier artistique",
+      "en": "Art studio",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "artist",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "art",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "artist",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B33": {
+      "fr": "École",
+      "en": "School",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "teacher",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "school",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "teacher",
+          "count": 5,
+          "levels": [
+            5,
+            10,
+            15
+          ]
+        }
+      ]
+    },
+    "B34": {
+      "fr": "Bibliothèque / archives",
+      "en": "Library / archives",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "clerk",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "reading",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "clerk",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B35": {
+      "fr": "Laboratoire",
+      "en": "Laboratory",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "chemist",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "chemist",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B36": {
+      "fr": "Comptoir",
+      "en": "Trading post",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "vendor",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "shopping",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "vendor",
+          "count": 5,
+          "levels": [
+            5,
+            10,
+            15
+          ]
+        }
+      ]
+    },
+    "B37": {
+      "fr": "Réseau de crédit",
+      "en": "Credit network",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "clerk",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "administration",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "clerk",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B38": {
+      "fr": "Coopérative",
+      "en": "Cooperative",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "clerk",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "assembly",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "clerk",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B39": {
+      "fr": "Jardin protégé de racines",
+      "en": "Protected root garden",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "myceliumWorker",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "myceliumWorker",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B40": {
+      "fr": "Lieu de justice",
+      "en": "Justice venue",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "official",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "administration",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "official",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B41": {
+      "fr": "Relais des Passeurs",
+      "en": "Passeur relay",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "courier",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "administration",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "courier",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B42": {
+      "fr": "Place publique",
+      "en": "Public square",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "leisure",
+      "placeable": true,
+      "job_slots": []
+    },
+    "B43": {
+      "fr": "Établissement de services privés",
+      "en": "Private services establishment",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "servant",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "adult_leisure",
+      "placeable": true,
+      "job_slots": [
+        {
+          "occupation": "servant",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ]
+    },
+    "B44": {
+      "fr": "Potence / lieu de sanction publique",
+      "en": "Gallows / public sanction venue",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "memory",
+      "placeable": true,
+      "job_slots": []
+    },
+    "B45": {
+      "fr": "Maison du parrain",
+      "en": "Godfather’s house",
+      "color": "#887d70",
+      "household_capacity": 0,
+      "primary_job": "clerk",
+      "footprint": [
+        2,
+        2
+      ],
+      "visit": "secret",
+      "placeable": false,
+      "job_slots": [
+        {
+          "occupation": "clerk",
+          "count": 5,
+          "levels": [
+            5,
+            8,
+            12
+          ]
+        }
+      ],
+      "source": "GDD v0.2; debug-only until normal construction is implemented"
+    }
+  },
+  "occupations": {
+    "guard": {
+      "fr": "Garde",
+      "en": "Guard",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "clerk": {
+      "fr": "Employé administratif",
+      "en": "Clerk",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "scout": {
+      "fr": "Éclaireur",
+      "en": "scout",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "scavenger": {
+      "fr": "Fouilleur",
+      "en": "scavenger",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "hunter": {
+      "fr": "Chasseur",
+      "en": "hunter",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "rondeRunner": {
+      "fr": "Cueilleur de Rondes",
+      "en": "rondeRunner",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "driver": {
+      "fr": "Conducteur",
+      "en": "driver",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "medic": {
+      "fr": "Médecin / soignant",
+      "en": "medic",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "pharmacist": {
+      "fr": "Pharmacien",
+      "en": "pharmacist",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "orderly": {
+      "fr": "Aide-soignant",
+      "en": "orderly",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "vendor": {
+      "fr": "Vendeur",
+      "en": "vendor",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "courier": {
+      "fr": "Coursier",
+      "en": "courier",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "artist": {
+      "fr": "Artiste",
+      "en": "artist",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "insectKeeper": {
+      "fr": "Éleveur d'insectes",
+      "en": "Insect keeper",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "repairer": {
+      "fr": "Réparateur",
+      "en": "repairer",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "myceliumWorker": {
+      "fr": "Ouvrier du mycélium",
+      "en": "myceliumWorker",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "rondeCutter": {
+      "fr": "Coupeur de Rondes",
+      "en": "rondeCutter",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "chemist": {
+      "fr": "Chimiste",
+      "en": "chemist",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "porter": {
+      "fr": "Porteur",
+      "en": "Porter",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "storekeeper": {
+      "fr": "Magasinier",
+      "en": "Storekeeper",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "blacksmith": {
+      "fr": "Forgeron",
+      "en": "blacksmith",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "mechanic": {
+      "fr": "Mécanicien",
+      "en": "mechanic",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "cook": {
+      "fr": "Cuisinier",
+      "en": "Cook",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "server": {
+      "fr": "Serveur",
+      "en": "Server",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "dealer": {
+      "fr": "Revendeur",
+      "en": "dealer",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "escort": {
+      "fr": "Travail du sexe adulte",
+      "en": "escort",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "smuggler": {
+      "fr": "Contrebandier",
+      "en": "smuggler",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "fence": {
+      "fr": "Receleur",
+      "en": "fence",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "adviser": {
+      "fr": "Conseiller",
+      "en": "adviser",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "secretary": {
+      "fr": "Secrétaire",
+      "en": "secretary",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "official": {
+      "fr": "Officiel",
+      "en": "Official",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "priest": {
+      "fr": "Prêtre",
+      "en": "priest",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "preacher": {
+      "fr": "Prédicateur",
+      "en": "preacher",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "caretaker": {
+      "fr": "Gardien / entretien",
+      "en": "Caretaker",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "servant": {
+      "fr": "Domestique",
+      "en": "servant",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "unemployed": {
+      "fr": "Sans emploi",
+      "en": "Unemployed",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "apprentice": {
+      "fr": "Apprenti",
+      "en": "Apprentice",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "child": {
+      "fr": "Enfant",
+      "en": "Child",
+      "source": "B: 50-npc/00-npc-data.js (via GDD v0.2 §04)"
+    },
+    "teacher": {
+      "fr": "Enseignant",
+      "en": "Teacher"
+    }
+  },
+  "skills": {
+    "strength": {
+      "fr": "force",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "endurance": {
+      "fr": "endurance",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "agility": {
+      "fr": "agilité",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "combat": {
+      "fr": "combat",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "stealth": {
+      "fr": "discrétion",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "survival": {
+      "fr": "survie",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "navigation": {
+      "fr": "navigation",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "scavenging": {
+      "fr": "fouille",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "trapping": {
+      "fr": "piégeage et collecte",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "fireHandling": {
+      "fr": "maîtrise du feu",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "cooking": {
+      "fr": "cuisine",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "preservation": {
+      "fr": "conservation",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "medicine": {
+      "fr": "médecine",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "mycology": {
+      "fr": "mycologie",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "metalworking": {
+      "fr": "métallurgie",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "crafting": {
+      "fr": "artisanat",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "mechanics": {
+      "fr": "mécanique",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "learning": {
+      "fr": "apprentissage",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "reasoning": {
+      "fr": "raisonnement",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "observation": {
+      "fr": "observation",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "instinct": {
+      "fr": "instinct",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "persuasion": {
+      "fr": "persuasion",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "empathy": {
+      "fr": "empathie",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "intimidation": {
+      "fr": "intimidation",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "deception": {
+      "fr": "tromperie",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "willpower": {
+      "fr": "volonté",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "composure": {
+      "fr": "sang-froid",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "oratory": {
+      "fr": "éloquence",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "streetwise": {
+      "fr": "connaissance des réseaux",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "appraisal": {
+      "fr": "estimation",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "commerce": {
+      "fr": "commerce",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    },
+    "pharmacology": {
+      "fr": "pharmacologie",
+      "source": "B: character registry (via GDD v0.2 §04)"
+    }
+  },
+  "resources": {
+    "R05.portion": {
+      "fr": "Vivres (quarts de portion)",
+      "en": "Food (quarter portions)",
+      "capacity": 2880,
+      "initial": 1440
+    },
+    "R06.raw": {
+      "fr": "Eau brute",
+      "en": "Raw water",
+      "capacity": 600,
+      "initial": 0
+    },
+    "R06.potable": {
+      "fr": "Eau potable",
+      "en": "Drinking water",
+      "capacity": 2400,
+      "initial": 1000
+    },
+    "R07.insects": {
+      "fr": "Insectes (lots)",
+      "en": "Insects (lots)",
+      "capacity": 1600,
+      "initial": 400
+    },
+    "R01": {
+      "fr": "Bois (milli-u)",
+      "en": "Bois (1/1000 u)",
+      "capacity": 10000000,
+      "initial": 30000
+    },
+    "R02": {
+      "fr": "Métal (milli-u)",
+      "en": "Métal (1/1000 u)",
+      "capacity": 10000000,
+      "initial": 30000
+    },
+    "R03": {
+      "fr": "Pierre (milli-u)",
+      "en": "Pierre (1/1000 u)",
+      "capacity": 10000000,
+      "initial": 0
+    },
+    "R04": {
+      "fr": "Carburant (milli-L)",
+      "en": "Carburant (1/1000 L)",
+      "capacity": 10000000,
+      "initial": 120000
+    },
+    "R05.raw": {
+      "fr": "Nourriture (milli-kg)",
+      "en": "Nourriture (1/1000 kg)",
+      "capacity": 10000000,
+      "initial": 60000
+    },
+    "R08": {
+      "fr": "Mycélium (milli-kg)",
+      "en": "Mycélium (1/1000 kg)",
+      "capacity": 10000000,
+      "initial": 0
+    },
+    "R09": {
+      "fr": "Vêtements (milli-u)",
+      "en": "Vêtements (1/1000 u)",
+      "capacity": 10000000,
+      "initial": 0
+    },
+    "R10": {
+      "fr": "Médicaments (milli-dose)",
+      "en": "Médicaments (1/1000 dose)",
+      "capacity": 10000000,
+      "initial": 0
+    },
+    "R11": {
+      "fr": "Outils (milli-u)",
+      "en": "Outils (1/1000 u)",
+      "capacity": 10000000,
+      "initial": 0
+    },
+    "R12": {
+      "fr": "Armes (milli-u)",
+      "en": "Armes (1/1000 u)",
+      "capacity": 10000000,
+      "initial": 0
+    },
+    "R13": {
+      "fr": "Armures (milli-u)",
+      "en": "Armures (1/1000 u)",
+      "capacity": 10000000,
+      "initial": 0
+    },
+    "R14": {
+      "fr": "Véhicules (milli-u)",
+      "en": "Véhicules (1/1000 u)",
+      "capacity": 10000000,
+      "initial": 0
+    },
+    "R15": {
+      "fr": "Pièces mécaniques (milli-u)",
+      "en": "Pièces mécaniques (1/1000 u)",
+      "capacity": 10000000,
+      "initial": 5000
+    },
+    "R17": {
+      "fr": "Rondes (milli-kg)",
+      "en": "Rondes (1/1000 kg)",
+      "capacity": 10000000,
+      "initial": 0
+    },
+    "R18": {
+      "fr": "Cuir (milli-kg)",
+      "en": "Cuir (1/1000 kg)",
+      "capacity": 10000000,
+      "initial": 0
+    },
+    "R19": {
+      "fr": "Eau de mycélium (milli-L)",
+      "en": "Eau de mycélium (1/1000 L)",
+      "capacity": 10000000,
+      "initial": 0
+    },
+    "R05.free": {
+      "fr": "Repas gratuits (quarts)",
+      "en": "Free meals (quarters)",
+      "capacity": 2880,
+      "initial": 0
+    },
+    "R20": {
+      "fr": "Mobilier (milli-u)",
+      "en": "Furniture (milli-u)",
+      "capacity": 20000,
+      "initial": 0
+    },
+    "R21": {
+      "fr": "Reliques (milli-u)",
+      "en": "Relics (milli-u)",
+      "capacity": 8000,
+      "initial": 0
+    }
+  },
+  "jobs": [
+    {
+      "occupation": "insectKeeper",
+      "building": "B09",
+      "count": 8
+    },
+    {
+      "occupation": "porter",
+      "building": "B06",
+      "count": 6
+    },
+    {
+      "occupation": "cook",
+      "building": "B10",
+      "count": 5
+    },
+    {
+      "occupation": "server",
+      "building": "B10",
+      "count": 3
+    },
+    {
+      "occupation": "storekeeper",
+      "building": "B08",
+      "count": 3
+    },
+    {
+      "occupation": "guard",
+      "building": "B04",
+      "count": 4
+    },
+    {
+      "occupation": "clerk",
+      "building": "B01",
+      "count": 2
+    }
+  ],
+  "recipes": {
+    "collect_water": {
+      "inputs": {},
+      "outputs": {
+        "R06.raw": 18
+      }
+    },
+    "filter_water": {
+      "inputs": {
+        "R06.raw": 18
+      },
+      "outputs": {
+        "R06.potable": 18
+      }
+    },
+    "breed_insects": {
+      "inputs": {
+        "R06.potable": 2
+      },
+      "outputs": {
+        "R07.insects": 8
+      }
+    },
+    "prepare_food": {
+      "inputs": {
+        "R07.insects": 2,
+        "R06.potable": 1
+      },
+      "outputs": {
+        "R05.portion": 8
+      }
+    }
+  },
+  "parameters": {
+    "hour_seconds": 3.75,
+    "starting_public_jetons": 900,
+    "population": 60,
+    "ration_choices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  }
+}

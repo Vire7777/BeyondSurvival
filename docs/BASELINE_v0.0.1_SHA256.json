@@ -1,0 +1,7 @@
+{
+  "simulation/simulation.gd": "6b89d2b8b33598bd0f9e982e78456a656cdfce4e67878da40d697d54654babe5",
+  "simulation/agents.gd": "5bc942ff6e7c4a4d67392a5d248506190925d8912b482ea8d73d7c7b5a3b11bb",
+  "simulation/catalog.gd": "dd8c4e5bc67ccf513a3cb48e84b8264a26bf6215d704d954ce0970a85683bec1",
+  "simulation/ledger.gd": "ac762f68aa5b4247f5634770ea0690d54ca014c06ca02fff1a0148897bd63298",
+  "content/catalog.json": "1ce9daae4886f25b27b5fba4193129ae70163150d3110775205218ea0a3f166c"
+}

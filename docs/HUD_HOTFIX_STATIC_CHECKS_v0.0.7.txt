@@ -1,0 +1,26 @@
+PASS HUD root is a plain Control, not a layout Container
+PASS overlay root does not intercept map input; panels are independent children
+PASS town map fills the whole logical viewport
+PASS details and settings hidden initially
+PASS on-demand management panels and context selections
+PASS minimap uses actual map tiles
+PASS minimap recenter and viewport indicator
+PASS three independent view layers
+PASS camera preset not re-applied on ordinary simulation refresh
+PASS three view buttons wired
+PASS logical viewport scales with window
+PASS runtime UI regression assertions provided
+PASS 17 valid XML icon assets
+PASS nominal HUD bounds and no overlaps at 1280x800
+PASS nominal HUD bounds and no overlaps at 1440x900
+PASS nominal HUD bounds and no overlaps at 1920x1080
+PASS nominal HUD bounds and no overlaps at 1280x960
+PASS nominal HUD bounds and no overlaps at 1600x800
+PASS no duplicate functions in ash_environment.gd
+PASS no duplicate functions in graphic_lab_view.gd
+PASS no duplicate functions in town_view.gd
+PASS no duplicate functions in strategic_plan.gd
+PASS no duplicate functions in main.gd
+PASS no duplicate functions in navigation_map.gd
+PASS no duplicate functions in world_map.gd
+HUD HOTFIX STATIC RESULT: 25 PASS / 0 FAIL

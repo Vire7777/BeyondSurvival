@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "ground": "ash_field.jpg",
+  "origin": [
+    -1536,
+    -640
+  ],
+  "size": [
+    3072,
+    2048
+  ],
+  "sprites": {
+    "wall_a0_1": {
+      "file": "wall_a0_1.png",
+      "width": 42,
+      "height": 68.0,
+      "anchor": 0.84138,
+      "occluder": true
+    },
+    "wall_b0_1": {
+      "file": "wall_b0_1.png",
+      "width": 42,
+      "height": 68.0,
+      "anchor": 0.84138,
+      "occluder": true
+    },
+    "wall_a0_2": {
+      "file": "wall_a0_2.png",
+      "width": 74,
+      "height": 85.667,
+      "anchor": 0.76996,
+      "occluder": true
+    },
+    "wall_b0_2": {
+      "file": "wall_b0_2.png",
+      "width": 74,
+      "height": 85.667,
+      "anchor": 0.76996,
+      "occluder": true
+    },
+    "wall_a0_3": {
+      "file": "wall_a0_3.png",
+      "width": 106,
+      "height": 93.667,
+      "anchor": 0.71832,
+      "occluder": true
+    },
+    "wall_b0_3": {
+      "file": "wall_b0_3.png",
+      "width": 106,
+      "height": 93.667,
+      "anchor": 0.71832,
+      "occluder": true
+    },
+    "wall_a1_1": {
+      "file": "wall_a1_1.png",
+      "width": 42,
+      "height": 68.0,
+      "anchor": 0.82782,
+      "occluder": true
+    },
+    "wall_b1_1": {
+      "file": "wall_b1_1.png",
+      "width": 42,
+      "height": 68.0,
+      "anchor": 0.82782,
+      "occluder": true
+    },
+    "wall_a1_2": {
+      "file": "wall_a1_2.png",
+      "width": 74,
+      "height": 83.333,
+      "anchor": 0.77828,
+      "occluder": true
+    },
+    "wall_b1_2": {
+      "file": "wall_b1_2.png",
+      "width": 74,
+      "height": 83.333,
+      "anchor": 0.77828,
+      "occluder": true
+    },
+    "wall_a1_3": {
+      "file": "wall_a1_3.png",
+      "width": 106,
+      "height": 93.667,
+      "anchor": 0.72777,
+      "occluder": true
+    },
+    "wall_b1_3": {
+      "file": "wall_b1_3.png",
+      "width": 106,
+      "height": 93.667,
+      "anchor": 0.72777,
+      "occluder": true
+    },
+    "wall_a2_1": {
+      "file": "wall_a2_1.png",
+      "width": 42,
+      "height": 82.667,
+      "anchor": 0.83124,
+      "occluder": true
+    },
+    "wall_b2_1": {
+      "file": "wall_b2_1.png",
+      "width": 42,
+      "height": 82.667,
+      "anchor": 0.83124,
+      "occluder": true
+    },
+    "wall_a2_2": {
+      "file": "wall_a2_2.png",
+      "width": 74,
+      "height": 91.667,
+      "anchor": 0.78834,
+      "occluder": true
+    },
+    "wall_b2_2": {
+      "file": "wall_b2_2.png",
+      "width": 74,
+      "height": 91.667,
+      "anchor": 0.78834,
+      "occluder": true
+    },
+    "wall_a2_3": {
+      "file": "wall_a2_3.png",
+      "width": 106,
+      "height": 97.333,
+      "anchor": 0.74323,
+      "occluder": true
+    },
+    "wall_b2_3": {
+      "file": "wall_b2_3.png",
+      "width": 106,
+      "height": 97.333,
+      "anchor": 0.74323,
+      "occluder": true
+    },
+    "dead_tree": {
+      "file": "dead_tree.png",
+      "width": 42,
+      "height": 66.531,
+      "anchor": 0.94,
+      "occluder": true
+    },
+    "forest_0": {
+      "file": "forest_0.png",
+      "width": 134,
+      "height": 121.032,
+      "anchor": 0.92,
+      "occluder": true
+    },
+    "forest_1": {
+      "file": "forest_1.png",
+      "width": 143,
+      "height": 122.012,
+      "anchor": 0.92,
+      "occluder": true
+    },
+    "stump": {
+      "file": "stump.png",
+      "width": 57,
+      "height": 33.199,
+      "anchor": 0.84,
+      "occluder": true
+    },
+    "fire": {
+      "file": "fire.png",
+      "width": 53,
+      "height": 50.486,
+      "anchor": 0.92,
+      "occluder": false
+    },
+    "tower": {
+      "file": "tower.png",
+      "width": 35,
+      "height": 60.026,
+      "anchor": 0.95,
+      "occluder": true
+    }
+  }
+}

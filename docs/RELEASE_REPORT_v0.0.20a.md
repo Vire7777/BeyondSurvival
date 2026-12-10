@@ -1,0 +1,1 @@
+B17 et B18 : six silhouettes complètes réextraites des planches 17e. Mise à l’échelle uniforme, suppression du décalage par colonne, fondations 2:1 et ancrages individuels. Import Godot 4.7.2, simulation 29/29 et suite interface réussie en mode headless. Vérification visuelle hors moteur.

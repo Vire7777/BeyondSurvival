@@ -1,0 +1,6 @@
+.godot/
+**/.godot/
+exports/
+*.tmp
+*.bak
+__pycache__/

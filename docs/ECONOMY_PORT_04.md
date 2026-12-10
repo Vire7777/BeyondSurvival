@@ -1,0 +1,3 @@
+# v0.0.25 - Organization dynamics
+Apply over v0.0.24. No deletions.
+Weekly recruitment and public faith conversion use persisted RNG. Existing saves gain default affiliation and restructuring fields. Mafia supporters contribute to influence target, not its ceiling. Requests above 45 influence receive a 20-day deadline; expiration reduces relations by 8. Restructuring checks low organization cash and zero recorded activity at four eligible weekly reviews; downgrades or demolishes one building. This is a proxy, not building profitability accounting; B45 excluded. No material recovery yet. Religious activity is aggregated. No Godot runtime available; test compilation, save/load, project expiry and demolition visually.

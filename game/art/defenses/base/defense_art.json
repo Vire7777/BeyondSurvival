@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sprites": {
+    "gate_a": {
+      "file": "gate_a.png",
+      "width": 106.0,
+      "height": 98.0,
+      "anchor": 0.733,
+      "occluder": true,
+      "span": 3
+    },
+    "gate_b": {
+      "file": "gate_b.png",
+      "width": 106.0,
+      "height": 98.0,
+      "anchor": 0.733,
+      "occluder": true,
+      "span": 3
+    },
+    "gate_a_compact": {
+      "file": "gate_a_compact.png",
+      "width": 42.0,
+      "height": 83.667,
+      "anchor": 0.8546,
+      "occluder": true,
+      "span": 1
+    },
+    "gate_b_compact": {
+      "file": "gate_b_compact.png",
+      "width": 42.0,
+      "height": 83.667,
+      "anchor": 0.8546,
+      "occluder": true,
+      "span": 1
+    }
+  }
+}

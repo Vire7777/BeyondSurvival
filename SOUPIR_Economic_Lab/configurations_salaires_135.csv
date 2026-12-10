@@ -1,0 +1,136 @@
+﻿Bâtiment;Niveau;Nom;Emplois;Métier(s);Employeur défaut;Masse G1/j;Masse tous grades max/j;Moyenne G1/j;Source
+B01;1;Maison du Conseil;3;clerk;public;12;45;4.0;Public
+B01;2;administration;5;clerk;public;20;75;4.0;Public
+B01;3;siège élargi;7;clerk;public;28;105;4.0;Public
+B02;1;Logements populaires;0;—;public;0;0;0.0;Public
+B02;2;bloc rénové;0;—;public;0;0;0.0;Public
+B02;3;habitat salubre;0;—;public;0;0;0.0;Public
+B03;1;Logements aisés;0;—;private;0;0;0.0;Privé / public selon loi
+B03;2;maisons confortables;0;—;private;0;0;0.0;Privé / public selon loi
+B03;3;résidence;0;—;private;0;0;0.0;Privé / public selon loi
+B04;1;Porte / poste d'entrée;4;guard;public;20;80;5.0;Public
+B04;2;porte renforcée;8;guard;public;40;160;5.0;Public
+B04;3;porte renforcée avancé;12;guard;public;60;240;5.0;Public
+B05;1;Enceinte;0;—;public;0;0;0.0;Public
+B05;2;murs renforcés;0;—;public;0;0;0.0;Public
+B05;3;enceinte avancée;0;—;public;0;0;0.0;Public
+B06;1;Point d'eau;2;porter;public;8;30;4.0;Public
+B06;2;citerne;3;porter;public;12;45;4.0;Public
+B06;3;réseau de citernes;4;porter;public;16;60;4.0;Public
+B07;1;Filtration;2;porter;public;8;30;4.0;Public
+B07;2;station de purification;3;porter;public;12;45;4.0;Public
+B07;3;station de purification avancé;4;porter;public;16;60;4.0;Public
+B08;1;Réserve;3;storekeeper;public;12;45;4.0;Public
+B08;2;entrepôt;5;storekeeper;public;20;75;4.0;Public
+B08;3;dépôt spécialisé;7;storekeeper;public;28;105;4.0;Public
+B09;1;Couvées d’insectes;2;insectKeeper;public;10;24;5.0;Public
+B09;2;manufacture;3;insectKeeper;public;15;36;5.0;Public
+B09;3;complexe;4;insectKeeper;public;20;48;5.0;Public
+B10;1;Cuisine commune;3;cook, server;public;15;48;5.0;Public
+B10;2;restaurant commun;5;cook, server;public;25;80;5.0;Public
+B10;3;grande cuisine;8;cook, server;public;40;128;5.0;Public
+B11;1;Drying Racks;2;insectKeeper;public;10;24;5.0;Public
+B11;2;atelier de chasse et cuir;3;insectKeeper;public;15;36;5.0;Public
+B11;3;atelier développé;4;insectKeeper;public;20;48;5.0;Public
+B12;1;Forge;2;blacksmith;public;10;36;5.0;Public
+B12;2;forge améliorée;3;blacksmith;public;15;54;5.0;Public
+B12;3;manufacture métallurgique;4;blacksmith;public;20;72;5.0;Public
+B13;1;Atelier bois;2;rondeCutter;public;12;38;6.0;Public
+B13;2;scierie;3;rondeCutter;public;18;57;6.0;Public
+B13;3;scierie avancée;4;rondeCutter;public;24;76;6.0;Public
+B14;1;Mycelium Works;2;myceliumWorker;public;10;34;5.0;Public
+B14;2;manufacture;3;myceliumWorker;public;15;51;5.0;Public
+B14;3;presses avancées;4;myceliumWorker;public;20;68;5.0;Public
+B15;1;Atelier polyvalent;2;repairer;public;12;38;6.0;Public
+B15;2;textile / artisanat avancé;3;repairer;public;18;57;6.0;Public
+B15;3;textile / artisanat avancé avancé;4;repairer;public;24;76;6.0;Public
+B16;1;Atelier de réparation;2;mechanic;public;12;38;6.0;Public
+B16;2;garage;3;mechanic;public;18;57;6.0;Public
+B16;3;centre mécanique;4;mechanic;public;24;76;6.0;Public
+B17;1;Dispensaire;2;medic;public;8;30;4.0;Public
+B17;2;infirmerie;3;medic;public;12;45;4.0;Public
+B17;3;hôpital;4;medic;public;16;60;4.0;Public
+B18;1;Pharmacie;2;pharmacist;public;10;32;5.0;Public
+B18;2;atelier de remèdes;3;pharmacist;public;15;48;5.0;Public
+B18;3;laboratoire médical;4;pharmacist;public;20;64;5.0;Public
+B19;1;Marché;2;vendor;private;8;30;4.0;Privé / public selon loi
+B19;2;halle;3;vendor;private;12;45;4.0;Privé / public selon loi
+B19;3;marché régional;4;vendor;private;16;60;4.0;Privé / public selon loi
+B20;1;Cour des expéditions;2;scout;public;12;36;6.0;Public
+B20;2;dépôt de mission;3;scout;public;18;54;6.0;Public
+B20;3;relais logistique;4;scout;public;24;72;6.0;Public
+B21;1;Caserne;2;guard;public;10;40;5.0;Public
+B21;2;caserne renforcée;3;guard;public;15;60;5.0;Public
+B21;3;centre de commandement;4;guard;public;20;80;5.0;Public
+B22;1;Tour de guet;1;guard;public;5;20;5.0;Public
+B22;2;poste d'observation;2;guard;public;10;40;5.0;Public
+B22;3;poste d'observation avancé;3;guard;public;15;60;5.0;Public
+B23;1;Maison des assemblées;2;clerk;public;8;30;4.0;Public
+B23;2;salles supplémentaires;3;clerk;public;12;45;4.0;Public
+B23;3;salles supplémentaires avancé;4;clerk;public;16;60;4.0;Public
+B24;1;Salle du Cercle;2;caretaker;religion;8;30;4.0;Public / organisation religieuse
+B24;2;temple;3;caretaker;religion;12;45;4.0;Public / organisation religieuse
+B24;3;sanctuaire;4;caretaker;religion;16;60;4.0;Public / organisation religieuse
+B25;1;Salle de mémoire;2;caretaker;religion;8;30;4.0;Public / organisation religieuse
+B25;2;mémorial;3;caretaker;religion;12;45;4.0;Public / organisation religieuse
+B25;3;archives de la Cendre;4;caretaker;religion;16;60;4.0;Public / organisation religieuse
+B26;1;Salle d’écoute;2;clerk;religion;8;30;4.0;Public / organisation religieuse
+B26;2;observatoire du Bourdon;3;clerk;religion;12;45;4.0;Public / organisation religieuse
+B26;3;réseau d’observation;4;clerk;religion;16;60;4.0;Public / organisation religieuse
+B27;1;Chapelle de la Flamme;2;priest;religion;12;40;6.0;Public / organisation religieuse
+B27;2;temple;3;priest;religion;18;60;6.0;Public / organisation religieuse
+B27;3;cathédrale;4;priest;religion;24;80;6.0;Public / organisation religieuse
+B28;1;Repaire des contrebandiers;2;smuggler;mafia;12;36;6.0;Pègre
+B28;2;cache organisée;3;smuggler;mafia;18;54;6.0;Pègre
+B28;3;réseau de contrebande;4;smuggler;mafia;24;72;6.0;Pègre
+B29;1;Cantine associative;2;server;public;10;32;5.0;Public
+B29;2;cuisine solidaire;3;server;public;15;48;5.0;Public
+B29;3;cuisine solidaire avancé;4;server;public;20;64;5.0;Public
+B30;1;Tripot;2;caretaker;mafia;8;30;4.0;Pègre
+B30;2;casino;3;caretaker;mafia;12;45;4.0;Pègre
+B30;3;grand casino;4;caretaker;mafia;16;60;4.0;Pègre
+B31;1;Bar;2;server;mafia;10;32;5.0;Pègre
+B31;2;établissement de loisirs;3;server;mafia;15;48;5.0;Pègre
+B31;3;grand bar;4;server;mafia;20;64;5.0;Pègre
+B32;1;Atelier artistique;2;artist;private;10;36;5.0;Privé / public selon loi
+B32;2;maison culturelle;3;artist;private;15;54;5.0;Privé / public selon loi
+B32;3;maison culturelle avancé;4;artist;private;20;72;5.0;Privé / public selon loi
+B33;1;École;2;teacher;public;12;38;6.0;Public
+B33;2;centre de formation;3;teacher;public;18;57;6.0;Public
+B33;3;école supérieure;4;teacher;public;24;76;6.0;Public
+B34;1;Bibliothèque / archives;2;clerk;public;8;30;4.0;Public
+B34;2;centre de savoir;3;clerk;public;12;45;4.0;Public
+B34;3;centre de savoir avancé;4;clerk;public;16;60;4.0;Public
+B35;1;Laboratoire;2;chemist;public;12;46;6.0;Public
+B35;2;institut de recherche;3;chemist;public;18;69;6.0;Public
+B35;3;institut de recherche avancé;4;chemist;public;24;92;6.0;Public
+B36;1;Comptoir;2;vendor;public;8;30;4.0;Public
+B36;2;entrepôt commercial;3;vendor;public;12;45;4.0;Public
+B36;3;comptoir régional;4;vendor;public;16;60;4.0;Public
+B37;1;Réseau de crédit;2;clerk;public;8;30;4.0;Public
+B37;2;institution financière;3;clerk;public;12;45;4.0;Public
+B37;3;institution financière avancé;4;clerk;public;16;60;4.0;Public
+B38;1;Coopérative;2;clerk;public;8;30;4.0;Public
+B38;2;dépôt coopératif;3;clerk;public;12;45;4.0;Public
+B38;3;centre de réserve;4;clerk;public;16;60;4.0;Public
+B39;1;Jardin protégé de racines;2;myceliumWorker;public;10;34;5.0;Public
+B39;2;Jardin protégé de racines avancé;3;myceliumWorker;public;15;51;5.0;Public
+B39;3;Jardin protégé de racines avancé;4;myceliumWorker;public;20;68;5.0;Public
+B40;1;Lieu de justice;2;official;public;14;48;7.0;Public
+B40;2;cour / lieu de détention;3;official;public;21;72;7.0;Public
+B40;3;cour / lieu de détention avancé;4;official;public;28;96;7.0;Public
+B41;1;Relais des Passeurs;2;courier;public;12;22;6.0;Public
+B41;2;Relais des Passeurs avancé;3;courier;public;18;33;6.0;Public
+B41;3;Relais des Passeurs avancé;4;courier;public;24;44;6.0;Public
+B42;1;Place publique / espace civique;0;—;public;0;0;0.0;Public
+B42;2;Place publique / espace civique avancé;0;—;public;0;0;0.0;Public
+B42;3;Place publique / espace civique avancé;0;—;public;0;0;0.0;Public
+B43;1;Maison de passe;2;servant;mafia;8;30;4.0;Pègre
+B43;2;établissement développé;3;servant;mafia;12;45;4.0;Pègre
+B43;3;grande maison de passe;4;servant;mafia;16;60;4.0;Pègre
+B44;1;Potence / lieu de sanction publique;0;—;public;0;0;0.0;Public
+B44;2;Potence / lieu de sanction publique avancé;0;—;public;0;0;0.0;Public
+B44;3;Potence / lieu de sanction publique avancé;0;—;public;0;0;0.0;Public
+B45;1;Maison du parrain;2;administration mafieuse;mafia;12;46;6.0;Pègre
+B45;2;résidence;4;administration mafieuse;mafia;24;92;6.0;Pègre
+B45;3;quartier général;6;administration mafieuse;mafia;36;138;6.0;Pègre

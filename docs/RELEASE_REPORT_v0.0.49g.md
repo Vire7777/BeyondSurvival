@@ -1,0 +1,6 @@
+# v0.0.49g — Contrats et rentabilité (candidat)
+
+- B20 : bouton de création, passage à la carte mondiale, sélection de destination au clic gauche ; bouton mondial et raccourci clic droit conservé. Formulaire modal après sélection, non panneau permanent. Affichage du coût, de la chance, du danger rapporté, de la durée et de la valeur estimée du butin. Aucun chiffre exact de réserve affiché.
+- Catalogue partagé expedition_values.json : valeurs de référence provisoires (pas de recettes monétaires garanties). Rémunération expérimentale ceil((2+rang)*(1+danger*0.1)*facteur mission). Distance exclue du tarif.
+- Recommandation : équipe disponible, chance >=75%, valeur du chargement à 75% strictement supérieure au coût pour récolte/fouille. Estimation limitée au dernier rapport, priorité 80/20 et réaffectation. Scout exempt. Si aucune équipe admissible, avertissement et choix manuel possible. Eau/lac peuvent ne pas être rentables même à stock plein. Ne garantit pas une marge en moyenne après échecs, ni après stockage/vente.
+- Lab : 540 combinaisons terrain/rang/effectif, tests ciblés 18 réussis. Aucun benchmark macro ni test Godot. Le Lab conserve ses approximations précédentes (une mission simultanée, absence de mortalité). Valeurs à calibrer davantage.

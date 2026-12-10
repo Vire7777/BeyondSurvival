@@ -1,0 +1,594 @@
+extends RefCounted
+const BastionSetup = preload("res://simulation/bastion_setup.gd")
+const LeaderProfiles = preload("res://simulation/leader_profiles.gd")
+const Catalog = preload("res://simulation/catalog.gd")
+const Ledger = preload("res://simulation/ledger.gd")
+const Town = preload("res://generation/town_generator.gd")
+const Agents = preload("res://simulation/agents.gd")
+const Aspirations = preload("res://simulation/aspirations.gd")
+const Economy = preload("res://simulation/economy.gd")
+var economy
+const Production = preload("res://simulation/production.gd")
+var production
+const Maintenance = preload("res://simulation/maintenance.gd")
+const IndustrialSupply = preload("res://simulation/industrial_supply.gd")
+var maintenance
+var industrial_supply
+const Expeditions = preload("res://simulation/expeditions.gd")
+const Region = preload("res://simulation/region_resources.gd")
+var region_model = Region.new()
+const VERSION = "0.0.1"
+const FOOD = "R05.portion"
+const WATER = "R06.potable"
+const INSECTS = "R07.insects"
+# Unique institutions, irrespective of their level.
+const UNIQUE_BUILDINGS = ["B01","B23","B24","B25","B26","B27","B28","B30","B31","B36","B43","B45"]
+var catalog = Catalog.new()
+var town = Town.new()
+var ledger
+var agents
+var state: Dictionary = {}
+# Presentation-only: never persisted or consumed by rules.
+var visual_paths: Dictionary = {}
+var last_tick_ms: float = 0.0
+var last_error: String = ""
+
+func new_game(seed_value: int, options: Dictionary = {}) -> bool:
+	if not catalog.error.is_empty():
+		last_error = catalog.error
+		return false
+	if not options.is_empty() and not LeaderProfiles.valid(options.get("leader_traits",[]),str(options.get("background","gatherer"))):
+		last_error = "Invalid leader profile"
+		return false
+	var configured_start: bool = options.get("mode") == "sandbox" or (options.has("population") and options.get("mode","") not in ["scenario","debug"])
+	var population := int(options.get("population",BastionSetup.DEFAULT_POPULATION)) if configured_start else 0
+	var difficulty := str(options.get("difficulty",BastionSetup.DEFAULT_DIFFICULTY))
+	if configured_start and (not BastionSetup.WORKER_HOUSING.has(population) or not BastionSetup.DIFFICULTIES.has(difficulty)):
+		last_error = "Unsupported starting population or difficulty"
+		return false
+	var starting_scale := BastionSetup.starting_scale(population,difficulty) if configured_start else 1.0
+	var gen := RandomNumberGenerator.new()
+	var pop := RandomNumberGenerator.new()
+	gen.seed = seed_value * 37 + 19
+	pop.seed = seed_value * 71 + 43
+	state = {"schema_version":1,"content_version":VERSION,"seed":str(seed_value),"run_id":"sandbox_%s" % seed_value,"tick":6,"status":"active","ration":4,"command_seq":0,"history":[],"daily_meals":0,"daily_shortage":0,"last_daily_meals":0,"last_daily_shortage":0,"deaths":0}
+	region_model.initialize(state)
+	Expeditions.initialize(state)
+	state.map = town.generate(gen)
+	if configured_start:
+		town.place_opening(state.map,BastionSetup.opening_buildings(population,gen))
+		state.map.configured_opening = true
+	ledger = Ledger.new(state,catalog.data.resources)
+	ledger.initialize(starting_scale)
+	agents = Agents.new(state,catalog.data,town)
+	agents.initialize(pop,population,starting_scale)
+	economy = Economy.new(state)
+	economy.initialize()
+	economy.ensure_organizations()
+	production = Production.new(state)
+	maintenance = Maintenance.new(state)
+	industrial_supply = IndustrialSupply.new(state)
+	if not options.is_empty():
+		state.game_setup = options.duplicate(true)
+		if configured_start:
+			state.game_setup.population = population
+			state.game_setup.difficulty = difficulty
+		var leader: Dictionary = agents.person(state.leader_id)
+		if not str(options.get("bastion_name", "")).is_empty():
+			state.map.name = str(options.bastion_name)
+		if not str(options.get("leader_name", "")).is_empty():
+			leader.name = str(options.leader_name)
+		leader.age = clampi(int(options.get("age",35)),18,80)
+		leader.gender = str(options.get("gender","male"))
+		leader.background = str(options.get("background","gatherer"))
+		LeaderProfiles.apply(state,leader,options.get("leader_traits",[]))
+		state.game_setup.leader_traits = leader.leader_traits.duplicate()
+		state.game_setup.leader_name = leader.name
+		state.game_setup.bastion_name = state.map.name
+	state.rng = {"generation":{"seed":str(gen.seed),"state":str(gen.state)},"population":{"seed":str(pop.seed),"state":str(pop.state)}}
+	visual_paths.clear()
+	log_fact("start",{"population":state.residents.size()})
+	return true
+
+func day() -> int:
+	return int(int(state.tick)/24)+1
+
+func hour() -> int:
+	return int(state.tick)%24
+
+func log_fact(kind: String, data: Dictionary) -> void:
+	state.history.append({"tick":int(state.tick),"kind":kind,"data":data.duplicate(true)})
+	if state.history.size() > 200:
+		state.history.pop_front()
+
+func dismiss_worker(id: String) -> bool:
+	if state.status != "active" or not agents.dismiss(id): return false
+	log_fact("dismissal",{"id":id})
+	agents.reconcile()
+	return true
+
+func command_forge(id: String, tools: int, weapons: int, armor: int) -> bool:
+	if state.status != "active" or mini(tools,mini(weapons,armor)) < 0 or tools+weapons+armor != 100: return false
+	var b: Dictionary = agents.building_by_id(id)
+	if b.is_empty() or b.definition_id != "B12": return false
+	b.forge_allocation = {"outils":tools,"armes":weapons,"armures":armor}
+	log_fact("forge_allocation",{"id":id,"allocation":b.forge_allocation})
+	return true
+
+func command_industrial_import(enabled: bool) -> void:
+	if state.status != "active": return
+	state.industrial_supply.enabled = enabled
+	log_fact("industrial_import_policy",{"enabled":enabled})
+
+func command_ration(quarters: int) -> bool:
+	if state.status != "active" or quarters not in [0,1,2,3,4,5]:
+		return false
+	if int(state.ration) == quarters:
+		return true
+	var old: int = int(state.ration)
+	state.ration = quarters
+	state.command_seq = int(state.command_seq)+1
+	log_fact("ration",{"old":old,"new":quarters,"sequence":state.command_seq})
+	return true
+
+func unique_building_exists(definition_id: String) -> bool:
+	if definition_id not in UNIQUE_BUILDINGS:
+		return false
+	for building in state.get("map",{}).get("buildings",[]):
+		if str(building.definition_id) == definition_id:
+			return true
+	return false
+
+func is_debug() -> bool:
+	return state.get("game_setup",{}).get("mode","") == "debug"
+
+func can_construct_at(definition_id: String, parcel_id: String, level: int = 1, debug_override: bool = false) -> bool:
+	if level not in [1,2,3] or unique_building_exists(definition_id):
+		return false
+	if definition_id == "B22":
+		return not state.map.get("tower_slots",{}).get(parcel_id,{}).is_empty() and agents.building_by_id(parcel_id).is_empty()
+	if not catalog.data.buildings.has(definition_id):
+		return false
+	if not bool(catalog.data.buildings[definition_id].get("placeable",false)) and not (debug_override and is_debug() and definition_id not in ["B04","B05"]):
+		return false
+	for parcel in state.map.parcels:
+		if parcel.id == parcel_id and parcel.building_id == "":
+			var pos: Array = parcel.pos
+			var entry := Vector2i(int(pos[0])-1,int(pos[1]))
+			return town.roads.has(entry) and not town.path(entry,town.vec(state.map.gate)).is_empty()
+	return false
+
+func construct(definition_id: String, parcel_id: String, level: int = 1, debug_override: bool = false) -> String:
+	if not can_construct_at(definition_id,parcel_id,level,debug_override):
+		return ""
+	if level not in [1,2,3]:
+		return ""
+	if definition_id == "B22":
+		return construct_tower(parcel_id,level)
+	for parcel in state.map.parcels:
+		if parcel.id != parcel_id or parcel.building_id != "":
+			continue
+		var pos: Array = parcel.pos
+		var entry: Array = [int(pos[0])-1,int(pos[1])]
+		if not town.roads.has(town.vec(entry)) or town.path(town.vec(entry),town.vec(state.map.gate)).is_empty():
+			return ""
+		state.command_seq = int(state.command_seq)+1
+		var id: String = "constructed_%d" % int(state.command_seq)
+		state.map.buildings.append({"id":id,"definition_id":definition_id,"parcel_id":parcel_id,"pos":pos.duplicate(),"entry":entry,"level":level,"condition":100.0,"owner":economy.owner(definition_id) if debug_override and is_debug() else "public"})
+		parcel.building_id = id
+		for y in range(int(pos[1]),int(pos[1])+2):
+			for x in range(int(pos[0]),int(pos[0])+2):
+				state.map.tiles[y][x] = "building"
+		agents.reconcile()
+		return id
+	return ""
+
+func debug_set_level(id: String, level: int) -> bool:
+	if not is_debug() or level not in [1,2,3]:
+		return false
+	var building: Dictionary = agents.building_by_id(id)
+	if building.is_empty():
+		return false
+	building.level = level
+	agents.reconcile()
+	return true
+
+func register_towers(defenses: Dictionary) -> void:
+	if state.map.get("towers_registered",false):
+		return
+	state.map.towers_registered = true
+	state.map.tower_slots = {}
+	for id in defenses:
+		var d: Dictionary = defenses[id]
+		if d.type != "tower":
+			continue
+		var point: Vector2 = d.pos
+		var x: float = (point.x/32.0+point.y/16.0)*0.5
+		var y: float = (point.y/16.0-point.x/32.0)*0.5
+		var nearest: Vector2i = town.vec(state.map.gate)
+		var distance: float = INF
+		for cell in town.roads:
+			var score: float = Vector2(cell).distance_squared_to(Vector2(x,y))
+			if score < distance and not town.path(cell,town.vec(state.map.gate)).is_empty():
+				nearest = cell
+				distance = score
+		var tower := {"id":id,"definition_id":"B22","parcel_id":id,"pos":[x,y],"entry":[nearest.x,nearest.y],"door":[x,y],"level":1,"condition":100.0,"owner":"public","perimeter_tower":true}
+		state.map.tower_slots[id] = tower
+		if not state.map.get("configured_opening",false):
+			state.map.buildings.append(tower.duplicate(true))
+	agents.reconcile()
+	# Tower vacancies are filled by unemployed residents through reconcile/recruit.
+
+func construct_tower(id: String, level: int) -> String:
+	if level not in [1,2,3] or not agents.building_by_id(id).is_empty():
+		return ""
+	var slot: Dictionary = state.map.get("tower_slots",{}).get(id,{})
+	if slot.is_empty():
+		return ""
+	var b: Dictionary = slot.duplicate(true)
+	b.level = level
+	b.condition = 100.0
+	state.map.buildings.append(b)
+	state.command_seq = int(state.command_seq)+1
+	agents.reconcile()
+	return id
+
+func demolish(id: String) -> bool:
+	var b: Dictionary = agents.building_by_id(id)
+	if b.is_empty():
+		return false
+	# Cancel only journeys involving the removed destination or origin.
+	for person in state.residents:
+		var route: Array = visual_paths.get(person.id,[])
+		var door: Array = agents.doorway(b)
+		if person.get("inside_id","") == id or person.get("target_id","") == id or (not route.is_empty() and (route.front() == door or route.back() == door)):
+			visual_paths.erase(person.id)
+	if b.get("perimeter_tower",false):
+		if not state.map.has("tower_slots"):
+			state.map.tower_slots = {}
+		state.map.tower_slots[id] = b.duplicate(true)
+	state.map.buildings.erase(b)
+	for parcel in state.map.parcels:
+		if parcel.building_id == id:
+			parcel.building_id = ""
+	if not b.get("perimeter_tower",false):
+		for y in range(int(b.pos[1]),int(b.pos[1])+2):
+			for x in range(int(b.pos[0]),int(b.pos[0])+2):
+				state.map.tiles[y][x] = "ground"
+	agents.reconcile()
+	return true
+
+# Provisional autonomous commercial project; no general development planner yet.
+func consider_trading_post() -> void:
+	if unique_building_exists("B36") or economy.balance("public") < 5000: return
+	var population: int = 0
+	var free: int = 0
+	for p in state.residents:
+		if not p.alive: continue
+		population += 1
+		if int(p.age) >= 18 and p.id != state.leader_id and p.work_id == "" and p.presence != "expedition" and float(p.health) >= 60: free += 1
+	if free == 0: return
+	var potential: int = mini(40,maxi(0,int(ledger.amount("R05.raw")/1000)-population*2))*2
+	var remaining: int = 40
+	var policy: Dictionary = ledger.storage_policy()
+	var prices: Dictionary = {"R01":2,"R02":3,"R03":1,"R04":3}
+	for key in prices:
+		var reserve: float = float(ledger.storage_capacity())*float(policy.get(key,0))/100.0*0.8
+		var qty: int = mini(remaining,maxi(0,int((ledger.amount(key)-reserve)/1000.0)))
+		potential += qty*int(prices[key])
+		remaining -= qty
+	if potential < 40: return
+	var cost: Dictionary = {"R01":-25000,"R02":-10000,"R03":-15000}
+	for key in cost:
+		if ledger.amount(key) < -int(cost[key]): return
+	for parcel in state.map.parcels:
+		if not can_construct_at("B36",str(parcel.id)): continue
+		if not ledger.apply(cost,"construction","public"): return
+		var id: String = construct("B36",str(parcel.id))
+		if id == "":
+			ledger.apply({"R01":25000,"R02":10000,"R03":15000},"construction_refund","public")
+		else:
+			log_fact("autonomous_construction",{"id":id,"definition_id":"B36","potential":potential})
+		return
+
+func step() -> bool:
+	if state.is_empty() or state.status != "active":
+		return false
+	var started: int = Time.get_ticks_usec()
+	Expeditions.settle(self)
+	agents.reconcile()
+	var h: int = hour()
+	var d: int = day()
+	if h == 0 and state.get("game_setup",{}).get("mode","") == "sandbox":
+		var arrivals: int = agents.immigrate(economy,d)
+		if arrivals > 0: log_fact("immigration",{"count":arrivals})
+		consider_trading_post()
+	var live: Array = []
+	for p in state.residents:
+		if p.alive and p.presence != "expedition":
+			live.append(p)
+	# Rotation protects the same ID from always being first in line.
+	if not live.is_empty():
+		var offset: int = int(state.tick)%live.size()
+		live = live.slice(offset)+live.slice(0,offset)
+	var plans: Dictionary = {}
+	visual_paths.clear()
+	for p in live:
+		var intention: Dictionary = agents.plan(p,h,d)
+		if intention.activity in ["leisure","shopping","adult_leisure","spiritual","home"] and int(p.get("paid_visit_attempt_day",-1)) != d:
+			var paid_plan: Dictionary = economy.visit_plan(p,agents,d,not (h >= 17 and h < 21))
+			if not paid_plan.is_empty():
+				p.paid_visit_attempt_day = d
+				intention = paid_plan
+		if intention.activity in ["leisure","shopping","adult_leisure","spiritual","home"]:
+			var aspiration_plan: Dictionary = Aspirations.travel_plan(p,state,economy,ledger,agents)
+			if not aspiration_plan.is_empty(): intention = aspiration_plan
+		var result: Dictionary = agents.move_and_act(p,intention)
+		plans[p.id] = result
+		visual_paths[p.id] = result.steps
+		agents.decay(p)
+	var hourly: Dictionary = production.record(live,agents,d)
+	production.close_day(ledger,d,false,hourly,true)
+	for p in live:
+		if p.activity == "paid_visit":
+			var venue: Dictionary = agents.building_by_id(p.inside_id)
+			if not venue.is_empty() and p.pos == venue.entry: economy.settle_visit(p,venue,d)
+	for p in live:
+		if p.activity == "work" and p.work_id != "" and p.inside_id == p.work_id and int(agents.building_by_id(p.work_id).get("closed_until",0)) <= d:
+			p.work_hours_today = int(p.work_hours_today)+1
+		var meal: String = str(plans[p.id].meal)
+		if not meal.is_empty():
+			var wanted: int = int(state.ration)
+			var premium: bool = wanted == 4 and preload("res://simulation/mastery.gd").rank_for(p,p.occupation_id)>=3 and economy.balance(p.id)>=175 and ledger.amount(FOOD)>=4
+			var price: int = 175 if premium else ceili(float(wanted)*75.0/4.0)
+			economy.fund_child(p,price)
+			# A meal is an indivisible purchase at the selected ration size.
+			var paid: int = 0
+			if wanted > 0 and economy.balance(p.id)>=price and ledger.amount(FOOD)>=wanted:
+				paid = ledger.take(FOOD,wanted,"meal",p.id)
+				if paid == wanted: economy.transfer(p.id,"public",price,"premium" if premium else "food",str(p.get("inside_id","")))
+			var meal_failure: String = "stockout" if ledger.amount(FOOD)<wanted and paid<wanted else "insolvent"
+			var served: int = paid
+			if wanted > 0 and paid == wanted:
+				if not p.has("aspiration"):
+					var aspiration_seed := RandomNumberGenerator.new()
+					aspiration_seed.seed = int(state.seed)*917+str(p.id).hash()
+					Aspirations.initialize(p,aspiration_seed)
+				Aspirations.record_meal(p,premium)
+			served += economy.clandestine_supply(p,FOOD,wanted-served,agents,ledger) if served < wanted else 0
+			p[meal] = d
+			if wanted > 0 and served >= wanted: p.demography_meals = int(p.get("demography_meals",0))+1
+			p.last_ration = served
+			p.food_received_today = int(p.food_received_today)+served
+			p.satiety = mini(100,int(p.satiety)+served*8)
+			state.daily_meals = int(state.daily_meals)+1
+			if served < wanted:
+				state.daily_shortage = int(state.daily_shortage)+1
+				p.missed_food_today = int(p.missed_food_today)+1
+				var key: String = "meal_"+meal_failure
+				p[key] = int(p.get(key,0))+1
+		# Public potable water is distributed at home/work; delivery logistics deferred.
+		if h in [8,18] and int(p.get("last_drink_tick",-1)) != int(state.tick):
+			p.last_drink_tick = int(state.tick)
+			economy.fund_child(p,25)
+			var water_failure: String = "stockout" if ledger.amount(WATER)<1 else "insolvent"
+			var drink: int = ledger.take(WATER,1,"drink",p.id) if economy.balance(p.id)>=25 else 0
+			economy.transfer(p.id,"public",drink*25,"water")
+			if drink == 0: drink = economy.clandestine_supply(p,WATER,1,agents,ledger)
+			if drink > 0: p.demography_drinks = int(p.get("demography_drinks",0))+1
+			if drink == 0:
+				var key: String = "water_"+water_failure
+				p[key] = int(p.get(key,0))+1
+			p.hydration = mini(100,int(p.hydration)+drink*36)
+		if p.activity == "rest" and not bool(p.get("aspiration_rest",false)):
+			Aspirations.bedtime(p,state,economy,ledger,agents)
+		p.aspiration_rest = p.activity == "rest"
+		if p.activity in ["leisure","shopping","adult_leisure","spiritual","home","aspiration_visit"]:
+			Aspirations.free_hour(p,state,economy,ledger,agents)
+		if agents.finish_health(p):
+			economy.close_wallet(p)
+			p.inside_id = ""
+			state.deaths = int(state.deaths)+1
+			log_fact("death",{"id":p.id,"name":p.name})
+			visual_paths.erase(p.id)
+	economy.sync_public()
+	state.tick = int(state.tick)+1
+	if hour() == 0:
+		region_model.regenerate(state)
+		maintenance.close_day(production,ledger,economy,d)
+		economy.pay_day(agents,ledger)
+		state.production.hours.clear()
+		industrial_supply.close_day(production,ledger,economy,agents,d)
+		economy.organization_day(self)
+		for p in state.residents:
+			if p.alive:
+				agents.close_day(p)
+		for departed_id in agents.close_demography(economy,d):
+			var departed: Dictionary = agents.person(departed_id)
+			if departed.presence == "deceased":
+				log_fact("death",{"id":departed_id,"cause":departed.death_cause,"hunger":departed.hunger_stress,"thirst":departed.thirst_stress})
+			else:
+				log_fact("emigration",{"id":departed_id})
+			visual_paths.erase(departed_id)
+		economy.close_daily_accounts()
+		state.last_daily_meals = state.daily_meals
+		state.last_daily_shortage = state.daily_shortage
+		state.daily_meals = 0
+		state.daily_shortage = 0
+		ledger.close_day()
+		var summary: Dictionary = overview()
+		log_fact("day",{"alive":summary.alive,"support":summary.support,"food":ledger.amount(FOOD),"water":ledger.amount(WATER)})
+	economy.sync_public()
+	var leader: Dictionary = agents.person(state.leader_id)
+	if leader.is_empty() or not leader.alive:
+		state.status = "defeat"
+		log_fact("defeat",{"reason":"leader_death"})
+	last_tick_ms = float(Time.get_ticks_usec()-started)/1000.0
+	return true
+
+func overview() -> Dictionary:
+	var alive: int = 0
+	var working: int = 0
+	var travelling: int = 0
+	var hungry: int = 0
+	var support: int = 0
+	var satisfaction: int = 0
+	for p in state.residents:
+		if not p.alive:
+			continue
+		alive += 1
+		working += 1 if p.activity == "work" else 0
+		travelling += 1 if p.activity == "travel" else 0
+		hungry += 1 if int(p.satiety) < 30 else 0
+		support += int(p.support)
+		satisfaction += int(p.satisfaction)
+	return {"alive":alive,"homeless":state.residents.filter(func(p): return p.alive and p.home_id == "").size(),"working":working,"travelling":travelling,"hungry":hungry,"support":int(round(float(support)/maxi(1,alive))),"satisfaction":int(round(float(satisfaction)/maxi(1,alive))),"food_days":float(ledger.amount(FOOD))/maxi(1,alive*8),"public_money":int(state.money.public)}
+
+func snapshot() -> Dictionary:
+	return state.duplicate(true)
+
+func restore(candidate: Dictionary) -> bool:
+	# Candidate validation occurs on a fresh instance, not the live simulation.
+	if int(candidate.get("schema_version",-1)) != 1 or str(candidate.get("content_version","")) != VERSION:
+		last_error = "Unsupported save version"
+		return false
+	for key in ["map","residents","households","money","stocks","initial_stocks","net_flows","daily_flows","last_daily_flows","transactions","transaction_seq","initial_money","leader_id","history","tick","seed","rng","status","ration","command_seq","run_id","daily_meals","daily_shortage","last_daily_meals","last_daily_shortage","deaths"]:
+		if not candidate.has(key):
+			last_error = "Missing save field: "+key
+			return false
+	if not candidate.map is Dictionary or not candidate.residents is Array or not candidate.money is Dictionary or not candidate.households is Array or not candidate.stocks is Dictionary:
+		last_error = "Invalid save structure"
+		return false
+	if not candidate.map.has("tiles") or not candidate.map.has("buildings") or not candidate.map.has("gate") or not candidate.map.has("name") or not candidate.map.has("parcels") or int(candidate.map.get("size",0)) != 21:
+		last_error = "Invalid map structure"
+		return false
+	if not candidate.map.tiles is Array or not candidate.map.buildings is Array or not candidate.map.parcels is Array or not candidate.map.gate is Array or candidate.map.gate.size() != 2:
+		last_error = "Invalid map collections"
+		return false
+	for key in ["initial_stocks","net_flows","daily_flows","last_daily_flows","rng"]:
+		if not candidate[key] is Dictionary:
+			last_error = "Invalid dictionary: "+key
+			return false
+	for key in ["transactions","history"]:
+		if not candidate[key] is Array:
+			last_error = "Invalid array: "+key
+			return false
+	for key in catalog.data.resources:
+		if not key in [FOOD,WATER,INSECTS,"R06.raw"] and not candidate.stocks.has(key):
+			continue
+		if not candidate.daily_flows.has(key) or not candidate.daily_flows[key] is Dictionary or not candidate.daily_flows[key].has("in") or not candidate.daily_flows[key].has("out"):
+			last_error = "Invalid daily resource flow: "+key
+			return false
+	if candidate.map.tiles.size() != 21:
+		last_error = "Invalid map height"
+		return false
+	for row in candidate.map.tiles:
+		if not row is Array or row.size() != 21:
+			last_error = "Invalid map width"
+			return false
+	for p in candidate.residents:
+		if not p is Dictionary:
+			last_error = "Invalid resident"
+			return false
+		for key in ["id","name","age","home_id","household_id","occupation_id","work_id","alive","presence","activity","pos","target_id","skills","health","satiety","hydration","energy","satisfaction","support","ration_sensitivity","class","meal_morning","meal_evening","food_received_today","missed_food_today","last_ration","work_hours_today","death_tick"]:
+			if not p.has(key):
+				last_error = "Missing resident field: "+key
+				return false
+		if not p.pos is Array or p.pos.size() != 2 or not p.skills is Dictionary:
+			last_error = "Invalid resident data"
+			return false
+	for b in candidate.map.buildings:
+		if not b is Dictionary or not b.has("id") or not b.has("definition_id") or not b.has("pos") or not b.has("entry") or not b.has("parcel_id") or not b.has("level"):
+			last_error = "Invalid building data"
+			return false
+		if not b.pos is Array or not b.entry is Array or b.pos.size() != 2 or b.entry.size() != 2:
+			last_error = "Invalid building coordinates"
+			return false
+	for hh in candidate.households:
+		if not hh is Dictionary or not hh.has("id") or not hh.has("name") or not hh.has("home_id") or not hh.has("members") or not hh.has("class") or not hh.members is Array:
+			last_error = "Invalid household"
+			return false
+	state = candidate.duplicate(true)
+	region_model.initialize(state)
+	Expeditions.initialize(state)
+	for citizen in state.residents:
+		Agents.Mastery.normalize(citizen)
+	for key in catalog.data.resources:
+		if not state.stocks.has(key):
+			state.stocks[key] = 0
+			state.initial_stocks[key] = 0
+			state.net_flows[key] = 0
+			state.daily_flows[key] = {"in":0,"out":0}
+	# Migrate older saves without changing the save schema.
+	for p in state.residents:
+		if not p.has("inside_id"):
+			p.inside_id = ""
+			for b in state.map.buildings:
+				if p.alive and p.activity != "travel" and p.target_id == b.id and p.pos == b.entry:
+					p.inside_id = b.id
+	town.rebuild(state.map)
+	ledger = Ledger.new(state,catalog.data.resources)
+	agents = Agents.new(state,catalog.data,town)
+	economy = Economy.new(state)
+	economy.initialize()
+	economy.ensure_organizations()
+	production = Production.new(state)
+	maintenance = Maintenance.new(state)
+	industrial_supply = IndustrialSupply.new(state)
+	var issues: Array[String] = errors()
+	if not issues.is_empty():
+		last_error = "; ".join(issues)
+		return false
+	visual_paths.clear()
+	return true
+
+func errors() -> Array[String]:
+	var issues: Array[String] = ledger.errors()
+	issues.append_array(economy.errors())
+	issues.append_array(industrial_supply.errors())
+	for b in state.map.buildings:
+		if float(b.get("condition",100)) < 0 or float(b.get("condition",100)) > 100: issues.append("Building condition "+str(b.id))
+	issues.append_array(town.errors(state.map))
+	var ids: Dictionary = {}
+	var household_members: Dictionary = {}
+	for hh in state.households:
+		if household_members.has(hh.id):
+			issues.append("Duplicate household "+str(hh.id))
+		household_members[hh.id] = hh.members
+	for p in state.residents:
+		if ids.has(p.id):
+			issues.append("Duplicate resident "+str(p.id))
+		ids[p.id] = true
+		if not household_members.has(p.household_id) or not (p.id in household_members.get(p.household_id,[])):
+			issues.append("Household reference "+str(p.id))
+		if (p.home_id != "" and agents.building_by_id(p.home_id).is_empty()) or (p.work_id != "" and agents.building_by_id(p.work_id).is_empty()):
+			issues.append("Building reference "+str(p.id))
+		if not catalog.data.occupations.has(p.occupation_id):
+			issues.append("Occupation reference "+str(p.id))
+		if not state.money.has(p.id):
+			issues.append("Money reference "+str(p.id))
+		if p.alive and not town.roads.has(town.vec(p.pos)):
+			issues.append("Resident outside road network "+str(p.id))
+		if str(p.get("inside_id","")) != "":
+			var interior: Dictionary = agents.building_by_id(p.inside_id)
+			if interior.is_empty() or town.vec(p.pos) != town.vec(interior.entry) or p.target_id != p.inside_id or not p.alive:
+				issues.append("Invalid interior "+str(p.id))
+		if int(p.age) < 18 and p.work_id != "":
+			issues.append("Unexpected minor employment "+str(p.id))
+		for field in ["health","satiety","hydration","energy","support","satisfaction"]:
+			if int(p[field]) < 0 or int(p[field]) > 100:
+				issues.append("Resident bounds "+str(p.id)+"/"+field)
+	var money: int = 0
+	for key in state.money:
+		money += int(state.money[key])
+		if int(state.money[key]) < 0:
+			issues.append("Negative money "+str(key))
+	if money != int(state.initial_money):
+		issues.append("Money conservation")
+	if not ids.has(state.leader_id):
+		issues.append("Missing leader")
+	elif not agents.person(state.leader_id).alive and state.status != "defeat":
+		issues.append("Dead leader with active game")
+	if int(state.ration) not in [0,1,2,3,4,5]:
+		issues.append("Invalid ration")
+	return issues

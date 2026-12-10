@@ -1,0 +1,140 @@
+{
+  "plains": {
+    "kind": "normal",
+    "danger": 2,
+    "stock": {
+      "R05.raw": 180,
+      "R18": 35
+    }
+  },
+  "hill": {
+    "kind": "normal",
+    "danger": 3,
+    "stock": {
+      "R03": 350,
+      "R02": 70,
+      "R05.raw": 80
+    }
+  },
+  "mountain": {
+    "kind": "normal",
+    "danger": 4,
+    "stock": {
+      "R03": 650,
+      "R02": 180
+    }
+  },
+  "forest": {
+    "kind": "normal",
+    "danger": 3,
+    "stock": {
+      "R01": 300,
+      "R17": 200,
+      "R05.raw": 100,
+      "R18": 40
+    }
+  },
+  "dense_forest": {
+    "kind": "normal",
+    "danger": 4,
+    "stock": {
+      "R01": 500,
+      "R17": 350,
+      "R05.raw": 150,
+      "R18": 60
+    }
+  },
+  "marsh": {
+    "kind": "normal",
+    "danger": 4,
+    "stock": {
+      "R17": 160,
+      "R06.raw": 500,
+      "R05.raw": 80
+    }
+  },
+  "burned_plains": {
+    "kind": "normal",
+    "danger": 2,
+    "stock": {
+      "R01": 5,
+      "R03": 40
+    },
+    "regen_multiplier": 0.1
+  },
+  "burned_forest": {
+    "kind": "normal",
+    "danger": 3,
+    "stock": {
+      "R01": 60,
+      "R17": 10
+    },
+    "regen_multiplier": 0.1
+  },
+  "water": {
+    "kind": "normal",
+    "danger": 3,
+    "stock": {
+      "R06.raw": 400
+    }
+  },
+  "old_world_ruins": {
+    "kind": "special",
+    "danger": 4,
+    "stock": {
+      "R02": 300,
+      "R01": 180,
+      "R09": 20,
+      "R10": 10,
+      "R11": 15,
+      "R16": 60
+    }
+  },
+  "ruined_building": {
+    "kind": "special",
+    "danger": 3,
+    "stock": {
+      "R01": 100,
+      "R02": 100,
+      "R09": 10,
+      "R11": 8,
+      "R16": 20
+    }
+  },
+  "abandoned_industrial_site": {
+    "kind": "special",
+    "danger": 5,
+    "stock": {
+      "R02": 500,
+      "R04": 150,
+      "R15": 60,
+      "R11": 25,
+      "R16": 40
+    }
+  },
+  "abandoned_mine": {
+    "kind": "special",
+    "danger": 5,
+    "stock": {
+      "R03": 800,
+      "R02": 500,
+      "R15": 20
+    }
+  },
+  "lake": {
+    "kind": "special",
+    "danger": 3,
+    "stock": {
+      "R06.raw": 1000,
+      "R05.raw": 300
+    }
+  },
+  "volcanic_fissures": {
+    "kind": "special",
+    "danger": 6,
+    "stock": {
+      "R03": 600,
+      "R02": 200
+    }
+  }
+}

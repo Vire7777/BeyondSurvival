@@ -1,0 +1,68 @@
+PASS 133 v0.0.6 simulation/generation/catalog/art files byte-identical
+PASS 34 original Haven files recorded with provenance
+PASS Haven original byte identity: assets/tiles/terrain/special/ruined_building.png
+PASS Haven original byte identity: assets/tiles/terrain/special/old_world_ruins.png
+PASS Haven original byte identity: assets/tiles/terrain/special/abandoned_mine.png
+PASS Haven original byte identity: assets/tiles/terrain/special/abandoned_industrial_site.png
+PASS Haven original byte identity: assets/tiles/terrain/special/lake.png
+PASS Haven original byte identity: assets/tiles/terrain/special/volcanic_fissures.png
+PASS Haven original byte identity: assets/tiles/terrain/bastion.png
+PASS Haven original byte identity: assets/tiles/terrain/marsh.png
+PASS Haven original byte identity: assets/tiles/terrain/dense_forest.png
+PASS Haven original byte identity: assets/tiles/terrain/unknown.png
+PASS Haven original byte identity: assets/tiles/terrain/burned_plains.png
+PASS Haven original byte identity: assets/tiles/terrain/burned_forest.png
+PASS Haven original byte identity: assets/tiles/terrain/plains.png
+PASS Haven original byte identity: assets/tiles/terrain/mountain.png
+PASS Haven original byte identity: assets/tiles/terrain/hill.png
+PASS Haven original byte identity: assets/tiles/terrain/water.png
+PASS Haven original byte identity: assets/tiles/terrain/forest.png
+PASS Haven original byte identity: assets/tiles/resources/clay.png
+PASS Haven original byte identity: assets/tiles/resources/insects.png
+PASS Haven original byte identity: assets/tiles/resources/edible_roots.png
+PASS Haven original byte identity: assets/tiles/resources/medicinal_plants.png
+PASS Haven original byte identity: assets/tiles/resources/charcoal.png
+PASS Haven original byte identity: assets/tiles/resources/rondes.png
+PASS Haven original byte identity: assets/tiles/resources/spring.png
+PASS Haven original byte identity: assets/tiles/resources/mushrooms.png
+PASS Haven original byte identity: assets/tiles/resources/wood.png
+PASS Haven original byte identity: assets/tiles/resources/stone.png
+PASS Haven original byte identity: assets/tiles/resources/voilard.png
+PASS Haven original byte identity: assets/tiles/resources/black_pocket.png
+PASS Haven original byte identity: assets/tiles/resources/iron.png
+PASS Haven original byte identity: assets/tiles/resources/scrap.png
+PASS Haven original byte identity: assets/tiles/resources/lianas.png
+PASS Haven original byte identity: assets/tiles/resources/broutemousse.png
+PASS Haven original byte identity: assets/tiles/resources/rodents.png
+PASS only 11 basic terrain PNGs imported by Godot
+PASS 6 special terrain and 17 resource PNGs reserved outside runtime import
+PASS layout 00: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS layout 01: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS layout 02: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS layout 03: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS layout 04: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS layout 05: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS layout 06: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS layout 07: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS layout 08: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS layout 09: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS layout 10: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS layout 11: 9 real buildings, 7 distinct free parcels, 4 actual tower IDs and gate in plan coordinates
+PASS 217 distinct radius-8 world cells
+PASS axial center and inverse consistent over all 217 cells
+PASS exactly six immediate neighbors of bastion
+PASS 127 visible region-preview cells, 90 unknown
+PASS one visible view, startup on living isometric bastion
+PASS interior zoom clamped to 1.42..2.85 for wheel and HUD
+PASS zoom and fit routed to active view
+PASS switching views does not reset cameras
+PASS plan shares authoritative map, catalog and defense IDs
+PASS free parcel clicks inspect location without constructing
+PASS vertical plan with uniform x/y scale and roof outlines
+PASS world textures loaded on entering world, not every frame
+PASS Haven-derived noise and burned ring seeded per game
+PASS one home tile, explicitly provisional regional exploration
+PASS minimap navigates all three active cameras
+PASS camera indicator projected and clipped
+PASS runtime smoke test extended for three views and zoom
+THREE VIEWS STATIC RESULT: 67 PASS / 0 FAIL

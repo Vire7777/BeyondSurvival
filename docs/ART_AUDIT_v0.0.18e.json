@@ -1,0 +1,59 @@
+[
+  {
+    "level": 1,
+    "before": [
+      250.0,
+      255.5
+    ],
+    "after": [
+      249.0,
+      243.25
+    ],
+    "left_ground_y": 257.0,
+    "right_ground_y": 229.5,
+    "shift_world": [
+      0.232,
+      2.842
+    ],
+    "minimum_forward_margin_world": 13.15,
+    "texture_sha256": "5521268e5d73b7c453e3f08c75644d820303a2fb4599a58aca11b83c998ac275"
+  },
+  {
+    "level": 2,
+    "before": [
+      250.0,
+      330.5
+    ],
+    "after": [
+      249.5,
+      304.0
+    ],
+    "left_ground_y": 332.0,
+    "right_ground_y": 276.0,
+    "shift_world": [
+      0.116,
+      6.148
+    ],
+    "minimum_forward_margin_world": 5.494,
+    "texture_sha256": "1fb2e71c058c8147a350ecaa0c016eeb7ab1655a3c7517e40cb47c1b90c9d1e9"
+  },
+  {
+    "level": 3,
+    "before": [
+      250.0,
+      385.0
+    ],
+    "after": [
+      249.0,
+      358.25
+    ],
+    "left_ground_y": 387.0,
+    "right_ground_y": 329.5,
+    "shift_world": [
+      0.232,
+      6.206
+    ],
+    "minimum_forward_margin_world": 2.014,
+    "texture_sha256": "d377ef00ed6896a9ffa989251b134458072002eb6971caabcb54d0a52dd37188"
+  }
+]

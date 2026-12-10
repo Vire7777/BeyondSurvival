@@ -1,0 +1,125 @@
+﻿Métier;Grade;XP jours;Salaire/j;Ration droit/j;Eau L/j;Provenance
+clerk;1;0;4;1;0;Bastion — registres entrepôt
+clerk;2;10;5;1;0;Bastion — registres entrepôt
+clerk;3;25;7;1;0;Bastion — registres entrepôt
+clerk;4;50;10;1;0;Bastion — registres entrepôt
+clerk;5;90;14;1;0;Bastion — registres entrepôt
+guard;1;0;5;1;0;Dernière grille garde validée
+guard;2;10;6;1;0;Dernière grille garde validée
+guard;3;25;8;2;0;Dernière grille garde validée
+guard;4;50;11;2;0;Dernière grille garde validée
+porter;1;0;4;1;0;Extrapolation — manutention entrepôt
+porter;2;10;5;1;0;Extrapolation — manutention entrepôt
+porter;3;25;7;1;0;Extrapolation — manutention entrepôt
+porter;4;50;10;1;0;Extrapolation — manutention entrepôt
+porter;5;90;14;1;0;Extrapolation — manutention entrepôt
+storekeeper;1;0;4;1;0;Bastion — entrepôt
+storekeeper;2;10;5;1;0;Bastion — entrepôt
+storekeeper;3;25;7;1;0;Bastion — entrepôt
+storekeeper;4;50;10;1;0;Bastion — entrepôt
+storekeeper;5;90;14;1;0;Bastion — entrepôt
+insectKeeper;1;0;5;1;0;Bastion — insectes
+insectKeeper;2;10;6;1;0;Bastion — insectes
+insectKeeper;3;25;8;1;0;Bastion — insectes
+insectKeeper;4;50;11;1;0;Bastion — insectes
+cook;1;0;5;1;1;Bastion — cuisine
+cook;2;10;6;1;1;Bastion — cuisine
+cook;3;25;8;1;1;Bastion — cuisine
+cook;4;50;11;2;1;Bastion — cuisine
+cook;5;90;15;2;1;Bastion — cuisine
+server;1;0;5;1;1;Extrapolation — cuisine
+server;2;10;6;1;1;Extrapolation — cuisine
+server;3;25;8;1;1;Extrapolation — cuisine
+server;4;50;11;2;1;Extrapolation — cuisine
+server;5;90;15;2;1;Extrapolation — cuisine
+blacksmith;1;0;5;1;0;Bastion — forge
+blacksmith;2;10;6;1;0;Bastion — forge
+blacksmith;3;25;8;1;0;Bastion — forge
+blacksmith;4;50;11;1;0;Bastion — forge
+blacksmith;5;90;15;1;0;Bastion — forge
+rondeCutter;1;0;6;1;1;Bastion — coupe des rondes (comparateur atelier bois)
+rondeCutter;2;10;7;1;1;Bastion — coupe des rondes (comparateur atelier bois)
+rondeCutter;3;25;9;1;1;Bastion — coupe des rondes (comparateur atelier bois)
+rondeCutter;4;50;12;1;1;Bastion — coupe des rondes (comparateur atelier bois)
+rondeCutter;5;90;16;1;1;Bastion — coupe des rondes (comparateur atelier bois)
+myceliumWorker;1;0;5;1;0;Bastion — presse (comparateur jardin mycélien)
+myceliumWorker;2;10;6;1;0;Bastion — presse (comparateur jardin mycélien)
+myceliumWorker;3;25;8;1;0;Bastion — presse (comparateur jardin mycélien)
+myceliumWorker;4;50;11;1;0;Bastion — presse (comparateur jardin mycélien)
+myceliumWorker;5;90;15;1;0;Bastion — presse (comparateur jardin mycélien)
+repairer;1;0;6;1;0;Bastion — réparation
+repairer;2;10;7;1;0;Bastion — réparation
+repairer;3;25;9;1;0;Bastion — réparation
+repairer;4;50;12;1;0;Bastion — réparation
+repairer;5;90;16;1;0;Bastion — réparation
+mechanic;1;0;6;1;0;Extrapolation — réparation
+mechanic;2;10;7;1;0;Extrapolation — réparation
+mechanic;3;25;9;1;0;Extrapolation — réparation
+mechanic;4;50;12;1;0;Extrapolation — réparation
+mechanic;5;90;16;1;0;Extrapolation — réparation
+medic;1;0;4;1;0;Bastion candidat — soins (benchmark non final)
+medic;2;10;5;1;0;Bastion candidat — soins (benchmark non final)
+medic;3;25;7;1;0;Bastion candidat — soins (benchmark non final)
+medic;4;50;10;1;0;Bastion candidat — soins (benchmark non final)
+medic;5;90;14;1;0;Bastion candidat — soins (benchmark non final)
+pharmacist;1;0;5;1;0;Bastion — pharmacie
+pharmacist;2;10;6;1;0;Bastion — pharmacie
+pharmacist;3;25;8;1;0;Bastion — pharmacie
+pharmacist;4;50;11;1;0;Bastion — pharmacie
+pharmacist;5;90;15;1;0;Bastion — pharmacie
+vendor;1;0;4;1;2;Bastion — marché
+vendor;2;10;5;1;0;Bastion — marché
+vendor;3;25;7;1;0;Bastion — marché
+vendor;4;50;10;1;0;Bastion — marché
+vendor;5;90;14;1;0;Bastion — marché
+scout;1;0;6;1;1;Extrapolation — garde/coursier
+scout;2;10;7;1;1;Extrapolation — garde/coursier
+scout;3;25;9;1;1;Extrapolation — garde/coursier
+scout;4;50;12;1;1;Extrapolation — garde/coursier
+caretaker;1;0;4;1;0;Extrapolation — manutention
+caretaker;2;10;5;1;0;Extrapolation — manutention
+caretaker;3;25;7;1;0;Extrapolation — manutention
+caretaker;4;50;10;1;0;Extrapolation — manutention
+caretaker;5;90;14;1;0;Extrapolation — manutention
+priest;1;0;6;1;0;Extrapolation — administration qualifiée
+priest;2;10;7;1;0;Extrapolation — administration qualifiée
+priest;3;25;9;1;0;Extrapolation — administration qualifiée
+priest;4;50;12;1;0;Extrapolation — administration qualifiée
+priest;5;90;16;1;0;Extrapolation — administration qualifiée
+smuggler;1;0;6;1;0;Extrapolation — coursier/garde
+smuggler;2;10;7;1;0;Extrapolation — coursier/garde
+smuggler;3;25;9;1;0;Extrapolation — coursier/garde
+smuggler;4;50;12;1;0;Extrapolation — coursier/garde
+artist;1;0;5;1;0;Extrapolation — artisan
+artist;2;10;6;1;0;Extrapolation — artisan
+artist;3;25;8;1;0;Extrapolation — artisan
+artist;4;50;11;1;0;Extrapolation — artisan
+artist;5;90;15;1;0;Extrapolation — artisan
+teacher;1;0;6;1;0;Extrapolation — technicien
+teacher;2;10;7;1;0;Extrapolation — technicien
+teacher;3;25;9;1;0;Extrapolation — technicien
+teacher;4;50;12;1;0;Extrapolation — technicien
+teacher;5;90;16;1;0;Extrapolation — technicien
+chemist;1;0;6;1;0;Extrapolation — pharmacie spécialisée
+chemist;2;10;7;1;0;Extrapolation — pharmacie spécialisée
+chemist;3;25;9;1;0;Extrapolation — pharmacie spécialisée
+chemist;4;50;12;1;0;Extrapolation — pharmacie spécialisée
+chemist;5;90;16;1;0;Extrapolation — pharmacie spécialisée
+official;1;0;7;1;0;Extrapolation — administration qualifiée
+official;2;10;8;1;0;Extrapolation — administration qualifiée
+official;3;25;10;1;0;Extrapolation — administration qualifiée
+official;4;50;13;1;0;Extrapolation — administration qualifiée
+official;5;90;17;1;0;Extrapolation — administration qualifiée
+courier;1;0;6;1;0;Bastion — coursier
+courier;2;10;7;1;0;Bastion — coursier
+courier;3;25;9;1;0;Bastion — coursier
+servant;1;0;4;1;0;Extrapolation — service
+servant;2;10;5;1;0;Extrapolation — service
+servant;3;25;7;1;0;Extrapolation — service
+servant;4;50;10;1;0;Extrapolation — service
+servant;5;90;14;1;0;Extrapolation — service
+administration mafieuse;1;0;6;1;0;Extrapolation — administration qualifiée
+administration mafieuse;2;10;7;1;0;Extrapolation — administration qualifiée
+administration mafieuse;3;25;9;1;0;Extrapolation — administration qualifiée
+administration mafieuse;4;50;12;1;0;Extrapolation — administration qualifiée
+administration mafieuse;5;90;16;1;0;Extrapolation — administration qualifiée

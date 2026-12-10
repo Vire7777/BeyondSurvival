@@ -1,0 +1,73 @@
+PASS B01: 3 distinct illustrated transparent level assets
+PASS B02: 3 distinct illustrated transparent level assets
+PASS B03: 3 distinct illustrated transparent level assets
+PASS B04: 3 distinct illustrated transparent level assets
+PASS B05: 3 distinct illustrated transparent level assets
+PASS B06: 3 distinct illustrated transparent level assets
+PASS B07: 3 distinct illustrated transparent level assets
+PASS B08: 3 distinct illustrated transparent level assets
+PASS B09: 3 distinct illustrated transparent level assets
+PASS B10: 3 distinct illustrated transparent level assets
+PASS B11: 3 distinct illustrated transparent level assets
+PASS B12: 3 distinct illustrated transparent level assets
+PASS B13: 3 distinct illustrated transparent level assets
+PASS B14: 3 distinct illustrated transparent level assets
+PASS B15: 3 distinct illustrated transparent level assets
+PASS B16: 3 distinct illustrated transparent level assets
+PASS B17: 3 distinct illustrated transparent level assets
+PASS B18: 3 distinct illustrated transparent level assets
+PASS B19: 3 distinct illustrated transparent level assets
+PASS B20: 3 distinct illustrated transparent level assets
+PASS B21: 3 distinct illustrated transparent level assets
+PASS B22: 3 distinct illustrated transparent level assets
+PASS B23: 3 distinct illustrated transparent level assets
+PASS B24: 3 distinct illustrated transparent level assets
+PASS B25: 3 distinct illustrated transparent level assets
+PASS B26: 3 distinct illustrated transparent level assets
+PASS B27: 3 distinct illustrated transparent level assets
+PASS B28: 3 distinct illustrated transparent level assets
+PASS B29: 3 distinct illustrated transparent level assets
+PASS B30: 3 distinct illustrated transparent level assets
+PASS B31: 3 distinct illustrated transparent level assets
+PASS B32: 3 distinct illustrated transparent level assets
+PASS B33: 3 distinct illustrated transparent level assets
+PASS B34: 3 distinct illustrated transparent level assets
+PASS B35: 3 distinct illustrated transparent level assets
+PASS B36: 3 distinct illustrated transparent level assets
+PASS B37: 3 distinct illustrated transparent level assets
+PASS B38: 3 distinct illustrated transparent level assets
+PASS B39: 3 distinct illustrated transparent level assets
+PASS B40: 3 distinct illustrated transparent level assets
+PASS B41: 3 distinct illustrated transparent level assets
+PASS B42: 3 distinct illustrated transparent level assets
+PASS B43: 3 distinct illustrated transparent level assets
+PASS B44: 3 distinct illustrated transparent level assets
+PASS defense illustration tier 1: texture and gate alignment
+PASS defense illustration tier 1: gate leaves open/closed
+PASS defense illustration tier 2: texture and gate alignment
+PASS defense illustration tier 2: gate leaves open/closed
+PASS defense illustration tier 3: texture and gate alignment
+PASS defense illustration tier 3: gate leaves open/closed
+PASS separate textured paper, no settlement baked in
+PASS separate ragged legend leaf
+PASS four original-derived exterior ink sprites
+PASS layout 00: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS layout 01: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS layout 02: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS layout 03: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS layout 04: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS layout 05: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS layout 06: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS layout 07: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS layout 08: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS layout 09: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS layout 10: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS layout 11: true buildings, free parcels and perimeter invert exactly at 3 zoom levels
+PASS two real map styles, affine inverse plus unaltered classic view
+PASS raised walls use true defense IDs and clickable faces
+PASS shield and sprite alpha selection
+PASS gate pose synced to map, reset and live changes
+PASS live levels, demolition and plot preview shared with atlas
+PASS new save slot and all previous envelopes accepted
+PASS targeted engine tests included (not executed)
+ATLAS RESULT: 72 PASS / 0 FAIL

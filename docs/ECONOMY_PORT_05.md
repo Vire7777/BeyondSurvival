@@ -1,0 +1,2 @@
+# v0.0.26
+Loans: B45 required, voluntary acceptance, 35% interest, 20 days, one outstanding loan. Principal excluded from operating profit. Repayment preserves essential reserve. Patronage prototype: household transfer and mafia support for a guard. Root incident prototype: temporary production interruption, no casualties or destruction. Parameters experimental. B45 absent from original catalogue; loan UI remains unavailable until B45 exists. No Godot runtime available; static inspection only.

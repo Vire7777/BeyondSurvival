@@ -1,0 +1,3 @@
+
+## v0.0.52g — Expéditions (portage partiel)
+Correction du double paiement des scouts: pas de salaire journalier pour le métier scout ni pour les absents en mission. Candidats: titulaires B20 de tous les bâtiments et chômeurs uniquement. Rang de devis aligné sur les seuils Lab 80/200/360/560/800 heures. Escrow existant conservé, paiement survivants et remboursement du solde; rapport enrichi du budget réservé, remboursé, morts et pertes de stockage; affichage historique. Libération des postes des morts. Limites: cadence horaire et missions simultanées Godot conservées, fiscalité et santé non harmonisées, pas de nouveau commerce ni IA de construction. Aucun test Godot; vérification statique uniquement.

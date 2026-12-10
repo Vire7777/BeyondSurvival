@@ -1,0 +1,200 @@
+PASS complete original catalogue
+PASS original alpha sheet contains nine independent major components
+PASS B01: 3 distinct transparent sprites and 6 derived map images
+PASS B02: 3 distinct transparent sprites and 6 derived map images
+PASS B03: 3 distinct transparent sprites and 6 derived map images
+PASS B04: 3 distinct transparent sprites and 6 derived map images
+PASS B05: 3 distinct transparent sprites and 6 derived map images
+PASS B06: 3 distinct transparent sprites and 6 derived map images
+PASS B07: 3 distinct transparent sprites and 6 derived map images
+PASS B08: 3 distinct transparent sprites and 6 derived map images
+PASS B09: 3 distinct transparent sprites and 6 derived map images
+PASS B10: 3 distinct transparent sprites and 6 derived map images
+PASS B11: 3 distinct transparent sprites and 6 derived map images
+PASS B12: 3 distinct transparent sprites and 6 derived map images
+PASS B13: 3 distinct transparent sprites and 6 derived map images
+PASS B14: 3 distinct transparent sprites and 6 derived map images
+PASS B15: 3 distinct transparent sprites and 6 derived map images
+PASS B16: 3 distinct transparent sprites and 6 derived map images
+PASS B17: 3 distinct transparent sprites and 6 derived map images
+PASS B18: 3 distinct transparent sprites and 6 derived map images
+PASS B19: 3 distinct transparent sprites and 6 derived map images
+PASS B20: 3 distinct transparent sprites and 6 derived map images
+PASS B21: 3 distinct transparent sprites and 6 derived map images
+PASS B22: 3 distinct transparent sprites and 6 derived map images
+PASS B23: 3 distinct transparent sprites and 6 derived map images
+PASS B24: 3 distinct transparent sprites and 6 derived map images
+PASS B24: unchanged bounded footprint and accessible in lab
+PASS B24 L1: centered within 500px canvas, shared 8px baseline inset
+PASS B24 L2: centered within 500px canvas, shared 8px baseline inset
+PASS B24 L3: centered within 500px canvas, shared 8px baseline inset
+PASS B25: 3 distinct transparent sprites and 6 derived map images
+PASS B26: 3 distinct transparent sprites and 6 derived map images
+PASS B27: 3 distinct transparent sprites and 6 derived map images
+PASS B27: unchanged bounded footprint and accessible in lab
+PASS B27 L1: centered within 500px canvas, shared 8px baseline inset
+PASS B27 L2: centered within 500px canvas, shared 8px baseline inset
+PASS B27 L3: centered within 500px canvas, shared 8px baseline inset
+PASS B28: 3 distinct transparent sprites and 6 derived map images
+PASS B29: 3 distinct transparent sprites and 6 derived map images
+PASS B30: 3 distinct transparent sprites and 6 derived map images
+PASS B31: 3 distinct transparent sprites and 6 derived map images
+PASS B32: 3 distinct transparent sprites and 6 derived map images
+PASS B32: unchanged bounded footprint and accessible in lab
+PASS B32 L1: centered within 500px canvas, shared 8px baseline inset
+PASS B32 L2: centered within 500px canvas, shared 8px baseline inset
+PASS B32 L3: centered within 500px canvas, shared 8px baseline inset
+PASS B33: 3 distinct transparent sprites and 6 derived map images
+PASS B34: 3 distinct transparent sprites and 6 derived map images
+PASS B35: 3 distinct transparent sprites and 6 derived map images
+PASS B36: 3 distinct transparent sprites and 6 derived map images
+PASS B37: 3 distinct transparent sprites and 6 derived map images
+PASS B38: 3 distinct transparent sprites and 6 derived map images
+PASS B39: 3 distinct transparent sprites and 6 derived map images
+PASS B39: unchanged bounded footprint and accessible in lab
+PASS B39 L1: centered within 500px canvas, shared 8px baseline inset
+PASS B39 L2: centered within 500px canvas, shared 8px baseline inset
+PASS B39 L3: centered within 500px canvas, shared 8px baseline inset
+PASS B40: 3 distinct transparent sprites and 6 derived map images
+PASS B41: 3 distinct transparent sprites and 6 derived map images
+PASS B42: 3 distinct transparent sprites and 6 derived map images
+PASS B43: 3 distinct transparent sprites and 6 derived map images
+PASS B44: 3 distinct transparent sprites and 6 derived map images
+PASS clandestine type not public
+PASS targeted runtime checks provided, not executed
+PASS new slot and legacy save formats retained
+PASS 51 protected source, layout, gameplay and Haven files unchanged vs v013
+PASS B01 L1: preserved sprite
+PASS B01 L2: preserved sprite
+PASS B01 L3: preserved sprite
+PASS B02 L1: preserved sprite
+PASS B02 L2: preserved sprite
+PASS B02 L3: preserved sprite
+PASS B03 L1: preserved sprite
+PASS B03 L2: preserved sprite
+PASS B03 L3: preserved sprite
+PASS B04 L1: preserved sprite
+PASS B04 L2: preserved sprite
+PASS B04 L3: preserved sprite
+PASS B05 L1: preserved sprite
+PASS B05 L2: preserved sprite
+PASS B05 L3: preserved sprite
+PASS B06 L1: preserved sprite
+PASS B06 L2: preserved sprite
+PASS B06 L3: preserved sprite
+PASS B07 L1: preserved sprite
+PASS B07 L2: preserved sprite
+PASS B07 L3: preserved sprite
+PASS B08 L1: preserved sprite
+PASS B08 L2: preserved sprite
+PASS B08 L3: preserved sprite
+PASS B09 L1: preserved sprite
+PASS B09 L2: preserved sprite
+PASS B09 L3: preserved sprite
+PASS B10 L1: preserved sprite
+PASS B10 L2: preserved sprite
+PASS B10 L3: preserved sprite
+PASS B11 L1: preserved sprite
+PASS B11 L2: preserved sprite
+PASS B11 L3: preserved sprite
+PASS B12 L1: preserved sprite
+PASS B12 L2: preserved sprite
+PASS B12 L3: preserved sprite
+PASS B13 L1: preserved sprite
+PASS B13 L2: preserved sprite
+PASS B13 L3: preserved sprite
+PASS B14 L1: preserved sprite
+PASS B14 L2: preserved sprite
+PASS B14 L3: preserved sprite
+PASS B15 L1: preserved sprite
+PASS B15 L2: preserved sprite
+PASS B15 L3: preserved sprite
+PASS B16 L1: preserved sprite
+PASS B16 L2: preserved sprite
+PASS B16 L3: preserved sprite
+PASS B17 L1: preserved sprite
+PASS B17 L2: preserved sprite
+PASS B17 L3: preserved sprite
+PASS B18 L1: preserved sprite
+PASS B18 L2: preserved sprite
+PASS B18 L3: preserved sprite
+PASS B19 L1: preserved sprite
+PASS B19 L2: preserved sprite
+PASS B19 L3: preserved sprite
+PASS B20 L1: preserved sprite
+PASS B20 L2: preserved sprite
+PASS B20 L3: preserved sprite
+PASS B21 L1: preserved sprite
+PASS B21 L2: preserved sprite
+PASS B21 L3: preserved sprite
+PASS B22 L1: preserved sprite
+PASS B22 L2: preserved sprite
+PASS B22 L3: preserved sprite
+PASS B23 L1: preserved sprite
+PASS B23 L2: preserved sprite
+PASS B23 L3: preserved sprite
+PASS B24 L1: new sprite
+PASS B24 L2: new sprite
+PASS B24 L3: new sprite
+PASS B25 L1: preserved sprite
+PASS B25 L2: preserved sprite
+PASS B25 L3: preserved sprite
+PASS B26 L1: preserved sprite
+PASS B26 L2: preserved sprite
+PASS B26 L3: preserved sprite
+PASS B27 L1: new sprite
+PASS B27 L2: new sprite
+PASS B27 L3: new sprite
+PASS B28 L1: preserved sprite
+PASS B28 L2: preserved sprite
+PASS B28 L3: preserved sprite
+PASS B29 L1: preserved sprite
+PASS B29 L2: preserved sprite
+PASS B29 L3: preserved sprite
+PASS B30 L1: preserved sprite
+PASS B30 L2: preserved sprite
+PASS B30 L3: preserved sprite
+PASS B31 L1: preserved sprite
+PASS B31 L2: preserved sprite
+PASS B31 L3: preserved sprite
+PASS B32 L1: new sprite
+PASS B32 L2: new sprite
+PASS B32 L3: new sprite
+PASS B33 L1: preserved sprite
+PASS B33 L2: preserved sprite
+PASS B33 L3: preserved sprite
+PASS B34 L1: preserved sprite
+PASS B34 L2: preserved sprite
+PASS B34 L3: preserved sprite
+PASS B35 L1: preserved sprite
+PASS B35 L2: preserved sprite
+PASS B35 L3: preserved sprite
+PASS B36 L1: preserved sprite
+PASS B36 L2: preserved sprite
+PASS B36 L3: preserved sprite
+PASS B37 L1: preserved sprite
+PASS B37 L2: preserved sprite
+PASS B37 L3: preserved sprite
+PASS B38 L1: preserved sprite
+PASS B38 L2: preserved sprite
+PASS B38 L3: preserved sprite
+PASS B39 L1: new sprite
+PASS B39 L2: new sprite
+PASS B39 L3: new sprite
+PASS B40 L1: preserved sprite
+PASS B40 L2: preserved sprite
+PASS B40 L3: preserved sprite
+PASS B41 L1: preserved sprite
+PASS B41 L2: preserved sprite
+PASS B41 L3: preserved sprite
+PASS B42 L1: preserved sprite
+PASS B42 L2: preserved sprite
+PASS B42 L3: preserved sprite
+PASS B43 L1: preserved sprite
+PASS B43 L2: preserved sprite
+PASS B43 L3: preserved sprite
+PASS B44 L1: preserved sprite
+PASS B44 L2: preserved sprite
+PASS B44 L3: preserved sprite
+PASS 203 other evolution files including actual gate/wall/tower modules untouched
+ARCHITECTURAL TIERS RESULT: 199 PASS / 0 FAIL

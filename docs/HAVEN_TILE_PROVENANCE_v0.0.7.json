@@ -1,0 +1,244 @@
+{
+  "archive": "Soupir_In_Search_Of_Haven_FULL_v0.0.160(1).zip",
+  "version": "0.0.160",
+  "files": [
+    {
+      "source": "assets/tiles/terrain/special/ruined_building.png",
+      "destination": "art_source/haven/terrain/special/ruined_building.png",
+      "sha256": "dcaecbff7401d83ec650179172252f08cb028158fa933960c407254759cf93db",
+      "bytes": 2231700,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/terrain/special/old_world_ruins.png",
+      "destination": "art_source/haven/terrain/special/old_world_ruins.png",
+      "sha256": "1d7ca1ceee17f1762e6ac921c4bdc13180e96fea07e085351cbba752a17d859f",
+      "bytes": 2260538,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/terrain/special/abandoned_mine.png",
+      "destination": "art_source/haven/terrain/special/abandoned_mine.png",
+      "sha256": "84164bf77f42bc2e99298c12ec2188762a9d9bf1121241db23cb8589e2582285",
+      "bytes": 2274262,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/terrain/special/abandoned_industrial_site.png",
+      "destination": "art_source/haven/terrain/special/abandoned_industrial_site.png",
+      "sha256": "03330ab034884cf44cbf9386cad83fbb91dfa60a6e0037de9e1bc34252be4198",
+      "bytes": 2098639,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/terrain/special/lake.png",
+      "destination": "art_source/haven/terrain/special/lake.png",
+      "sha256": "4b5550ad7e675d6dc6a077753ab5c5d1e87a1a912c138504bfd159502158aec8",
+      "bytes": 2124194,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/terrain/special/volcanic_fissures.png",
+      "destination": "art_source/haven/terrain/special/volcanic_fissures.png",
+      "sha256": "a4efad790ff7d58e95e27075490e7398eeb13d0d36f5ae50d94676269faab6a1",
+      "bytes": 2317629,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/terrain/bastion.png",
+      "destination": "game/art/haven/terrain/bastion.png",
+      "sha256": "603948d7071981773f490eeabe886e9e87e5888ef609cd20a7bf789182913c7c",
+      "bytes": 1998171,
+      "status": "runtime terrain"
+    },
+    {
+      "source": "assets/tiles/terrain/marsh.png",
+      "destination": "game/art/haven/terrain/marsh.png",
+      "sha256": "69f208ced3c0da18f842f0020a9c0d3cd07372dfaf41e444e39e4e3a460fa97c",
+      "bytes": 2123377,
+      "status": "runtime terrain"
+    },
+    {
+      "source": "assets/tiles/terrain/dense_forest.png",
+      "destination": "game/art/haven/terrain/dense_forest.png",
+      "sha256": "f5bf469cf399c735d33d52382225b5d776a469a431b48f8fc43607042195fb88",
+      "bytes": 2165026,
+      "status": "runtime terrain"
+    },
+    {
+      "source": "assets/tiles/terrain/unknown.png",
+      "destination": "game/art/haven/terrain/unknown.png",
+      "sha256": "3a50f7a813d822acdddb57c4c04c0ed974a70e074daeebfaee2df1979214c5c0",
+      "bytes": 822831,
+      "status": "runtime terrain"
+    },
+    {
+      "source": "assets/tiles/terrain/burned_plains.png",
+      "destination": "game/art/haven/terrain/burned_plains.png",
+      "sha256": "00430a021a61efb5425c4ef482abecacb5d6276c7ee249a0c89213b50c7bddd6",
+      "bytes": 1951141,
+      "status": "runtime terrain"
+    },
+    {
+      "source": "assets/tiles/terrain/burned_forest.png",
+      "destination": "game/art/haven/terrain/burned_forest.png",
+      "sha256": "27eb7581868efc5d7995d6100d6b58a95db2771fdd7c6ece032e06350520da25",
+      "bytes": 1902446,
+      "status": "runtime terrain"
+    },
+    {
+      "source": "assets/tiles/terrain/plains.png",
+      "destination": "game/art/haven/terrain/plains.png",
+      "sha256": "da3b2511119769da31920ca14269eb57b1a3e9904c21e51ee27f58f1e980b9f9",
+      "bytes": 1842655,
+      "status": "runtime terrain"
+    },
+    {
+      "source": "assets/tiles/terrain/mountain.png",
+      "destination": "game/art/haven/terrain/mountain.png",
+      "sha256": "3939b768c9feb2dd3d275ca69d76f53911c37e32096c4e8935c15a12c7e678cd",
+      "bytes": 1711963,
+      "status": "runtime terrain"
+    },
+    {
+      "source": "assets/tiles/terrain/hill.png",
+      "destination": "game/art/haven/terrain/hill.png",
+      "sha256": "e9b18121ef4d1f3570318389032787100470c31cac3d0fd83200cfd41d2747af",
+      "bytes": 2057232,
+      "status": "runtime terrain"
+    },
+    {
+      "source": "assets/tiles/terrain/water.png",
+      "destination": "game/art/haven/terrain/water.png",
+      "sha256": "4cd902ebfa03a9caf57e95b7ffc83ef36b39302df9462dca17994c4e984ae62a",
+      "bytes": 1554125,
+      "status": "runtime terrain"
+    },
+    {
+      "source": "assets/tiles/terrain/forest.png",
+      "destination": "game/art/haven/terrain/forest.png",
+      "sha256": "dd6b80dafb3853aae2799f6518ff00104ba14d228867fa7424dff00856fefa5b",
+      "bytes": 2161749,
+      "status": "runtime terrain"
+    },
+    {
+      "source": "assets/tiles/resources/clay.png",
+      "destination": "art_source/haven/resources/clay.png",
+      "sha256": "b5885cdd47a8916aceb5ea07c63571eec82c99bc4966de23cfc0c1070adc99f3",
+      "bytes": 1615908,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/insects.png",
+      "destination": "art_source/haven/resources/insects.png",
+      "sha256": "7e26b75e5f8303a68747a7984841c965bc436d9e1e9b75abe65c3b3f98ce1482",
+      "bytes": 1578941,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/edible_roots.png",
+      "destination": "art_source/haven/resources/edible_roots.png",
+      "sha256": "d654e5acfdf93fd276752dd3c168a39e4085e2e2f9642948d5f4c436073e3f56",
+      "bytes": 2145683,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/medicinal_plants.png",
+      "destination": "art_source/haven/resources/medicinal_plants.png",
+      "sha256": "d797d8df284fd35a289744be9922b76c308a67fa0ebf22458ac33cf26e780730",
+      "bytes": 2022618,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/charcoal.png",
+      "destination": "art_source/haven/resources/charcoal.png",
+      "sha256": "1e3f568e80fed9ecb5522519fe410f1eba4db650483cd788ee02e7fb0c839af7",
+      "bytes": 1616105,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/rondes.png",
+      "destination": "art_source/haven/resources/rondes.png",
+      "sha256": "395c7703a83e4a666fdae385db07dd0d439f3ba01aa285d7fcebfe241104a4ff",
+      "bytes": 1902222,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/spring.png",
+      "destination": "art_source/haven/resources/spring.png",
+      "sha256": "a00ad0784e06b2aac664a6bc11ef9e1661dac9db94765b15d2d3f31e09961ef1",
+      "bytes": 2158230,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/mushrooms.png",
+      "destination": "art_source/haven/resources/mushrooms.png",
+      "sha256": "655c06c66a1ee976dfb6286cc9e1171b5dd2c27ac68d328a26a0b276b3536abf",
+      "bytes": 1932795,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/wood.png",
+      "destination": "art_source/haven/resources/wood.png",
+      "sha256": "718b3e047a309ed6459b7d8ba411f84ad681827af2ac182ad3dc5ac611dd64ab",
+      "bytes": 1668771,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/stone.png",
+      "destination": "art_source/haven/resources/stone.png",
+      "sha256": "d3a8008a2cdb47312180a58a4de34f1f07353c692684148d0fc074569e66b7d1",
+      "bytes": 1713194,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/voilard.png",
+      "destination": "art_source/haven/resources/voilard.png",
+      "sha256": "d51b9c8f9ca002d030825c16732138d4bfb95a22ca0c4bf6efbb6362f531b455",
+      "bytes": 1986071,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/black_pocket.png",
+      "destination": "art_source/haven/resources/black_pocket.png",
+      "sha256": "c4e9627420e707ef4694ef402a8d2dbb079559a1b494567661187b41d3d0cb7d",
+      "bytes": 1424845,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/iron.png",
+      "destination": "art_source/haven/resources/iron.png",
+      "sha256": "1fd0c97f21e14611b940f17d9140890634387f20179bd585f69c32dbadc02bc0",
+      "bytes": 1718677,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/scrap.png",
+      "destination": "art_source/haven/resources/scrap.png",
+      "sha256": "142577bf29c7216b030eeee6b58f59024eba943133087d15c0a70131746ca8dd",
+      "bytes": 1886596,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/lianas.png",
+      "destination": "art_source/haven/resources/lianas.png",
+      "sha256": "4e65f870e1640bf2f52548c9b6fc4b258e7587212d806c1991aa73eedc72b965",
+      "bytes": 1728819,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/broutemousse.png",
+      "destination": "art_source/haven/resources/broutemousse.png",
+      "sha256": "1f3625ca2e9d6754fe4ac77002eb944e4a4d44bd8ca24659129eea3c00a96530",
+      "bytes": 2186761,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    },
+    {
+      "source": "assets/tiles/resources/rodents.png",
+      "destination": "art_source/haven/resources/rodents.png",
+      "sha256": "83c6e6664c1c7c620b1fcd9bbfa5ecbf59cc476de47d4e4ca7396a457828070e",
+      "bytes": 1642578,
+      "status": "original source, reserved for later gameplay (outside Godot import)"
+    }
+  ]
+}

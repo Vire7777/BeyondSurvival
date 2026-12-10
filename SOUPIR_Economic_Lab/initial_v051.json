@@ -1,0 +1,1442 @@
+[
+  {
+    "seed": 0,
+    "id": 24,
+    "skills": {
+      "rondeCutter": 10,
+      "pharmacist": 35,
+      "chemist": 675
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 33,
+    "skills": {
+      "artist": 169,
+      "pharmacist": 31,
+      "administration mafieuse": 57
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 15,
+    "skills": {
+      "scout": 2,
+      "medic": 52,
+      "server": 221
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 0,
+    "id": 4,
+    "skills": {
+      "servant": 59,
+      "courier": 45,
+      "mechanic": 422
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 17,
+    "skills": {
+      "porter": 66,
+      "repairer": 33,
+      "server": 72
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 0,
+    "id": 19,
+    "skills": {
+      "clerk": 61,
+      "caretaker": 35,
+      "smuggler": 125
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 4
+  },
+  {
+    "seed": 0,
+    "id": 21,
+    "skills": {
+      "guard": 12,
+      "server": 316,
+      "porter": 26
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 0,
+    "id": 10,
+    "skills": {
+      "scout": 60,
+      "courier": 38,
+      "chemist": 88
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 0,
+    "id": 0,
+    "skills": {
+      "server": 11,
+      "smuggler": 17,
+      "blacksmith": 33
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 18,
+    "skills": {
+      "artist": 17,
+      "official": 196,
+      "rondeCutter": 51
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 0,
+    "id": 28,
+    "skills": {
+      "repairer": 76,
+      "mechanic": 36,
+      "guard": 11
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 0,
+    "id": 26,
+    "skills": {
+      "porter": 111,
+      "smuggler": 33,
+      "insectKeeper": 52
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 29,
+    "skills": {
+      "rondeCutter": 12,
+      "caretaker": 16,
+      "blacksmith": 127
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 0,
+    "id": 25,
+    "skills": {
+      "myceliumWorker": 25,
+      "teacher": 24,
+      "vendor": 113
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 0,
+    "id": 23,
+    "skills": {
+      "chemist": 319,
+      "official": 52,
+      "smuggler": 51
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 0,
+    "id": 8,
+    "skills": {
+      "insectKeeper": 47,
+      "caretaker": 436,
+      "repairer": 11
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 32,
+    "skills": {
+      "chemist": 29,
+      "pharmacist": 223,
+      "priest": 34
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 12,
+    "skills": {
+      "teacher": 21,
+      "blacksmith": 15,
+      "repairer": 2
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 0,
+    "id": 36,
+    "skills": {
+      "vendor": 68,
+      "clerk": 123,
+      "courier": 18
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 22,
+    "skills": {
+      "pharmacist": 11,
+      "official": 56,
+      "rondeCutter": 138
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 14,
+    "skills": {
+      "storekeeper": 25,
+      "vendor": 121,
+      "courier": 39
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 31,
+    "skills": {
+      "caretaker": 42,
+      "myceliumWorker": 12,
+      "repairer": 39
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 35,
+    "skills": {
+      "administration mafieuse": 50,
+      "porter": 63,
+      "official": 322
+    },
+    "role": "official",
+    "building": "B01",
+    "wage": 10
+  },
+  {
+    "seed": 0,
+    "id": 5,
+    "skills": {
+      "server": 25,
+      "clerk": 35,
+      "servant": 384
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 4
+  },
+  {
+    "seed": 0,
+    "id": 37,
+    "skills": {
+      "teacher": 72,
+      "insectKeeper": 54,
+      "administration mafieuse": 35
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 0,
+    "id": 11,
+    "skills": {
+      "medic": 73,
+      "scout": 17,
+      "pharmacist": 76
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 0,
+    "id": 9,
+    "skills": {
+      "cook": 136,
+      "priest": 69,
+      "artist": 45
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 6
+  },
+  {
+    "seed": 0,
+    "id": 20,
+    "skills": {
+      "myceliumWorker": 198,
+      "mechanic": 1,
+      "porter": 29
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 0,
+    "id": 38,
+    "skills": {
+      "official": 78,
+      "repairer": 28,
+      "administration mafieuse": 69
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 0,
+    "id": 39,
+    "skills": {
+      "smuggler": 8,
+      "blacksmith": 42,
+      "repairer": 40
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 0,
+    "id": 2,
+    "skills": {
+      "medic": 17,
+      "pharmacist": 18,
+      "cook": 124
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 6
+  },
+  {
+    "seed": 0,
+    "id": 16,
+    "skills": {
+      "caretaker": 20,
+      "mechanic": 39,
+      "rondeCutter": 137
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 0,
+    "id": 6,
+    "skills": {
+      "servant": 61,
+      "cook": 534,
+      "storekeeper": 46
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 11
+  },
+  {
+    "seed": 0,
+    "id": 27,
+    "skills": {
+      "artist": 316,
+      "administration mafieuse": 73,
+      "storekeeper": 72
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 0,
+    "id": 34,
+    "skills": {
+      "repairer": 51,
+      "teacher": 62,
+      "artist": 62
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 0,
+    "id": 1,
+    "skills": {
+      "myceliumWorker": 64,
+      "courier": 39,
+      "priest": 273
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 0,
+    "id": 3,
+    "skills": {
+      "pharmacist": 30,
+      "courier": 730,
+      "guard": 29
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 0,
+    "id": 13,
+    "skills": {
+      "teacher": 48,
+      "cook": 226,
+      "courier": 71
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 8
+  },
+  {
+    "seed": 0,
+    "id": 30,
+    "skills": {
+      "cook": 59,
+      "guard": 6,
+      "scout": 63
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 0,
+    "id": 7,
+    "skills": {
+      "porter": 6,
+      "smuggler": 70,
+      "clerk": 14
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 2,
+    "skills": {
+      "myceliumWorker": 103,
+      "blacksmith": 39,
+      "scout": 17
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 13,
+    "skills": {
+      "server": 58,
+      "blacksmith": 50,
+      "chemist": 39
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 12,
+    "skills": {
+      "servant": 76,
+      "cook": 64,
+      "server": 25
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 33,
+    "skills": {
+      "servant": 65,
+      "insectKeeper": 210,
+      "official": 64
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 8
+  },
+  {
+    "seed": 1,
+    "id": 28,
+    "skills": {
+      "insectKeeper": 123,
+      "clerk": 75,
+      "mechanic": 43
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 6
+  },
+  {
+    "seed": 1,
+    "id": 36,
+    "skills": {
+      "guard": 19,
+      "repairer": 9,
+      "scout": 125
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 1,
+    "id": 25,
+    "skills": {
+      "rondeCutter": 63,
+      "servant": 3,
+      "vendor": 254
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 35,
+    "skills": {
+      "pharmacist": 40,
+      "scout": 170,
+      "rondeCutter": 67
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 1,
+    "id": 24,
+    "skills": {
+      "smuggler": 22,
+      "blacksmith": 59,
+      "artist": 20
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 1,
+    "skills": {
+      "blacksmith": 36,
+      "myceliumWorker": 76,
+      "scout": 764
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 1,
+    "id": 32,
+    "skills": {
+      "clerk": 44,
+      "courier": 52,
+      "storekeeper": 468
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 37,
+    "skills": {
+      "blacksmith": 20,
+      "insectKeeper": 16,
+      "rondeCutter": 121
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 26,
+    "skills": {
+      "artist": 37,
+      "smuggler": 4,
+      "blacksmith": 79
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 27,
+    "skills": {
+      "artist": 48,
+      "chemist": 349,
+      "scout": 30
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 1,
+    "id": 6,
+    "skills": {
+      "courier": 74,
+      "blacksmith": 474,
+      "official": 14
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 23,
+    "skills": {
+      "priest": 16,
+      "pharmacist": 326,
+      "myceliumWorker": 52
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 0,
+    "skills": {
+      "artist": 48,
+      "rondeCutter": 96,
+      "porter": 76
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 3,
+    "skills": {
+      "cook": 55,
+      "official": 34,
+      "guard": 181
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 19,
+    "skills": {
+      "chemist": 145,
+      "myceliumWorker": 13,
+      "scout": 17
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 1,
+    "id": 38,
+    "skills": {
+      "chemist": 62,
+      "smuggler": 24,
+      "medic": 607
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 31,
+    "skills": {
+      "rondeCutter": 34,
+      "priest": 73,
+      "administration mafieuse": 137
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 14,
+    "skills": {
+      "smuggler": 138,
+      "insectKeeper": 35,
+      "rondeCutter": 9
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 9,
+    "skills": {
+      "guard": 46,
+      "porter": 512,
+      "pharmacist": 71
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 10
+  },
+  {
+    "seed": 1,
+    "id": 34,
+    "skills": {
+      "medic": 25,
+      "server": 21,
+      "courier": 14
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 20,
+    "skills": {
+      "official": 36,
+      "mechanic": 48,
+      "priest": 47
+    },
+    "role": "official",
+    "building": "B01",
+    "wage": 7
+  },
+  {
+    "seed": 1,
+    "id": 29,
+    "skills": {
+      "guard": 42,
+      "insectKeeper": 53,
+      "artist": 1
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 21,
+    "skills": {
+      "guard": 48,
+      "caretaker": 7,
+      "blacksmith": 79
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 30,
+    "skills": {
+      "myceliumWorker": 34,
+      "clerk": 78,
+      "server": 38
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 16,
+    "skills": {
+      "myceliumWorker": 376,
+      "servant": 33,
+      "clerk": 46
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 4
+  },
+  {
+    "seed": 1,
+    "id": 8,
+    "skills": {
+      "vendor": 46,
+      "myceliumWorker": 85,
+      "mechanic": 52
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 1,
+    "id": 5,
+    "skills": {
+      "server": 50,
+      "insectKeeper": 79,
+      "porter": 3
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 10,
+    "skills": {
+      "insectKeeper": 45,
+      "priest": 32,
+      "chemist": 19
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 4,
+    "skills": {
+      "scout": 66,
+      "priest": 7,
+      "insectKeeper": 346
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 8
+  },
+  {
+    "seed": 1,
+    "id": 18,
+    "skills": {
+      "rondeCutter": 209,
+      "teacher": 20,
+      "priest": 20
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 1,
+    "id": 22,
+    "skills": {
+      "mechanic": 71,
+      "clerk": 133,
+      "rondeCutter": 68
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 11,
+    "skills": {
+      "servant": 18,
+      "courier": 18,
+      "cook": 22
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 5
+  },
+  {
+    "seed": 1,
+    "id": 7,
+    "skills": {
+      "mechanic": 157,
+      "artist": 21,
+      "clerk": 11
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 1,
+    "id": 39,
+    "skills": {
+      "servant": 27,
+      "rondeCutter": 120,
+      "repairer": 39
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 1,
+    "id": 15,
+    "skills": {
+      "blacksmith": 76,
+      "vendor": 244,
+      "scout": 10
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 1,
+    "id": 17,
+    "skills": {
+      "pharmacist": 64,
+      "smuggler": 44,
+      "administration mafieuse": 317
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 27,
+    "skills": {
+      "servant": 55,
+      "vendor": 39,
+      "rondeCutter": 50
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 2,
+    "id": 29,
+    "skills": {
+      "priest": 51,
+      "smuggler": 128,
+      "artist": 78
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 5
+  },
+  {
+    "seed": 2,
+    "id": 13,
+    "skills": {
+      "servant": 7,
+      "artist": 77,
+      "administration mafieuse": 208
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 2,
+    "id": 7,
+    "skills": {
+      "scout": 66,
+      "clerk": 765,
+      "chemist": 11
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 14
+  },
+  {
+    "seed": 2,
+    "id": 32,
+    "skills": {
+      "guard": 23,
+      "myceliumWorker": 1,
+      "official": 59
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 5
+  },
+  {
+    "seed": 2,
+    "id": 1,
+    "skills": {
+      "medic": 2,
+      "servant": 136,
+      "official": 67
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 2,
+    "id": 22,
+    "skills": {
+      "porter": 199,
+      "cook": 6,
+      "artist": 49
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 5
+  },
+  {
+    "seed": 2,
+    "id": 23,
+    "skills": {
+      "storekeeper": 65,
+      "courier": 285,
+      "clerk": 57
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 4
+  },
+  {
+    "seed": 2,
+    "id": 11,
+    "skills": {
+      "mechanic": 61,
+      "courier": 20,
+      "guard": 85
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 2,
+    "id": 39,
+    "skills": {
+      "priest": 74,
+      "clerk": 31,
+      "administration mafieuse": 113
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 2,
+    "id": 21,
+    "skills": {
+      "clerk": 74,
+      "pharmacist": 34,
+      "repairer": 69
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 4
+  },
+  {
+    "seed": 2,
+    "id": 28,
+    "skills": {
+      "server": 42,
+      "official": 186,
+      "servant": 31
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 2,
+    "id": 17,
+    "skills": {
+      "smuggler": 8,
+      "chemist": 280,
+      "scout": 62
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 6,
+    "skills": {
+      "mechanic": 11,
+      "clerk": 8,
+      "teacher": 112
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 2,
+    "id": 35,
+    "skills": {
+      "teacher": 32,
+      "smuggler": 518,
+      "servant": 21
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 2,
+    "id": 31,
+    "skills": {
+      "servant": 77,
+      "administration mafieuse": 25,
+      "server": 131
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 5
+  },
+  {
+    "seed": 2,
+    "id": 8,
+    "skills": {
+      "server": 79,
+      "caretaker": 2,
+      "guard": 83
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 2,
+    "id": 19,
+    "skills": {
+      "servant": 50,
+      "chemist": 11,
+      "server": 75
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 2,
+    "id": 34,
+    "skills": {
+      "official": 61,
+      "scout": 19,
+      "priest": 64
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 10,
+    "skills": {
+      "cook": 52,
+      "pharmacist": 15,
+      "insectKeeper": 264
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 8
+  },
+  {
+    "seed": 2,
+    "id": 24,
+    "skills": {
+      "chemist": 473,
+      "artist": 39,
+      "administration mafieuse": 33
+    },
+    "role": "porter",
+    "building": "B07",
+    "wage": 4
+  },
+  {
+    "seed": 2,
+    "id": 15,
+    "skills": {
+      "myceliumWorker": 25,
+      "medic": 5,
+      "mechanic": 6
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 12,
+    "skills": {
+      "medic": 357,
+      "caretaker": 25,
+      "artist": 16
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 18,
+    "skills": {
+      "storekeeper": 550,
+      "chemist": 29,
+      "official": 3
+    },
+    "role": "scout",
+    "building": "B20",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 37,
+    "skills": {
+      "server": 77,
+      "courier": 75,
+      "repairer": 54
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 4,
+    "skills": {
+      "repairer": 39,
+      "medic": 25,
+      "cook": 196
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 6
+  },
+  {
+    "seed": 2,
+    "id": 36,
+    "skills": {
+      "teacher": 21,
+      "insectKeeper": 191,
+      "administration mafieuse": 1
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 6
+  },
+  {
+    "seed": 2,
+    "id": 33,
+    "skills": {
+      "clerk": 261,
+      "artist": 29,
+      "insectKeeper": 18
+    },
+    "role": "clerk",
+    "building": "B01",
+    "wage": 7
+  },
+  {
+    "seed": 2,
+    "id": 0,
+    "skills": {
+      "administration mafieuse": 60,
+      "porter": 31,
+      "myceliumWorker": 71
+    },
+    "role": "porter",
+    "building": "B06",
+    "wage": 4
+  },
+  {
+    "seed": 2,
+    "id": 3,
+    "skills": {
+      "guard": 45,
+      "courier": 21,
+      "insectKeeper": 181
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 6
+  },
+  {
+    "seed": 2,
+    "id": 26,
+    "skills": {
+      "cook": 46,
+      "vendor": 76,
+      "insectKeeper": 664
+    },
+    "role": "insectKeeper",
+    "building": "B09",
+    "wage": 11
+  },
+  {
+    "seed": 2,
+    "id": 20,
+    "skills": {
+      "clerk": 74,
+      "cook": 328,
+      "mechanic": 59
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 8
+  },
+  {
+    "seed": 2,
+    "id": 5,
+    "skills": {
+      "smuggler": 187,
+      "artist": 24,
+      "server": 57
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 14,
+    "skills": {
+      "teacher": 72,
+      "caretaker": 24,
+      "myceliumWorker": 6
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 30,
+    "skills": {
+      "guard": 34,
+      "official": 1,
+      "medic": 13
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 9,
+    "skills": {
+      "server": 34,
+      "pharmacist": 53,
+      "clerk": 53
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 25,
+    "skills": {
+      "server": 72,
+      "insectKeeper": 46,
+      "cook": 108
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 6
+  },
+  {
+    "seed": 2,
+    "id": 16,
+    "skills": {
+      "rondeCutter": 66,
+      "mechanic": 64,
+      "server": 453
+    },
+    "role": "unemployed",
+    "building": "",
+    "wage": 0
+  },
+  {
+    "seed": 2,
+    "id": 2,
+    "skills": {
+      "repairer": 18,
+      "servant": 50,
+      "official": 250
+    },
+    "role": "official",
+    "building": "B01",
+    "wage": 10
+  },
+  {
+    "seed": 2,
+    "id": 38,
+    "skills": {
+      "mechanic": 37,
+      "cook": 52,
+      "vendor": 77
+    },
+    "role": "cook",
+    "building": "B10",
+    "wage": 5
+  }
+]
