@@ -61,6 +61,9 @@ var debug_label: Label
 var seed_input: LineEdit
 var ration_choice: OptionButton
 var tax_spin: SpinBox
+var burner_label: Label
+var burner_accept: Button
+var burner_refuse: Button
 var time_buttons: Dictionary = {}
 var compact_button: Button
 var compact_details: bool = false
@@ -1279,6 +1282,17 @@ func build_ui() -> void:
 	tax_spin.suffix = "%"
 	tax_spin.value_changed.connect(change_tax)
 	laws.add_child(tax_spin)
+	laws.add_child(make_label(tr2("THE BURNERS","LES BRÛLEURS"),16,ACCENT))
+	burner_label = make_label("",14,TEXT)
+	laws.add_child(burner_label)
+	burner_accept = Button.new()
+	burner_accept.text = tr2("Hand over the tribute","Livrer le tribut")
+	laws.add_child(burner_accept)
+	burner_accept.pressed.connect(answer_burners.bind(true))
+	burner_refuse = Button.new()
+	burner_refuse.text = tr2("Refuse","Refuser")
+	laws.add_child(burner_refuse)
+	burner_refuse.pressed.connect(answer_burners.bind(false))
 	laws.add_child(make_label(tr2("ORGANIZATIONS","ORGANISATIONS"),16,ACCENT))
 	org_policy_controls.clear()
 	for org in ["mafia","faith0","faith1","faith2","faith3"]:
@@ -1825,6 +1839,28 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			toggle_city_focus()
 			get_viewport().set_input_as_handled()
 
+func refresh_burners() -> void:
+	var b: Dictionary = Simulation.Burners.ensure(sim.state)
+	var moods: Dictionary = {"cordial":tr2("cordial","cordiale"),"tense":tr2("tense","tendue"),"hostile":tr2("hostile","hostile"),"chaotic":tr2("chaotic: an assault is coming","chaotique : un assaut se prépare")}
+	var lines: Array[String] = [tr2("Relation: %d/100 (%s)","Relation : %d/100 (%s)") % [int(b.relation),moods[Simulation.Burners.mood(int(b.relation))]]]
+	lines.append(tr2("Defence of the bastion: %d","Défense du bastion : %d") % Simulation.Burners.defence(sim))
+	var d: Dictionary = b.demand
+	if d.is_empty():
+		lines.append(tr2("Next visit expected around day %d.","Prochaine visite attendue vers le jour %d.") % (int(b.next_visit)+1))
+	else:
+		var goods: Array[String] = []
+		for key in d.goods: goods.append(trade_amount(str(key),int(d.goods[key])))
+		lines.append(tr2("They brought gifts and demand: %d children, %d adults, %s. Answer before day %d; no answer is a refusal.","Ils ont apporté des dons et exigent : %d enfants, %d adultes, %s. Réponse avant le jour %d ; sans réponse, c'est un refus.") % [int(d.children),int(d.adults),", ".join(goods),int(d.deadline)+1])
+	for a in b.assaults.slice(maxi(0,b.assaults.size()-2)):
+		var outcomes: Dictionary = {"repelled":tr2("repelled","repoussé"),"held":tr2("held at great cost","tenu au prix fort"),"overrun":tr2("overrun","submergé")}
+		lines.append(tr2("Assault on day %d: %s (%d dead).","Assaut du jour %d : %s (%d morts).") % [int(a.day)+1,outcomes[a.outcome],int(a.dead)])
+	burner_label.text = "\n".join(lines)
+	burner_accept.disabled = d.is_empty() or sim.state.status != "active"
+	burner_refuse.disabled = burner_accept.disabled
+
+func answer_burners(accept: bool) -> void:
+	if sim.command_burner_tribute(accept): refresh(false)
+
 func change_tax(value: float) -> void:
 	if sim.command_tax(int(value)): refresh(false)
 
@@ -1872,6 +1908,7 @@ func update_economy() -> void:
 		else:
 			project_label.text += "\n"+tr2("We believe this investment could benefit the bastion.","Nous pensons que cet investissement pourrait profiter au bastion.")
 	if is_instance_valid(tax_spin): tax_spin.set_value_no_signal(float(sim.economy.tax_percent()))
+	if is_instance_valid(burner_label): refresh_burners()
 	for org in org_policy_controls:
 		var pol: Dictionary = sim.state.economy.policies[org]
 		org_policy_controls[org][0].select(int(pol.control))

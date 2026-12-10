@@ -13,6 +13,7 @@ var production
 const Maintenance = preload("res://simulation/maintenance.gd")
 const IndustrialSupply = preload("res://simulation/industrial_supply.gd")
 const Construction = preload("res://simulation/construction.gd")
+const Burners = preload("res://simulation/burners.gd")
 var maintenance
 var industrial_supply
 const Expeditions = preload("res://simulation/expeditions.gd")
@@ -128,6 +129,11 @@ func command_industrial_import(enabled: bool) -> void:
 	if state.status != "active": return
 	state.industrial_supply.enabled = enabled
 	log_fact("industrial_import_policy",{"enabled":enabled})
+
+# The Council's answer to the Burners' demand: hand over the tribute or refuse it.
+func command_burner_tribute(accept: bool) -> bool:
+	if state.status != "active": return false
+	return Burners.answer(self,accept)
 
 func command_tax(percent: int) -> bool:
 	if state.status != "active": return false
@@ -456,6 +462,7 @@ func step() -> bool:
 				log_fact("emigration",{"id":departed_id})
 			visual_paths.erase(departed_id)
 		economy.close_daily_accounts()
+		Burners.daily(self,d)
 		state.last_daily_meals = state.daily_meals
 		state.last_daily_shortage = state.daily_shortage
 		state.daily_meals = 0
@@ -624,6 +631,7 @@ func errors() -> Array[String]:
 	issues.append_array(economy.errors())
 	issues.append_array(industrial_supply.errors())
 	issues.append_array(Construction.errors(state))
+	issues.append_array(Burners.errors(state))
 	for b in state.map.buildings:
 		if float(b.get("condition",100)) < 0 or float(b.get("condition",100)) > 100: issues.append("Building condition "+str(b.id))
 	issues.append_array(town.errors(state.map))

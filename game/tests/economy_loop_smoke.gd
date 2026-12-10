@@ -342,6 +342,35 @@ func run_test() -> void:
 	check(not baby.is_empty() and baby.parent_ids.size() == 2 and life_sim.economy.balance(baby.id) == 0,"a newborn has two parents and no money")
 	var money_errors2: Array = life_sim.errors().filter(func(x): return not str(x).contains("footprint"))
 	check(money_errors2.is_empty(),"demography keeps the books consistent: "+"; ".join(money_errors2))
+	# The Burners: visits with gifts, tribute demands, assaults when chaotic.
+	const Burners = preload("res://simulation/burners.gd")
+	var burn_sim = Simulation.new()
+	burn_sim.new_game(716,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var bstate: Dictionary = Burners.ensure(burn_sim.state)
+	var today: int = int(burn_sim.state.tick)/24
+	check(int(bstate.next_visit)-today >= 20 and int(bstate.next_visit)-today <= 30 and int(bstate.relation) == 50,"first Burner visit after 20 to 30 days, relation 50")
+	bstate.next_visit = today
+	Burners.daily(burn_sim,today)
+	check(not bstate.demand.is_empty() and not bstate.demand.gifts.is_empty(),"they bring gifts (as far as storage allows) and make a demand")
+	var children_before: int = Burners.living(burn_sim).filter(func(x): return int(x.age) < 12).size()
+	var asked: int = int(bstate.demand.children)
+	burn_sim.ledger.apply({"R05.raw":100000,"R02":40000},"fixture")
+	check(burn_sim.command_burner_tribute(true),"the Council hands over the tribute")
+	check(Burners.living(burn_sim).filter(func(x): return int(x.age) < 12).size() == children_before-asked and int(bstate.relation) == 65,"children taken, relation up (%d)" % int(bstate.relation))
+	bstate.next_visit = today+1
+	Burners.daily(burn_sim,today+1)
+	check(burn_sim.command_burner_tribute(false) and int(bstate.relation) == 35,"a refusal costs 30 points of relation")
+	bstate.next_visit = today+2
+	Burners.daily(burn_sim,today+2)
+	Burners.daily(burn_sim,today+2+Burners.ANSWER_DAYS+1)
+	check(bstate.demand.is_empty() and int(bstate.relation) == 5,"no answer counts as a refusal")
+	bstate.next_visit = today+10
+	Burners.daily(burn_sim,today+10)
+	check(bstate.assaults.size() == 1 and bstate.demand.is_empty(),"a chaotic relation brings an assault (%s)" % str(bstate.assaults.back().outcome if not bstate.assaults.is_empty() else "none"))
+	bstate.relation = 0
+	bstate.next_visit = 2000
+	Burners.daily(burn_sim,2000)
+	check(burn_sim.state.status == "defeat" and burn_sim.state.defeat_reason == "burners","an overwhelming assault ends the run")
 	# A worker away on an expedition keeps the wage (expedition pay comes on top).
 	var away = Simulation.new()
 	away.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})

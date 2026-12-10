@@ -322,3 +322,15 @@ Tout le commerce extérieur passe maintenant par les partenaires ou par la contr
 - **Naissances** : un foyer qui compte une femme de 18 à 42 ans et un homme adulte, tous deux présents et bien nourris, peut avoir un enfant. La chance est de 1 % par jour (environ 26 % par an), avec au plus une naissance par an et par foyer, et seulement s'il reste un lit libre dans le bastion. Le nouveau-né a deux parents et pas d'argent.
 - **Genre** : il est déduit du prénom pour les habitants existants. Un nouveau-né reçoit un prénom qui correspond à son genre.
 - **Ancien test** : « aucun mort en 30 jours » ne compte plus que les morts de faim ou de soif.
+
+---
+
+# Version 0.0.66 : les Brûleurs
+
+Règles détaillées dans `REGLES_EN_VIGUEUR.md` §11. Fichier : `game/simulation/burners.gd`.
+
+- **Visites** : la première arrive entre le jour 20 et le jour 30, puis une tous les 20 à 40 jours. Les Brûleurs apportent des dons (rations, carburant, vêtements, outils), dans la limite de la place en entrepôt.
+- **Tribut** : ils exigent des enfants, des adultes et des vivres et du métal. Le Conseil a 3 jours pour livrer ou refuser, dans l'onglet Politiques ; sans réponse, c'est un refus.
+- **Relation** : un tribut complet donne +15, un tribut incomplet −15, un refus −30.
+- **Assaut** : en dessous de 15 de relation, la visite suivante est un assaut. La défense (gardes, tours, porte, caserne, enceinte) est comparée à la force des Brûleurs. L'assaut est repoussé, tenu avec des morts et un pillage, ou le bastion est submergé et la partie est perdue.
+- **Tests** : 84 vérifications dans `economy_loop_smoke`. La suite complète passe.
