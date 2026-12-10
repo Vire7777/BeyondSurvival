@@ -170,6 +170,17 @@ func run_test() -> void:
 	check(Aspirations.retail_venue("tool",shop_sim.state,shop_sim.economy,shop_sim.ledger,true).get("id","") == "test_forge","tools sold at the forge that makes them")
 	var relic_at: String = Aspirations.retail_venue("relic",shop_sim.state,shop_sim.economy,shop_sim.ledger,true).get("definition_id","")
 	check(relic_at in Aspirations.RELIC_SELLERS,"relics sold at the expedition yard or the trading post (%s)" % relic_at)
+	# Smugglers sell every good, at twice the price, when no official seller can.
+	var den: Dictionary = shop_sim.state.map.buildings[0].duplicate(true)
+	den.id = "test_den"
+	den.definition_id = "B28"
+	shop_sim.state.map.buildings.append(den)
+	shop_sim.state.production.service_slots["test_den"] = 5
+	shop_sim.state.economy.black_retail = {"R20":2}
+	shop_sim.state.stocks["R20"] = 0 # no public furniture: no official seller
+	check(Aspirations.retail_venue("furniture",shop_sim.state,shop_sim.economy,shop_sim.ledger,true).get("id","") == "test_den","no official furniture: bought from the smugglers")
+	check(Aspirations.offer_price("furniture",shop_sim.economy,shop_sim.ledger) == 2*int(Aspirations.PRICES.furniture),"smugglers charge twice the price")
+	check(Aspirations.offer_price("tool",shop_sim.economy,shop_sim.ledger) == int(Aspirations.PRICES.tool),"official price at the forge")
 	# A worker away on an expedition keeps the wage (expedition pay comes on top).
 	var away = Simulation.new()
 	away.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})

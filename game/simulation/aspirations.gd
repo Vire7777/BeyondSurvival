@@ -60,26 +60,43 @@ const RELIC_SELLERS = ["B20","B36"]
 static func open_today(b: Dictionary, state: Dictionary) -> bool:
 	return int(b.get("closed_until",0)) <= int(state.tick/24)+1
 
-static func retail_venue(item: String, state: Dictionary, economy, ledger, require_slots: bool = true, location: String = "") -> Dictionary:
+# Official seller of a good from the public stock: its workshop, the expedition yard
+# for relics, or the trading post for imports.
+static func official_venue(item: String, state: Dictionary, ledger, require_slots: bool = true, location: String = "") -> Dictionary:
 	var key: String = GOODS[item]
-	if ledger.amount(key) >= 1000:
-		var maker: String = MAKERS.get(key,"")
-		var has_maker: bool = false
+	if ledger.amount(key) < 1000: return {}
+	var maker: String = MAKERS.get(key,"")
+	var has_maker: bool = false
+	for b in state.map.buildings:
+		if maker.is_empty() or b.definition_id != maker: continue
+		has_maker = true
+		if (location.is_empty() or b.id == location) and open_today(b,state): return b
+	if has_maker: return {}
+	if key == "R21":
 		for b in state.map.buildings:
-			if maker.is_empty() or b.definition_id != maker: continue
-			has_maker = true
-			if (location.is_empty() or b.id == location) and open_today(b,state): return b
-		if has_maker: return {}
-		if key == "R21":
-			for b in state.map.buildings:
-				if b.definition_id == "B20" and (location.is_empty() or b.id == location) and open_today(b,state): return b
-		for b in state.map.buildings:
-			if b.definition_id == "B36" and (location.is_empty() or b.id == location) and open_today(b,state) and (not require_slots or int(state.production.get("service_slots",{}).get(b.id,0)) > 0): return b
-		return {}
-	if economy.black_retail_count(key) <= 0: return {}
+			if b.definition_id == "B20" and (location.is_empty() or b.id == location) and open_today(b,state): return b
+	for b in state.map.buildings:
+		if b.definition_id == "B36" and (location.is_empty() or b.id == location) and open_today(b,state) and (not require_slots or int(state.production.get("service_slots",{}).get(b.id,0)) > 0): return b
+	return {}
+
+# The smugglers (B28) sell every good, at twice the price, from their own stock.
+static func smuggler_venue(item: String, state: Dictionary, economy, require_slots: bool = true, location: String = "") -> Dictionary:
+	if economy.black_retail_count(GOODS[item]) <= 0: return {}
 	for b in state.map.buildings:
 		if b.definition_id == "B28" and (location.is_empty() or b.id == location) and open_today(b,state) and (not require_slots or int(state.production.get("service_slots",{}).get(b.id,0)) > 0): return b
 	return {}
+
+# Where a good is bought: an official seller when one can serve it, otherwise the
+# smugglers (decision 2026-12-10: everything can be bought from them, much dearer).
+static func retail_venue(item: String, state: Dictionary, economy, ledger, require_slots: bool = true, location: String = "") -> Dictionary:
+	var official: Dictionary = official_venue(item,state,ledger,require_slots,location)
+	if not official.is_empty(): return official
+	# Smugglers only when no official seller can serve it anywhere in the bastion.
+	if not official_venue(item,state,ledger,require_slots).is_empty(): return {}
+	return smuggler_venue(item,state,economy,require_slots,location)
+
+static func from_smugglers(item: String, state: Dictionary, economy, ledger) -> bool:
+	return GOODS.has(item) and item != "premium" and official_venue(item,state,ledger,false).is_empty() and not smuggler_venue(item,state,economy,false).is_empty()
 
 # Physical service destination; capacity is checked again after all workers arrive.
 static func travel_plan(p: Dictionary, state: Dictionary, economy, ledger, agents) -> Dictionary:
@@ -159,8 +176,7 @@ static func needs_visit(item: String, p: Dictionary, state: Dictionary, economy)
 
 static func offer_price(item: String, economy, ledger) -> int:
 	var price: int = PRICES[item]
-	if GOODS.has(item) and item != "premium" and ledger.amount(GOODS[item]) < 1000 and economy.black_retail_count(GOODS[item]) > 0:
-		return price*2
+	if from_smugglers(item,economy.state,economy,ledger): return price*2
 	return price
 
 static func buy(item: String, p: Dictionary, state: Dictionary, economy, ledger, agents, reserve: int) -> bool:
@@ -168,9 +184,9 @@ static func buy(item: String, p: Dictionary, state: Dictionary, economy, ledger,
 	if economy.balance(p.id)-reserve < price or not available(item,p,state,economy,ledger,agents): return false
 	var retail: Dictionary = {}
 	if GOODS.has(item) and item != "premium":
-		retail = retail_venue(item,state,economy,ledger,true,p.inside_id)
+		retail = retail_venue(item,state,economy,ledger,true)
 		if retail.is_empty() or p.activity != "aspiration_visit" or p.inside_id != retail.id: return false
-	if GOODS.has(item) and item != "premium" and ledger.amount(GOODS[item]) < 1000:
+	if not retail.is_empty() and retail.definition_id == "B28":
 		if not economy.buy_black_retail(p,GOODS[item],int(PRICES[item]),reserve,agents): return false
 		if state.production.get("service_slots",{}).has(retail.id): state.production.service_slots[retail.id] -= 1
 		p.aspiration.possessions[item] = int(p.aspiration.possessions.get(item,0))+1

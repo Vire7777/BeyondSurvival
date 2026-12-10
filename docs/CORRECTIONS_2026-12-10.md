@@ -228,3 +228,16 @@ Le comptoir B36 sert aux échanges avec l'extérieur ; il n'est plus le point de
 L'argent d'une vente revient au propriétaire du bâtiment, c'est-à-dire au Conseil pour les ateliers publics.
 
 **Point ouvert** : aucune région ne contient de reliques (R21) dans `regional_resources.json`. Les expéditions n'en rapportent donc jamais pour l'instant.
+
+---
+
+# Version 0.0.60 : les contrebandiers vendent tout, plus cher
+
+- **Les contrebandiers (B28) vendent tous les biens** (outils, vêtements, meubles, reliques), **au double du prix officiel**, à partir de leur propre stock de contrebande.
+- **Un habitant n'achète chez eux que si aucun vendeur officiel ne peut le servir dans le bastion**, que ce soit parce que l'atelier n'existe pas, qu'il n'y a pas de comptoir ou que le stock public est vide. Il paie alors le double.
+- **Vendeurs officiels**, au prix normal :
+  - l'atelier qui fabrique le bien ;
+  - le chantier d'expéditions (B20) pour les reliques ;
+  - le comptoir (B36) pour les biens importés.
+
+Avant, les contrebandiers ne vendaient que quand le stock public était vide. Un bien présent en stock mais sans vendeur officiel dans le bastion ne pouvait donc être acheté nulle part.
