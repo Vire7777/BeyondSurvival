@@ -419,3 +419,18 @@ Mesure (graines 711 et 712, 20 jours, atelier artistique construit avec 5 artist
 - **Décision du créateur** : un habitant peut refaire la même expérience (repas premium, sortie, culture, bar, casino, soins, cadeau, don) plusieurs fois dans la journée. La limite d'une fois par jour ajoutée en 0.0.71 est retirée ; l'argent reste la seule limite.
 - **Repas premium** : la condition d'un jour de vivres en stock est confirmée.
 - Mesure (graine 712, 30 jours sans construction) : aucun mort de faim ou de soif ; Conseil à 706 j au jour 30.
+
+---
+
+# Version 0.0.73 : emplois du temps par métier
+
+Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 16 h, en même temps que les clients des services : le bar ou les comptoirs servaient le soir sans personnel.
+
+- Nouveau fichier `game/content/schedules.json` : par métier, une ou plusieurs variantes avec sommeil, plages de travail et heures de repas. Les variantes sont décalées pour étaler les pauses.
+- `agents.plan` suit cet emploi du temps : travail pendant les plages, sommeil, puis repas à la première heure libre après chaque heure de repas, soins si santé < 60, visites.
+- L'ancien roulement 3×8 des clercs est remplacé par l'horaire « faith ».
+- Les places de service retombent à 0 dès qu'aucun employé n'est présent (elles s'accumulaient jusqu'à minuit depuis 0.0.71).
+- Les visites payantes (bar, tripot, maison close, sanctuaires) ne sont plus limitées à 17 h–21 h : elles se font à toute heure libre où le lieu est servi.
+- Mairie, chantier d'expéditions et boutiques : entre 8 h et 18 h.
+- Vérification : chaque variante a au moins une heure libre pendant l'ouverture de chaque service.
+- Opinion d'aspiration arrondie au centième à chaque baisse : une erreur d'arrondi (48,5999… contre 48,6) faisait diverger une partie rechargée.

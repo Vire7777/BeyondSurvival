@@ -265,7 +265,7 @@ static func record_meal(p: Dictionary, improved: bool) -> void:
 	else:
 		a.premium_streak = 0
 		a.basic_meals += 1
-		if int(a.basic_meals)%3 == 0: a.opinion = maxf(0.0,float(a.opinion)-0.5)
+		if int(a.basic_meals)%3 == 0: a.opinion = maxf(0.0,snappedf(float(a.opinion)-0.5,0.01))
 
 static func reserve_for(p: Dictionary, state: Dictionary) -> int:
 	var reserve: int = 200 + (200 if p["class"] == "upper" else 100)
@@ -287,7 +287,7 @@ static func bedtime(p: Dictionary, state: Dictionary, economy, ledger, agents) -
 	a.last_bedtime_tick = int(state.tick)
 	var primary_ok: bool = int(p.get("demography_meals",0))>=2 and int(p.get("demography_drinks",0))>=2 and bool(p.get("daily_rent_paid",true))
 	if not primary_ok:
-		a.opinion = maxf(0.0,float(a.opinion)-0.1)
+		a.opinion = maxf(0.0,snappedf(float(a.opinion)-0.1,0.01))
 		a.primary_unmet_days = int(a.get("primary_unmet_days",0))+1
 	for item in LIFE: a.wear[item] = int(a.wear[item])-1
 
@@ -340,7 +340,7 @@ static func draw(p: Dictionary, state: Dictionary, economy, ledger, agents) -> v
 	state.aspiration_rng = str(rng.state)
 	a.misses = 3
 	a.last_status = "unavailable"
-	a.opinion = maxf(0.0,float(a.opinion)-0.5)
+	a.opinion = maxf(0.0,snappedf(float(a.opinion)-0.5,0.01))
 
 # Free time: the resident pursues the aspiration, walking to the venue when the
 # purchase is made in person, and draws the next one after each success.
@@ -374,7 +374,7 @@ static func free_hour(p: Dictionary, state: Dictionary, economy, ledger, agents)
 			a.dream = ""
 			if int(a.misses) >= 3:
 				a.last_status = "unavailable"
-				a.opinion = maxf(0.0,float(a.opinion)-0.5)
+				a.opinion = maxf(0.0,snappedf(float(a.opinion)-0.5,0.01))
 				break
 			continue
 		if needs_visit(item,p,state,economy) and p.activity != "aspiration_visit":

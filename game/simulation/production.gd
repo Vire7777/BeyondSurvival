@@ -85,9 +85,9 @@ func record(live: Array, agents, day: int) -> Dictionary:
 
 func close_day(ledger, day: int, clear_hours: bool = true, hourly: Dictionary = {}, incremental: bool = false) -> void:
 	state.production.last = {}
-	# Service places are counted per day (decision 2026-12-11): the hours worked add
-	# places that stay open until midnight, so evening visitors can use them.
-	# simulation.gd clears them at midnight; a non-incremental close is a whole day.
+	# Service places accumulate while the staff works and close when it leaves
+	# (per-trade timetables, content/schedules.json). Cleared at midnight;
+	# a non-incremental close is a whole day.
 	if not incremental or not state.production.has("service_slots"): state.production.service_slots = {}
 	if not state.production.has("service_carry"): state.production.service_carry = {}
 	if not state.production.has("service_day"): state.production.service_day = {}
@@ -102,6 +102,10 @@ func close_day(ledger, day: int, clear_hours: bool = true, hourly: Dictionary = 
 		if b.definition_id in ["B23","B24","B25","B26","B27"]:
 			# A shrine serves while its clerk attends: one place an hour.
 			state.production.service_slots[b.id] = 1 if fraction > 0.0 else 0
+		elif incremental and fraction <= 0.0:
+			# Timetables (2026-12-11): a venue serves only while its staff is at work.
+			state.production.service_slots[b.id] = 0
+			state.production.service_carry[b.id] = 0.0
 		else:
 			var total: float = amount + float(state.production.service_carry.get(b.id,0.0))
 			var count: int = floori(total) if amount > 0.0 else 0

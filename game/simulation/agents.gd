@@ -387,7 +387,7 @@ func choose_visit(p: Dictionary, hour: int, day: int, idx: int) -> Dictionary:
 			continue
 		if kind == "training" and p.occupation_id != "guard":
 			continue
-		if kind in ["shopping","administration","expedition"] and hour > 18:
+		if kind in ["shopping","administration","expedition"] and (hour > 18 or hour < 8):
 			continue
 		if kind == "spiritual" and idx % 3 == 0:
 			continue
@@ -396,6 +396,34 @@ func choose_visit(p: Dictionary, hour: int, day: int, idx: int) -> Dictionary:
 		return {}
 	return options[(idx + day*3 + int(hour/2)) % options.size()]
 
+# Working timetables per trade (content/schedules.json, decision 2026-12-11).
+static var schedule_book: Dictionary = {}
+
+func schedules() -> Dictionary:
+	if schedule_book.is_empty():
+		schedule_book = JSON.parse_string(FileAccess.get_file_as_string("res://content/schedules.json"))
+	return schedule_book
+
+func schedule_for(p: Dictionary) -> Dictionary:
+	var book: Dictionary = schedules()
+	var kind: String = "standard"
+	if p.work_id != "" and int(p.age) >= 18:
+		var work: Dictionary = building_by_id(p.work_id)
+		if not work.is_empty(): kind = str(book.by_building.get(work.definition_id,"standard"))
+		if p.occupation_id == "clerk" and int(p.get("religious_employer",-1)) in [0,1,2,3]: kind = "faith"
+	var variants: Array = book.schedules[kind]
+	return variants[int(str(p.id).get_slice("_",1)) % variants.size()]
+
+static func in_span(hour: int, span: Array) -> bool:
+	var a: int = int(span[0])
+	var b: int = int(span[1])
+	return (hour >= a and hour < b) if a <= b else (hour >= a or hour < b)
+
+static func work_hour(schedule: Dictionary, hour: int) -> bool:
+	for span in schedule.work:
+		if in_span(hour,span): return true
+	return false
+
 func plan(p: Dictionary, hour: int, day: int) -> Dictionary:
 	var home: Dictionary = building_by_id(p.home_id)
 	var restaurants: Array = []
@@ -403,53 +431,35 @@ func plan(p: Dictionary, hour: int, day: int) -> Dictionary:
 		if b.definition_id == "B10":
 			restaurants.append(b)
 	var restaurant: Dictionary = restaurants[int(str(p.id).get_slice("_",1)) % restaurants.size()] if not restaurants.is_empty() else home
-	# Stable individual offsets, no random draws during hourly simulation.
+	# Stable individual timetable, no random draws during hourly simulation.
 	var idx: int = int(str(p.id).get_slice("_",1))
-	var wake: int = 6 + idx % 3
-	var dinner: int = 17 + idx % 3
-	var bedtime: int = 21 + idx % 3
-	var religious_shift: bool = p.occupation_id == "clerk" and int(p.get("religious_employer",-1)) in [0,1,2,3] and p.work_id != ""
-	if religious_shift:
-		var shift: int = int(p.get("religious_employer",0)) % 3
-		var colleagues: Array = []
-		for other in state.residents:
-			if other.alive and other.work_id == p.work_id and int(other.get("religious_employer",-1)) == int(p.religious_employer): colleagues.append(int(str(other.id).get_slice("_",1)))
-		colleagues.sort()
-		shift = (shift + maxi(0,colleagues.find(idx))) % 3
-		var start: int = shift*8
-		wake = (start+23)%24
-		bedtime = (start+16)%24
-		if int(p.health)>=60 and int(p.energy)>8 and hour>=start and hour<start+8:
-			return {"activity":"work","target":building_by_id(p.work_id),"meal":""}
-		# Cyclic rest interval, including shifts crossing midnight.
-		if (hour-bedtime+24)%24<7:
-			return {"activity":"rest","target":home,"meal":""}
-		wake = 0
-		bedtime = 24
+	var schedule: Dictionary = schedule_for(p)
+	var employed: bool = p.work_id != "" and int(p.age) >= 18
 	if int(p.health) <= 25 or int(p.energy) <= 8:
 		return {"activity":"rest","target":home,"meal":""}
-	if hour < wake or hour >= bedtime:
-		return {"activity":"rest","target":home,"meal":""}
-	if hour >= wake and hour <= 11 and int(p.meal_morning) != day and not restaurant.is_empty():
-		return {"activity":"meal","target":restaurant,"meal":"meal_morning"}
-	if hour >= dinner and int(p.meal_evening) != day and not restaurant.is_empty():
-		return {"activity":"meal","target":restaurant,"meal":"meal_evening"}
-	if hour >= 9 and hour <= 16 and int(p.health) < 60:
-		var clinic: Dictionary = building_for("B17")
-		if not clinic.is_empty():
-			return {"activity":"care","target":clinic,"meal":""}
-	if not religious_shift and hour >= 9 and hour <= 16 and p.work_id != "" and int(p.age) >= 18:
+	if employed and int(p.health) >= 60 and work_hour(schedule,hour):
 		# A worker lent to a construction site spends the working hours there.
 		var site: Dictionary = building_by_id(str(p.get("site_id","")))
 		return {"activity":"work","target":site if not site.is_empty() else building_by_id(p.work_id),"meal":""}
-	# Visit another household or spend time outdoors. No invented productive jobs.
-	if hour >= 10 and hour < bedtime:
-		var venue: Dictionary = choose_visit(p,hour,day,idx)
-		if not venue.is_empty():
-			return {"activity":catalog.buildings[venue.definition_id].visit,"target":venue,"meal":""}
+	if in_span(hour,schedule.sleep):
+		return {"activity":"rest","target":home,"meal":""}
+	# Free hours: meals at the first free hour from each meal time, then care, visits.
+	if hour >= int(schedule.meals[0]) and int(p.meal_morning) != day and not restaurant.is_empty():
+		return {"activity":"meal","target":restaurant,"meal":"meal_morning"}
+	if hour >= int(schedule.meals[1]) and int(p.meal_evening) != day and not restaurant.is_empty():
+		return {"activity":"meal","target":restaurant,"meal":"meal_evening"}
+	if int(p.health) < 60:
+		var clinic: Dictionary = building_for("B17")
+		if not clinic.is_empty():
+			return {"activity":"care","target":clinic,"meal":""}
+	# Visit a venue, another household or spend time outdoors. No invented productive jobs.
+	var venue: Dictionary = choose_visit(p,hour,day,idx)
+	if not venue.is_empty():
+		return {"activity":catalog.buildings[venue.definition_id].visit,"target":venue,"meal":""}
+	if not state.households.is_empty():
 		var visit: Dictionary = state.households[(idx + day) % state.households.size()]
 		var destination: Dictionary = building_by_id(visit.home_id)
-		return {"activity":"leisure","target":destination,"meal":""}
+		if not destination.is_empty(): return {"activity":"leisure","target":destination,"meal":""}
 	return {"activity":"home","target":home,"meal":""}
 
 func move_and_act(p: Dictionary, plan_data: Dictionary) -> Dictionary:

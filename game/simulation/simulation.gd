@@ -374,7 +374,7 @@ func step() -> bool:
 	for p in live:
 		var intention: Dictionary = agents.plan(p,h,d)
 		if intention.activity in ["leisure","shopping","adult_leisure","spiritual","home"] and int(p.get("paid_visit_attempt_day",-1)) != d:
-			var paid_plan: Dictionary = economy.visit_plan(p,agents,d,not (h >= 17 and h < 21))
+			var paid_plan: Dictionary = economy.visit_plan(p,agents,d)
 			if not paid_plan.is_empty():
 				p.paid_visit_attempt_day = d
 				intention = paid_plan

@@ -1,0 +1,36 @@
+{
+  "_doc": "Emplois du temps par métier (décision 2026-12-11). Heures de 0 à 24, fin exclue. 'sleep' : [début, fin], peut passer minuit. 'work' : plages de travail. 'meals' : heure à partir de laquelle l'habitant prend son 1er puis son 2e repas, à la première heure libre. Toute heure ni de sommeil ni de travail est libre (repas, eau, soins, achats, visites). Un habitant suit la variante n° (son numéro modulo le nombre de variantes), pour décaler les pauses.",
+  "by_building": {
+    "B30": "nightlife", "B31": "nightlife", "B43": "nightlife",
+    "B36": "commerce", "B28": "commerce",
+    "B17": "care",
+    "B32": "art",
+    "B23": "faith", "B24": "faith", "B25": "faith", "B26": "faith", "B27": "faith"
+  },
+  "schedules": {
+    "standard": [
+      {"sleep": [0, 7], "work": [[8, 12], [14, 18]], "meals": [7, 12]},
+      {"sleep": [23, 6], "work": [[7, 11], [13, 17]], "meals": [6, 11]},
+      {"sleep": [1, 8], "work": [[9, 13], [15, 19]], "meals": [8, 13]}
+    ],
+    "art": [
+      {"sleep": [0, 7], "work": [[8, 12], [13, 17]], "meals": [7, 12]}
+    ],
+    "commerce": [
+      {"sleep": [0, 8], "work": [[10, 14], [16, 20]], "meals": [8, 14]},
+      {"sleep": [1, 9], "work": [[11, 15], [17, 21]], "meals": [9, 15]}
+    ],
+    "care": [
+      {"sleep": [22, 5], "work": [[6, 10], [12, 16]], "meals": [5, 10]},
+      {"sleep": [3, 11], "work": [[13, 17], [19, 23]], "meals": [11, 17]}
+    ],
+    "nightlife": [
+      {"sleep": [1, 8], "work": [[0, 1], [12, 15], [17, 24]], "meals": [8, 15]},
+      {"sleep": [3, 10], "work": [[0, 3], [14, 16], [19, 24]], "meals": [10, 16]}
+    ],
+    "faith": [
+      {"sleep": [23, 6], "work": [[7, 10], [16, 23]], "meals": [6, 10]},
+      {"sleep": [0, 7], "work": [[10, 16]], "meals": [7, 16]}
+    ]
+  }
+}
