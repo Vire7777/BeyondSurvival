@@ -773,9 +773,13 @@ func emigrate(p: Dictionary, economy) -> Array:
 	for other in state.residents:
 		if other.alive and other.household_id == p.household_id and int(other.age) >= 18: return gone
 	for child in state.residents:
-		if child.alive and child.household_id == p.household_id and int(child.age) < 18 and child.presence != "expedition":
-			leave(child,economy)
-			gone.append(child.id)
+		if not child.alive or child.household_id != p.household_id or int(child.age) >= 18: continue
+		# A child away on an expedition (ronde harvests) follows the family on return.
+		if child.presence == "expedition":
+			child.follow_family = true
+			continue
+		leave(child,economy)
+		gone.append(child.id)
 	return gone
 
 func leave(p: Dictionary, economy) -> void:

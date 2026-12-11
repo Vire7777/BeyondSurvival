@@ -609,4 +609,41 @@ func run_test() -> void:
 	var last_gone: Array = fam_sim.agents.emigrate(parents[1],fam_sim.economy)
 	check(last_gone.size() == 1+kids.size() and kids.all(func(k): return not k.alive and k.presence == "departed"),"the last parent leaves with the children")
 	check(fam_sim.errors().is_empty(),"money conserved when a family leaves: "+"; ".join(fam_sim.errors()))
+	# A child trip_child on an expedition when the last parent leaves follows on return.
+	var trip_sim = Simulation.new()
+	trip_sim.new_game(714,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var trip_family: Dictionary = {}
+	for hh in trip_sim.state.households:
+		var a_n: int = 0
+		var k_n: int = 0
+		for p in trip_sim.state.residents:
+			if p.alive and p.household_id == hh.id:
+				if int(p.age) >= 18: a_n += 1
+				else: k_n += 1
+		if a_n >= 1 and k_n >= 1: trip_family = hh; break
+	# Starts have no household with two children: another child joins this one.
+	for p in trip_sim.state.residents:
+		if p.alive and int(p.age) < 18 and p.household_id != trip_family.get("id",""):
+			for hh in trip_sim.state.households: hh.members.erase(p.id)
+			p.household_id = trip_family.id
+			trip_family.members.append(p.id)
+			break
+	check(not trip_family.is_empty(),"a household with at least two children")
+	var trip_adults: Array = []
+	var trip_kids: Array = []
+	for p in trip_sim.state.residents:
+		if p.alive and p.household_id == trip_family.id:
+			if int(p.age) >= 18: trip_adults.append(p)
+			else: trip_kids.append(p)
+	var trip_child: Dictionary = trip_kids[0]
+	trip_child.presence = "expedition"
+	trip_sim.state.expeditions.active.append({"account":"expedition_test","due":int(trip_sim.state.tick),"key":"0,1","mission":"scout","team":[trip_child.id],"priorities":[],"rates":[0],"chance":1.0})
+	trip_sim.state.economy.balances["expedition_test"] = 0
+	var trip_left: Array = []
+	for adult in trip_adults: trip_left.append_array(trip_sim.agents.emigrate(adult,trip_sim.economy))
+	check(not trip_left.has(trip_child.id) and trip_child.alive and bool(trip_child.get("follow_family",false)),"the child on expedition is not taken at once")
+	check(trip_kids.slice(1).all(func(k): return not k.alive),"the other children leave with the last parent")
+	trip_sim.step()
+	check(not trip_child.alive and trip_child.presence == "departed" and not trip_child.has("follow_family"),"the child leaves on return from the expedition")
+	check(trip_sim.errors().is_empty(),"money conserved: "+"; ".join(trip_sim.errors()))
 	finish()

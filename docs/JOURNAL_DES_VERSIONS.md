@@ -503,3 +503,10 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Le compte « 0 à 2 départs par jour » de l'émigration organisée porte sur les adultes ; les enfants emmenés s'y ajoutent.
 - 3 contrôles de plus dans `economy_loop_smoke`.
 
+---
+
+# Version 0.0.82 : l'enfant en expédition suit sa famille au retour
+
+- Quand le dernier adulte d'un foyer émigre, un enfant du foyer parti en expédition (récolte de rondes) est marqué `follow_family` ; à son retour, il reçoit sa paie puis quitte le bastion (`agents.leave`), avec un fait « emigration » au journal.
+- 4 contrôles de plus dans `economy_loop_smoke`.
+

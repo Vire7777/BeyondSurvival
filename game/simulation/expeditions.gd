@@ -182,6 +182,14 @@ static func settle(sim) -> void:
 		for id in job.team:
 			var p: Dictionary = sim.agents.person(id)
 			if p.alive and not yard.is_empty(): p.pos = yard.entry.duplicate()
+		# A child whose last parent emigrated meanwhile leaves on return, with its pay.
+		for id in job.team:
+			var p: Dictionary = sim.agents.person(id)
+			if p.alive and bool(p.get("follow_family",false)):
+				p.erase("follow_family")
+				sim.agents.leave(p,sim.economy)
+				sim.log_fact("emigration",{"id":p.id,"follows_family":true})
+				sim.visual_paths.erase(p.id)
 		var refunded: int = sim.economy.transfer(job.account,"public",sim.economy.balance(job.account),"expedition_refund")
 		s.economy.balances.erase(job.account)
 		e.active.erase(job)
