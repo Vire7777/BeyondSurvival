@@ -575,7 +575,7 @@ func run_test() -> void:
 			p.demography_drinks = 2
 			p.hunger_stress = 0
 			p.thirst_stress = 0
-		var emi_left: Array = mood_sim.agents.close_demography(mood_sim.economy,d)
+		var emi_left: Array = mood_sim.agents.close_demography(mood_sim.economy,d).filter(func(id): return int(mood_sim.agents.person(id).age) >= 18)
 		emi_max_day = maxi(emi_max_day,emi_left.size())
 		emi_gone.append_array(emi_left)
 	var emi_only_unhappy: bool = true
@@ -585,4 +585,28 @@ func run_test() -> void:
 	check(emi_max_day <= 2,"at most two departures a day")
 	check(not emi_gone.is_empty() and str(emi_gone[0]) == str(emi_adults[0].id),"the most discontented leaves first")
 	check(mood_sim.errors().is_empty(),"money conserved with emigration: "+"; ".join(mood_sim.errors()))
+	# The last adult of a household takes the children along (decision 2026-12-12).
+	var fam_sim = Simulation.new()
+	fam_sim.new_game(714,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var family: Dictionary = {}
+	for hh in fam_sim.state.households:
+		var adults_n: int = 0
+		var kids_n: int = 0
+		for p in fam_sim.state.residents:
+			if p.alive and p.household_id == hh.id:
+				if int(p.age) >= 18: adults_n += 1
+				else: kids_n += 1
+		if adults_n == 2 and kids_n >= 1: family = hh; break
+	check(not family.is_empty(),"a household with two adults and children")
+	var parents: Array = []
+	var kids: Array = []
+	for p in fam_sim.state.residents:
+		if p.alive and p.household_id == family.id:
+			if int(p.age) >= 18: parents.append(p)
+			else: kids.append(p)
+	var first_gone: Array = fam_sim.agents.emigrate(parents[0],fam_sim.economy)
+	check(first_gone.size() == 1 and kids.all(func(k): return k.alive),"children stay while a parent remains")
+	var last_gone: Array = fam_sim.agents.emigrate(parents[1],fam_sim.economy)
+	check(last_gone.size() == 1+kids.size() and kids.all(func(k): return not k.alive and k.presence == "departed"),"the last parent leaves with the children")
+	check(fam_sim.errors().is_empty(),"money conserved when a family leaves: "+"; ".join(fam_sim.errors()))
 	finish()

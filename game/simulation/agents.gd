@@ -744,8 +744,7 @@ func close_demography(economy, day_index: int) -> Array:
 			departed.append(p.id)
 			continue
 		if stress < 45 or stress >= 100 or rng.randf() >= 0.03: continue
-		emigrate(p,economy)
-		departed.append(p.id)
+		departed.append_array(emigrate(p,economy))
 	# Organised emigration (Passeur relay, decision 2026-12-11): when the player opens it,
 	# 0 to 2 of the most discontented adults (satisfaction under 50) leave each day.
 	if emigration_open():
@@ -755,8 +754,8 @@ func close_demography(economy, day_index: int) -> Array:
 		unhappy.sort_custom(func(a,b): return int(a.satisfaction) < int(b.satisfaction) or (int(a.satisfaction) == int(b.satisfaction) and str(a.id) < str(b.id)))
 		var leaving: int = mini(rng.randi_range(0,MAX_EMIGRANTS),unhappy.size())
 		for i in range(leaving):
-			emigrate(unhappy[i],economy)
-			departed.append(unhappy[i].id)
+			if not unhappy[i].alive: continue
+			departed.append_array(emigrate(unhappy[i],economy))
 	return departed
 
 const MAX_EMIGRANTS := 2
@@ -765,7 +764,21 @@ const EMIGRATION_THRESHOLD := 50
 func emigration_open() -> bool:
 	return relay_open() and bool(state.get("emigration_open",false))
 
-func emigrate(p: Dictionary, economy) -> void:
+# Returns everyone who left: the emigrant, plus the household's children when the
+# last adult leaves (decision 2026-12-12: the last parent takes the children along).
+func emigrate(p: Dictionary, economy) -> Array:
+	var gone: Array = [p.id]
+	leave(p,economy)
+	if int(p.age) < 18: return gone
+	for other in state.residents:
+		if other.alive and other.household_id == p.household_id and int(other.age) >= 18: return gone
+	for child in state.residents:
+		if child.alive and child.household_id == p.household_id and int(child.age) < 18 and child.presence != "expedition":
+			leave(child,economy)
+			gone.append(child.id)
+	return gone
+
+func leave(p: Dictionary, economy) -> void:
 	economy.close_wallet(p,"emigration_outflow")
 	p.alive = false
 	p.presence = "departed"

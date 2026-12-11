@@ -495,3 +495,11 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Interface : case « Émigration organisée » dans le panneau du relais.
 - 7 contrôles de plus dans `economy_loop_smoke`.
 
+---
+
+# Version 0.0.81 : le dernier parent emmène les enfants
+
+- `agents.emigrate` renvoie tous les partants : quand le dernier adulte d'un foyer part (émigration spontanée ou organisée), les enfants du foyer présents au bastion partent avec lui. Tant qu'un adulte reste, les enfants restent.
+- Le compte « 0 à 2 départs par jour » de l'émigration organisée porte sur les adultes ; les enfants emmenés s'y ajoutent.
+- 3 contrôles de plus dans `economy_loop_smoke`.
+
