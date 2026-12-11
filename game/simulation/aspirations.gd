@@ -171,9 +171,6 @@ static func choose(p: Dictionary, failed: Array, state: Dictionary, economy, led
 		else: everyday.append(item)
 	var pool: Array = everyday
 	if wealthy(p,state,economy): pool = everyday+luxury
-	# An experience (meal, outing, visit, gift...) is enjoyed at most once a day.
-	var today: int = int(state.tick/24)+1
-	if int(a.get("enjoyed_day",-1)) == today: pool = pool.filter(func(i): return not i in a.get("enjoyed",[]))
 	a.dream = ""
 	if pool.is_empty(): return
 	var weights: Array = []
@@ -388,11 +385,6 @@ static func free_hour(p: Dictionary, state: Dictionary, economy, ledger, agents)
 			break
 		a.completed = int(a.completed)+1
 		a.last_status = "completed"
-		if not item in LUXURY:
-			if int(a.get("enjoyed_day",-1)) != today:
-				a.enjoyed_day = today
-				a.enjoyed = []
-			a.enjoyed.append(item)
 		a.dream = ""
 		a.misses = 0
 		a.failed = []

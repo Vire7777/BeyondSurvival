@@ -411,3 +411,11 @@ Ajustements de ma part :
 - **Panneau de l'atelier artistique** : il affiche la qualité des œuvres, le jour de leur création et le prix de la visite.
 
 Mesure (graines 711 et 712, 20 jours, atelier artistique construit avec 5 artistes) : 84 à 96 visites payantes, le matin avant le travail (7 h–8 h) et le soir (18 h–22 h). La qualité passe de 0,60 à 0,80–0,84 à mesure que les artistes apprennent, et le prix de 1 à 2 j. En 30 jours sans construction (graine 712), aucun mort de faim ou de soif.
+
+---
+
+# Version 0.0.72 : plus de limite d'une expérience par jour
+
+- **Décision du créateur** : un habitant peut refaire la même expérience (repas premium, sortie, culture, bar, casino, soins, cadeau, don) plusieurs fois dans la journée. La limite d'une fois par jour ajoutée en 0.0.71 est retirée ; l'argent reste la seule limite.
+- **Repas premium** : la condition d'un jour de vivres en stock est confirmée.
+- Mesure (graine 712, 30 jours sans construction) : aucun mort de faim ou de soif ; Conseil à 706 j au jour 30.

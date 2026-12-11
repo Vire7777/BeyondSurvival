@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.71** (11 décembre 2026).
+Version du jeu : **0.0.72** (11 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -55,7 +55,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Trop chère** : il la garde et économise, qu'elle soit disponible ou non.
 - **Payable et disponible** : il l'achète pendant son temps libre, en se déplaçant si l'achat se fait sur place.
 - **Trois aspirations introuvables dans la même journée** : il abandonne jusqu'au lendemain et perd 0,5 point d'opinion.
-- **Expériences** (repas premium, sortie, culture, bar, casino, soins, cadeau, don) : une seule fois par jour chacune.
+- **Répétition** : un habitant peut refaire la même expérience plusieurs fois dans la journée, tant qu'il a l'argent.
 - **Repas premium** : seulement si le bastion garde un jour de vivres pour tous.
 - **Services à places** (soins, bar, tripot, maison close, comptoirs) : les places s'accumulent pendant les heures de travail et restent ouvertes jusqu'à minuit. Un service est proposé si son personnel a travaillé la veille ou le jour même.
 - **Atelier artistique (B32)** : chaque heure de travail d'un artiste ajoute sa qualité (selon sa maîtrise et l'état du bâtiment). À 17 h, la qualité moyenne du jour remplace celle des œuvres exposées. Les habitants visitent à toute heure de leur temps libre : avant 17 h ils voient les œuvres de la veille, après 17 h les nouvelles. Sans artistes, les dernières œuvres restent exposées. Prix de la visite selon la qualité : moins de 0,7 → 1 j ; 0,7 → 2 j ; 0,9 → 3 j ; 1,1 → 4 j ; 1,3 et plus → 5 j. L'argent va au Conseil.
