@@ -508,4 +508,47 @@ func run_test() -> void:
 	dreamer.aspiration.dream = "reserve"
 	Aspirations.ensure(dreamer,w_sim.state)
 	check(dreamer.aspiration.dream == "","an old savings wish is cleared")
+	# Upgrades (decision 2026-12-11): next level for the cost difference, the building
+	# keeps working during the works; level 2 has a few more jobs, far more output each.
+	var up_sim = Simulation.new()
+	up_sim.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var up_plot: String = ""
+	for parcel in up_sim.state.map.parcels:
+		if up_sim.can_construct_at("B12",str(parcel.id)): up_plot = str(parcel.id); break
+	var forge_id: String = up_sim.construct("B12",up_plot)
+	var up_forge: Dictionary = up_sim.agents.building_by_id(forge_id)
+	check(forge_id != "" and int(up_forge.level) == 1 and up_sim.agents.total_jobs(up_forge) == 6,"a level 1 forge has 6 jobs")
+	var up_cost: Dictionary = Construction.upgrade_cost("B12",1)
+	var one: Dictionary = Construction.cost("B12",1)
+	check(int(up_cost.R02) == int(one.R02) and int(up_cost.R01) == int(one.R01),"level 2 costs once more the level 1 materials")
+	for k in ["R01","R02","R03"]: up_sim.ledger.apply({k:500000},"test_gift","public")
+	var metal_before: int = up_sim.ledger.amount("R02")
+	check(up_sim.command_upgrade(forge_id),"upgrade started")
+	check(up_sim.ledger.amount("R02") == metal_before-int(up_cost.R02),"upgrade materials paid")
+	check(int(up_forge.level) == 1 and int(up_forge.get("closed_until",0)) <= up_sim.day() and not up_forge.has("site"),"the forge keeps working at level 1 during the works")
+	check(not up_sim.command_upgrade(forge_id),"no second upgrade while works run")
+	check(up_sim.command_site_crew(forge_id,6) == 6,"workers can be lent to upgrade works")
+	while up_forge.has("upgrade") and up_sim.day() < 30: up_sim.step()
+	check(int(up_forge.level) == 2 and not up_forge.has("upgrade"),"the forge reaches level 2 (day %d)" % up_sim.day())
+	var spec2: Dictionary = up_sim.production.definition(up_forge)
+	check(up_sim.agents.total_jobs(up_forge) == 8 and int(spec2.staff) == 8,"level 2 forge: 8 jobs")
+	check(float(spec2.capacity)/float(spec2.staff) > 1.5*4.0/6.0,"output per blacksmith rises by more than half at level 2")
+	check(up_sim.errors().is_empty(),"invariants after upgrade: "+"; ".join(up_sim.errors()))
+	# Passeur relay (B41): sets the daily immigration quota, 0 closes it.
+	check(up_sim.agents.immigration_quota() == 3 and not up_sim.command_immigration_quota(0),"no quota without the relay")
+	var relay_plot: String = ""
+	for parcel in up_sim.state.map.parcels:
+		if up_sim.can_construct_at("B41",str(parcel.id)): relay_plot = str(parcel.id); break
+	check(up_sim.construct("B41",relay_plot) != "","relay built")
+	check(up_sim.command_immigration_quota(0) and up_sim.agents.immigration_quota() == 0,"immigration closed by the relay")
+	var relay_arrivals: int = 0
+	for d in range(100,140): relay_arrivals += up_sim.agents.immigrate(up_sim.economy,d)
+	check(relay_arrivals == 0,"no arrival while immigration is closed")
+	check(up_sim.command_immigration_quota(1) and not up_sim.command_immigration_quota(4),"quota 1 accepted, 4 refused")
+	relay_arrivals = 0
+	for d in range(200,240):
+		var n: int = up_sim.agents.immigrate(up_sim.economy,d)
+		if n > 1: check(false,"at most one arrival a day with quota 1")
+		relay_arrivals += n
+	check(relay_arrivals > 0 and relay_arrivals <= 40,"quota 1 lets some in (%d in 40 days)" % relay_arrivals)
 	finish()

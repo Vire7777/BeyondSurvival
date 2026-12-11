@@ -52,6 +52,11 @@ var forge_weapons: SpinBox
 var forge_armor: Label
 var site_controls: VBoxContainer
 var site_crew: SpinBox
+var upgrade_controls: VBoxContainer
+var upgrade_label: Label
+var upgrade_button: Button
+var relay_controls: VBoxContainer
+var relay_quota: SpinBox
 var import_toggle: CheckButton
 var ration_label: Label
 var people_list: ItemList
@@ -1250,6 +1255,24 @@ func build_ui() -> void:
 	site_controls.add_child(site_crew)
 	site_crew.value_changed.connect(change_site_crew)
 	site_controls.hide()
+	upgrade_controls = VBoxContainer.new()
+	buildings.add_child(upgrade_controls)
+	upgrade_controls.add_child(make_label(tr2("UPGRADE","AMÉLIORATION"),14,ACCENT))
+	upgrade_label = make_label("",13,TEXT)
+	upgrade_controls.add_child(upgrade_label)
+	upgrade_button = Button.new()
+	upgrade_controls.add_child(upgrade_button)
+	upgrade_button.pressed.connect(start_upgrade)
+	upgrade_controls.hide()
+	relay_controls = VBoxContainer.new()
+	buildings.add_child(relay_controls)
+	relay_controls.add_child(make_label(tr2("IMMIGRATION — ARRIVALS A DAY AT MOST","IMMIGRATION — ARRIVÉES PAR JOUR AU PLUS"),14,ACCENT))
+	relay_controls.add_child(make_label(tr2("0 closes immigration. Without the relay, 0 to 3 adults arrive each day.","0 ferme l'immigration. Sans le relais, 0 à 3 adultes arrivent chaque jour."),13,TEXT))
+	relay_quota = SpinBox.new()
+	relay_quota.max_value = 3
+	relay_controls.add_child(relay_quota)
+	relay_quota.value_changed.connect(change_immigration_quota)
+	relay_controls.hide()
 	forge_weapons.value_changed.connect(change_forge.bind(false))
 	forge_controls.hide()
 	buildings.move_child(demolish_button, -1)
@@ -1893,6 +1916,36 @@ func change_industrial_import(enabled: bool) -> void:
 	sim.command_industrial_import(enabled)
 	refresh()
 
+func start_upgrade() -> void:
+	sim.command_upgrade(selected_building)
+	update_building()
+
+func change_immigration_quota(value: float) -> void:
+	sim.command_immigration_quota(int(value))
+	relay_quota.set_value_no_signal(float(sim.agents.immigration_quota()))
+
+func update_upgrade_controls(b: Dictionary) -> void:
+	upgrade_controls.hide()
+	relay_controls.hide()
+	if b.is_empty(): return
+	if b.definition_id == "B41" and not b.has("site"):
+		relay_controls.show()
+		relay_quota.set_value_no_signal(float(sim.agents.immigration_quota()))
+		relay_quota.editable = sim.state.status == "active"
+	if b.has("upgrade"):
+		upgrade_controls.show()
+		upgrade_label.text = tr2("Works towards level %d: %d / %d person-days (%d builders yesterday). The building keeps working at its current level.","Travaux vers le niveau %d : %d / %d journées de travail (%d ouvriers hier). Le bâtiment continue de tourner à son niveau actuel.") % [int(b.upgrade.to),int(b.upgrade.done),int(b.upgrade.work),int(b.upgrade.get("crew",0))]
+		upgrade_button.hide()
+		return
+	if not Simulation.Construction.can_upgrade(b): return
+	var c: Dictionary = Simulation.Construction.upgrade_cost(str(b.definition_id),int(b.level))
+	upgrade_controls.show()
+	upgrade_button.show()
+	upgrade_label.text = tr2("To level %d: %d wood, %d metal, %d stone, %d person-days.","Vers le niveau %d : %d bois, %d métal, %d pierre, %d journées de travail.") % [int(b.level)+1,int(c.R01)/1000,int(c.R02)/1000,int(c.R03)/1000,int(c.work)]
+	var enough: bool = sim.ledger.amount("R01") >= int(c.R01) and sim.ledger.amount("R02") >= int(c.R02) and sim.ledger.amount("R03") >= int(c.R03)
+	upgrade_button.text = tr2("Upgrade","Améliorer") if enough else tr2("Not enough materials","Matériaux insuffisants")
+	upgrade_button.disabled = not enough or sim.state.status != "active"
+
 func change_site_crew(value: float) -> void:
 	var lent: int = sim.command_site_crew(selected_building,int(value))
 	site_crew.set_value_no_signal(float(lent))
@@ -2372,6 +2425,7 @@ func update_building() -> void:
 		expedition_yard_button.visible = sim.agents.building_by_id(selected_building).get("definition_id","") == "B20"
 	forge_controls.hide()
 	site_controls.hide()
+	update_upgrade_controls(sim.agents.building_by_id(selected_building))
 	update_art_controls()
 	var defense: Dictionary = map_view.ash_world.defenses.get(selected_building,{})
 	if not defense.is_empty() and sim.agents.building_by_id(selected_building).is_empty():
@@ -2417,8 +2471,9 @@ func update_building() -> void:
 	if b.definition_id in ["B08","B38"]:
 		building_label.text += "\n"+tr2("Shared storage: ","Stockage commun : ")+"%.1f / %.1f" % [sim.ledger.storage_used()/1000.0,sim.ledger.storage_capacity()/1000.0]
 	building_label.text += "\n"+tr2("Condition: ","État du bâtiment : ")+"%.1f%%" % float(b.get("condition",100))
-	if b.has("site"):
-		building_label.text += "\n"+tr2("Under construction: %d / %d person-days (%d builders yesterday)","En chantier : %d / %d journées de travail (%d ouvriers hier)") % [int(b.site.done),int(b.site.work),int(b.site.get("crew",0))]
+	if b.has("site") or b.has("upgrade"):
+		if b.has("upgrade"): building_label.text += "\n"+tr2("Upgrade works: %d / %d person-days","Travaux d'amélioration : %d / %d journées de travail") % [int(b.upgrade.done),int(b.upgrade.work)]
+		else: building_label.text += "\n"+tr2("Under construction: %d / %d person-days (%d builders yesterday)","En chantier : %d / %d journées de travail (%d ouvriers hier)") % [int(b.site.done),int(b.site.work),int(b.site.get("crew",0))]
 		var lent: Array = Simulation.Construction.lent(sim.state,b.id)
 		site_controls.show()
 		site_crew.set_value_no_signal(float(lent.size()))

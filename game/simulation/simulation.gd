@@ -136,6 +136,13 @@ func command_burner_tribute(accept: bool) -> bool:
 	if state.status != "active": return false
 	return Burners.answer(self,accept)
 
+# Passeur relay (B41): daily immigration quota, 0 to 3; refused without the relay.
+func command_immigration_quota(quota: int) -> bool:
+	if state.status != "active" or not agents.relay_open() or quota < 0 or quota > agents.MAX_IMMIGRANTS: return false
+	state.immigration_quota = quota
+	log_fact("immigration_quota",{"quota":quota})
+	return true
+
 func command_tax(percent: int) -> bool:
 	if state.status != "active": return false
 	var old: int = economy.tax_percent()
@@ -210,6 +217,19 @@ func command_build(definition_id: String, parcel_id: String, level: int = 1) -> 
 		building.closed_until = Construction.SITE_CLOSED
 	log_fact("construction_started",{"id":id,"definition_id":definition_id,"level":level})
 	return id
+
+# Upgrade to the next level (decision 2026-12-11): pays the materials, then lent
+# workers and unemployed builders do the works while the building keeps running.
+func command_upgrade(id: String) -> bool:
+	var b: Dictionary = agents.building_by_id(id)
+	if state.status != "active" or not Construction.can_upgrade(b): return false
+	var c: Dictionary = Construction.upgrade_cost(str(b.definition_id),int(b.level))
+	for key in ["R01","R02","R03"]:
+		if ledger.amount(key) < int(c[key]): return false
+	if not ledger.apply({"R01":-int(c.R01),"R02":-int(c.R02),"R03":-int(c.R03)},"construction","public"): return false
+	b.upgrade = {"to":int(b.level)+1,"work":int(c.work),"done":0,"crew":0}
+	log_fact("upgrade_started",{"id":id,"definition_id":b.definition_id,"level":int(b.level)+1})
+	return true
 
 func construct(definition_id: String, parcel_id: String, level: int = 1, debug_override: bool = false, site_work: int = 0) -> String:
 	if not can_construct_at(definition_id,parcel_id,level,debug_override):

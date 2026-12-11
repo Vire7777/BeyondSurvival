@@ -475,3 +475,14 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 
 - Séchoir (B11), recette « chasse » : 2 vêtements par jour au niveau 1 (avant 0,5), 4 au niveau 2 (avant 1), 6,7 au niveau 3 (avant 1,7). Avant, il en fallait 1,1 par jour rien que pour l'usure de 100 adultes. Le supplément en cuir est inchangé (le cuir se trouve en plaine et en forêt par expédition).
 
+---
+
+# Version 0.0.79 : amélioration des bâtiments et relais des Passeurs
+
+- **Constat** : le bastion n'a que 16 parcelles, dont 8 occupées au départ. Après 8 constructions, plus aucune place ; sans amélioration ni contrôle de l'immigration, la population dépassait ce que le bastion pouvait nourrir et loger.
+- `Simulation.command_upgrade(id)` et `Construction.upgrade_cost` / `can_upgrade` / `works` : travaux d'amélioration (`building.upgrade`) payés à la différence de coût entre les niveaux ; le bâtiment reste ouvert à son niveau actuel ; ouvriers prêtés et chômeurs y travaillent comme sur un chantier ; passage au niveau supérieur à la fin, puis embauche.
+- Effectifs des niveaux 2 et 3 réduits dans `catalog.json` (41 postes) et `production.json` (80 effectifs) : niveau 1 × 4/3 et × 5/3 au lieu d'environ × 2 et × 3 ; capacités de production inchangées. Exception : porte (B04), caserne (B21) et tours (B22) gardent 5/8/12 gardes, chaque garde comptant dans la défense.
+- Relais des Passeurs (B41) : `Simulation.command_immigration_quota(0..3)` une fois le relais construit ; sans relais, 0 à 3 arrivées par jour comme avant.
+- Interface : panneau d'un bâtiment, bouton « Améliorer » avec le coût et suivi des travaux ; panneau du relais, quota d'arrivées.
+- 17 contrôles de plus dans `economy_loop_smoke`.
+

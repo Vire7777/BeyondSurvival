@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.78** (11 décembre 2026).
+Version du jeu : **0.0.79** (11 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -42,7 +42,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Destructions et sorties** :
   - la mort d'un habitant fait disparaître son argent ;
   - restent volontairement en place : l'argent des émigrants, celui des habitants livrés aux Brûleurs, les achats à l'extérieur et le coût d'achat de la contrebande.
-- **Immigration** : 0 à 3 adultes par jour, sans condition de lit ni de stock. Ils arrivent avec 3 à 17 j environ. Sans lit, ils sont sans-abri jusqu'à ce qu'on construise du logement. Le relais des Passeurs (B41) doit servir à contrôler ce flux, mais il n'a encore aucun effet.
+- **Immigration** : 0 à 3 adultes par jour, sans condition de lit ni de stock. Ils arrivent avec 3 à 17 j environ. Sans lit, ils sont sans-abri jusqu'à ce qu'on construise du logement. Une fois le **relais des Passeurs (B41)** construit, le joueur fixe un quota d'arrivées par jour, de 0 (immigration fermée) à 3. Il peut le construire dès le début pour faire venir les habitants à son rythme. L'émigration n'est pas encore réglable.
 - **Partage dans le foyer** : au-delà de 35 j, un habitant donne le surplus aux membres de son foyer qui en ont moins, à parts égales, chacun jusqu'à 35 j. Si tout le foyer est déjà au-dessus, ou si l'habitant vit seul, il garde son argent.
 
 ## 4. Salaires et impôt
@@ -125,6 +125,8 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 
 - **Coût** : le bois, le métal et la pierre sont pris dans les stocks publics à l'ouverture du chantier (`game/content/construction.json`, valeurs pilotes du GDD *(provisoire)*). Le niveau 2 coûte 2 fois le niveau 1, le niveau 3 coûte 3,5 fois.
 - **Chantier** : le bâtiment reste fermé jusqu'à la fin des travaux et n'embauche pas son personnel avant.
+- **Amélioration** : le joueur peut faire passer un bâtiment au niveau 2 puis 3, sur la même parcelle. Il paie la différence de coût entre les deux niveaux (vers le niveau 2 : une fois le coût du niveau 1 ; vers le niveau 3 : une fois et demie), plus les journées de travail correspondantes. Pendant les travaux, le bâtiment continue de tourner à son niveau actuel ; on peut y prêter des ouvriers comme sur un chantier. À la fin, il passe au niveau supérieur. Les tours (B22) ont leur propre construction.
+- **Effet d'un niveau** : la production du catalogue augmente fortement, mais le nombre d'employés n'augmente que d'un tiers au niveau 2 et des deux tiers au niveau 3 (niveau 1 × 4/3 et × 5/3, arrondis au-dessus). Le rendement de chaque employé est donc bien plus élevé. Exemple, la forge : 6 forgerons pour 4 lots par jour au niveau 1, 8 pour 9 au niveau 2, 10 pour 16 au niveau 3. Exception : la porte (B04), la caserne (B21) et les tours (B22) gardent 5, 8 et 12 gardes, car chaque garde compte dans la défense.
 - **Ouvriers prêtés** : le joueur peut prêter 0 à 6 travailleurs à un chantier (postes non vitaux d'abord). Ils gardent leur salaire, travaillent au chantier au lieu de leur poste, et y retournent à la fin. Ils passent avant les chômeurs dans l'équipe (6 ouvriers au plus). Chaque jour, jusqu'à 6 chômeurs adultes en bonne santé y travaillent, payés 7 j par le Conseil. Exemple : une forge N1 demande 30 journées de travail, soit 5 jours à 6 ouvriers.
 - **Stock de départ** : 120 bois, 80 métal, 100 pierre.
 - **Mode debug** : construction gratuite et immédiate.

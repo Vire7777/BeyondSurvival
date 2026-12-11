@@ -44,20 +44,37 @@ static func builder_wage(economy) -> int:
 static func is_site(building: Dictionary) -> bool:
 	return building.has("site")
 
+# Upgrade (decision 2026-12-11): the next level costs the difference between the two
+# levels' whole-site costs (level 2: once level 1, level 3: one and a half times).
+# The building keeps working at its current level during the works, then switches.
+static func upgrade_cost(definition_id: String, level: int) -> Dictionary:
+	var now: Dictionary = cost(definition_id,level)
+	var next: Dictionary = cost(definition_id,level+1)
+	return {"R01":int(next.R01)-int(now.R01),"R02":int(next.R02)-int(now.R02),"R03":int(next.R03)-int(now.R03),"work":maxi(1,int(next.work)-int(now.work))}
+
+static func can_upgrade(building: Dictionary) -> bool:
+	return not building.is_empty() and not is_site(building) and not building.has("upgrade") and int(building.get("level",1)) < 3 and str(building.definition_id) != "B22"
+
+# Works in progress on a building: a new site or an upgrade.
+static func works(building: Dictionary) -> Dictionary:
+	if building.has("site"): return building.site
+	return building.get("upgrade",{})
+
 # Called once a day, after wages: builders work and sites finish.
 static func daily(sim, day: int) -> void:
 	var state: Dictionary = sim.state
 	var used: Dictionary = {}
 	var released: bool = false
 	for building in state.map.buildings:
-		if not is_site(building): continue
+		if works(building).is_empty(): continue
 		# Saves made before v0.0.69 may hold staff hired on a site: they go back to building.
-		for p in state.residents:
-			if p.alive and p.work_id == building.id:
-				p.work_id = ""
-				p.occupation_id = "unemployed"
-				released = true
-		var site: Dictionary = building.site
+		if is_site(building):
+			for p in state.residents:
+				if p.alive and p.work_id == building.id:
+					p.work_id = ""
+					p.occupation_id = "unemployed"
+					released = true
+		var site: Dictionary = works(building)
 		var crew: int = 0
 		# Workers the player lent to this site come first: they keep their job and its
 		# wage, so the Council pays them nothing more.
@@ -78,6 +95,12 @@ static func daily(sim, day: int) -> void:
 		site.crew = crew
 		if int(site.done) >= int(site.work):
 			release(state,building.id)
+			if building.has("upgrade"):
+				building.level = int(building.upgrade.to)
+				building.erase("upgrade")
+				released = true # more jobs: hiring runs again
+				sim.log_fact("upgrade_done",{"id":building.id,"definition_id":building.definition_id,"level":int(building.level),"day":day})
+				continue
 			building.erase("site")
 			building.closed_until = OPEN
 			sim.log_fact("construction_done",{"id":building.id,"definition_id":building.definition_id,"level":int(building.level),"day":day})
@@ -105,7 +128,7 @@ static func lendable(sim, p: Dictionary) -> bool:
 # workers are taken from non-vital workplaces first, then from the most staffed ones.
 static func lend(sim, site_id: String, count: int) -> int:
 	var building: Dictionary = sim.agents.building_by_id(site_id)
-	if building.is_empty() or not is_site(building): return 0
+	if building.is_empty() or works(building).is_empty(): return 0
 	count = clampi(count,0,MAX_BUILDERS)
 	var current: Array = lent(sim.state,site_id)
 	while current.size() > count:
@@ -137,4 +160,8 @@ static func errors(state: Dictionary) -> Array[String]:
 		if not is_site(building): continue
 		if int(building.site.done) < 0 or int(building.site.work) <= 0 or int(building.get("closed_until",0)) <= 0:
 			issues.append("Invalid construction site "+str(building.id))
+	for building in state.get("map",{}).get("buildings",[]):
+		if not building.has("upgrade"): continue
+		if int(building.upgrade.done) < 0 or int(building.upgrade.work) <= 0 or int(building.upgrade.to) != int(building.level)+1:
+			issues.append("Invalid upgrade works "+str(building.id))
 	return issues
