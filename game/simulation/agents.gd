@@ -744,14 +744,34 @@ func close_demography(economy, day_index: int) -> Array:
 			departed.append(p.id)
 			continue
 		if stress < 45 or stress >= 100 or rng.randf() >= 0.03: continue
-		economy.close_wallet(p,"emigration_outflow")
-		p.alive = false
-		p.presence = "departed"
-		p.activity = "departed"
-		p.work_id = ""
-		p.inside_id = ""
-		p.target_id = ""
-		p.departure_tick = int(state.tick)
-		state.emigrations = int(state.get("emigrations",0))+1
+		emigrate(p,economy)
 		departed.append(p.id)
+	# Organised emigration (Passeur relay, decision 2026-12-11): when the player opens it,
+	# 0 to 2 of the most discontented adults (satisfaction under 50) leave each day.
+	if emigration_open():
+		var unhappy: Array = []
+		for p in state.residents:
+			if p.alive and p.presence == "resident" and int(p.age) >= 18 and int(p.satisfaction) < EMIGRATION_THRESHOLD: unhappy.append(p)
+		unhappy.sort_custom(func(a,b): return int(a.satisfaction) < int(b.satisfaction) or (int(a.satisfaction) == int(b.satisfaction) and str(a.id) < str(b.id)))
+		var leaving: int = mini(rng.randi_range(0,MAX_EMIGRANTS),unhappy.size())
+		for i in range(leaving):
+			emigrate(unhappy[i],economy)
+			departed.append(unhappy[i].id)
 	return departed
+
+const MAX_EMIGRANTS := 2
+const EMIGRATION_THRESHOLD := 50
+
+func emigration_open() -> bool:
+	return relay_open() and bool(state.get("emigration_open",false))
+
+func emigrate(p: Dictionary, economy) -> void:
+	economy.close_wallet(p,"emigration_outflow")
+	p.alive = false
+	p.presence = "departed"
+	p.activity = "departed"
+	p.work_id = ""
+	p.inside_id = ""
+	p.target_id = ""
+	p.departure_tick = int(state.tick)
+	state.emigrations = int(state.get("emigrations",0))+1

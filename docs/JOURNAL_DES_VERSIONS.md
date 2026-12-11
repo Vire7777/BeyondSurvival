@@ -486,3 +486,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Interface : panneau d'un bâtiment, bouton « Améliorer » avec le coût et suivi des travaux ; panneau du relais, quota d'arrivées.
 - 17 contrôles de plus dans `economy_loop_smoke`.
 
+---
+
+# Version 0.0.80 : émigration organisée par le relais des Passeurs
+
+- `Simulation.command_emigration(open)`, possible seulement avec le relais (B41) construit : chaque jour, 0 à 2 adultes de satisfaction inférieure à 50 partent, les plus mécontents d'abord (`agents.MAX_EMIGRANTS`, `EMIGRATION_THRESHOLD`). Fermée par défaut.
+- Le départ suit la même règle que l'émigration spontanée (`agents.emigrate`) : l'argent part vers l'extérieur, la personne reste dans l'historique.
+- Interface : case « Émigration organisée » dans le panneau du relais.
+- 7 contrôles de plus dans `economy_loop_smoke`.
+

@@ -143,6 +143,13 @@ func command_immigration_quota(quota: int) -> bool:
 	log_fact("immigration_quota",{"quota":quota})
 	return true
 
+# Passeur relay (B41): organised emigration of 0 to 2 discontented adults a day.
+func command_emigration(open: bool) -> bool:
+	if state.status != "active" or not agents.relay_open(): return false
+	state.emigration_open = open
+	log_fact("emigration_policy",{"open":open})
+	return true
+
 func command_tax(percent: int) -> bool:
 	if state.status != "active": return false
 	var old: int = economy.tax_percent()

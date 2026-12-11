@@ -551,4 +551,38 @@ func run_test() -> void:
 		if n > 1: check(false,"at most one arrival a day with quota 1")
 		relay_arrivals += n
 	check(relay_arrivals > 0 and relay_arrivals <= 40,"quota 1 lets some in (%d in 40 days)" % relay_arrivals)
+	# Organised emigration through the relay: 0 to 2 discontented emi_adults a day.
+	check(not up_sim.agents.emigration_open(),"emigration closed by default")
+	var mood_sim = Simulation.new()
+	mood_sim.new_game(713,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	check(not mood_sim.command_emigration(true),"no organised emigration without the relay")
+	var emi_mood_plot: String = ""
+	for parcel in mood_sim.state.map.parcels:
+		if mood_sim.can_construct_at("B41",str(parcel.id)): emi_mood_plot = str(parcel.id); break
+	mood_sim.construct("B41",emi_mood_plot)
+	var emi_adults: Array = []
+	for p in mood_sim.state.residents:
+		if p.alive and int(p.age) >= 18: emi_adults.append(p)
+	for p in emi_adults: p.satisfaction = 80
+	for k in range(5): emi_adults[k].satisfaction = 10+k
+	check(mood_sim.command_emigration(true) and mood_sim.agents.emigration_open(),"organised emigration opened")
+	var emi_gone: Array = []
+	var emi_max_day: int = 0
+	for d in range(300,310):
+		for p in mood_sim.state.residents:
+			p.demography_meals = 2
+			p.demography_quarters = 8
+			p.demography_drinks = 2
+			p.hunger_stress = 0
+			p.thirst_stress = 0
+		var emi_left: Array = mood_sim.agents.close_demography(mood_sim.economy,d)
+		emi_max_day = maxi(emi_max_day,emi_left.size())
+		emi_gone.append_array(emi_left)
+	var emi_only_unhappy: bool = true
+	for id in emi_gone:
+		if int(mood_sim.agents.person(id).satisfaction) >= 50: emi_only_unhappy = false
+	check(emi_gone.size() > 0 and emi_gone.size() <= 5 and emi_only_unhappy,"only discontented emi_adults leave (%d)" % emi_gone.size())
+	check(emi_max_day <= 2,"at most two departures a day")
+	check(not emi_gone.is_empty() and str(emi_gone[0]) == str(emi_adults[0].id),"the most discontented leaves first")
+	check(mood_sim.errors().is_empty(),"money conserved with emigration: "+"; ".join(mood_sim.errors()))
 	finish()

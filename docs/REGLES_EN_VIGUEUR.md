@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.79** (11 décembre 2026).
+Version du jeu : **0.0.80** (11 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -42,7 +42,8 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Destructions et sorties** :
   - la mort d'un habitant fait disparaître son argent ;
   - restent volontairement en place : l'argent des émigrants, celui des habitants livrés aux Brûleurs, les achats à l'extérieur et le coût d'achat de la contrebande.
-- **Immigration** : 0 à 3 adultes par jour, sans condition de lit ni de stock. Ils arrivent avec 3 à 17 j environ. Sans lit, ils sont sans-abri jusqu'à ce qu'on construise du logement. Une fois le **relais des Passeurs (B41)** construit, le joueur fixe un quota d'arrivées par jour, de 0 (immigration fermée) à 3. Il peut le construire dès le début pour faire venir les habitants à son rythme. L'émigration n'est pas encore réglable.
+- **Immigration** : 0 à 3 adultes par jour, sans condition de lit ni de stock. Ils arrivent avec 3 à 17 j environ. Sans lit, ils sont sans-abri jusqu'à ce qu'on construise du logement. Une fois le **relais des Passeurs (B41)** construit, le joueur fixe un quota d'arrivées par jour, de 0 (immigration fermée) à 3. Il peut le construire dès le début pour faire venir les habitants à son rythme.
+- **Émigration** : un habitant en grande détresse (faim et soif) peut partir de lui-même (3 % de chances par jour). Avec le relais, le joueur peut aussi ouvrir l'**émigration organisée** : chaque jour, 0 à 2 adultes mécontents (satisfaction sous 50) partent, les plus mécontents d'abord. Leur argent quitte le bastion avec eux. Les enfants restent dans leur foyer.
 - **Partage dans le foyer** : au-delà de 35 j, un habitant donne le surplus aux membres de son foyer qui en ont moins, à parts égales, chacun jusqu'à 35 j. Si tout le foyer est déjà au-dessus, ou si l'habitant vit seul, il garde son argent.
 
 ## 4. Salaires et impôt

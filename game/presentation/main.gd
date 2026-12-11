@@ -57,6 +57,7 @@ var upgrade_label: Label
 var upgrade_button: Button
 var relay_controls: VBoxContainer
 var relay_quota: SpinBox
+var relay_emigration: CheckBox
 var import_toggle: CheckButton
 var ration_label: Label
 var people_list: ItemList
@@ -1272,6 +1273,10 @@ func build_ui() -> void:
 	relay_quota.max_value = 3
 	relay_controls.add_child(relay_quota)
 	relay_quota.value_changed.connect(change_immigration_quota)
+	relay_emigration = CheckBox.new()
+	relay_emigration.text = tr2("Organised emigration: 0 to 2 discontented adults (satisfaction under 50) leave each day","Émigration organisée : 0 à 2 adultes mécontents (satisfaction sous 50) partent chaque jour")
+	relay_controls.add_child(relay_emigration)
+	relay_emigration.toggled.connect(change_emigration)
 	relay_controls.hide()
 	forge_weapons.value_changed.connect(change_forge.bind(false))
 	forge_controls.hide()
@@ -1920,6 +1925,10 @@ func start_upgrade() -> void:
 	sim.command_upgrade(selected_building)
 	update_building()
 
+func change_emigration(open: bool) -> void:
+	sim.command_emigration(open)
+	relay_emigration.set_pressed_no_signal(sim.agents.emigration_open())
+
 func change_immigration_quota(value: float) -> void:
 	sim.command_immigration_quota(int(value))
 	relay_quota.set_value_no_signal(float(sim.agents.immigration_quota()))
@@ -1932,6 +1941,8 @@ func update_upgrade_controls(b: Dictionary) -> void:
 		relay_controls.show()
 		relay_quota.set_value_no_signal(float(sim.agents.immigration_quota()))
 		relay_quota.editable = sim.state.status == "active"
+		relay_emigration.set_pressed_no_signal(sim.agents.emigration_open())
+		relay_emigration.disabled = sim.state.status != "active"
 	if b.has("upgrade"):
 		upgrade_controls.show()
 		upgrade_label.text = tr2("Works towards level %d: %d / %d person-days (%d builders yesterday). The building keeps working at its current level.","Travaux vers le niveau %d : %d / %d journées de travail (%d ouvriers hier). Le bâtiment continue de tourner à son niveau actuel.") % [int(b.upgrade.to),int(b.upgrade.done),int(b.upgrade.work),int(b.upgrade.get("crew",0))]
