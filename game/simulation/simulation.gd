@@ -185,6 +185,13 @@ func can_construct_at(definition_id: String, parcel_id: String, level: int = 1, 
 # Player construction (decision 2026-12-11): pays wood, metal and stone from the public
 # stores and opens a site that unemployed builders finish over the following days.
 # construct() below places a finished building (debug mode, events, tests).
+# The player lends workers to a construction site; returns how many are lent.
+func command_site_crew(site_id: String, count: int) -> int:
+	if state.status != "active": return 0
+	var lent: int = Construction.lend(self,site_id,count)
+	log_fact("site_crew",{"id":site_id,"count":lent})
+	return lent
+
 func command_build(definition_id: String, parcel_id: String, level: int = 1) -> String:
 	if state.status != "active" or not can_construct_at(definition_id,parcel_id,level): return ""
 	var c: Dictionary = Construction.cost(definition_id,level)
@@ -286,6 +293,7 @@ func demolish(id: String) -> bool:
 	var b: Dictionary = agents.building_by_id(id)
 	if b.is_empty():
 		return false
+	Construction.release(state,id)
 	# Cancel only journeys involving the removed destination or origin.
 	for person in state.residents:
 		var route: Array = visual_paths.get(person.id,[])

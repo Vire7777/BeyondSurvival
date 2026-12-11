@@ -3,6 +3,7 @@ extends "res://tests/test_base.gd"
 const Simulation = preload("res://simulation/simulation.gd")
 const Aspirations = preload("res://simulation/aspirations.gd")
 const ExternalMarket = preload("res://simulation/external_market.gd")
+const Construction = preload("res://simulation/construction.gd")
 
 func run_test() -> void:
 	var sim = Simulation.new()
@@ -399,4 +400,24 @@ func run_test() -> void:
 	for k in fresh.state.economy.balances: fractions += int(fresh.state.economy.balances[k]) % 100
 	check(fractions == 0,"every account holds whole tokens after 30 days")
 	check(fresh.errors().is_empty(),"money conserved: "+"; ".join(fresh.errors()))
+	# Lent workers: the player takes workers from their workplace to build.
+	var crew_sim = Simulation.new()
+	crew_sim.new_game(711,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var crew_plot := ""
+	for parcel in crew_sim.state.map.parcels:
+		if crew_sim.can_construct_at("B15",str(parcel.id)): crew_plot = str(parcel.id); break
+	var crew_site: String = crew_sim.command_build("B15",crew_plot)
+	var site_staff: int = 0
+	for p in crew_sim.state.residents: if p.alive and p.work_id == crew_site: site_staff += 1
+	check(crew_site != "" and site_staff == 0,"a building under construction hires no staff")
+	check(crew_sim.command_site_crew(crew_site,6) == 6,"six workers lent to the site")
+	var lent_jobs: Array = []
+	for p in Construction.lent(crew_sim.state,crew_site): lent_jobs.append(crew_sim.agents.building_by_id(p.work_id).definition_id)
+	check(lent_jobs.has("B01") and lent_jobs.has("B20"),"non-vital workplaces lend first (%s)" % str(lent_jobs))
+	check(crew_sim.command_site_crew(crew_site,2) == 2 and Construction.lent(crew_sim.state,crew_site).size() == 2,"lending can be reduced")
+	crew_sim.command_site_crew(crew_site,6)
+	while crew_sim.agents.building_by_id(crew_site).has("site") and crew_sim.day() < 15: crew_sim.step()
+	check(not crew_sim.agents.building_by_id(crew_site).has("site") and crew_sim.day() <= 6,"lent workers finish B15 within 5 days (day %d)" % crew_sim.day())
+	check(Construction.lent(crew_sim.state,crew_site).is_empty(),"lent workers go back to their job when the site is finished")
+	check(crew_sim.state.economy.get("account_flows",{}).get("public",{}).get("out",0) >= 0 and crew_sim.errors().is_empty(),"money conserved with lent workers: "+"; ".join(crew_sim.errors()))
 	finish()

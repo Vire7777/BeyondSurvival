@@ -28,7 +28,7 @@ static func candidates(sim, preferred: int) -> Array:
 		for id in job.team: busy[id] = true
 	if yard.is_empty(): return result
 	for p in sim.state.residents:
-		if not busy.has(p.id) and p.alive and int(p.age)>=18 and p.presence == "resident" and int(p.health)>=60 and (sim.agents.building_by_id(p.work_id).get("definition_id", "") == "B20" or (p.work_id == "" and p.occupation_id == "unemployed")):
+		if not busy.has(p.id) and p.alive and str(p.get("site_id","")) == "" and int(p.age)>=18 and p.presence == "resident" and int(p.health)>=60 and (sim.agents.building_by_id(p.work_id).get("definition_id", "") == "B20" or (p.work_id == "" and p.occupation_id == "unemployed")):
 			result.append(p)
 	result.sort_custom(func(a,b): return abs(rank(a)-preferred)<abs(rank(b)-preferred) if abs(rank(a)-preferred)!=abs(rank(b)-preferred) else rank(a)>rank(b))
 	return result

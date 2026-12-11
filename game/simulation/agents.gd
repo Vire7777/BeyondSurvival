@@ -363,6 +363,7 @@ func dismiss(id: String) -> bool:
 	var p: Dictionary = person(id)
 	if p.is_empty() or not p.alive or p.work_id == "": return false
 	p.work_id = ""
+	p.site_id = ""
 	p.religious_employer = -1
 	p.occupation_id = "unemployed"
 	p.activity = "home"
@@ -437,7 +438,9 @@ func plan(p: Dictionary, hour: int, day: int) -> Dictionary:
 		if not clinic.is_empty():
 			return {"activity":"care","target":clinic,"meal":""}
 	if not religious_shift and hour >= 9 and hour <= 16 and p.work_id != "" and int(p.age) >= 18:
-		return {"activity":"work","target":building_by_id(p.work_id),"meal":""}
+		# A worker lent to a construction site spends the working hours there.
+		var site: Dictionary = building_by_id(str(p.get("site_id","")))
+		return {"activity":"work","target":site if not site.is_empty() else building_by_id(p.work_id),"meal":""}
 	# Visit another household or spend time outdoors. No invented productive jobs.
 	if hour >= 10 and hour < bedtime:
 		var venue: Dictionary = choose_visit(p,hour,day,idx)
@@ -555,7 +558,7 @@ func immigrate(economy, day_index: int) -> int:
 			if not domain in domains: domains.append(domain)
 	if not "official" in domains: domains.append("official")
 	domains.sort()
-	var count: int = rng.randi_range(0,1)
+	var count: int = rng.randi_range(0,3)
 	for i in range(count):
 		var index: int = state.households.size()+1
 		var hh: Dictionary = {"id":"household_%02d" % index,"name":FAMILY_NAMES[rng.randi_range(0,FAMILY_NAMES.size()-1)],"home_id":"","class":"popular","members":[]}

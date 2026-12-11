@@ -59,9 +59,16 @@ static func daily(sim, day: int) -> void:
 				released = true
 		var site: Dictionary = building.site
 		var crew: int = 0
+		# Workers the player lent to this site come first: they keep their job and its
+		# wage, so the Council pays them nothing more.
 		for p in state.residents:
 			if crew >= MAX_BUILDERS or int(site.done) + crew >= int(site.work): break
-			if not p.alive or used.has(p.id) or int(p.age) < 18 or p.work_id != "" or p.presence != "resident" or int(p.health) < 60: continue
+			if not p.alive or used.has(p.id) or str(p.get("site_id","")) != building.id or p.presence != "resident" or int(p.health) < 60: continue
+			used[p.id] = true
+			crew += 1
+		for p in state.residents:
+			if crew >= MAX_BUILDERS or int(site.done) + crew >= int(site.work): break
+			if not p.alive or used.has(p.id) or int(p.age) < 18 or p.work_id != "" or str(p.get("site_id","")) != "" or p.presence != "resident" or int(p.health) < 60: continue
 			var wage: int = builder_wage(sim.economy)
 			if sim.economy.transfer("public",p.id,wage,"construction_wages",building.id) != wage: break
 			sim.economy.transfer(p.id,"public",sim.economy.whole_round(wage*sim.economy.tax_rate()),"income_tax")
@@ -70,10 +77,59 @@ static func daily(sim, day: int) -> void:
 		site.done = int(site.done)+crew
 		site.crew = crew
 		if int(site.done) >= int(site.work):
+			release(state,building.id)
 			building.erase("site")
 			building.closed_until = OPEN
 			sim.log_fact("construction_done",{"id":building.id,"definition_id":building.definition_id,"level":int(building.level),"day":day})
 	if released or not used.is_empty(): sim.agents.reconcile()
+
+# Lent workers (decision 2026-12-11): the player takes workers from their workplace to
+# build. They keep their job and wage, spend their working hours on the site (their
+# workshop produces less meanwhile) and go back when the site is finished.
+static func lent(state: Dictionary, site_id: String) -> Array:
+	var result: Array = []
+	for p in state.residents:
+		if p.alive and str(p.get("site_id","")) == site_id: result.append(p)
+	return result
+
+static func release(state: Dictionary, site_id: String) -> void:
+	for p in lent(state,site_id): p.site_id = ""
+
+static func lendable(sim, p: Dictionary) -> bool:
+	if not p.alive or int(p.age) < 18 or p.presence != "resident" or p.work_id == "" or int(p.health) < 60: return false
+	if str(p.get("site_id","")) != "" or int(p.get("religious_employer",-1)) >= 0: return false
+	var job: Dictionary = sim.agents.building_by_id(p.work_id)
+	return not job.is_empty() and not is_site(job) and str(job.get("owner","public")) == "public"
+
+# Sets the number of workers lent to a site (0 to MAX_BUILDERS) and returns it. The
+# workers are taken from non-vital workplaces first, then from the most staffed ones.
+static func lend(sim, site_id: String, count: int) -> int:
+	var building: Dictionary = sim.agents.building_by_id(site_id)
+	if building.is_empty() or not is_site(building): return 0
+	count = clampi(count,0,MAX_BUILDERS)
+	var current: Array = lent(sim.state,site_id)
+	while current.size() > count:
+		current.pop_back().site_id = ""
+	if current.size() == count: return count
+	var staff: Dictionary = {}
+	for p in sim.state.residents:
+		if p.alive and p.work_id != "": staff[p.work_id] = int(staff.get(p.work_id,0))+1
+	var pool: Array = []
+	for p in sim.state.residents:
+		if lendable(sim,p): pool.append(p)
+	var vital: Array = sim.agents.VITAL_JOBS
+	pool.sort_custom(func(a,b):
+		var va: bool = sim.agents.building_by_id(a.work_id).definition_id in vital
+		var vb: bool = sim.agents.building_by_id(b.work_id).definition_id in vital
+		if va != vb: return not va
+		if int(staff[a.work_id]) != int(staff[b.work_id]): return int(staff[a.work_id]) > int(staff[b.work_id])
+		return str(a.id) < str(b.id))
+	for p in pool:
+		if current.size() >= count: break
+		p.site_id = site_id
+		staff[p.work_id] = int(staff[p.work_id])-1
+		current.append(p)
+	return current.size()
 
 static func errors(state: Dictionary) -> Array[String]:
 	var issues: Array[String] = []

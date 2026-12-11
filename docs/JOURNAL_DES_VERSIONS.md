@@ -377,3 +377,17 @@ Ce que montre un joueur actif scripté (atelier B15, comptoir, forge, atelier bo
 - **Expéditions** : elles rapportent bois, pierre et métal, et environ 1 000 j de l'extérieur en 120 jours.
 - **Argent bloqué chez les habitants** : ils détiennent jusqu'à 2 000 j, faute de biens à acheter, pendant que le Conseil reste entre 150 et 250 j. Les morts par manque de paie reprennent après le jour 50.
 - **Pièces d'entretien** : l'état des bâtiments remonte après la construction de l'atelier B15, puis rebaisse quand les pièces manquent.
+
+---
+
+# Version 0.0.70 : ouvriers prêtés aux chantiers, immigration 0 à 3 par jour
+
+Changements (décisions du créateur) :
+- **Immigration** : de nouveau 0 à 3 adultes par jour, pour donner de la main-d'œuvre.
+- **Ouvriers prêtés** : dans le panneau d'un chantier, le joueur choisit combien d'ouvriers il y prête (0 à 6). Ils sont pris d'abord dans les postes non vitaux, puis dans les bâtiments les mieux pourvus ; les employés des cultes et de la mafia ne sont pas pris. Ils gardent leur poste et leur salaire, passent leurs heures de travail sur le chantier (leur atelier produit moins pendant ce temps), ne partent pas en expédition, et reprennent leur poste à la fin du chantier. Le Conseil ne leur verse pas de salaire de chantier en plus.
+- **Tests** : 7 vérifications de plus dans `economy_loop_smoke` (91 en tout).
+
+Mesure avec un joueur actif scripté (6 ouvriers prêtés à chaque chantier, expéditions), graines 711 à 714, 120 jours :
+- **Chantiers** : l'atelier B15 est fini au jour 5 (au lieu de 24 à 44), le comptoir vers le jour 9, puis l'eau entre les jours 13 et 33. Ensuite les chantiers s'arrêtent faute de métal : les cases connues autour du bastion n'en contiennent pas.
+- **Avec des matériaux donnés** (test) : forge, atelier bois, séchoir et atelier artistique sont finis avant le jour 26. Les habitants achètent alors outils et meubles, mais les ateliers ne tournent qu'à 7 à 12 % de leur capacité, faute de personnel, et l'atelier artistique ne reçoit personne.
+- **Argent** : il continue de s'accumuler chez les habitants (1 200 à 3 200 j), pendant que le Conseil reste entre 100 et 400 j pour une paie d'environ 700 j par jour. Au jour 60 (graine 711), 20 habitants gardent chacun plus de 35 j, et 16 ont 0 j, surtout des travailleurs de l'eau et des vivres non payés. Les morts par manque de paie reprennent après le jour 50.

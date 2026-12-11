@@ -50,6 +50,8 @@ var forge_controls: VBoxContainer
 var forge_tools: SpinBox
 var forge_weapons: SpinBox
 var forge_armor: Label
+var site_controls: VBoxContainer
+var site_crew: SpinBox
 var import_toggle: CheckButton
 var ration_label: Label
 var people_list: ItemList
@@ -1176,7 +1178,7 @@ func build_ui() -> void:
 	construction_controls.add_theme_constant_override("separation",10)
 	buildings.add_child(construction_controls)
 	construction_controls.add_child(make_label(tr2("BUILDING CATALOGUE","CATALOGUE DES BÂTIMENTS"),15,ACCENT))
-	construction_controls.add_child(make_label(tr2("Building costs wood, metal and stone; unemployed adults then work on the site, paid by the Council. Free and instant in debug mode.","Construire coûte du bois, du métal et de la pierre ; des chômeurs travaillent ensuite au chantier, payés par le Conseil. Gratuit et immédiat en mode debug."),12,MUTED))
+	construction_controls.add_child(make_label(tr2("Building costs wood, metal and stone; unemployed adults then work on the site, paid by the Council, plus any workers you lend from their workplace. Free and instant in debug mode.","Construire coûte du bois, du métal et de la pierre ; des chômeurs travaillent ensuite au chantier, payés par le Conseil, ainsi que les ouvriers que tu y prêtes depuis leur poste. Gratuit et immédiat en mode debug."),12,MUTED))
 	lab_catalog = OptionButton.new()
 	lab_catalog.fit_to_longest_item = false
 	lab_catalog.clip_text = true
@@ -1239,6 +1241,15 @@ func build_ui() -> void:
 	forge_armor = make_label("",14,TEXT)
 	forge_controls.add_child(forge_armor)
 	forge_tools.value_changed.connect(change_forge.bind(true))
+	site_controls = VBoxContainer.new()
+	buildings.add_child(site_controls)
+	site_controls.add_child(make_label(tr2("SITE — LENT WORKERS","CHANTIER — OUVRIERS PRÊTÉS"),14,ACCENT))
+	site_controls.add_child(make_label(tr2("Workers taken from their workplace (non-vital first). They keep their wage and go back when the site is finished.","Ouvriers retirés de leur poste (non vitaux d'abord). Ils gardent leur salaire et y retournent à la fin du chantier."),13,TEXT))
+	site_crew = SpinBox.new()
+	site_crew.max_value = Simulation.Construction.MAX_BUILDERS
+	site_controls.add_child(site_crew)
+	site_crew.value_changed.connect(change_site_crew)
+	site_controls.hide()
 	forge_weapons.value_changed.connect(change_forge.bind(false))
 	forge_controls.hide()
 	buildings.move_child(demolish_button, -1)
@@ -1882,6 +1893,11 @@ func change_industrial_import(enabled: bool) -> void:
 	sim.command_industrial_import(enabled)
 	refresh()
 
+func change_site_crew(value: float) -> void:
+	var lent: int = sim.command_site_crew(selected_building,int(value))
+	site_crew.set_value_no_signal(float(lent))
+	update_building()
+
 func change_forge(_value: float, changed_tools: bool) -> void:
 	var tools: int = int(forge_tools.value)
 	var weapons: int = int(forge_weapons.value)
@@ -2355,6 +2371,7 @@ func update_building() -> void:
 	if is_instance_valid(expedition_yard_button):
 		expedition_yard_button.visible = sim.agents.building_by_id(selected_building).get("definition_id","") == "B20"
 	forge_controls.hide()
+	site_controls.hide()
 	update_art_controls()
 	var defense: Dictionary = map_view.ash_world.defenses.get(selected_building,{})
 	if not defense.is_empty() and sim.agents.building_by_id(selected_building).is_empty():
@@ -2402,6 +2419,14 @@ func update_building() -> void:
 	building_label.text += "\n"+tr2("Condition: ","État du bâtiment : ")+"%.1f%%" % float(b.get("condition",100))
 	if b.has("site"):
 		building_label.text += "\n"+tr2("Under construction: %d / %d person-days (%d builders yesterday)","En chantier : %d / %d journées de travail (%d ouvriers hier)") % [int(b.site.done),int(b.site.work),int(b.site.get("crew",0))]
+		var lent: Array = Simulation.Construction.lent(sim.state,b.id)
+		site_controls.show()
+		site_crew.set_value_no_signal(float(lent.size()))
+		site_crew.editable = sim.state.status == "active"
+		if not lent.is_empty():
+			var names: Array[String] = []
+			for p in lent: names.append(str(p.name)+" ("+building_name(str(p.work_id))+")")
+			building_label.text += "\n"+tr2("Lent workers: ","Ouvriers prêtés : ")+", ".join(names)
 	var upkeep: Dictionary = sim.state.maintenance.last.get(b.id,{})
 	if not upkeep.is_empty():
 		building_label.text += "\n"+tr2("Daily maintenance (parts): ","Entretien quotidien (pièces) : ")+"%.3f / %.3f" % [float(upkeep.used)/1000.0,float(upkeep.required)/1000.0]

@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.69** (11 décembre 2026).
+Version du jeu : **0.0.70** (11 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -30,7 +30,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Destructions et sorties** :
   - la mort d'un habitant fait disparaître son argent ;
   - restent volontairement en place : l'argent des émigrants, celui des habitants livrés aux Brûleurs, les achats à l'extérieur et le coût d'achat de la contrebande.
-- **Immigration** : 0 ou 1 adulte par jour, sans condition de lit ni de stock. Ils arrivent avec 3 à 17 j environ. Sans lit, ils sont sans-abri jusqu'à ce qu'on construise du logement. Le relais des Passeurs (B41) doit servir à contrôler ce flux, mais il n'a encore aucun effet.
+- **Immigration** : 0 à 3 adultes par jour, sans condition de lit ni de stock. Ils arrivent avec 3 à 17 j environ. Sans lit, ils sont sans-abri jusqu'à ce qu'on construise du logement. Le relais des Passeurs (B41) doit servir à contrôler ce flux, mais il n'a encore aucun effet.
 - **Partage dans le foyer** : au-delà de 35 j, un habitant donne le surplus aux membres de son foyer qui en ont moins, à parts égales, chacun jusqu'à 35 j. Si tout le foyer est déjà au-dessus, ou si l'habitant vit seul, il garde son argent.
 
 ## 4. Salaires et impôt
@@ -103,7 +103,8 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 ## 9. Construction
 
 - **Coût** : le bois, le métal et la pierre sont pris dans les stocks publics à l'ouverture du chantier (`game/content/construction.json`, valeurs pilotes du GDD *(provisoire)*). Le niveau 2 coûte 2 fois le niveau 1, le niveau 3 coûte 3,5 fois.
-- **Chantier** : le bâtiment reste fermé jusqu'à la fin des travaux et n'embauche pas son personnel avant. Chaque jour, jusqu'à 6 chômeurs adultes en bonne santé y travaillent, payés 7 j par le Conseil. Exemple : une forge N1 demande 30 journées de travail, soit 5 jours à 6 ouvriers.
+- **Chantier** : le bâtiment reste fermé jusqu'à la fin des travaux et n'embauche pas son personnel avant.
+- **Ouvriers prêtés** : le joueur peut prêter 0 à 6 travailleurs à un chantier (postes non vitaux d'abord). Ils gardent leur salaire, travaillent au chantier au lieu de leur poste, et y retournent à la fin. Ils passent avant les chômeurs dans l'équipe (6 ouvriers au plus). Chaque jour, jusqu'à 6 chômeurs adultes en bonne santé y travaillent, payés 7 j par le Conseil. Exemple : une forge N1 demande 30 journées de travail, soit 5 jours à 6 ouvriers.
 - **Stock de départ** : 120 bois, 80 métal, 100 pierre.
 - **Mode debug** : construction gratuite et immédiate.
 - **Entretien** : les bâtiments s'usent ; l'atelier polyvalent (B15) les entretient avec des pièces mécaniques. Sans lui, la production commence à baisser vers le jour 60.
