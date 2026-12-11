@@ -352,3 +352,10 @@ Résultat, avec un joueur scripté qui lance l'atelier B15 au jour 1 :
 - **Chantier** : l'atelier est fini entre le jour 13 et le jour 19.
 - **Immigration** : la population double en 45 à 60 jours, alors que la production de vivres reste dimensionnée pour 50 habitants. Des famines en vagues suivent. Le contrôle par le relais B41 reste à implémenter.
 - **Usure** : l'état moyen des bâtiments baisse encore, car le Conseil, appauvri par les importations de vivres, manque souvent d'argent pour les pièces.
+
+---
+
+# Version 0.0.68 : immigration ralentie
+
+- **Immigration** : 0 ou 1 adulte par jour au lieu de 0 à 3 (décision du créateur), pour laisser au Conseil le temps de s'adapter. La population passe de 50 à environ 55-65 habitants en 45 jours, au lieu d'environ 100.
+- **Ce que montre la mesure** (le joueur scripté construit l'atelier B15 au jour 1) : la partie s'effondre encore entre le jour 45 et le jour 120. Les importations de vivres ne pèsent presque rien (environ 800 j en 60 jours, contre 23 500 j de salaires). La cause est que l'argent s'accumule chez les habitants : ils détiennent 455 j au jour 5 et 1 168 j au jour 45, pendant que le Conseil passe de 1 114 j à 124 j après la paie et que la masse salariale monte de 355 à 621 j par jour. Un habitant gagne environ 10 j par jour et n'en dépense qu'environ 5. Le trésor est donc vide à la clôture du jour. Les salariés non essentiels et l'aide de subsistance ne reçoivent plus rien, et ces habitants meurent de faim alors que les stocks sont pleins. Le levier pour rééquilibrer la boucle reste à choisir.

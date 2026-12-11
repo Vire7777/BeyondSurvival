@@ -540,7 +540,7 @@ func close_day(p: Dictionary) -> void:
 	p.work_hours_today = 0
 
 # Daily spontaneous immigration, independent of B41. The external account funds arrivals.
-# 0 to 3 adults a day, with no condition on beds or stocks (decision 2026-12-11):
+# 0 or 1 adult a day, with no condition on beds or stocks (decision 2026-12-11):
 # newcomers without a bed are homeless until housing is built; controlling the flow
 # is the Passeur relay's (B41) job.
 func immigrate(economy, day_index: int) -> int:
@@ -555,7 +555,7 @@ func immigrate(economy, day_index: int) -> int:
 			if not domain in domains: domains.append(domain)
 	if not "official" in domains: domains.append("official")
 	domains.sort()
-	var count: int = rng.randi_range(0,3)
+	var count: int = rng.randi_range(0,1)
 	for i in range(count):
 		var index: int = state.households.size()+1
 		var hh: Dictionary = {"id":"household_%02d" % index,"name":FAMILY_NAMES[rng.randi_range(0,FAMILY_NAMES.size()-1)],"home_id":"","class":"popular","members":[]}
