@@ -384,8 +384,11 @@ func export_material_surplus(agents, ledger) -> void:
 func import_essentials(agents, ledger) -> void:
 	if agents.building_for("B36").is_empty(): return
 	var budget: int = maxi(0,balance("public")-essential_reserve(agents,SURVIVAL_RESERVE_DAYS))
+	# Emergency only (decision 2026-12-11): every import is money gone for good, so the
+	# Council only tops the stock up to one day of consumption. Feeding a growing town
+	# is the player's job (farms, expeditions), not an automatic import.
 	for key in ["R05.portion", "R06.potable"]:
-		var target: int = living_count() * (24 if key == "R05.portion" else 9)
+		var target: int = living_count() * (8 if key == "R05.portion" else 3)
 		var need: int = target-ledger.amount(key)-ExternalMarket.in_transit(state,key)
 		if need <= 0 or budget <= 0: continue
 		var before: int = balance("public")

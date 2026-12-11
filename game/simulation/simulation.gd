@@ -190,17 +190,20 @@ func command_build(definition_id: String, parcel_id: String, level: int = 1) -> 
 	var c: Dictionary = Construction.cost(definition_id,level)
 	if not Construction.affordable(ledger,definition_id,level): return ""
 	if not ledger.apply({"R01":-int(c.R01),"R02":-int(c.R02),"R03":-int(c.R03)},"construction","public"): return ""
-	var id: String = construct(definition_id,parcel_id,level)
+	# The site is marked before hiring runs, so a building under construction never
+	# recruits its staff (that used to take the unemployed builders).
+	var id: String = construct(definition_id,parcel_id,level,false,maxi(1,int(c.work)))
 	if id == "":
 		ledger.apply({"R01":int(c.R01),"R02":int(c.R02),"R03":int(c.R03)},"construction_refund","public")
 		return ""
 	var building: Dictionary = agents.building_by_id(id)
-	building.site = {"work":maxi(1,int(c.work)),"done":0,"crew":0}
-	building.closed_until = Construction.SITE_CLOSED
+	if not building.has("site"): # towers (B22) are placed by construct_tower()
+		building.site = {"work":maxi(1,int(c.work)),"done":0,"crew":0}
+		building.closed_until = Construction.SITE_CLOSED
 	log_fact("construction_started",{"id":id,"definition_id":definition_id,"level":level})
 	return id
 
-func construct(definition_id: String, parcel_id: String, level: int = 1, debug_override: bool = false) -> String:
+func construct(definition_id: String, parcel_id: String, level: int = 1, debug_override: bool = false, site_work: int = 0) -> String:
 	if not can_construct_at(definition_id,parcel_id,level,debug_override):
 		return ""
 	if level not in [1,2,3]:
@@ -218,6 +221,10 @@ func construct(definition_id: String, parcel_id: String, level: int = 1, debug_o
 		var id: String = "constructed_%d" % int(state.command_seq)
 		state.map.buildings.append({"id":id,"definition_id":definition_id,"parcel_id":parcel_id,"pos":pos.duplicate(),"entry":entry,"level":level,"condition":100.0,"owner":economy.owner(definition_id) if debug_override and is_debug() else "public"})
 		parcel.building_id = id
+		if site_work > 0:
+			var placed: Dictionary = state.map.buildings.back()
+			placed.site = {"work":site_work,"done":0,"crew":0}
+			placed.closed_until = Construction.SITE_CLOSED
 		for y in range(int(pos[1]),int(pos[1])+2):
 			for x in range(int(pos[0]),int(pos[0])+2):
 				state.map.tiles[y][x] = "building"

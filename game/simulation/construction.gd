@@ -48,8 +48,15 @@ static func is_site(building: Dictionary) -> bool:
 static func daily(sim, day: int) -> void:
 	var state: Dictionary = sim.state
 	var used: Dictionary = {}
+	var released: bool = false
 	for building in state.map.buildings:
 		if not is_site(building): continue
+		# Saves made before v0.0.69 may hold staff hired on a site: they go back to building.
+		for p in state.residents:
+			if p.alive and p.work_id == building.id:
+				p.work_id = ""
+				p.occupation_id = "unemployed"
+				released = true
 		var site: Dictionary = building.site
 		var crew: int = 0
 		for p in state.residents:
@@ -66,7 +73,7 @@ static func daily(sim, day: int) -> void:
 			building.erase("site")
 			building.closed_until = OPEN
 			sim.log_fact("construction_done",{"id":building.id,"definition_id":building.definition_id,"level":int(building.level),"day":day})
-	if not used.is_empty(): sim.agents.reconcile()
+	if released or not used.is_empty(): sim.agents.reconcile()
 
 static func errors(state: Dictionary) -> Array[String]:
 	var issues: Array[String] = []

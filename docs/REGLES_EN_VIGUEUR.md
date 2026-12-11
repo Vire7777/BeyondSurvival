@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.68** (11 décembre 2026).
+Version du jeu : **0.0.69** (11 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -86,10 +86,11 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - si l'entrepôt est plein, la caravane attend à la porte.
 - **Exportations** : les biens partent tout de suite vers le partenaire qui a la plus grande confiance, et l'argent arrive avec la caravane.
 - **Commandes automatiques du Conseil** (il faut le comptoir B36) :
-  - vivres et eau pour 3 jours ;
+  - vivres et eau, seulement en urgence (stock remonté à 1 jour) ;
   - biens d'aspiration jusqu'à 8 unités, seulement si le prix ne dépasse pas celui du bastion ;
   - fournitures industrielles selon les besoins des ateliers (désactivables).
 - **Réserve du Conseil** : pour les achats vitaux (vivres, eau, pièces d'entretien), le Conseil garde de côté un jour de salaires essentiels ; pour les autres fournitures, trois jours.
+- **Importations de vivres d'urgence** : le Conseil ne remonte le stock qu'à **1 jour** de consommation (8 quarts et 3 L d'eau par habitant). Chaque importation est de l'argent qui sort du bastion pour de bon.
 - **Pas encore d'écran de commande manuelle** : le joueur voit les offres sur la carte, mais c'est le Conseil qui commande.
 
 ## 8. Expéditions
@@ -102,7 +103,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 ## 9. Construction
 
 - **Coût** : le bois, le métal et la pierre sont pris dans les stocks publics à l'ouverture du chantier (`game/content/construction.json`, valeurs pilotes du GDD *(provisoire)*). Le niveau 2 coûte 2 fois le niveau 1, le niveau 3 coûte 3,5 fois.
-- **Chantier** : le bâtiment reste fermé jusqu'à la fin des travaux. Chaque jour, jusqu'à 6 chômeurs adultes en bonne santé y travaillent, payés 7 j par le Conseil. Exemple : une forge N1 demande 30 journées de travail, soit 5 jours à 6 ouvriers.
+- **Chantier** : le bâtiment reste fermé jusqu'à la fin des travaux et n'embauche pas son personnel avant. Chaque jour, jusqu'à 6 chômeurs adultes en bonne santé y travaillent, payés 7 j par le Conseil. Exemple : une forge N1 demande 30 journées de travail, soit 5 jours à 6 ouvriers.
 - **Stock de départ** : 120 bois, 80 métal, 100 pierre.
 - **Mode debug** : construction gratuite et immédiate.
 - **Entretien** : les bâtiments s'usent ; l'atelier polyvalent (B15) les entretient avec des pièces mécaniques. Sans lui, la production commence à baisser vers le jour 60.
