@@ -334,3 +334,21 @@ Règles détaillées dans `REGLES_EN_VIGUEUR.md` §11. Fichier : `game/simulatio
 - **Relation** : un tribut complet donne +15, un tribut incomplet −15, un refus −30.
 - **Assaut** : en dessous de 15 de relation, la visite suivante est un assaut. La défense (gardes, tours, porte, caserne, enceinte) est comparée à la force des Brûleurs. L'assaut est repoussé, tenu avec des morts et un pillage, ou le bastion est submergé et la partie est perdue.
 - **Tests** : 84 vérifications dans `economy_loop_smoke`. La suite complète passe.
+
+---
+
+# Version 0.0.67 : immigration libre, achats vitaux débloqués
+
+Mesure sur 8 parties de 120 jours (départ à 50 habitants) : le bastion s'effondrait après le jour 70 sans que le joueur puisse rien y faire.
+- **Usure** : les bâtiments perdent 1 point d'état par jour ; seul l'atelier B15 les entretient.
+- **Chantier bloqué** : construire l'atelier demandait des chômeurs. Il n'y en avait aucun, car l'immigration exigeait un lit libre (50 lits pour 50 habitants) et 3 jours de vivres en stock (jamais atteints).
+- **Achats vitaux bloqués** : le Conseil ne commandait vivres, eau et pièces qu'au-delà d'une réserve de 7 jours de salaires essentiels (environ 2 040 j), plus grande que tout son trésor. Il ne commandait donc jamais rien.
+
+Changements :
+- **Immigration** : les deux conditions sont retirées (décision du créateur). Les arrivants sans lit sont sans-abri.
+- **Réserve du Conseil** : un jour de salaires essentiels pour les vivres, l'eau et les pièces d'entretien, trois jours pour les autres fournitures.
+
+Résultat, avec un joueur scripté qui lance l'atelier B15 au jour 1 :
+- **Chantier** : l'atelier est fini entre le jour 13 et le jour 19.
+- **Immigration** : la population double en 45 à 60 jours, alors que la production de vivres reste dimensionnée pour 50 habitants. Des famines en vagues suivent. Le contrôle par le relais B41 reste à implémenter.
+- **Usure** : l'état moyen des bâtiments baisse encore, car le Conseil, appauvri par les importations de vivres, manque souvent d'argent pour les pièces.

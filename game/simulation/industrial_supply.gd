@@ -42,7 +42,6 @@ func close_day(production, ledger, economy, agents, day: int) -> void:
 		for recipe in spec.get("recipes",[]):
 			for key in recipe.inputs:
 				if key in ORDER: target[key] = int(target.get(key,0))+ceili(float(recipe.inputs[key])*production.recipe_share(b,recipe))
-	var reserve: int = economy.essential_reserve(agents)
 	for key in ORDER:
 		var in_transit: int = ExternalMarket.in_transit(state,key)
 		for shipment in pending:
@@ -50,6 +49,8 @@ func close_day(production, ledger, economy, agents, day: int) -> void:
 		var shortage: int = maxi(0,int(target.get(key,0))*3-ledger.amount(key)-in_transit)
 		shortage = mini(ceili(shortage/1000.0)*1000,maxi(0,ledger.room(key)-in_transit))
 		if shortage < 1000: continue
+		# Maintenance parts are vital and keep only the survival reserve.
+		var reserve: int = economy.essential_reserve(agents,economy.SURVIVAL_RESERVE_DAYS if key == "R15" else economy.SUPPLY_RESERVE_DAYS)
 		ExternalMarket.order(state,economy,key,shortage,maxi(0,economy.balance("public")-reserve),"industrial_order")
 
 

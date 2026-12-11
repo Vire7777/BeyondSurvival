@@ -539,21 +539,10 @@ func close_day(p: Dictionary) -> void:
 	p.missed_food_today = 0
 	p.work_hours_today = 0
 
-# Newcomers settle only where they can live: free housing, and at least three days of
-# meals and drinking water in stock for the current population (decision 2026-12-10:
-# unbounded arrivals outgrew production and caused mass starvation).
-func immigration_room() -> int:
-	var alive: int = 0
-	for p in state.residents:
-		if p.alive and p.presence != "departed": alive += 1
-	var beds: int = 0
-	for b in state.map.buildings: beds += resident_capacity(b)
-	var quarters: float = float(state.stocks.get("R05.portion",0))+float(state.stocks.get("R05.raw",0))/125.0
-	var water: float = float(state.stocks.get("R06.potable",0))
-	if quarters < alive*8*3 or water < alive*2*3: return 0
-	return maxi(0,beds-alive)
-
 # Daily spontaneous immigration, independent of B41. The external account funds arrivals.
+# 0 to 3 adults a day, with no condition on beds or stocks (decision 2026-12-11):
+# newcomers without a bed are homeless until housing is built; controlling the flow
+# is the Passeur relay's (B41) job.
 func immigrate(economy, day_index: int) -> int:
 	if int(state.get("last_immigration_day",-1)) >= day_index: return 0
 	state.last_immigration_day = day_index
@@ -566,7 +555,7 @@ func immigrate(economy, day_index: int) -> int:
 			if not domain in domains: domains.append(domain)
 	if not "official" in domains: domains.append("official")
 	domains.sort()
-	var count: int = mini(rng.randi_range(0,3),immigration_room())
+	var count: int = rng.randi_range(0,3)
 	for i in range(count):
 		var index: int = state.households.size()+1
 		var hh: Dictionary = {"id":"household_%02d" % index,"name":FAMILY_NAMES[rng.randi_range(0,FAMILY_NAMES.size()-1)],"home_id":"","class":"popular","members":[]}

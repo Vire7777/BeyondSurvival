@@ -38,10 +38,13 @@ func run_test() -> void:
 	sim.command_tax(5)
 	check(sim.economy.tax_mood() > 0,"a low tax raises opinion")
 	sim.command_tax(20)
-	# Immigration needs free housing and three days of food and water.
-	var room: int = sim.agents.immigration_room()
-	sim.state.stocks["R06.potable"] = 0
-	check(room >= 0 and sim.agents.immigration_room() == 0,"no immigration without water")
+	# Immigration has no bed or stock condition: newcomers arrive even when the bastion is full.
+	var full_sim = Simulation.new()
+	full_sim.new_game(711,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	full_sim.state.stocks["R06.potable"] = 0
+	var arrived: int = 0
+	for d in range(1,8): arrived += full_sim.agents.immigrate(full_sim.economy,d)
+	check(arrived > 0 and full_sim.agents.free_beds() < 0,"immigrants arrive without free beds or water stock, and are homeless")
 	# Whole tokens only: meal 1 j at any ration, water 1 j, rents 1 j and 2 j.
 	check(sim.economy.MEAL_PRICE == 100 and sim.economy.WATER_PRICE == 100,"meal and water cost 1 j")
 	check(sim.economy.basics_cost(poor,sim.agents) % 100 == 0,"basics cost a whole number of tokens")

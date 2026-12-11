@@ -302,12 +302,18 @@ func wage(p: Dictionary) -> int:
 	return int(grid[grade])*100
 
 # Budget reserve is based on actual assigned essential workers.
-func essential_reserve(agents) -> int:
+# Days of essential wages the Council keeps aside. Survival purchases (food, water,
+# maintenance parts) keep only one day (decision 2026-12-11: the old seven-day reserve
+# exceeded the whole treasury, so nothing vital was ever ordered).
+const SURVIVAL_RESERVE_DAYS := 1
+const SUPPLY_RESERVE_DAYS := 3
+
+func essential_reserve(agents, days: int = 7) -> int:
 	var daily: int = 0
 	for person in state.residents:
 		if person.alive and agents.building_by_id(person.work_id).get("definition_id", "") in ["B06","B07","B09","B10","B11","B14","B15","B17","B29","B39"]:
 			daily += wage(person)
-	return daily * 7
+	return daily * days
 
 const ExternalMarket = preload("res://simulation/external_market.gd")
 
@@ -377,7 +383,7 @@ func export_material_surplus(agents, ledger) -> void:
 # counting what is already on its way.
 func import_essentials(agents, ledger) -> void:
 	if agents.building_for("B36").is_empty(): return
-	var budget: int = maxi(0,balance("public")-essential_reserve(agents))
+	var budget: int = maxi(0,balance("public")-essential_reserve(agents,SURVIVAL_RESERVE_DAYS))
 	for key in ["R05.portion", "R06.potable"]:
 		var target: int = living_count() * (24 if key == "R05.portion" else 9)
 		var need: int = target-ledger.amount(key)-ExternalMarket.in_transit(state,key)
