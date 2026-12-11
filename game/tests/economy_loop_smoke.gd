@@ -465,25 +465,21 @@ func run_test() -> void:
 			for service in open:
 				if not free.any(func(h): return open[service].has(h)): unreachable.append(service)
 			check(unreachable.is_empty(),"%s %d reaches every service %s" % [kind,i,str(unreachable)])
-	# Nobody aspires to the service of their own workplace (decision 2026-12-11).
-	var barman: Dictionary = {}
-	for p in sim.state.residents:
-		if p.alive and int(p.age) >= 18 and p.work_id != "": barman = p; break
-	var bar_id: String = "test_bar"
-	sim.state.map.buildings.append({"id":bar_id,"definition_id":"B31","pos":[0,0],"entry":[0,0]})
-	var real_job: String = barman.work_id
-	barman.work_id = bar_id
-	check(Aspirations.own_service(barman,sim.state) == ["bar"],"a barman's own service is the bar")
-	var drawn_bar: bool = false
-	var test_rng := RandomNumberGenerator.new()
-	test_rng.seed = 5
-	for i in range(300):
-		Aspirations.choose(barman,[],sim.state,sim.economy,sim.ledger,sim.agents,test_rng)
-		if barman.aspiration.dream == "bar": drawn_bar = true
-	check(not drawn_bar,"a barman never wishes to drink at the bar")
-	barman.aspiration.dream = "bar"
-	Aspirations.free_hour(barman,sim.state,sim.economy,sim.ledger,sim.agents)
-	check(barman.aspiration.dream != "bar","a wish for one's own workplace is dropped")
-	barman.work_id = real_job
-	sim.state.map.buildings.pop_back()
+	# A barman may drink at his own bar during his break, served by the other team
+	# (decision 2026-12-11): colleagues of one venue alternate timetable variants.
+	var bar_sim = Simulation.new()
+	bar_sim.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var bar_staff: Array = []
+	for p in bar_sim.state.residents:
+		if p.alive and int(p.age) >= 18 and bar_staff.size() < 2: bar_staff.append(p)
+	bar_sim.state.map.buildings.append({"id":"test_bar","definition_id":"B31","pos":[0,0],"entry":[0,0]})
+	for p in bar_staff: p.work_id = "test_bar"
+	var first: Dictionary = bar_sim.agents.schedule_for(bar_staff[0])
+	var second: Dictionary = bar_sim.agents.schedule_for(bar_staff[1])
+	check(first != second,"two barmen of one bar follow different timetables")
+	var served_break: bool = false
+	for h in range(24):
+		var off: bool = not bar_sim.agents.in_span(h,first.sleep) and not bar_sim.agents.work_hour(first,h)
+		if off and bar_sim.agents.work_hour(second,h): served_break = true
+	check(served_break,"a barman has a break while his colleague serves the bar")
 	finish()

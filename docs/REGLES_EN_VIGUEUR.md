@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.75** (11 décembre 2026).
+Version du jeu : **0.0.76** (11 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -70,7 +70,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Répétition** : un habitant peut refaire la même expérience plusieurs fois dans la journée, tant qu'il a l'argent.
 - **Repas premium** : seulement si le bastion garde un jour de vivres pour tous.
 - **Services à places** (soins, bar, tripot, maison close, comptoirs) : les places s'accumulent pendant les heures de travail et restent ouvertes jusqu'à minuit. Un service est proposé si son personnel a travaillé la veille ou le jour même.
-- **Pas d'aspiration pour son propre lieu de travail** : un barman ne rêve pas d'aller au bar, un employé du tripot d'y jouer, un artiste de visiter son atelier, un soignant de se faire soigner par aspiration, un cuisinier de sortir au restaurant, un clerc de faire un don à son sanctuaire. Ces aspirations sont retirées de son tirage (sans compter d'échec), et un rêve déjà en cours est abandonné s'il prend un tel poste. De même, les visites payantes (bar, tripot, maison close, sanctuaire) ne le conduisent jamais à son propre lieu de travail. Les soins par besoin (santé sous 60) restent possibles.
+- **Son propre lieu de travail** : un employé peut aspirer au service de son propre établissement (un barman boire au bar, un clerc donner à son sanctuaire…). Il le fait pendant ses pauses, servi par l'autre équipe.
 - **Atelier artistique (B32)** : chaque heure de travail d'un artiste ajoute sa qualité (selon sa maîtrise et l'état du bâtiment). À 17 h, la qualité moyenne du jour remplace celle des œuvres exposées. Les habitants visitent à toute heure de leur temps libre : avant 17 h ils voient les œuvres de la veille, après 17 h les nouvelles. Sans artistes, les dernières œuvres restent exposées. Prix de la visite selon la qualité : moins de 0,7 → 1 j ; 0,7 → 2 j ; 0,9 → 3 j ; 1,1 → 4 j ; 1,3 et plus → 5 j. L'argent va au Conseil.
 - **Désirs courants** : repas premium, cadeau, sortie au restaurant, bar, casino, culture, soins, don, épargne. Un habitant modeste ne tire que parmi ceux-ci.
 - **Désirs de riches** : outils (10 j), vêtements (8 j), meubles (16 j), relique (30 j). Un habitant aisé (au moins 8 j d'épargne au-delà de sa réserve, ou de classe aisée) tire parmi les deux familles.

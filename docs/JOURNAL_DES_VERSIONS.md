@@ -452,3 +452,11 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Les collègues d'un même lieu de service alternent entre les variantes d'horaire (avant : selon leur numéro, donc deux barmen pouvaient avoir le même horaire et laisser le bar fermé pendant leur pause commune).
 - 3 contrôles de plus dans `economy_loop_smoke`.
 
+---
+
+# Version 0.0.76 : retour sur l'exclusion du propre lieu de travail
+
+- Décision 2026-12-11 : un employé peut de nouveau aspirer au service de son propre établissement et y faire une visite payante, pendant ses pauses, servi par l'autre équipe. `Aspirations.OWN_SERVICE` et l'exclusion dans `economy.visit_plan` sont retirés.
+- L'alternance des variantes d'horaire entre collègues d'un même lieu de service (0.0.75) est conservée : c'est elle qui fait servir l'autre équipe pendant la pause.
+- Test : deux barmen d'un même bar ont des horaires différents, et l'un a une pause pendant que l'autre sert.
+

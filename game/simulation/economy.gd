@@ -816,14 +816,14 @@ func visit_plan(p: Dictionary, agents, today: int, religious_only: bool = false)
 		if belief <= 0.0: continue
 		var shrine: Dictionary = agents.building_for("B%d" % (24+faith))
 		if shrine.is_empty() and (today-1)%4 == faith: shrine = agents.building_for("B23")
-		if not shrine.is_empty() and shrine.id != p.work_id and not attending_clerk(shrine,faith).is_empty():
+		if not shrine.is_empty() and not attending_clerk(shrine,faith).is_empty():
 			religious.append(shrine)
 			weights.append(belief)
 	if not religious.is_empty() and rng.randf() < float(p.economic_traits.fervor):
 		candidates.append(religious[rng.rand_weighted(PackedFloat32Array(weights))])
 	for pair in [["B30","gambling",0.25],["B31","alcohol",0.4],["B43","brothel",0.12]]:
 		var venue: Dictionary = agents.building_for(pair[0])
-		if not religious_only and not venue.is_empty() and venue.id != p.work_id and int(state.production.get("service_slots",{}).get(venue.id,0)) > 0 and balance(p.id) >= (800 if pair[0] == "B43" else 200 if pair[0] == "B31" else 100) and rng.randf() < float(p.economic_traits[pair[1]])*factor("mafia")*float(pair[2]): candidates.append(venue)
+		if not religious_only and not venue.is_empty() and int(state.production.get("service_slots",{}).get(venue.id,0)) > 0 and balance(p.id) >= (800 if pair[0] == "B43" else 200 if pair[0] == "B31" else 100) and rng.randf() < float(p.economic_traits[pair[1]])*factor("mafia")*float(pair[2]): candidates.append(venue)
 	var selected: Dictionary = {}
 	if not candidates.is_empty(): selected = candidates[rng.randi_range(0,candidates.size()-1)]
 	state.economy.rng = str(rng.state)
