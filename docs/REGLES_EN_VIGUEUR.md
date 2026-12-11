@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.76** (11 décembre 2026).
+Version du jeu : **0.0.77** (11 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -72,7 +72,8 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Services à places** (soins, bar, tripot, maison close, comptoirs) : les places s'accumulent pendant les heures de travail et restent ouvertes jusqu'à minuit. Un service est proposé si son personnel a travaillé la veille ou le jour même.
 - **Son propre lieu de travail** : un employé peut aspirer au service de son propre établissement (un barman boire au bar, un clerc donner à son sanctuaire…). Il le fait pendant ses pauses, servi par l'autre équipe.
 - **Atelier artistique (B32)** : chaque heure de travail d'un artiste ajoute sa qualité (selon sa maîtrise et l'état du bâtiment). À 17 h, la qualité moyenne du jour remplace celle des œuvres exposées. Les habitants visitent à toute heure de leur temps libre : avant 17 h ils voient les œuvres de la veille, après 17 h les nouvelles. Sans artistes, les dernières œuvres restent exposées. Prix de la visite selon la qualité : moins de 0,7 → 1 j ; 0,7 → 2 j ; 0,9 → 3 j ; 1,1 → 4 j ; 1,3 et plus → 5 j. L'argent va au Conseil.
-- **Désirs courants** : repas premium, cadeau, sortie au restaurant, bar, casino, culture, soins, don, épargne. Un habitant modeste ne tire que parmi ceux-ci.
+- **Désirs courants** : repas premium, cadeau, sortie au restaurant, bar, casino, culture, soins, don. Un habitant modeste ne tire que parmi ceux-ci. L'épargne n'est pas une aspiration : les habitants ne mettent pas d'argent de côté volontairement.
+- **Poids selon les bâtiments** : une aspiration dont l'établissement n'existe pas dans le bastion est tirée 10 fois moins souvent ; elle retrouve son poids normal dès que le bâtiment est construit. Outils → forge (B12), vêtements → séchoir (B11), meubles → atelier bois (B13), relique → chantier d'expéditions (B20), comptoir (B36) ou contrebandiers (B28), repas premium et sortie → restaurant (B10), bar → B31, tripot → B30, culture → atelier artistique (B32), don → un sanctuaire (B23–B27), soins → dispensaire (B17). Le cadeau n'a pas besoin de bâtiment. Le trait « peureux » pousse désormais vers les soins.
 - **Désirs de riches** : outils (10 j), vêtements (8 j), meubles (16 j), relique (30 j). Un habitant aisé (au moins 8 j d'épargne au-delà de sa réserve, ou de classe aisée) tire parmi les deux familles.
 
 ## 6. Où s'achètent les biens

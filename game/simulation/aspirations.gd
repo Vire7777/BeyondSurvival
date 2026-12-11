@@ -3,8 +3,8 @@ extends RefCounted
 const Beliefs = preload("res://simulation/beliefs.gd")
 const Mastery = preload("res://simulation/mastery.gd")
 const Production = preload("res://simulation/production.gd")
-const PRICES = {"tool":1000,"clothing":800,"premium":200,"gift":200,"furniture":1600,"bar":200,"casino":300,"leisure":200,"culture":300,"relic":3000,"donation":100,"care":200,"reserve":100}
-const TRAITS = {"luxueux":"furniture","alcoolique":"bar","peureux":"reserve","travailleur":"tool","joueur":"casino","econome":"furniture","depensier":"leisure","gourmand":"premium","ambitieux":"furniture","croyant":"donation","collectionneur":"relic","cultive":"culture","aventurier":"tool","prudent":"tool","coquet":"clothing","casanier":"furniture","sociable":"bar","genereux":"gift","hedoniste":"leisure","studieux":"culture"}
+const PRICES = {"tool":1000,"clothing":800,"premium":200,"gift":200,"furniture":1600,"bar":200,"casino":300,"leisure":200,"culture":300,"relic":3000,"donation":100,"care":200}
+const TRAITS = {"luxueux":"furniture","alcoolique":"bar","peureux":"care","travailleur":"tool","joueur":"casino","econome":"furniture","depensier":"leisure","gourmand":"premium","ambitieux":"furniture","croyant":"donation","collectionneur":"relic","cultive":"culture","aventurier":"tool","prudent":"tool","coquet":"clothing","casanier":"furniture","sociable":"bar","genereux":"gift","hedoniste":"leisure","studieux":"culture"}
 const GOODS = {"tool":"R11","clothing":"R09","furniture":"R20","relic":"R21","premium":"R05.portion"}
 const LIFE = {"tool":60,"clothing":90,"furniture":180}
 
@@ -134,7 +134,6 @@ static func travel_plan(p: Dictionary, state: Dictionary, economy, ledger, agent
 	return {"activity":"aspiration_visit","target":venue,"meal":""}
 
 static func available(item: String, p: Dictionary, state: Dictionary, economy, ledger, agents) -> bool:
-	if item == "reserve": return false # No active Lab offer; never invent a sale.
 	if item == "leisure": return not service_venue(item,state,false).is_empty()
 	if item == "donation":
 		return (Beliefs.value(p,4) > 0.0 and economy.active("root")) or not donation_venue(p,state,economy).is_empty()
@@ -158,6 +157,17 @@ const WEALTHY_SPARE := 800 # 8 j of savings above the vital reserve (price of cl
 static func wealthy(p: Dictionary, state: Dictionary, economy) -> bool:
 	return str(p.get("class","")) == "upper" or economy.balance(p.id)-reserve_for(p,state) >= WEALTHY_SPARE
 
+# Decision 2026-12-11: an aspiration whose establishment does not exist in the bastion
+# is drawn far less often (weight x0.1); it gets its normal weight once built.
+const VENUES = {"tool":["B12"],"clothing":["B11"],"furniture":["B13"],"relic":["B20","B36","B28"],"premium":["B10"],"leisure":["B10"],"bar":["B31"],"casino":["B30"],"culture":["B32"],"donation":["B23","B24","B25","B26","B27"],"care":["B17"]}
+const MISSING_WEIGHT := 0.1
+
+static func venue_built(item: String, state: Dictionary) -> bool:
+	if not VENUES.has(item): return true
+	for b in state.map.buildings:
+		if b.definition_id in VENUES[item] and not b.has("site"): return true
+	return false
+
 # One draw among the aspirations not already found out of reach today. Modest residents
 # only have everyday wishes; the well-off have both families, so they keep falling back
 # on wishes within reach. The resident's traits weight the draw.
@@ -178,7 +188,8 @@ static func choose(p: Dictionary, failed: Array, state: Dictionary, economy, led
 	for item in pool:
 		var weight: float = 1.0
 		for trait_key in a.traits:
-			if TRAITS[trait_key] == item: weight += 4.0*float(a.traits[trait_key])
+			if TRAITS.get(trait_key,"") == item: weight += 4.0*float(a.traits[trait_key])
+		if not venue_built(item,state): weight *= MISSING_WEIGHT
 		weights.append(weight)
 		total += weight
 	var draw: float = rng.randf()*total
@@ -298,6 +309,8 @@ static func rng_for(state: Dictionary) -> RandomNumberGenerator:
 	return rng
 
 static func ensure(p: Dictionary, state: Dictionary) -> void:
+	# Old saves: savings ("reserve") is no longer an aspiration (decision 2026-12-11).
+	if p.has("aspiration") and not PRICES.has(str(p.aspiration.get("dream",""))): p.aspiration.dream = ""
 	if p.has("aspiration"): return
 	var rng: RandomNumberGenerator = rng_for(state)
 	initialize(p,rng)

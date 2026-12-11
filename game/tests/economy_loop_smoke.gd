@@ -482,4 +482,30 @@ func run_test() -> void:
 		var off: bool = not bar_sim.agents.in_span(h,first.sleep) and not bar_sim.agents.work_hour(first,h)
 		if off and bar_sim.agents.work_hour(second,h): served_break = true
 	check(served_break,"a barman has a break while his colleague serves the bar")
+	# No savings aspiration; establishments missing from the bastion weigh x0.1 (2026-12-11).
+	check(not Aspirations.PRICES.has("reserve"),"savings is not an aspiration")
+	var w_sim = Simulation.new()
+	w_sim.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var dreamer: Dictionary = {}
+	for p in w_sim.state.residents:
+		if p.alive and int(p.age) >= 18 and p.has("aspiration"): dreamer = p; break
+	dreamer["class"] = "upper"
+	dreamer.aspiration.traits = {"travailleur":1.5}
+	check(w_sim.agents.building_for("B12").is_empty() and not Aspirations.venue_built("tool",w_sim.state),"no forge at start")
+	var w_rng := RandomNumberGenerator.new()
+	w_rng.seed = 9
+	var tools_without: int = 0
+	for i in range(2000):
+		Aspirations.choose(dreamer,[],w_sim.state,w_sim.economy,w_sim.ledger,w_sim.agents,w_rng)
+		if dreamer.aspiration.dream == "tool": tools_without += 1
+	w_sim.state.map.buildings.append({"id":"test_forge","definition_id":"B12","pos":[0,0],"entry":[0,0]})
+	var tools_with: int = 0
+	for i in range(2000):
+		Aspirations.choose(dreamer,[],w_sim.state,w_sim.economy,w_sim.ledger,w_sim.agents,w_rng)
+		if dreamer.aspiration.dream == "tool": tools_with += 1
+	w_sim.state.map.buildings.pop_back()
+	check(tools_with > 4*tools_without,"tools are wished far more once a forge exists (%d vs %d)" % [tools_with,tools_without])
+	dreamer.aspiration.dream = "reserve"
+	Aspirations.ensure(dreamer,w_sim.state)
+	check(dreamer.aspiration.dream == "","an old savings wish is cleared")
 	finish()

@@ -460,3 +460,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - L'alternance des variantes d'horaire entre collègues d'un même lieu de service (0.0.75) est conservée : c'est elle qui fait servir l'autre équipe pendant la pause.
 - Test : deux barmen d'un même bar ont des horaires différents, et l'un a une pause pendant que l'autre sert.
 
+---
+
+# Version 0.0.77 : plus d'épargne, poids selon les bâtiments existants
+
+- L'aspiration « reserve » (épargne) est supprimée : elle n'était jamais réalisable et comptait comme un essai raté (décision : pas d'argent mis de côté volontairement). Le trait « peureux », qui la favorisait, pousse vers les soins. Un rêve « reserve » d'une ancienne sauvegarde est effacé.
+- `Aspirations.VENUES` / `MISSING_WEIGHT` : une aspiration dont l'établissement n'existe pas est tirée avec un poids ×0,1 ; poids normal dès que le bâtiment est construit (chantier terminé).
+- Constat qui a motivé ces changements (graine 714, jour 60) : les 10 habitants les plus riches épuisaient leurs 3 essais du jour avant midi, surtout sur « reserve », bar, tripot, dons (ni mafia ni culte), relique, meubles et outils (stocks vides).
+- 4 contrôles de plus dans `economy_loop_smoke`.
+
