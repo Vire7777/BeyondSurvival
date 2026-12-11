@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.73** (11 décembre 2026).
+Version du jeu : **0.0.74** (11 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -22,16 +22,16 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Loyer** : 1 j par jour en logement populaire, 2 j en logement aisé.
 - **Faim et soif** : la faim dépend de ce qui a été réellement mangé. Les manques s'accumulent ; au-delà d'un seuil, l'habitant meurt de faim ou de soif. Un habitant en grande détresse peut aussi émigrer.
 - **Survie** : un habitant qui a de l'argent achète d'abord ses besoins vitaux ; les enfants sont servis en priorité dans le foyer.
-- **Emplois du temps par métier** (`game/content/schedules.json`, modifiable) : chaque métier a ses heures de sommeil, ses plages de travail (en général 2 blocs avec une pause) et ses heures de repas. Les habitants d'un même métier suivent des variantes décalées. Toute heure ni de sommeil ni de travail est libre : repas, soins, achats, visites, aspirations. Chaque variante a au moins une heure libre pendant l'ouverture des commerces, du dispensaire, des lieux de nuit et des sanctuaires.
+- **Emplois du temps par métier** (`game/content/schedules.json`, modifiable) : chaque habitant dort **8 h**, travaille **8 h** (en 2 ou 3 blocs) et a **8 h libres** par jour. Les habitants d'un même métier suivent des variantes décalées. Les heures libres servent aux repas, soins, achats, visites et aspirations. Chaque variante a au moins une heure libre pendant l'ouverture des commerces, du dispensaire, des lieux de nuit et des sanctuaires (vérifié par les tests).
 
 | Métier (bâtiment) | Variantes : sommeil · travail |
 |---|---|
-| Standard (production, eau, vivres, Conseil…) | 0–7 · 8–12 et 14–18 ; 23–6 · 7–11 et 13–17 ; 1–8 · 9–13 et 15–19 |
-| Artistes (B32) | 0–7 · 8–12 et 13–17 |
+| Standard (production, eau, vivres, Conseil…) | 23–7 · 8–12 et 14–18 ; 22–6 · 7–11 et 13–17 ; 0–8 · 9–13 et 15–19 |
+| Artistes (B32) | 23–7 · 8–12 et 13–17 |
 | Comptoirs (B36, B28) | 0–8 · 10–14 et 16–20 ; 1–9 · 11–15 et 17–21 |
-| Dispensaire (B17) | 22–5 · 6–10 et 12–16 ; 3–11 · 13–17 et 19–23 |
-| Bar, tripot, maison close (B31, B30, B43) | 1–8 · 0–1, 12–15 et 17–24 ; 3–10 · 0–3, 14–16 et 19–24 |
-| Clercs des cultes (B23–B27) | 23–6 · 7–10 et 16–23 ; 0–7 · 10–16 |
+| Dispensaire (B17) | 21–5 · 6–10 et 12–16 ; 3–11 · 13–17 et 19–23 |
+| Bar, tripot, maison close (B31, B30, B43) | 2–10 · 13–15 et 18–24 ; 4–12 · 0–2, 14–16 et 20–24 |
+| Clercs des cultes (B23–B27) | 22–6 · 7–10 et 17–22 ; 23–7 · 9–11 et 12–18 |
 
 - **Services ouverts seulement avec leur personnel** : un lieu de service (dispensaire, bar, tripot, maison close, comptoirs) ne sert que pendant les heures où ses employés travaillent ; ses places disparaissent dès qu'ils partent. Les démarches (mairie, chantier d'expéditions, achats en boutique) se font entre 8 h et 18 h.
 

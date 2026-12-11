@@ -438,4 +438,31 @@ func run_test() -> void:
 	check(not crew_sim.agents.building_by_id(crew_site).has("site") and crew_sim.day() <= 6,"lent workers finish B15 within 5 days (day %d)" % crew_sim.day())
 	check(Construction.lent(crew_sim.state,crew_site).is_empty(),"lent workers go back to their job when the site is finished")
 	check(crew_sim.state.economy.get("account_flows",{}).get("public",{}).get("out",0) >= 0 and crew_sim.errors().is_empty(),"money conserved with lent workers: "+"; ".join(crew_sim.errors()))
+	# Timetables (2026-12-11): every variant is 8 h of sleep, 8 h of work, 8 h free,
+	# and leaves a free hour while each service is staffed.
+	var book: Dictionary = sim.agents.schedules().schedules
+	var open: Dictionary = {}
+	for kind in ["commerce","care","nightlife","faith"]:
+		open[kind] = {}
+		for v in book[kind]:
+			for h in range(24): if sim.agents.work_hour(v,h): open[kind][h] = true
+	for kind in book:
+		for i in range(book[kind].size()):
+			var v: Dictionary = book[kind][i]
+			var sleep: int = 0
+			var work: int = 0
+			var both: int = 0
+			var free: Array = []
+			for h in range(24):
+				var asleep: bool = sim.agents.in_span(h,v.sleep)
+				var working: bool = sim.agents.work_hour(v,h)
+				if asleep: sleep += 1
+				if working: work += 1
+				if asleep and working: both += 1
+				if not asleep and not working: free.append(h)
+			check(sleep == 8 and work == 8 and both == 0,"%s %d: 8 h sleep, 8 h work (%d, %d)" % [kind,i,sleep,work])
+			var unreachable: Array = []
+			for service in open:
+				if not free.any(func(h): return open[service].has(h)): unreachable.append(service)
+			check(unreachable.is_empty(),"%s %d reaches every service %s" % [kind,i,str(unreachable)])
 	finish()

@@ -434,3 +434,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Mairie, chantier d'expéditions et boutiques : entre 8 h et 18 h.
 - Vérification : chaque variante a au moins une heure libre pendant l'ouverture de chaque service.
 - Opinion d'aspiration arrondie au centième à chaque baisse : une erreur d'arrondi (48,5999… contre 48,6) faisait diverger une partie rechargée.
+
+---
+
+# Version 0.0.74 : 8 h de sommeil, 8 h de travail, 8 h libres
+
+- Tous les horaires de `game/content/schedules.json` sont refaits sur cette règle. En 0.0.73, le barman travaillait 11 h et le prêtre 10 h, et les sommeils allaient de 7 à 8 h.
+- Le bar, le tripot et la maison close servent de 13 h à 2 h du matin (avec une coupure de 16 h à 18 h), les sanctuaires de 7 h à 22 h, le dispensaire de 6 h à 23 h, les comptoirs de 10 h à 21 h.
+- Nouveau contrôle dans `economy_loop_smoke` : chaque variante fait exactement 8 h de sommeil et 8 h de travail sans chevauchement, et garde une heure libre pendant l'ouverture de chaque service.
+
