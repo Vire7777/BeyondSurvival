@@ -465,4 +465,25 @@ func run_test() -> void:
 			for service in open:
 				if not free.any(func(h): return open[service].has(h)): unreachable.append(service)
 			check(unreachable.is_empty(),"%s %d reaches every service %s" % [kind,i,str(unreachable)])
+	# Nobody aspires to the service of their own workplace (decision 2026-12-11).
+	var barman: Dictionary = {}
+	for p in sim.state.residents:
+		if p.alive and int(p.age) >= 18 and p.work_id != "": barman = p; break
+	var bar_id: String = "test_bar"
+	sim.state.map.buildings.append({"id":bar_id,"definition_id":"B31","pos":[0,0],"entry":[0,0]})
+	var real_job: String = barman.work_id
+	barman.work_id = bar_id
+	check(Aspirations.own_service(barman,sim.state) == ["bar"],"a barman's own service is the bar")
+	var drawn_bar: bool = false
+	var test_rng := RandomNumberGenerator.new()
+	test_rng.seed = 5
+	for i in range(300):
+		Aspirations.choose(barman,[],sim.state,sim.economy,sim.ledger,sim.agents,test_rng)
+		if barman.aspiration.dream == "bar": drawn_bar = true
+	check(not drawn_bar,"a barman never wishes to drink at the bar")
+	barman.aspiration.dream = "bar"
+	Aspirations.free_hour(barman,sim.state,sim.economy,sim.ledger,sim.agents)
+	check(barman.aspiration.dream != "bar","a wish for one's own workplace is dropped")
+	barman.work_id = real_job
+	sim.state.map.buildings.pop_back()
 	finish()

@@ -443,3 +443,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Le bar, le tripot et la maison close servent de 13 h à 2 h du matin (avec une coupure de 16 h à 18 h), les sanctuaires de 7 h à 22 h, le dispensaire de 6 h à 23 h, les comptoirs de 10 h à 21 h.
 - Nouveau contrôle dans `economy_loop_smoke` : chaque variante fait exactement 8 h de sommeil et 8 h de travail sans chevauchement, et garde une heure libre pendant l'ouverture de chaque service.
 
+---
+
+# Version 0.0.75 : pas d'aspiration pour son propre lieu de travail
+
+- `Aspirations.OWN_SERVICE` : bar (B31), tripot (B30), atelier artistique (B32), dispensaire (B17), sortie au restaurant (B10), dons aux sanctuaires (B23–B27). Ces aspirations sont retirées du tirage d'un employé du lieu, sans compter d'échec ; un rêve en cours pour son nouveau lieu de travail est abandonné.
+- Visites payantes (`economy.visit_plan`) : jamais vers son propre lieu de travail.
+- Les collègues d'un même lieu de service alternent entre les variantes d'horaire (avant : selon leur numéro, donc deux barmen pouvaient avoir le même horaire et laisser le bar fermé pendant leur pause commune).
+- 3 contrôles de plus dans `economy_loop_smoke`.
+

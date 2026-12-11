@@ -158,6 +158,16 @@ const WEALTHY_SPARE := 800 # 8 j of savings above the vital reserve (price of cl
 static func wealthy(p: Dictionary, state: Dictionary, economy) -> bool:
 	return str(p.get("class","")) == "upper" or economy.balance(p.id)-reserve_for(p,state) >= WEALTHY_SPARE
 
+# Decision 2026-12-11: nobody aspires to the service of their own workplace (a barman
+# does not dream of drinking at the bar, a priest of a donation at the shrine...).
+const OWN_SERVICE = {"B31":["bar"],"B30":["casino"],"B32":["culture"],"B17":["care"],"B10":["leisure"],"B23":["donation"],"B24":["donation"],"B25":["donation"],"B26":["donation"],"B27":["donation"]}
+
+static func own_service(p: Dictionary, state: Dictionary) -> Array:
+	if str(p.get("work_id","")) == "": return []
+	for b in state.map.buildings:
+		if b.id == p.work_id: return OWN_SERVICE.get(b.definition_id,[])
+	return []
+
 # One draw among the aspirations not already found out of reach today. Modest residents
 # only have everyday wishes; the well-off have both families, so they keep falling back
 # on wishes within reach. The resident's traits weight the draw.
@@ -165,8 +175,9 @@ static func choose(p: Dictionary, failed: Array, state: Dictionary, economy, led
 	var a: Dictionary = p.aspiration
 	var everyday: Array = []
 	var luxury: Array = []
+	var own: Array = own_service(p,state)
 	for item in PRICES:
-		if item in failed: continue
+		if item in failed or item in own: continue
 		if item in LUXURY: luxury.append(item)
 		else: everyday.append(item)
 	var pool: Array = everyday
@@ -353,6 +364,8 @@ static func free_hour(p: Dictionary, state: Dictionary, economy, ledger, agents)
 		if int(a.wear[item])<=0:
 			if buy(item,p,state,economy,ledger,agents,reserve): break
 	var today: int = int(state.tick/24)+1
+	# A wish for the service of a newly taken job is dropped without counting a miss.
+	if str(a.dream) in own_service(p,state): a.dream = ""
 	for step in range(8):
 		if str(a.dream).is_empty():
 			if int(a.get("miss_day",-1)) == today and int(a.misses) >= 3: break

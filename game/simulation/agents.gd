@@ -412,7 +412,13 @@ func schedule_for(p: Dictionary) -> Dictionary:
 		if not work.is_empty(): kind = str(book.by_building.get(work.definition_id,"standard"))
 		if p.occupation_id == "clerk" and int(p.get("religious_employer",-1)) in [0,1,2,3]: kind = "faith"
 	var variants: Array = book.schedules[kind]
-	return variants[int(str(p.id).get_slice("_",1)) % variants.size()]
+	var idx: int = int(str(p.id).get_slice("_",1))
+	if kind == "standard" or variants.size() == 1: return variants[idx % variants.size()]
+	# Colleagues of one venue alternate between variants, so it stays staffed.
+	var rank: int = 0
+	for other in state.residents:
+		if other.alive and other.work_id == p.work_id and int(str(other.id).get_slice("_",1)) < idx: rank += 1
+	return variants[rank % variants.size()]
 
 static func in_span(hour: int, span: Array) -> bool:
 	var a: int = int(span[0])

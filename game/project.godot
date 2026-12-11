@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="SOUPIR: Beyond Survival 2D"
-config/version="0.0.74"
+config/version="0.0.75"
 run/main_scene="res://presentation/main.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="SOUPIR_Beyond_Survival_2D"
