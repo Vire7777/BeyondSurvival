@@ -374,7 +374,8 @@ func dismiss(id: String) -> bool:
 func choose_visit(p: Dictionary, hour: int, day: int, idx: int) -> Dictionary:
 	var options: Array = []
 	for b in state.map.buildings:
-		if b.definition_id in ["B23","B24","B25","B26","B27","B30","B31","B43"]: continue
+		# Paid venues are visited only when the visit is bought (art studio: aspirations).
+		if b.definition_id in ["B23","B24","B25","B26","B27","B30","B31","B43","B32"]: continue
 		var kind: String = catalog.buildings[b.definition_id].visit
 		if kind == "" or kind == "secret":
 			continue

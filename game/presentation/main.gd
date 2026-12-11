@@ -2438,6 +2438,13 @@ func update_building() -> void:
 		forge_armor.text = tr2("Armor: ","Armures : ")+str(int(allocation.armures))+"%"
 		forge_tools.editable = sim.state.status == "active"
 		forge_weapons.editable = sim.state.status == "active"
+	if b.definition_id == "B32":
+		var visit_price: int = sim.production.art_price(b)
+		if visit_price > 0:
+			building_label.text += "\n\n"+tr2("Quality of the works: ","Qualité des œuvres : ")+"%.2f" % float(b.art_quality)+tr2(" (day %d)"," (jour %d)") % int(b.get("art_day",0))
+			building_label.text += "\n"+tr2("Visit price: ","Prix de la visite : ")+"%d j" % (visit_price/100)
+		else:
+			building_label.text += "\n\n"+tr2("No works yet: the artists have not worked.","Pas encore d'œuvres : les artistes n'ont pas encore travaillé.")
 	var spec: Dictionary = sim.production.definition(b)
 	if not spec.is_empty():
 		building_label.text += "\n\n"+tr2("Catalogue capacity: ","Capacité catalogue : ")+str(spec.capacity)+" "+str(spec.unit)

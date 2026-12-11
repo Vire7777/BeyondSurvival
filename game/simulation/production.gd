@@ -73,26 +73,39 @@ func record(live: Array, agents, day: int) -> Dictionary:
 		Mastery.learn(p,role)
 		if b.definition_id in ORDER or b.definition_id in ["B17","B32","B30","B31","B43","B23","B24","B25","B26","B27","B36","B28"]:
 			state.production.hours[b.id] = float(state.production.hours.get(b.id,0.0))+efficiency
-
 			hourly[b.id] = float(hourly.get(b.id,0.0))+efficiency
+		# Art studio: each artist hour adds the artist's quality to the day's works.
+		if b.definition_id == "B32":
+			if not state.production.has("art_work"): state.production.art_work = {}
+			var work: Dictionary = state.production.art_work.get(b.id,{"sum":0.0,"hours":0})
+			work.sum = float(work.sum)+efficiency*clampf(float(b.get("condition",100))/75.0,0.0,1.0)
+			work.hours = int(work.hours)+1
+			state.production.art_work[b.id] = work
 	return hourly
 
 func close_day(ledger, day: int, clear_hours: bool = true, hourly: Dictionary = {}, incremental: bool = false) -> void:
 	state.production.last = {}
-	state.production.service_slots = {}
+	# Service places are counted per day (decision 2026-12-11): the hours worked add
+	# places that stay open until midnight, so evening visitors can use them.
+	# simulation.gd clears them at midnight; a non-incremental close is a whole day.
+	if not incremental or not state.production.has("service_slots"): state.production.service_slots = {}
 	if not state.production.has("service_carry"): state.production.service_carry = {}
+	if not state.production.has("service_day"): state.production.service_day = {}
 	for b in state.map.buildings:
-		if b.definition_id not in ["B17","B32","B30","B31","B43","B23","B24","B25","B26","B27","B36","B28"]: continue
+		# The art studio sells visits to its works, not places (see publish_art).
+		if b.definition_id not in ["B17","B30","B31","B43","B23","B24","B25","B26","B27","B36","B28"]: continue
 		var spec: Dictionary = definition(b)
 		var fraction: float = effective_fraction(float((hourly if incremental else state.production.hours).get(b.id,0.0)),int(spec.staff),float(b.get("condition",100)))
 		if int(b.get("closed_until",0)) > day: fraction = 0.0
 		var amount: float = float(spec.capacity)*fraction
+		if fraction > 0.0: state.production.service_day[b.id] = day
 		if b.definition_id in ["B23","B24","B25","B26","B27"]:
+			# A shrine serves while its clerk attends: one place an hour.
 			state.production.service_slots[b.id] = 1 if fraction > 0.0 else 0
 		else:
 			var total: float = amount + float(state.production.service_carry.get(b.id,0.0))
 			var count: int = floori(total) if amount > 0.0 else 0
-			state.production.service_slots[b.id] = count
+			state.production.service_slots[b.id] = int(state.production.service_slots.get(b.id,0))+count
 			state.production.service_carry[b.id] = total-count
 	for kind in ORDER:
 		for b in state.map.buildings:
@@ -159,3 +172,26 @@ func close_day(ledger, day: int, clear_hours: bool = true, hourly: Dictionary = 
 				if limited and not recipe.name in report.blocked: report.blocked.append(recipe.name)
 			state.production.last[b.id] = report
 	if clear_hours: state.production.hours.clear()
+
+# Art studio (decision 2026-12-11): the artists' hours give the average quality of the
+# day's works. At the end of their shift it replaces the quality shown until then, so
+# visitors before 17 h see the previous day's works and after 17 h the new ones.
+const ART_TIERS = [0.7,0.9,1.1,1.3] # quality thresholds of the 1 to 5 j visit prices
+
+func publish_art(day: int) -> void:
+	var work_by_studio: Dictionary = state.production.get("art_work",{})
+	for b in state.map.buildings:
+		if b.definition_id != "B32" or not work_by_studio.has(b.id): continue
+		var work: Dictionary = work_by_studio[b.id]
+		if int(work.hours) <= 0: continue
+		b.art_quality = snappedf(float(work.sum)/int(work.hours),0.01)
+		b.art_day = day
+	state.production.art_work = {}
+
+static func art_price(b: Dictionary) -> int:
+	var quality: float = float(b.get("art_quality",0.0))
+	if quality <= 0.0: return 0
+	var tokens: int = 1
+	for threshold in ART_TIERS:
+		if quality >= threshold: tokens += 1
+	return tokens*100

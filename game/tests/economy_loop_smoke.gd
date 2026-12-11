@@ -61,50 +61,69 @@ func run_test() -> void:
 	sim.state.economy.balances["public"] -= 37
 	sim.economy.migrate_whole_tokens()
 	check(sim.economy.balance(rich.id) % 100 == 0 and sim.economy.balance("public") % 100 == 0,"old cent fractions are cleared on load")
-	# Daily aspiration cycle: up to three impossible draws, keep a too-expensive wish,
-	# buy an affordable one and start again.
+	# Aspiration cycle (decision 2026-12-11): drawn at the start, after a success, and
+	# changed when affordable but not to be had in the bastion; too dear, it is kept.
 	var shopper = Simulation.new()
 	shopper.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var drawn: int = 0
+	var adults: int = 0
 	var buyer: Dictionary = {}
 	for p in shopper.state.residents:
-		if p.alive and int(p.age) >= 18 and p.work_id != "":
-			buyer = p
-			break
-	var seed_rng := RandomNumberGenerator.new()
-	seed_rng.seed = 5
-	Aspirations.initialize(buyer,seed_rng)
+		if not p.alive or int(p.age) < 18 or p.work_id == "": continue
+		adults += 1
+		if p.has("aspiration") and (not str(p.aspiration.dream).is_empty() or int(p.aspiration.get("misses",0)) >= 3): drawn += 1
+		if buyer.is_empty(): buyer = p
+	check(adults > 0 and drawn == adults,"every adult draws an aspiration when the game starts (%d/%d)" % [drawn,adults])
 	buyer.activity = "home"
-	shopper.state.economy.balances[buyer.id] = 5000
-	shopper.state.economy.balances["public"] -= 5000
-	var plan_rng := RandomNumberGenerator.new()
-	plan_rng.seed = 11
-	# Bedtime: the cycle is played for the next day.
-	Aspirations.plan_next_day(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents,plan_rng)
-	var status: String = str(buyer.aspiration.last_status)
-	check(status in ["unavailable","cash","planned"],"bedtime cycle ends on three misses, money or a full list (%s)" % status)
-	check(status != "unavailable" or int(buyer.aspiration.misses) == 3,"three impossible draws end the cycle")
-	var planned_cost: int = 0
-	for item in buyer.aspiration.plan: planned_cost += Aspirations.offer_price(item,shopper.economy,shopper.ledger)
 	var reserve: int = Aspirations.reserve_for(buyer,shopper.state)
-	check(planned_cost <= 5000-reserve,"the shopping list fits the money above the vital reserve")
-	for item in buyer.aspiration.plan:
-		check(Aspirations.available(item,buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents),"planned wish %s is available" % item)
-	# Next day: items bought on the spot leave the list at once.
-	var spot: Array = buyer.aspiration.plan.filter(func(i): return not Aspirations.needs_visit(i,buyer,shopper.state,shopper.economy))
-	buyer.aspiration.plan = spot
-	var done_before: int = int(buyer.aspiration.completed)
-	Aspirations.free_hour(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents)
-	check(buyer.aspiration.plan.is_empty() and int(buyer.aspiration.completed) >= done_before,"on-the-spot purchases carried out the next day")
-	# A too-expensive wish is kept as a savings goal and stops the cycle.
-	buyer.aspiration.dream = "gift"
 	shopper.state.economy.balances["public"] += shopper.economy.balance(buyer.id)-reserve
 	shopper.state.economy.balances[buyer.id] = reserve
-	Aspirations.plan_next_day(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents,plan_rng)
-	check(buyer.aspiration.dream == "gift" and buyer.aspiration.last_status == "cash" and buyer.aspiration.plan.is_empty(),"a too-expensive wish is kept while saving")
-	shopper.state.economy.balances[buyer.id] = reserve+200
-	shopper.state.economy.balances["public"] -= 200
-	Aspirations.plan_next_day(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents,plan_rng)
-	check(not buyer.aspiration.plan.is_empty() and buyer.aspiration.plan[0] == "gift","the saved-for wish goes on the list once affordable")
+	# No relic can be had at the start: too dear, it is kept and saved for.
+	buyer.aspiration.dream = "relic"
+	Aspirations.free_hour(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents)
+	check(buyer.aspiration.dream == "relic" and buyer.aspiration.last_status == "cash","a too-dear aspiration is kept while saving")
+	# Affordable but not to be had: another aspiration is drawn.
+	shopper.state.economy.balances[buyer.id] = reserve+5000
+	shopper.state.economy.balances["public"] -= 5000
+	var abandoned_before: int = int(buyer.aspiration.abandoned)
+	Aspirations.free_hour(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents)
+	check(buyer.aspiration.dream != "relic" and int(buyer.aspiration.abandoned) > abandoned_before,"an affordable aspiration out of reach is changed (%s)" % buyer.aspiration.dream)
+	check(int(buyer.aspiration.misses) <= 3,"at most three impossible draws a day")
+	# A fulfilled aspiration is replaced at once.
+	buyer.aspiration.dream = "gift"
+	buyer.aspiration.misses = 0
+	buyer.aspiration.failed = []
+	var done_before: int = int(buyer.aspiration.completed)
+	var money_before: int = shopper.economy.balance(buyer.id)
+	Aspirations.free_hour(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents)
+	check(int(buyer.aspiration.completed) > done_before and shopper.economy.balance(buyer.id) < money_before,"an affordable aspiration within reach is bought")
+	check(not str(buyer.aspiration.dream).is_empty() or int(buyer.aspiration.misses) >= 3,"a new aspiration is drawn after a success")
+	# Art studio: the day's works set the quality and the price of a visit.
+	var studio_id: String = ""
+	for parcel in shopper.state.map.parcels:
+		if shopper.can_construct_at("B32",str(parcel.id)):
+			studio_id = shopper.construct("B32",str(parcel.id),1,true)
+			break
+	var studio: Dictionary = shopper.agents.building_by_id(studio_id)
+	check(not studio.is_empty() and not Aspirations.available("culture",buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents),"no culture before the artists have made works")
+	shopper.state.production.art_work = {studio_id:{"sum":3.0,"hours":3}}
+	shopper.production.publish_art(1)
+	check(is_equal_approx(float(studio.get("art_quality",0.0)),1.0) and shopper.production.art_price(studio) == 300,"average quality 1.0: a visit costs 3 j")
+	check(Aspirations.available("culture",buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents) and Aspirations.offer_price("culture",shopper.economy,shopper.ledger) == 300,"the works can be visited at any hour, at their price")
+	shopper.state.production.art_work = {studio_id:{"sum":1.2,"hours":2}}
+	shopper.production.publish_art(2)
+	check(shopper.production.art_price(studio) == 100 and int(studio.art_day) == 2,"the new day's works replace the old ones (0.6: 1 j)")
+	shopper.state.production.art_work = {studio_id:{"sum":4.5,"hours":3}}
+	shopper.production.publish_art(3)
+	check(shopper.production.art_price(studio) == 500,"master works: 5 j")
+	buyer.aspiration.dream = "culture"
+	buyer.activity = "aspiration_visit"
+	buyer.inside_id = studio_id
+	var visits_before: int = int(buyer.aspiration.possessions.get("culture",0))
+	var paid_before: int = int(shopper.state.economy.daily.get("flows",{}).get("aspiration_culture",0)) if false else shopper.economy.balance(buyer.id)
+	Aspirations.free_hour(buyer,shopper.state,shopper.economy,shopper.ledger,shopper.agents)
+	check(int(buyer.aspiration.possessions.get("culture",0)) == visits_before+1 and paid_before-shopper.economy.balance(buyer.id) >= 500,"the visit is bought at the works' price")
+	check(not str(buyer.aspiration.dream) == "culture","an experience is enjoyed at most once a day")
 	# Wish families: modest residents only draw everyday wishes, the well-off draw both.
 	var modest: Dictionary = buyer
 	var family_rng := RandomNumberGenerator.new()

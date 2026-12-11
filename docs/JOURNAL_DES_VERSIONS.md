@@ -391,3 +391,23 @@ Mesure avec un joueur actif scripté (6 ouvriers prêtés à chaque chantier, ex
 - **Chantiers** : l'atelier B15 est fini au jour 5 (au lieu de 24 à 44), le comptoir vers le jour 9, puis l'eau entre les jours 13 et 33. Ensuite les chantiers s'arrêtent faute de métal : les cases connues autour du bastion n'en contiennent pas.
 - **Avec des matériaux donnés** (test) : forge, atelier bois, séchoir et atelier artistique sont finis avant le jour 26. Les habitants achètent alors outils et meubles, mais les ateliers ne tournent qu'à 7 à 12 % de leur capacité, faute de personnel, et l'atelier artistique ne reçoit personne.
 - **Argent** : il continue de s'accumuler chez les habitants (1 200 à 3 200 j), pendant que le Conseil reste entre 100 et 400 j pour une paie d'environ 700 j par jour. Au jour 60 (graine 711), 20 habitants gardent chacun plus de 35 j, et 16 ont 0 j, surtout des travailleurs de l'eau et des vivres non payés. Les morts par manque de paie reprennent après le jour 50.
+
+---
+
+# Version 0.0.71 : aspirations tirées au départ et après réussite, œuvres de l'atelier artistique
+
+Diagnostic de la version 0.0.70 :
+- **Ateliers « à 7–12 % »** : erreur de mesure. Le chiffre lu ne portait que sur la dernière heure (12,5 % au plus). L'atelier bois tournait normalement ; la forge était vide parce que le joueur scripté avait prêté ses forgerons au chantier suivant.
+- **Atelier artistique sans visiteurs payants** : ses places de service n'existaient que pendant les heures de travail des artistes, et les aspirations étaient tirées au coucher, quand aucun artiste ne travaillait. La culture était donc toujours jugée indisponible.
+
+Changements (décisions du créateur) :
+- **Aspirations** : tirées au début de la partie, après chaque réussite, et changées quand elles sont payables mais introuvables. Le cycle se joue pendant le temps libre, plus au coucher. Au plus 3 aspirations introuvables par jour.
+- **Atelier artistique** : les artistes produisent des œuvres dont la qualité moyenne du jour remplace celle de la veille à 17 h. La visite se fait à toute heure, et son prix (1 à 5 j) dépend de la qualité. Les promenades gratuites à l'atelier sont supprimées.
+
+Ajustements de ma part :
+- **Places de service par jour** : soins, bar, tripot et comptoirs accumulent leurs places pendant la journée, jusqu'à minuit, au lieu de les perdre à chaque heure.
+- **Une expérience par jour** : repas premium, sortie, culture, bar, casino, soins, cadeau et don, une fois par jour chacun. Sans cette limite, le cycle relancé après chaque réussite faisait racheter les mêmes expériences toute la journée.
+- **Repas premium** : seulement si le bastion garde un jour de vivres pour tous.
+- **Panneau de l'atelier artistique** : il affiche la qualité des œuvres, le jour de leur création et le prix de la visite.
+
+Mesure (graines 711 et 712, 20 jours, atelier artistique construit avec 5 artistes) : 84 à 96 visites payantes, le matin avant le travail (7 h–8 h) et le soir (18 h–22 h). La qualité passe de 0,60 à 0,80–0,84 à mesure que les artistes apprennent, et le prix de 1 à 2 j. En 30 jours sans construction (graine 712), aucun mort de faim ou de soif.

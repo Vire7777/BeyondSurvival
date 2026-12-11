@@ -89,6 +89,7 @@ func new_game(seed_value: int, options: Dictionary = {}) -> bool:
 		state.game_setup.bastion_name = state.map.name
 	state.rng = {"generation":{"seed":str(gen.seed),"state":str(gen.state)},"population":{"seed":str(pop.seed),"state":str(pop.state)}}
 	visual_paths.clear()
+	Aspirations.start(state,economy,ledger,agents) # every adult starts with an aspiration
 	log_fact("start",{"population":state.residents.size()})
 	return true
 
@@ -386,6 +387,7 @@ func step() -> bool:
 		agents.decay(p)
 	var hourly: Dictionary = production.record(live,agents,d)
 	production.close_day(ledger,d,false,hourly,true)
+	if h == 16: production.publish_art(d) # the artists' shift ends at 17 h
 	for p in live:
 		if p.activity == "paid_visit":
 			var venue: Dictionary = agents.building_by_id(p.inside_id)
@@ -458,6 +460,7 @@ func step() -> bool:
 		economy.pay_day(agents,ledger)
 		Construction.daily(self,d)
 		state.production.hours.clear()
+		state.production.service_slots = {} # unused places of the day are lost
 		industrial_supply.close_day(production,ledger,economy,agents,d)
 		economy.organization_day(self)
 		for p in state.residents:
