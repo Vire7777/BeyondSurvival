@@ -469,3 +469,9 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Constat qui a motivé ces changements (graine 714, jour 60) : les 10 habitants les plus riches épuisaient leurs 3 essais du jour avant midi, surtout sur « reserve », bar, tripot, dons (ni mafia ni culte), relique, meubles et outils (stocks vides).
 - 4 contrôles de plus dans `economy_loop_smoke`.
 
+---
+
+# Version 0.0.78 : production de vêtements ×4
+
+- Séchoir (B11), recette « chasse » : 2 vêtements par jour au niveau 1 (avant 0,5), 4 au niveau 2 (avant 1), 6,7 au niveau 3 (avant 1,7). Avant, il en fallait 1,1 par jour rien que pour l'usure de 100 adultes. Le supplément en cuir est inchangé (le cuir se trouve en plaine et en forêt par expédition).
+

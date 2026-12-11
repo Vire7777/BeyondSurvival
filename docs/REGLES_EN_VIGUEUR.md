@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.77** (11 décembre 2026).
+Version du jeu : **0.0.78** (11 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -85,6 +85,8 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 | Meubles | Atelier bois (B13) | Contrebandiers (B28) |
 | Biens importés sans atelier dans le bastion | Comptoir (B36) | Contrebandiers (B28) |
 | Reliques | Cour des expéditions (B20), comptoir (B36) | Contrebandiers (B28) |
+
+- **Production du séchoir (B11)** : 2 vêtements par jour au niveau 1, 4 au niveau 2, 6,7 au niveau 3 (plus le supplément en cuir, si le bastion a du cuir).
 
 - **Contrebandiers** : un habitant ne s'adresse à eux que si aucun vendeur officiel ne peut le servir. Ils vendent entre 1,5 et 2 fois le prix du bastion, un facteur qui varie dans le temps. Leur stock vient de l'extérieur, acheté à 0,75 fois le prix du bastion, chaque semaine, jusqu'à 3 unités par bien. Le reste de la vente est la marge de la mafia.
 - **Marché noir de base** (vivres et eau) : seulement si la mafia est présente ; 2 j l'achat.
