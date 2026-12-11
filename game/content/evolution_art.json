@@ -98,7 +98,7 @@
       "width": 116,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.18: intact source silhouettes checked by family, calibrated affine projection from two measured ground-parallel architectural lines, progressive width, footprint-centered anchor. See docs/GEOMETRY_AUDIT_v0.0.18.json.",
+      "provenance": "v0.0.18: intact source silhouettes checked by family, calibrated affine projection from two measured ground-parallel architectural lines, progressive width, footprint-centered anchor. See docs/art/GEOMETRY_AUDIT_v0.0.18.json.",
       "footprint": [
         2,
         2
@@ -264,7 +264,7 @@
       "width": 116,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.18: intact source silhouettes checked by family, calibrated affine projection from two measured ground-parallel architectural lines, progressive width, footprint-centered anchor. See docs/GEOMETRY_AUDIT_v0.0.18.json.",
+      "provenance": "v0.0.18: intact source silhouettes checked by family, calibrated affine projection from two measured ground-parallel architectural lines, progressive width, footprint-centered anchor. See docs/art/GEOMETRY_AUDIT_v0.0.18.json.",
       "footprint": [
         2,
         2
