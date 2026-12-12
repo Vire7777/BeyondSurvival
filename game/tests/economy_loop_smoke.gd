@@ -713,4 +713,82 @@ func run_test() -> void:
 		if p.alive and str(p.get("site_id","")) == cl_Clearing.CLEARING_ID: cl_lent_left += 1
 	check(cl_lent_left == 0,"lent workers go back to their jobs")
 	check(cl_sim.errors().is_empty(),"invariants after clearing: "+"; ".join(cl_sim.errors()))
+	# Political events, advisors and the Ronde harvest by the young (decision 2026-12-12).
+	var ev_sim = Simulation.new()
+	ev_sim.new_game(711,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var Events = Simulation.Events
+	check(Events.advisors(ev_sim).size() == 6,"the Council has six advisors")
+	check(not ev_sim.player_may_build("B31") and not ev_sim.player_may_build("B23") and ev_sim.player_may_build("B12"),"faction buildings are event-only")
+	var ev_count: int = 0
+	for ev_h in range(24*40):
+		ev_sim.step()
+		if not Events.pending(ev_sim).is_empty():
+			var ev_desc: Dictionary = Events.describe(ev_sim,"fr")
+			if ev_desc.title == "" or ev_desc.options.is_empty(): check(false,"event has text and choices: "+str(ev_desc.get("id","")))
+			ev_count += 1
+			if Events.council_allowed(ev_sim):
+				check(ev_sim.command_event_advice().size() == 6,"six advisors give their advice") if ev_count == 1 else null
+				ev_sim.command_event_choice(str(ev_desc.options[0].id))
+			else:
+				ev_sim.command_event_choice("promise")
+	check(ev_count >= 4,"events arrive every 3 to 6 days (%d in 40 days)" % ev_count)
+	check(ev_sim.errors().is_empty(),"invariants after events: "+"; ".join(ev_sim.errors()))
+	# The faithful's request unlocks the assembly house, with a 20-day promise.
+	var as_sim = Simulation.new()
+	as_sim.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	for as_h in range(24*3): as_sim.step()
+	Events.ensure(as_sim).next_day = 999
+	Events.open(as_sim,"assembly_request",as_sim.day(),Events.rng_for(as_sim,"t"))
+	check(not Events.council_allowed(as_sim) and Events.options(as_sim).size() == 2,"the faithful only ask for the leader's word")
+	check(as_sim.command_event_choice("promise") and as_sim.player_may_build("B23"),"the assembly house is unlocked")
+	var as_support: int = 0
+	for p in Events.believers(as_sim): as_support += int(p.support)
+	for as_h in range(24*21): as_sim.step()
+	var as_after: int = 0
+	for p in Events.believers(as_sim): as_after += int(p.support)
+	check(Events.ensure(as_sim).promises.is_empty(),"the promise is settled after 20 days")
+	check(as_sim.state.economy.relations["faith0"] < 50.0,"a broken promise angers the faiths")
+	# The mafia arrives through the notable's proposal.
+	var mf_sim = Simulation.new()
+	mf_sim.new_game(713,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	for mf_h in range(24*3): mf_sim.step()
+	Events.ensure(mf_sim).next_day = 999
+	Events.open(mf_sim,"mafia_first",mf_sim.day(),Events.rng_for(mf_sim,"m"))
+	var mf_bid: String = str(Events.pending(mf_sim).data.building)
+	check(mf_sim.command_event_choice("share"),"the leader accepts if margins are shared")
+	check(int(mf_sim.state.economy.policies.mafia.levy) >= 25,"the Council levies the mafia's profits")
+	for mf_h in range(24*12): mf_sim.step()
+	var mf_building: Dictionary = mf_sim.agents.building_for(mf_bid)
+	check(not mf_building.is_empty() and str(mf_building.get("owner","")) == "mafia","the notable's establishment opens (%s)" % mf_bid)
+	check(not mf_sim.player_may_build("B28"),"the player still cannot build mafia premises")
+	# Ronde harvest: the young of 7 to 19; the policy raises the minimum age.
+	var rd_sim = Simulation.new()
+	rd_sim.new_game(714,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var rd_yard: String = ""
+	for parcel in rd_sim.state.map.parcels:
+		if rd_sim.can_construct_at("B20",str(parcel.id)): rd_yard = rd_sim.construct("B20",str(parcel.id),1); break
+	var rd_pool: Array = Simulation.Expeditions.candidates(rd_sim,0,"rondes")
+	var rd_ok: bool = not rd_pool.is_empty()
+	for p in rd_pool:
+		if int(p.age) < 7 or int(p.age) > 19: rd_ok = false
+	check(rd_ok,"Ronde cutters are aged 7 to 19 (%d available)" % rd_pool.size())
+	rd_sim.state.rondes_min_age = 13
+	var rd_old: bool = true
+	for p in Simulation.Expeditions.candidates(rd_sim,0,"rondes"):
+		if int(p.age) < 13: rd_old = false
+	check(rd_old,"the policy keeps children under 13 at home")
+	check(Simulation.Expeditions.rondes_risk(7) < Simulation.Expeditions.rondes_risk(13) and Simulation.Expeditions.rondes_risk(13) < Simulation.Expeditions.rondes_risk(19),"the heavier the cutter, the higher the risk")
+	# Refugees and an unanswered event.
+	var rf_sim = Simulation.new()
+	rf_sim.new_game(715,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	for rf_h in range(24*2): rf_sim.step()
+	Events.ensure(rf_sim).next_day = 999
+	var rf_before: int = rf_sim.state.residents.size()
+	Events.open(rf_sim,"refugees",rf_sim.day(),Events.rng_for(rf_sim,"r"))
+	var rf_data: Dictionary = Events.pending(rf_sim).data
+	check(rf_sim.command_event_choice("accept_all") and rf_sim.state.residents.size() == rf_before+int(rf_data.adults)+int(rf_data.children),"the refugee family is admitted")
+	Events.open(rf_sim,"theft",rf_sim.day(),Events.rng_for(rf_sim,"x"))
+	for rf_h in range(24*6): rf_sim.step()
+	check(Events.pending(rf_sim).is_empty() and Events.ensure(rf_sim).log.back().by_council,"unanswered for 5 days, the Council decides")
+	check(rf_sim.errors().is_empty(),"invariants after refugees: "+"; ".join(rf_sim.errors()))
 	finish()

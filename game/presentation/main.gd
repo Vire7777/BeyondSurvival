@@ -79,6 +79,14 @@ var seed_input: LineEdit
 var ration_choice: OptionButton
 var tax_spin: SpinBox
 var burner_label: Label
+var event_panel: PanelContainer
+var event_title: Label
+var event_body: Label
+var event_advice: Label
+var event_choices: VBoxContainer
+var event_deadline: Label
+var event_shown: String = ""
+var council_label: Label
 var burner_accept: Button
 var burner_refuse: Button
 var time_buttons: Dictionary = {}
@@ -1359,6 +1367,10 @@ func build_ui() -> void:
 	tax_spin.suffix = "%"
 	tax_spin.value_changed.connect(change_tax)
 	laws.add_child(tax_spin)
+	laws.add_child(make_label(tr2("THE COUNCIL","LE CONSEIL"),16,ACCENT))
+	laws.add_child(make_label(tr2("Six advisors give their opinion on events; the decision is yours. Following an advisor's advice raises their trust in you, going against it lowers it.","Six conseillers donnent leur avis sur les événements ; la décision t'appartient. Suivre l'avis d'un conseiller augmente sa confiance en toi, passer outre la diminue."),14,MUTED))
+	council_label = make_label("",14,TEXT)
+	laws.add_child(council_label)
 	laws.add_child(make_label(tr2("THE BURNERS","LES BRÛLEURS"),16,ACCENT))
 	burner_label = make_label("",14,TEXT)
 	laws.add_child(burner_label)
@@ -1527,6 +1539,7 @@ func build_ui() -> void:
 	load_dialog.dialog_text = tr2("Replace current unsaved progress?","Remplacer la progression non sauvegardée ?")
 	load_dialog.confirmed.connect(load_current)
 	add_child(load_dialog)
+	build_event_panel()
 	set_speed(speed)
 	set_view_mode(view_mode)
 	adapt_layout()
@@ -1938,6 +1951,79 @@ func refresh_burners() -> void:
 	burner_accept.disabled = d.is_empty() or sim.state.status != "active"
 	burner_refuse.disabled = burner_accept.disabled
 
+# Decision window for political events: it pauses the game when an event arrives.
+func build_event_panel() -> void:
+	event_shown = ""
+	event_panel = PanelContainer.new()
+	event_panel.name = "EventDecision"
+	event_panel.visible = false
+	event_panel.add_theme_stylebox_override("panel",make_style(MenuStyle.DARK,ACCENT,10))
+	ui_root.add_child(event_panel)
+	event_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	event_panel.custom_minimum_size = Vector2(620,0)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation",10)
+	event_panel.add_child(box)
+	event_title = make_label("",20,ACCENT)
+	box.add_child(event_title)
+	event_body = make_label("",15,TEXT)
+	event_body.custom_minimum_size = Vector2(600,0)
+	box.add_child(event_body)
+	event_advice = make_label("",13,TEXT)
+	box.add_child(event_advice)
+	event_choices = VBoxContainer.new()
+	box.add_child(event_choices)
+	event_deadline = make_label("",12,MUTED)
+	box.add_child(event_deadline)
+
+func refresh_event() -> void:
+	var d: Dictionary = Simulation.Events.describe(sim,language)
+	if d.is_empty() or sim.state.status != "active":
+		event_panel.visible = false
+		event_shown = ""
+		return
+	var key: String = str(d.id)+"@"+str(Simulation.Events.pending(sim).day)
+	if key != event_shown:
+		event_shown = key
+		set_speed(0) # a decision waits: the game stops until the leader answers
+		event_title.text = str(d.title)
+		event_body.text = str(d.body)
+		for child in event_choices.get_children(): child.queue_free()
+		for c in d.options:
+			make_button(event_choices,str(c.label),choose_event.bind(str(c.id)))
+		if bool(d.council):
+			var ask := make_button(event_choices,str(d.ask),ask_event_advice)
+			ask.name = "AskAdvice"
+			make_button(event_choices,str(d.let),let_council_choose)
+		event_deadline.text = str(d.deadline)
+	var lines: Array = Simulation.Events.advice_lines(sim,language)
+	event_advice.text = "" if lines.is_empty() else str(d.advice_title)+"\n"+"\n".join(lines)
+	var ask_button: Node = event_choices.get_node_or_null("AskAdvice")
+	if ask_button: ask_button.disabled = not lines.is_empty()
+	event_panel.visible = true
+	event_panel.reset_size()
+	event_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+
+func choose_event(option_id: String) -> void:
+	if sim.command_event_choice(option_id): refresh(false)
+
+func ask_event_advice() -> void:
+	sim.command_event_advice()
+	refresh_event()
+
+func let_council_choose() -> void:
+	if sim.command_event_council(): refresh(false)
+
+func refresh_council() -> void:
+	var lines: Array[String] = []
+	for a in Simulation.Events.advisors(sim): lines.append("• "+Simulation.Events.advisor_line(a,language))
+	var ev: Dictionary = Simulation.Events.ensure(sim)
+	for promise in ev.promises:
+		if str(promise.kind) == "assembly":
+			lines.append(tr2("Assembly house expected by day %d (%s).","Maison des assemblées attendue avant le jour %d (%s).") % [int(promise.deadline)+1,tr2("promised","promis") if bool(promise.promised) else tr2("not promised","sans promesse")])
+	lines.append(tr2("Ronde harvest: from age %d to 19.","Coupe des Rondes : de %d à 19 ans.") % Simulation.Expeditions.rondes_min_age(sim.state))
+	council_label.text = "\n".join(lines)
+
 func answer_burners(accept: bool) -> void:
 	if sim.command_burner_tribute(accept): refresh(false)
 
@@ -2099,6 +2185,8 @@ func update_economy() -> void:
 			project_label.text += "\n"+tr2("We believe this investment could benefit the bastion.","Nous pensons que cet investissement pourrait profiter au bastion.")
 	if is_instance_valid(tax_spin): tax_spin.set_value_no_signal(float(sim.economy.tax_percent()))
 	if is_instance_valid(burner_label): refresh_burners()
+	if is_instance_valid(council_label): refresh_council()
+	if is_instance_valid(event_panel): refresh_event()
 	for org in org_policy_controls:
 		var pol: Dictionary = sim.state.economy.policies[org]
 		org_policy_controls[org][0].select(int(pol.control))
@@ -2385,6 +2473,9 @@ func update_art_controls() -> void:
 			place_preview_button.disabled = available_construction_plot().is_empty()
 			if place_preview_button.disabled:
 				lab_status.text += "\n"+tr2("No free plot. Demolish a building first.","Aucune parcelle libre. Démolis d’abord un bâtiment.")
+	elif not sim.player_may_build(lab_type):
+		place_preview_button.disabled = true
+		lab_status.text += "\n"+(tr2("Unlocked by the faithful's request: not yet.","Débloquée par la demande des fidèles : pas encore.") if lab_type == "B23" else tr2("Only through events: the faiths and the mafia bring these buildings themselves.","Seulement par événement : les cultes et la pègre apportent eux-mêmes ces bâtiments."))
 	elif lab_type == "B45":
 		place_preview_button.disabled = true
 		lab_status.text += "\n"+tr2("Construction reserved for DEBUG until integrated into normal gameplay.","Construction réservée au DEBUG en attendant son intégration au jeu normal.")
@@ -2729,9 +2820,8 @@ func open_expedition_contract(coord: Vector2i) -> void:
 	var report_label := make_label("",13,TEXT)
 	column.add_child(report_label)
 	var mission := OptionButton.new()
-	mission.add_item("Scout")
-	var kind: String = "dig" if Simulation.Region.catalog().get(terrain,{}).get("kind") == "special" else "harvest"
-	if known: mission.add_item(tr2("Dig","Fouille") if kind == "dig" else tr2("Harvest","Récolte"))
+	var mission_ids: Array = Simulation.Expeditions.missions_for(sim,coord)
+	for id in mission_ids: mission.add_item(expedition_mission_name(str(id)))
 	column.add_child(make_label(tr2("Mission type","Type de mission"),13,ACCENT))
 	column.add_child(mission)
 	var choices: Dictionary = {}
@@ -2779,11 +2869,11 @@ func open_expedition_contract(coord: Vector2i) -> void:
 		lines.append(tr2("Danger: ","Danger : ")+(str(labels[clampi(int(current.get("reported_danger",0)),0,6)]) if known and age<=60 else tr2("Unknown","Inconnu")))
 		lines.append(tr2("Round trip: ","Aller-retour : ")+str(sim.region_model.hex_distance(coord)*6)+" h")
 		report_label.text = "\n".join(lines)
-		var m: String = "scout" if mission.selected==0 else kind
+		var m: String = str(mission_ids[mission.selected])
 		var priorities: Array = []
 		for k in choices:
 			if choices[k].button_pressed: priorities.append(k)
-		var pool: Array = Simulation.Expeditions.candidates(sim,rank.selected)
+		var pool: Array = Simulation.Expeditions.candidates(sim,rank.selected,m)
 		var available: int = mini(6,pool.size())
 		var unemployed: int = 0
 		for person in pool:
@@ -2794,7 +2884,10 @@ func open_expedition_contract(coord: Vector2i) -> void:
 		var q: Dictionary = Simulation.Expeditions.quote(sim,coord,m,int(count.value),rank.selected,priorities)
 		var rec: Dictionary = Simulation.Expeditions.recommend(sim,coord,m,priorities)
 		estimate.text = tr2("Available: ","Disponibles : ")+str(pool.size())+"\n"+tr2("Professional explorers: ","Explorateurs professionnels : ")+str(pool.size()-unemployed)+"\n"+tr2("Unemployed: ","Sans emploi : ")+str(unemployed)+"\n"+tr2("Maximum team: ","Équipe maximale : ")+str(available)+"\n"+tr2("Cost / success: ","Coût / réussite : ")+"%d / %d%%" % [q.cost,roundi(q.chance*100)]
-		estimate.text += "\n"+tr2("Total duration: ","Durée totale : ")+str(sim.region_model.hex_distance(coord)*6+(4 if m=="scout" else 8 if m=="harvest" else 12))+" h"
+		estimate.text += "\n"+tr2("Total duration: ","Durée totale : ")+str(sim.region_model.hex_distance(coord)*6+Simulation.Expeditions.duration_extra(m))+" h"
+		if m == "rondes":
+			var min_age: int = Simulation.Expeditions.rondes_min_age(sim.state)
+			estimate.text += "\n"+tr2("Young cutters aged %d to 19. Fatal accident risk per trip: %.1f %% at %d, %.1f %% at 19 (heavier steps wake the fungus).","Jeunes coupeurs de %d à 19 ans. Risque d'accident mortel par sortie : %.1f %% à %d ans, %.1f %% à 19 ans (les pas plus lourds réveillent le champignon).") % [min_age,Simulation.Expeditions.rondes_risk(min_age)*100,min_age,Simulation.Expeditions.rondes_risk(19)*100]
 		estimate.text += "\n"+tr2("Estimated loot (75% load): ","Butin estimé (75 % de charge) : ")+("%.1f" % q.value if known else tr2("Unknown","Inconnu"))
 		for key in priorities:
 			if key != "R16" and sim.ledger.room(key) < int(q.count*15*(1 if key=="R06.raw" else 1000)):
@@ -2811,7 +2904,7 @@ func open_expedition_contract(coord: Vector2i) -> void:
 		var priorities: Array = []
 		for k in choices:
 			if choices[k].button_pressed: priorities.append(k)
-		var rec: Dictionary = Simulation.Expeditions.recommend(sim,coord,"scout" if mission.selected==0 else kind,priorities)
+		var rec: Dictionary = Simulation.Expeditions.recommend(sim,coord,str(mission_ids[mission.selected]),priorities)
 		if not rec.is_empty():
 			rank.select(rec.preferred)
 			count.value = rec.count
@@ -2820,7 +2913,7 @@ func open_expedition_contract(coord: Vector2i) -> void:
 		var priorities: Array = []
 		for k in choices:
 			if choices[k].button_pressed: priorities.append(k)
-		var ok: bool = Simulation.Expeditions.launch(sim,coord,"scout" if mission.selected==0 else kind,priorities,int(count.value),rank.selected)
+		var ok: bool = Simulation.Expeditions.launch(sim,coord,str(mission_ids[mission.selected]),priorities,int(count.value),rank.selected)
 		feedback.text = tr2("Expedition launched","Expédition lancée") if ok else tr2("Contract refused: check funds, team and yard capacity.","Contrat refusé : vérifier les fonds, l'équipe et la capacité du B20.")
 		if ok: refresh(false,true)
 		refresh_quote.call()
@@ -2834,6 +2927,7 @@ func expedition_mission_name(mission: String) -> String:
 		"scout": return tr2("Scout","Reconnaissance")
 		"harvest": return tr2("Harvest","Récolte")
 		"dig": return tr2("Dig","Fouille")
+		"rondes": return tr2("Ronde harvest (young)","Collecte de Rondes (jeunes)")
 	return mission
 
 func update_expedition_log() -> void:

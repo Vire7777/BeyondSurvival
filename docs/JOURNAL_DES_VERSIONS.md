@@ -538,3 +538,14 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Interface : section « Agrandir le bastion » dans l'onglet Bâtiments (friches restantes, avancement, ouvriers prêtés).
 - 11 contrôles de plus dans `economy_loop_smoke`.
 
+---
+
+# Version 0.0.86 : événements, Conseil, collecte de Rondes, arrivée de la mafia et des cultes
+
+- Nouveau module `simulation/events.gd` et catalogue `content/events.json` : un événement tous les 3 à 6 jours, 11 événements, pause du jeu, réponse du Conseil après 5 jours.
+- Conseil de 6 conseillers abstraits (orientation et deux traits tirés au hasard), avis motivés, choix majoritaire, confiance envers le dirigeant.
+- Bâtiments des cultes et de la mafia réservés aux événements ; la mafia arrive par les propositions d'un notable, les cultes par la demande d'une maison des assemblées (promesse à 20 jours).
+- Nouvelle mission « Collecte de Rondes » : jeunes de l'âge minimum (politique, 7 par défaut) à 19 ans, risque qui croît avec l'âge.
+- Fenêtre de décision et section « Le Conseil » dans l'onglet Politiques.
+- 19 contrôles de plus dans `economy_loop_smoke`.
+

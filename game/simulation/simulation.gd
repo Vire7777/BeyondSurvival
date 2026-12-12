@@ -14,6 +14,7 @@ const Maintenance = preload("res://simulation/maintenance.gd")
 const IndustrialSupply = preload("res://simulation/industrial_supply.gd")
 const Construction = preload("res://simulation/construction.gd")
 const Burners = preload("res://simulation/burners.gd")
+const Events = preload("res://simulation/events.gd")
 var maintenance
 var industrial_supply
 const Expeditions = preload("res://simulation/expeditions.gd")
@@ -160,6 +161,22 @@ func command_industrial_import(enabled: bool) -> void:
 	state.industrial_supply.enabled = enabled
 	log_fact("industrial_import_policy",{"enabled":enabled})
 
+# Political events (decision 2026-12-12): the leader picks a choice, asks the
+# advisors once, or lets them decide.
+func command_event_choice(option_id: String) -> bool:
+	if state.status != "active": return false
+	return Events.resolve(self,option_id)
+
+func command_event_advice() -> Array:
+	return Events.ask_advice(self)
+
+func command_event_council() -> bool:
+	if state.status != "active": return false
+	return Events.let_council_decide(self)
+
+func player_may_build(definition_id: String) -> bool:
+	return Events.player_may_build(self,definition_id)
+
 # The Council's answer to the Burners' demand: hand over the tribute or refuse it.
 func command_burner_tribute(accept: bool) -> bool:
 	if state.status != "active": return false
@@ -246,6 +263,7 @@ func command_clear_land() -> String:
 
 func command_build(definition_id: String, parcel_id: String, level: int = 1) -> String:
 	if state.status != "active" or not can_construct_at(definition_id,parcel_id,level): return ""
+	if not player_may_build(definition_id): return ""
 	var c: Dictionary = Construction.cost(definition_id,level)
 	if not Construction.affordable(ledger,definition_id,level): return ""
 	if not ledger.apply({"R01":-int(c.R01),"R02":-int(c.R02),"R03":-int(c.R03)},"construction","public"): return ""
@@ -545,6 +563,7 @@ func step() -> bool:
 			visual_paths.erase(departed_id)
 		economy.close_daily_accounts()
 		Burners.daily(self,d)
+		Events.daily(self,d)
 		state.last_daily_meals = state.daily_meals
 		state.last_daily_shortage = state.daily_shortage
 		state.daily_meals = 0
@@ -714,6 +733,7 @@ func errors() -> Array[String]:
 	issues.append_array(industrial_supply.errors())
 	issues.append_array(Construction.errors(state))
 	issues.append_array(Burners.errors(state))
+	issues.append_array(Events.errors(state))
 	for b in state.map.buildings:
 		if float(b.get("condition",100)) < 0 or float(b.get("condition",100)) > 100: issues.append("Building condition "+str(b.id))
 	issues.append_array(town.errors(state.map))

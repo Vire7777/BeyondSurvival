@@ -1,0 +1,496 @@
+{
+  "meta": {
+    "ask": {
+      "fr": "Demander l'avis des conseillers",
+      "en": "Ask the advisors"
+    },
+    "council": {
+      "fr": "Laisser les conseillers choisir",
+      "en": "Let the advisors decide"
+    },
+    "advice_title": {
+      "fr": "Avis du Conseil",
+      "en": "The Council's advice"
+    },
+    "deadline": {
+      "fr": "Sans réponse d'ici le jour {day}, le Conseil tranchera.",
+      "en": "Without an answer by day {day}, the Council will decide."
+    }
+  },
+  "leanings": {
+    "humanist": {
+      "fr": "humaniste",
+      "en": "humanist"
+    },
+    "pragmatist": {
+      "fr": "pragmatique",
+      "en": "pragmatist"
+    },
+    "military": {
+      "fr": "militariste",
+      "en": "militarist"
+    },
+    "merchant": {
+      "fr": "marchand",
+      "en": "merchant"
+    },
+    "traditionalist": {
+      "fr": "traditionaliste",
+      "en": "traditionalist"
+    },
+    "mafia": {
+      "fr": "proche de la pègre",
+      "en": "close to the underworld"
+    },
+    "faith": {
+      "fr": "fervent",
+      "en": "devout"
+    }
+  },
+  "faiths": {
+    "0": {
+      "fr": "du Cercle",
+      "en": "of the Circle"
+    },
+    "1": {
+      "fr": "des Témoins de la Cendre",
+      "en": "of the Ash Witnesses"
+    },
+    "2": {
+      "fr": "des Auditeurs du Bourdon",
+      "en": "of the Hum Listeners"
+    },
+    "3": {
+      "fr": "de la Dernière Flamme",
+      "en": "of the Last Flame"
+    }
+  },
+  "traits": {
+    "cautious": {
+      "fr": "prudent",
+      "en": "cautious"
+    },
+    "ambitious": {
+      "fr": "ambitieux",
+      "en": "ambitious"
+    },
+    "compassionate": {
+      "fr": "compatissant",
+      "en": "compassionate"
+    },
+    "strict": {
+      "fr": "intransigeant",
+      "en": "strict"
+    },
+    "devout": {
+      "fr": "pieux",
+      "en": "devout"
+    },
+    "greedy": {
+      "fr": "cupide",
+      "en": "greedy"
+    },
+    "bold": {
+      "fr": "audacieux",
+      "en": "bold"
+    },
+    "idealist": {
+      "fr": "idéaliste",
+      "en": "idealist"
+    }
+  },
+  "reasons": {
+    "food": {
+      "fr": "les réserves passent avant tout",
+      "en": "the reserves come first"
+    },
+    "children": {
+      "fr": "on ne sacrifie pas nos enfants",
+      "en": "we do not sacrifice our children"
+    },
+    "safety": {
+      "fr": "la sécurité de chacun d'abord",
+      "en": "everyone's safety first"
+    },
+    "money": {
+      "fr": "le trésor doit tenir",
+      "en": "the treasury must hold"
+    },
+    "order": {
+      "fr": "l'autorité du Conseil doit être respectée",
+      "en": "the Council's authority must be respected"
+    },
+    "mafia": {
+      "fr": "ce notable peut nous être utile",
+      "en": "this notable can be useful to us"
+    },
+    "faith": {
+      "fr": "la foi soude le bastion",
+      "en": "faith binds the bastion together"
+    },
+    "morale": {
+      "fr": "le moral des habitants compte",
+      "en": "the residents' morale matters"
+    },
+    "freedom": {
+      "fr": "chacun doit pouvoir vivre comme il l'entend",
+      "en": "everyone should live as they see fit"
+    },
+    "none": {
+      "fr": "faute de mieux",
+      "en": "for lack of anything better"
+    },
+    "mafia-": {
+      "fr": "on ne pactise pas avec ce genre d'individus",
+      "en": "we do not deal with that kind of people"
+    },
+    "freedom-": {
+      "fr": "trop de liberté mène au désordre",
+      "en": "too much freedom breeds disorder"
+    },
+    "order-": {
+      "fr": "le Conseil n'a pas à tout régenter",
+      "en": "the Council need not rule everything"
+    },
+    "safety-": {
+      "fr": "qui ne risque rien n'a rien",
+      "en": "nothing ventured, nothing gained"
+    },
+    "food-": {
+      "fr": "on ne vit pas que de pain",
+      "en": "we do not live on bread alone"
+    },
+    "money-": {
+      "fr": "l'argent n'est pas tout",
+      "en": "money is not everything"
+    },
+    "children-": {
+      "fr": "le bastion d'abord, même si c'est dur",
+      "en": "the bastion first, however hard"
+    },
+    "morale-": {
+      "fr": "le moral suivra",
+      "en": "morale will follow"
+    },
+    "faith-": {
+      "fr": "la foi est une affaire privée",
+      "en": "faith is a private matter"
+    }
+  },
+  "buildings": {
+    "B31": {
+      "fr": "un petit bar",
+      "en": "a small bar"
+    },
+    "B30": {
+      "fr": "un tripot",
+      "en": "a gambling den"
+    },
+    "B43": {
+      "fr": "une maison de passe",
+      "en": "a house of pleasure"
+    },
+    "B28": {
+      "fr": "un marché de contrebande",
+      "en": "a smugglers' market"
+    },
+    "B45": {
+      "fr": "une demeure",
+      "en": "a residence"
+    }
+  },
+  "events": {
+    "rondes_children": {
+      "title": {
+        "fr": "Les enfants de la coupe",
+        "en": "The children of the harvest"
+      },
+      "text": {
+        "fr": "Certaines familles se sont liées : elles refusent d'envoyer leurs enfants à la coupe de Rondes. La tâche est trop dangereuse, et les accidents sont souvent synonymes de mort certaine. Pourtant, plus les coupeurs sont lourds, plus leurs pas réveillent le champignon : ne plus envoyer les plus jeunes rendrait chaque sortie plus meurtrière et réduirait le nombre de coupeurs, alors que l'âge maximum de coupe reste fixé à 19 ans. Cela pourrait priver le bastion de réserves et de denrées vitales. Aujourd'hui, la coupe commence à {age} ans. Que choisissons-nous ?",
+        "en": "Some families have banded together: they refuse to send their children to the Ronde harvest. The task is too dangerous, and accidents often mean certain death. Yet the heavier the cutters, the more their steps wake the fungus: keeping the youngest at home would make every trip deadlier and leave fewer cutters, since the maximum harvest age stays at 19. The bastion could lose vital reserves. Today, cutting starts at {age}. What do we choose?"
+      },
+      "options": {
+        "keep": {
+          "fr": "Garder la même politique (à partir de {age} ans)",
+          "en": "Keep the same policy (from age {age})"
+        },
+        "age10": {
+          "fr": "Ne plus envoyer d'enfants de moins de 10 ans",
+          "en": "No more children under 10"
+        },
+        "age13": {
+          "fr": "Ne plus envoyer d'enfants de moins de 13 ans",
+          "en": "No more children under 13"
+        },
+        "age16": {
+          "fr": "Seuls les plus grands participent (16 ans et plus)",
+          "en": "Only the oldest take part (16 and over)"
+        }
+      }
+    },
+    "mafia_first": {
+      "title": {
+        "fr": "Un notable entreprenant",
+        "en": "An enterprising notable"
+      },
+      "variants": {
+        "B31": {
+          "fr": "Cher dirigeant, de plus en plus de citoyens se plaignent d'un manque d'échappatoire dans leur vie quotidienne. Certains apprécieraient un lieu social un peu hors des règles, où ils pourraient se laisser aller et se retrouver. {notable}, un notable local qui aurait des connexions à l'extérieur, propose d'ouvrir à ses frais une sorte de petit speakeasy qui aiderait à calmer nos citoyens. Il paierait lui-même les employés et les approvisionnements, mais garderait en échange les recettes. Qu'en pensez-vous ?",
+          "en": "Dear leader, more and more citizens complain that their daily lives offer no escape. Some would welcome a slightly unruly social place where they could let go and meet. {notable}, a local notable said to have connections outside, offers to open a small speakeasy at his own expense to calm our citizens. He would pay the staff and the supplies himself, and keep the takings in return. What do you think?"
+        },
+        "B30": {
+          "fr": "Cher dirigeant, les soirées sont longues dans le bastion et l'ennui ronge nos citoyens. {notable}, un notable local aux relations nombreuses à l'extérieur, propose d'ouvrir à ses frais une petite salle de jeux, quelques tables de cartes et de dés, où chacun pourrait tenter sa chance. Il paierait lui-même les employés et le matériel, et garderait les mises perdues. Qu'en pensez-vous ?",
+          "en": "Dear leader, evenings are long in the bastion and boredom gnaws at our citizens. {notable}, a well-connected local notable, offers to open a small gaming room at his own expense, a few card and dice tables where anyone could try their luck. He would pay the staff and the equipment, and keep the lost stakes. What do you think?"
+        },
+        "B43": {
+          "fr": "Cher dirigeant, la solitude pèse sur beaucoup de nos citoyens, et certains cherchent un peu de chaleur que le bastion ne leur offre pas. {notable}, un notable local, propose d'ouvrir discrètement et à ses frais une maison où des adultes consentants pourraient se retrouver. Il paierait lui-même le personnel et l'entretien, et garderait les recettes. Qu'en pensez-vous ?",
+          "en": "Dear leader, loneliness weighs on many of our citizens, and some look for a warmth the bastion does not give them. {notable}, a local notable, offers to open discreetly, at his own expense, a house where consenting adults could meet. He would pay the staff and the upkeep, and keep the takings. What do you think?"
+        },
+        "B28": {
+          "fr": "Cher dirigeant, beaucoup de choses sont difficiles à trouver ces temps-ci, et nos citoyens cherchent parfois des objets précis. {notable}, un notable local qui aurait des connexions à l'extérieur, propose d'ouvrir à ses frais un petit marché où l'on trouverait de tout, à des prix un peu plus élevés. Il paierait lui-même les employés et les approvisionnements, et garderait les recettes. Le Conseil lui-même pourrait s'y fournir en cas de grande nécessité. Qu'en pensez-vous ?",
+          "en": "Dear leader, many things are hard to find these days, and our citizens sometimes look for specific items. {notable}, a local notable said to have connections outside, offers to open a small market at his own expense where anything could be found, at somewhat higher prices. He would pay the staff and the supplies, and keep the takings. The Council itself could buy there in times of great need. What do you think?"
+        }
+      },
+      "options": {
+        "accept": {
+          "fr": "Un lieu de détente en quelque sorte ? Pourquoi pas...",
+          "en": "A place to unwind, in a way? Why not..."
+        },
+        "share": {
+          "fr": "Seulement s'il est prêt à partager ses marges.",
+          "en": "Only if he is willing to share his margins."
+        },
+        "refuse": {
+          "fr": "Je ne suis pas sûr qu'un tel lieu soit honorable pour notre bastion.",
+          "en": "I am not sure such a place would honour our bastion."
+        }
+      }
+    },
+    "mafia_next": {
+      "title": {
+        "fr": "Le notable a une nouvelle idée",
+        "en": "The notable has a new idea"
+      },
+      "variants": {
+        "B28": {
+          "fr": "Cher dirigeant, vous vous souvenez de {notable}, ce notable qui avait ouvert {first} ? Eh bien, figurez-vous qu'il a eu une nouvelle idée. Il lui semble que beaucoup de choses sont difficiles à trouver au marché ces temps-ci, et parfois pour des périodes relativement longues. Pourtant, nos concitoyens cherchent parfois des objets précis et de valeur. Il propose donc d'ouvrir, si vous le permettez, un nouveau lieu qui pourrait pallier ce manque. Le Conseil lui-même y aurait accès, bien sûr, pour les périodes de grande nécessité. Les prix seraient légèrement plus élevés, mais en contrepartie on pourrait y trouver de tout, et en quantité intéressante. Qu'en pensez-vous ?",
+          "en": "Dear leader, do you remember {notable}, the notable who opened {first}? Well, he has had a new idea. Many things seem hard to find at the market these days, sometimes for quite long periods, yet our fellow citizens sometimes look for specific, valuable items. He therefore proposes to open, with your permission, a new place to fill that gap. The Council itself would of course have access in times of great need. Prices would be a little higher, but anything could be found there, in useful quantities. What do you think?"
+        },
+        "B31": {
+          "fr": "Cher dirigeant, vous vous souvenez de {notable}, ce notable qui avait ouvert {first} ? Il trouve que nos citoyens manquent d'un endroit où boire un verre et se retrouver après le travail. Il propose d'ouvrir, à ses frais, un petit bar. Qu'en pensez-vous ?",
+          "en": "Dear leader, do you remember {notable}, the notable who opened {first}? He finds that our citizens lack a place to have a drink and meet after work. He offers to open a small bar at his own expense. What do you think?"
+        },
+        "B30": {
+          "fr": "Cher dirigeant, vous vous souvenez de {notable}, ce notable qui avait ouvert {first} ? Il propose maintenant d'ouvrir, à ses frais, une petite salle de jeux où chacun pourrait tenter sa chance le soir. Qu'en pensez-vous ?",
+          "en": "Dear leader, do you remember {notable}, the notable who opened {first}? He now offers to open, at his own expense, a small gaming room where anyone could try their luck in the evening. What do you think?"
+        },
+        "B43": {
+          "fr": "Cher dirigeant, vous vous souvenez de {notable}, ce notable qui avait ouvert {first} ? Il propose d'ouvrir, discrètement et à ses frais, une maison où des adultes consentants pourraient se retrouver. Qu'en pensez-vous ?",
+          "en": "Dear leader, do you remember {notable}, the notable who opened {first}? He offers to open, discreetly and at his own expense, a house where consenting adults could meet. What do you think?"
+        },
+        "B45": {
+          "fr": "Cher dirigeant, {notable} a fort bien réussi : ses établissements tournent et il souhaite désormais s'installer dans une demeure à sa mesure, d'où il pourrait mieux « veiller sur ses affaires » et, dit-il, prêter au Conseil en cas de besoin. Qu'en pensez-vous ?",
+          "en": "Dear leader, {notable} has done very well: his establishments are thriving and he now wishes to settle in a residence worthy of him, from which he could better \"look after his business\" and, he says, lend to the Council when needed. What do you think?"
+        }
+      },
+      "options": {
+        "accept": {
+          "fr": "Cet homme est vraiment plein de ressources. Qu'il le fasse.",
+          "en": "This man is truly resourceful. Let him do it."
+        },
+        "share": {
+          "fr": "Seulement s'il est prêt à partager ses marges.",
+          "en": "Only if he is willing to share his margins."
+        },
+        "refuse": {
+          "fr": "Je n'aime pas ce notable et je n'approuve pas ses idées. Qu'il les garde pour lui.",
+          "en": "I do not like this notable and I do not approve of his ideas. He can keep them to himself."
+        }
+      }
+    },
+    "assembly_request": {
+      "title": {
+        "fr": "Une maison pour la ferveur",
+        "en": "A house for fervour"
+      },
+      "text": {
+        "fr": "Nos concitoyens demandent depuis un moment un lieu où exprimer leur ferveur. Un collectif propose d'ériger une maison des assemblées et demande à notre dirigeant de bien vouloir la mettre en place. Ils ont même envoyé des plans. Ils vous laissent choisir l'emplacement, mais attendent de vous que vous donniez l'ordre. Bien sûr, ne pas les satisfaire pourrait les vexer. Ils estiment que vous avez {days} jours pour le faire.",
+        "en": "Our fellow citizens have long been asking for a place to express their fervour. A collective proposes to raise an assembly house and asks our leader to have it built. They have even sent plans. They leave the location to you, but expect you to give the order. Of course, failing them could offend them. They feel you have {days} days to do it."
+      },
+      "options": {
+        "promise": {
+          "fr": "Je vais le faire.",
+          "en": "I will do it."
+        },
+        "think": {
+          "fr": "Je vais y penser.",
+          "en": "I will think about it."
+        }
+      }
+    },
+    "food_strain": {
+      "title": {
+        "fr": "Réserves sous tension",
+        "en": "Reserves under strain"
+      },
+      "text": {
+        "fr": "Les intendants sont formels : il reste moins de trois jours de vivres. Si rien ne change, il faudra bientôt choisir qui mange. Faut-il réduire les rations dès maintenant ?",
+        "en": "The stewards are clear: less than three days of food remain. If nothing changes, we will soon have to choose who eats. Should rations be cut now?"
+      },
+      "options": {
+        "reduce": {
+          "fr": "Réduire les rations aux trois quarts",
+          "en": "Cut rations to three quarters"
+        },
+        "keep": {
+          "fr": "Maintenir les rations et espérer",
+          "en": "Keep the rations and hope"
+        },
+        "leader_first": {
+          "fr": "Le Conseil se rationne d'abord, pour l'exemple",
+          "en": "The Council rations itself first, as an example"
+        }
+      }
+    },
+    "homeless": {
+      "title": {
+        "fr": "Des familles à la rue",
+        "en": "Families in the street"
+      },
+      "text": {
+        "fr": "{count} personnes dorment dehors, contre les murs, faute de logement. Les plaintes s'accumulent et la colère monte. Que fait le Conseil ?",
+        "en": "{count} people sleep outside, against the walls, for lack of housing. Complaints pile up and anger grows. What does the Council do?"
+      },
+      "options": {
+        "allowance": {
+          "fr": "Verser une aide de 3 jetons à chaque famille sans toit",
+          "en": "Pay 3 tokens to each homeless family"
+        },
+        "close": {
+          "fr": "Fermer la porte aux nouveaux arrivants pendant 10 jours",
+          "en": "Close the gate to newcomers for 10 days"
+        },
+        "ignore": {
+          "fr": "Ils trouveront bien une solution",
+          "en": "They will find a way"
+        }
+      }
+    },
+    "wage_petition": {
+      "title": {
+        "fr": "Une pétition des travailleurs",
+        "en": "A workers' petition"
+      },
+      "text": {
+        "fr": "Une pétition circule dans les ateliers : les travailleurs se disent épuisés et mal payés pour ce qu'ils endurent. Ils demandent un geste du Conseil.",
+        "en": "A petition circulates in the workshops: the workers say they are exhausted and poorly paid for what they endure. They ask the Council for a gesture."
+      },
+      "options": {
+        "bonus": {
+          "fr": "Verser une prime de 3 jetons à chaque travailleur",
+          "en": "Pay a 3-token bonus to every worker"
+        },
+        "tax_cut": {
+          "fr": "Baisser l'impôt de 5 points",
+          "en": "Lower the tax by 5 points"
+        },
+        "refuse": {
+          "fr": "Le bastion ne peut pas se le permettre",
+          "en": "The bastion cannot afford it"
+        }
+      }
+    },
+    "sick_insects": {
+      "title": {
+        "fr": "Insectes malades",
+        "en": "Sick insects"
+      },
+      "text": {
+        "fr": "Les éleveurs ont trouvé des insectes morts et d'autres qui ne mangent plus. Une maladie couve peut-être dans l'élevage.",
+        "en": "The breeders found dead insects and others that no longer eat. A disease may be brewing in the farm."
+      },
+      "options": {
+        "cull": {
+          "fr": "Détruire les lots suspects (un tiers du stock d'insectes)",
+          "en": "Destroy the suspect lots (a third of the insect stock)"
+        },
+        "treat": {
+          "fr": "Traiter l'élevage (1 médicament)",
+          "en": "Treat the farm (1 medicine)"
+        },
+        "ignore": {
+          "fr": "Ce n'est sans doute rien",
+          "en": "It is probably nothing"
+        }
+      }
+    },
+    "refugees": {
+      "title": {
+        "fr": "Une famille à la porte",
+        "en": "A family at the gate"
+      },
+      "text": {
+        "fr": "Une famille épuisée attend à la porte : {adults} adulte(s) et {children} enfant(s). Ils n'ont presque rien et demandent asile.",
+        "en": "An exhausted family waits at the gate: {adults} adult(s) and {children} child(ren). They have almost nothing and ask for shelter."
+      },
+      "options": {
+        "accept_all": {
+          "fr": "Les accueillir tous",
+          "en": "Take them all in"
+        },
+        "adults_only": {
+          "fr": "N'accueillir que les adultes, qui pourront travailler",
+          "en": "Take in only the adults, who can work"
+        },
+        "refuse": {
+          "fr": "Le bastion n'a pas de place pour eux",
+          "en": "The bastion has no room for them"
+        }
+      }
+    },
+    "artist_mural": {
+      "title": {
+        "fr": "Une fresque pour le bastion",
+        "en": "A mural for the bastion"
+      },
+      "text": {
+        "fr": "Un artiste propose de peindre une grande fresque sur le mur de la place, pour rappeler à chacun pourquoi on se bat encore. Il demande 20 jetons pour les pigments et son temps.",
+        "en": "An artist offers to paint a great mural on the square's wall, to remind everyone why we still fight. He asks for 20 tokens for pigments and his time."
+      },
+      "options": {
+        "fund": {
+          "fr": "Financer la fresque (20 jetons)",
+          "en": "Fund the mural (20 tokens)"
+        },
+        "refuse": {
+          "fr": "Ce n'est pas le moment",
+          "en": "This is not the time"
+        }
+      }
+    },
+    "theft": {
+      "title": {
+        "fr": "Vol à l'entrepôt",
+        "en": "Theft at the storehouse"
+      },
+      "text": {
+        "fr": "{culprit} a été surpris à voler des vivres dans l'entrepôt public ({stolen} quarts de portion ont disparu). La famille dit qu'elle n'avait plus de quoi manger. Quelle sanction ?",
+        "en": "{culprit} was caught stealing food from the public storehouse ({stolen} quarter-portions are gone). The family says they had nothing left to eat. What sanction?"
+      },
+      "options": {
+        "punish": {
+          "fr": "Une sanction publique, pour l'exemple",
+          "en": "A public sanction, as an example"
+        },
+        "repay": {
+          "fr": "Faire rembourser (jusqu'à 5 jetons)",
+          "en": "Make them repay (up to 5 tokens)"
+        },
+        "clemency": {
+          "fr": "La clémence : la faim n'est pas un crime",
+          "en": "Clemency: hunger is not a crime"
+        }
+      }
+    }
+  }
+}

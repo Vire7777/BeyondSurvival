@@ -14,13 +14,28 @@ static func initialize(s: Dictionary) -> void:
 	if not s.has("expeditions"): s.expeditions = {"active":[],"completed":[],"day":-1,"launched":0,"seq":0}
 
 const Mastery = preload("res://simulation/mastery.gd")
+
+# Ronde harvest (decision 2026-12-12). Rondes are cut only by the young: from the
+# minimum age set by the Council policy up to 19. Every cutter brings back the same;
+# but the heavier the cutter, the more the steps wake the fungus, so the risk of a
+# fatal accident grows with age. Adult harvests no longer bring Rondes back.
+const RONDES := "R17"
+const RONDES_MAX_AGE := 19
+const RONDES_MIN_AGES := [7,10,13,16]
+const RONDES_DEATH_PER_YEAR := 0.004 # per trip: 0.4 % at 7, 1.6 % at 10, 2.8 % at 13, 5.2 % at 19
+
+static func rondes_min_age(s: Dictionary) -> int:
+	return int(s.get("rondes_min_age",7))
+
+static func rondes_risk(age: int) -> float:
+	return RONDES_DEATH_PER_YEAR*maxi(1,age-6)
 static func rank(p: Dictionary) -> int:
 	var r: int = 0
 	for threshold in [80,200,360,560,800]:
 		if Mastery.hours(p,"scout") >= threshold: r += 1
 	return r
 
-static func candidates(sim, preferred: int) -> Array:
+static func candidates(sim, preferred: int, mission: String = "harvest") -> Array:
 	var yard: Dictionary = sim.agents.building_for("B20")
 	var result: Array = []
 	var busy: Dictionary = {}
@@ -28,13 +43,20 @@ static func candidates(sim, preferred: int) -> Array:
 		for id in job.team: busy[id] = true
 	if yard.is_empty(): return result
 	for p in sim.state.residents:
-		if not busy.has(p.id) and p.alive and str(p.get("site_id","")) == "" and int(p.age)>=18 and p.presence == "resident" and int(p.health)>=60 and (sim.agents.building_by_id(p.work_id).get("definition_id", "") == "B20" or (p.work_id == "" and p.occupation_id == "unemployed")):
+		if busy.has(p.id) or not p.alive or str(p.get("site_id","")) != "" or p.presence != "resident" or int(p.health) < 60: continue
+		var free_adult: bool = sim.agents.building_by_id(p.work_id).get("definition_id", "") == "B20" or (p.work_id == "" and p.occupation_id == "unemployed")
+		if mission == "rondes":
+			# Young cutters: children and apprentices go; adults of 18-19 only if free.
+			if int(p.age) < rondes_min_age(sim.state) or int(p.age) > RONDES_MAX_AGE: continue
+			if int(p.age) >= 18 and not free_adult: continue
+			result.append(p)
+		elif int(p.age)>=18 and free_adult:
 			result.append(p)
 	result.sort_custom(func(a,b): return abs(rank(a)-preferred)<abs(rank(b)-preferred) if abs(rank(a)-preferred)!=abs(rank(b)-preferred) else rank(a)>rank(b))
 	return result
 
 static func quote(sim, coord: Vector2i, mission: String, count: int, preferred: int, priorities: Array = []) -> Dictionary:
-	var pool: Array = candidates(sim,preferred)
+	var pool: Array = candidates(sim,preferred,mission)
 	var cell: Dictionary = sim.state.region.get(Region.key(coord),{})
 	var danger: int = int(cell.get("reported_danger",3)) if int(cell.get("visited",-1))>=0 else 3
 	var team: Array = pool.slice(0,mini(count,6))
@@ -48,7 +70,23 @@ static func quote(sim, coord: Vector2i, mission: String, count: int, preferred: 
 		var pay: int = ceili((2+r)*(1+danger*0.1)*factor)
 		rates.append(pay*100)
 		cost += pay
-	return {"count":team.size(),"team":team,"rates":rates,"cost":cost,"value":estimate(cell.get("report",{}),team.size(),mission,priorities),"chance":minf(0.98,1-exp(-strength/maxf(0.1,danger*factor)))}
+	var known: Dictionary = cell.get("report",{})
+	if mission == "rondes": known = {RONDES:known.get(RONDES,0)}
+	else: known = known.duplicate(); known.erase(RONDES)
+	return {"count":team.size(),"team":team,"rates":rates,"cost":cost,"value":estimate(known,team.size(),mission,priorities),"chance":minf(0.98,1-exp(-strength/maxf(0.1,danger*factor)))}
+
+# Which missions a cell allows: scouting always; once visited, a harvest (natural
+# ground), a dig (special site), and a Ronde harvest where Rondes grow.
+static func missions_for(sim, coord: Vector2i) -> Array:
+	var cell: Dictionary = sim.state.region.get(Region.key(coord),{})
+	var result: Array = ["scout"]
+	if cell.is_empty() or int(cell.get("visited",-1)) < 0: return result
+	var spec: Dictionary = Region.catalog().get(cell.terrain,{})
+	if spec.get("kind","") == "special": result.append("dig")
+	else:
+		result.append("harvest")
+		if float(cell.get("report",{}).get(RONDES,0)) > 0: result.append("rondes")
+	return result
 
 static func recommend(sim, coord: Vector2i, mission: String, priorities: Array = []) -> Dictionary:
 	var best: Dictionary = {}
@@ -69,8 +107,7 @@ static func launch(sim, coord: Vector2i, mission: String, priorities: Array, cou
 	if s.status != "active" or coord == Vector2i.ZERO or cell.is_empty() or count < 1 or count > 6 or preferred_rank < 0 or preferred_rank > 5: return false
 	var spec: Dictionary = Region.catalog().get(cell.terrain,{})
 	if spec.get("kind","") == "settlement": return false # foreign bastions are not expedition targets
-	if mission not in ["scout","harvest","dig"]: return false
-	if mission != "scout" and (int(cell.visited)<0 or mission != ("dig" if spec.get("kind") == "special" else "harvest")): return false
+	if mission not in missions_for(sim,coord): return false
 	for k in priorities:
 		if not cell.report.has(k): return false
 	var yard: Dictionary = sim.agents.building_for("B20")
@@ -95,10 +132,13 @@ static func launch(sim, coord: Vector2i, mission: String, priorities: Array, cou
 		p.inside_id = ""
 		p.target_id = ""
 		sim.visual_paths.erase(p.id)
-	var duration: int = sim.region_model.hex_distance(coord)*6 + (4 if mission == "scout" else 8 if mission == "harvest" else 12)
+	var duration: int = sim.region_model.hex_distance(coord)*6 + duration_extra(mission)
 	e.active.append({"account":account,"team":team,"key":key,"mission":mission,"priorities":priorities.duplicate(),"due":int(s.tick)+duration,"rates":q.rates,"chance":q.chance})
 	e.launched = int(e.launched)+1
 	return true
+
+static func duration_extra(mission: String) -> int:
+	return 4 if mission == "scout" else 8 if mission in ["harvest","rondes"] else 12
 
 static func settle(sim) -> void:
 	var s: Dictionary = sim.state
@@ -128,7 +168,13 @@ static func settle(sim) -> void:
 		for id in job.team:
 			var member: Dictionary = sim.agents.person(id)
 			if not member.alive: continue
-			if rng.randf()<float(outcome.death)*danger:
+			# Ronde cutters: the risk depends on their weight (age), doubled on a bad trip.
+			var death_chance: float = float(outcome.death)*danger
+			var injury_chance: float = float(outcome.injury)*danger
+			if job.mission == "rondes":
+				death_chance = rondes_risk(int(member.age))*(1.0 if success else 2.5)
+				injury_chance = death_chance*2.0
+			if rng.randf()<death_chance:
 				member.alive = false
 				member.presence = "deceased"
 				member.activity = "deceased"
@@ -136,21 +182,23 @@ static func settle(sim) -> void:
 				member.inside_id = ""
 				member.target_id = ""
 				member.death_tick = int(s.tick)
-				member.death_cause = "expedition"
+				member.death_cause = "rondes" if job.mission == "rondes" else "expedition"
 				s.deaths = int(s.deaths)+1
 				var counts: Dictionary = s.get("death_causes",{})
-				counts["expedition"] = int(counts.get("expedition",0))+1
+				counts[member.death_cause] = int(counts.get(member.death_cause,0))+1
 				s.death_causes = counts
 				sim.economy.close_wallet(member)
 			else:
 				survivors.append(id)
-				if rng.randf()<float(outcome.injury)*danger:
+				if rng.randf()<injury_chance:
 					member.health = maxi(1,int(member.health)-25)
 					injured.append(id)
 		var capacity: float = survivors.size()*20.0*fill*(0.1 if job.mission == "scout" else 1.0)
 		var preferred: Array = []
 		var other: Array = []
 		for k in cell.stock:
+			# Rondes only for the young cutters, and only Rondes for them.
+			if (k == RONDES) != (job.mission == "rondes"): continue
 			if k in job.priorities: preferred.append(k)
 			else: other.append(k)
 		var loot: Dictionary = {}

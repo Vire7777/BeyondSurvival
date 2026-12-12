@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.85** (11 décembre 2026).
+Version du jeu : **0.0.86** (11 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -118,7 +118,8 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 ## 8. Expéditions
 
 - **Lancement** : depuis la cour des expéditions (B20), vers une case de la carte régionale.
-- **Types** : reconnaissance (révèle la case), récolte (terrains naturels) ou fouille (sites spéciaux).
+- **Types** : reconnaissance (révèle la case), récolte (terrains naturels), collecte de Rondes (terrains où poussent des Rondes) ou fouille (sites spéciaux).
+- **Collecte de Rondes** : seuls les jeunes coupent les Rondes, de l'âge minimum fixé par le Conseil (7 ans au départ ; 10, 13 ou 16 par décision) jusqu'à 19 ans. Les adultes de 18-19 ans n'y vont que s'ils sont sans emploi ou employés de la cour. Tous rapportent autant ; mais plus le coupeur est lourd, plus ses pas réveillent le champignon : risque d'accident mortel par sortie de 0,4 % par année au-dessus de 6 ans (0,4 % à 7 ans, 2,8 % à 13 ans, 5,2 % à 19 ans), multiplié par 2,5 lors d'une sortie ratée ; risque de blessure double. Les récoltes des adultes ne rapportent plus de Rondes.
 - **Paie** : la paie d'expédition est versée aux membres à leur retour, en plus de leur salaire.
 - **Reliques** : seules les ruines en contiennent, et rarement. Une ruine de l'ancien monde a 35 % de chances d'en abriter 1 à 3, un bâtiment en ruine 15 % de chances d'en abriter une. On les récupère par la fouille.
 
@@ -166,11 +167,31 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 ## 12. Factions
 
 - **Au départ** : ni mafia ni culte.
-- **Fonctionnement** : leurs bâtiments, leurs salaires, leurs prêts, leurs projets et la ponction existent. Leur apparition au cours de la partie reste à concevoir.
+- **Bâtiments réservés aux événements** : le joueur ne peut pas construire lui-même la maison des assemblées (B23), les temples (B24 à B27), le marché de contrebande (B28), le tripot (B30), le bar (B31), la maison de passe (B43) ni la maison du parrain (B45).
+- **Arrivée de la mafia** : à partir du jour 12, un notable local (un homme de 30 ans ou plus, parmi les plus aisés) propose d'ouvrir à ses frais un premier établissement (bar, tripot, maison de passe ou marché de contrebande, au hasard selon les parcelles libres). Accepter : ses relations à l'extérieur lui apportent 150 j de capital, l'établissement ouvre 10 jours plus tard et appartient à la mafia, qui paie ses employés. « Seulement s'il partage ses marges » : même chose, avec une ponction d'au moins 25 % sur ses bénéfices. Refuser : relation avec la mafia −10 ; il pourra revenir. Ensuite, le même notable propose les autres établissements, puis sa maison du parrain quand trois des quatre existent. Les agrandissements continuent par les demandes de la mafia.
+- **Arrivée des cultes** : à partir du jour 15, si au moins 15 % des adultes ont une foi, un collectif demande une maison des assemblées. La demande débloque sa construction par le joueur (à ses frais) et fixe un délai de 20 jours. « Je vais le faire » (promesse) ou « Je vais y penser ». Construite à temps : soutien des croyants +4 (+3 sans promesse), relations des quatre cultes +10. Délai dépassé : soutien −8 et relations −20 si promis, −4 et −10 sinon. Les cultes ne demandent leurs propres temples qu'une fois la maison des assemblées construite.
+
+## 12 bis. Événements et Conseil
+
+- **Fréquence** : un événement tous les 3 à 6 jours (premier vers le jour 5 à 8), tiré parmi ceux dont les conditions sont réunies ; jamais plus d'un en attente. Le jeu se met en pause à son arrivée. Sans réponse sous 5 jours, le Conseil tranche.
+- **Le Conseil** : 6 conseillers tirés au hasard en début de partie, chacun avec une orientation (humaniste, pragmatique, militariste, marchand, traditionaliste, proche de la pègre, fervent d'un culte) et deux traits. Ce ne sont pas des habitants. Plusieurs peuvent partager la même orientation.
+- **Choix offerts** : les choix propres à l'événement, plus « Demander l'avis des conseillers » (une fois : chaque conseiller indique son choix et sa raison, puis le joueur choisit) et « Laisser les conseillers choisir » (le choix majoritaire est appliqué ; égalité départagée par la confiance). La demande de maison des assemblées n'offre que les deux réponses du dirigeant.
+- **Confiance** : quand le dirigeant tranche lui-même, chaque conseiller dont l'avis est suivi gagne 2 points de confiance, les autres en perdent 2 (0 à 100, 50 au départ). Elle n'a pas encore d'autre effet.
+- **Effets** : ils passent par les systèmes du jeu (soutien des habitants, argent, stocks, politiques, bâtiments). Événements actuels :
+  - **Les enfants de la coupe** (après une collecte de Rondes) : garder l'âge minimum (parents d'enfants de 7 à 15 ans −4) ou le relever à 10, 13 ou 16 ans (parents concernés +3).
+  - **Un notable entreprenant / Le notable a une nouvelle idée** : arrivée de la mafia (voir § 12).
+  - **Une maison pour la ferveur** : arrivée des cultes (voir § 12).
+  - **Réserves sous tension** (moins de 3 jours de vivres) : rations aux trois quarts (adultes −2), maintien, ou le Conseil se rationne d'abord (adultes +1).
+  - **Des familles à la rue** (8 sans-logis ou plus) : aide de 3 j par famille (+4), porte fermée aux arrivants 10 jours (−1), ou rien (−4).
+  - **Une pétition des travailleurs** (soutien moyen des travailleurs sous 40) : prime de 3 j (+4), impôt −5 points (+2), refus (−4).
+  - **Insectes malades** : détruire un tiers du stock d'insectes, traiter (1 médicament), ou ignorer (une chance sur deux que l'élevage ferme 3 jours).
+  - **Une famille à la porte** : accueillir tous, seulement les adultes, ou refuser.
+  - **Une fresque pour le bastion** : la financer (20 j à un artiste, adultes +2) ou refuser.
+  - **Vol à l'entrepôt** (12 à 30 quarts de portion volés) : sanction publique (voleur −12, sa famille −3), remboursement jusqu'à 5 j (voleur −4) ou clémence (voleur +5).
 
 ## 13. Pas encore implémenté (prévu)
 
-- **Politique** : révolution et perte du pouvoir par le peuple ; lois et boucle du Conseil ; apparition de la mafia et des cultes.
+- **Politique** : révolution et perte du pouvoir par le peuple ; lois et boucle du Conseil ; effets de la confiance des conseillers ; davantage d'événements.
 - **Combat** : armée et combat détaillé (pour les Brûleurs et au-delà).
 - **Commerce** : écran de commande manuelle auprès des partenaires.
 - **Expéditions** : expéditions vers les autres bastions (caravanes du joueur).

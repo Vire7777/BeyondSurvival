@@ -659,6 +659,10 @@ func organization_day(sim) -> void:
 		var existing: Dictionary = sim.agents.building_for(bid)
 		var level: int = int(existing.get("level",0))+1
 		if level > 3: continue
+		# The mafia's new establishments come through events (the notable's proposals);
+		# the faiths ask for their own temples only once the assembly house stands.
+		if org == "mafia" and level == 1: continue
+		if org != "mafia" and level == 1 and sim.agents.building_for("B23").is_empty(): continue
 		if org != "mafia":
 			var believers: int = 0
 			for person in state.residents:

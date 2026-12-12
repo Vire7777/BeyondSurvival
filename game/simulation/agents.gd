@@ -613,6 +613,8 @@ func relay_open() -> bool:
 	return false
 
 func immigration_quota() -> int:
+	# The Council may close the gate to newcomers for a while (homeless event).
+	if int(state.get("immigration_closed_until",-1)) > int(state.tick/24): return 0
 	if not relay_open(): return MAX_IMMIGRANTS
 	return clampi(int(state.get("immigration_quota",MAX_IMMIGRANTS)),0,MAX_IMMIGRANTS)
 
@@ -651,6 +653,32 @@ func immigrate(economy, day_index: int) -> int:
 		state.money[p.id] = int(economy.balance(p.id)/100)
 	reconcile()
 	return count
+
+# A family of refugees admitted by the Council (event): adults of 18-50 with a few
+# tokens, children of 2-15. They arrive at the gate like other newcomers.
+func admit_family(economy, adult_count: int, child_count: int, rng: RandomNumberGenerator) -> Array:
+	var index: int = state.households.size()+1
+	var hh: Dictionary = {"id":"household_%02d" % index,"name":FAMILY_NAMES[rng.randi_range(0,FAMILY_NAMES.size()-1)],"home_id":"","class":"popular","members":[]}
+	state.households.append(hh)
+	var added: Array = []
+	for i in range(adult_count+child_count):
+		var age: int = rng.randi_range(18,50) if i < adult_count else rng.randi_range(2,15)
+		var p: Dictionary = _add_person(hh,{"id":"","entry":state.map.gate},age,rng)
+		Mastery.seed_history(p,["official"],rng)
+		p.economic_traits = {}
+		for key in ["alcohol","gambling","risk","brothel","culture","thrift","fervor"]:
+			p.economic_traits[key] = rng.randf()
+		p.faith = rng.randi_range(-1,4)
+		p.job_xp = {}
+		for key in p.get("profession_hours",{}):
+			p.job_xp[key] = int(p.profession_hours[key])/8
+		p.mafia_support = false
+		state.economy.balances[p.id] = 0
+		if i < adult_count: economy.transfer("external",p.id,rng.randi_range(0,3)*100,"immigration")
+		state.money[p.id] = int(economy.balance(p.id)/100)
+		added.append(p.id)
+	reconcile()
+	return added
 
 # Demography (decision 2026-12-11): one year lasts 30 days.
 # - Each resident has a birthday day in the 30-day year (from the id). On it the age
