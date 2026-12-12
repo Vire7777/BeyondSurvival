@@ -631,3 +631,21 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 
 - 58 sons et musiques de The Bastion : musique selon l'état du bastion, Bourdon en fond (silence, emballement, ralentissement), vent de cendre, ambiance du bâtiment sélectionné, effets pour les événements, décisions, constructions, expéditions et sauvegardes.
 - Volumes réglables (musique, ambiances, effets) dans les options et le panneau de partie ; crédits complets dans le jeu et dans `docs/CREDITS_AUDIO.md`.
+
+---
+
+# Version 0.0.97 — interfaces de gestion
+
+- Nouveau bandeau des ressources et alertes cliquables. La navigation Bastion, Plan et Région conserve les vues existantes.
+- Panneaux de gestion, population, construction, économie, politiques, journal et expéditions restructurés avec des sous-sections, des registres sélectionnables et des commandes contextuelles.
+- Modales pour les décisions, les avis du Conseil, le stockage, les confirmations et la fin de partie. Les commandes utilisent les opérations existantes de la simulation et les sauvegardes gardent leur format.
+- Vérification de l’interface dans `management_ui_smoke`, notamment les réserves, l’allocation de l’entrepôt et la confirmation des événements.
+
+---
+
+# Version 0.0.98 — finition des parcours de gestion
+
+- Les fiches de bâtiment affichent le niveau, l’état et l’occupation en tête. L’onglet Fonctionnement donne accès aux commandes, et l’onglet Rapport présente la production et les comptes.
+- Les engagements rassemblent les échéances et les chantiers actifs. Les liens depuis les engagements et le Journal ouvrent la fiche ou l’écran concerné.
+- Le registre du Conseil affiche les orientations et la confiance. La consultation présente le décompte des voix, le choix qui sera appliqué si le joueur délègue et le motif complet du conseiller sélectionné.
+- Les diagnostics disposent de vues pour la simulation, les stocks, les transactions et le rendu. Le contrôle des invariants affiche son résultat dans le même panneau.

@@ -1,0 +1,769 @@
+extends RefCounted
+
+const UI = preload("res://presentation/bastion_ui.gd")
+const Sim = preload("res://simulation/simulation.gd")
+const Market = preload("res://simulation/external_market.gd")
+const Menu = preload("res://presentation/menu_style.gd")
+const STOCKS := ["R06.potable","R05.portion","R05.raw","R06.raw","R07.insects","R01","R02","R03","R04","R15"]
+const MATERIALS := ["R01","R02","R03","R04","R15"]
+const ORGS := ["mafia","faith0","faith1","faith2","faith3"]
+var main
+var overview_pages: VBoxContainer
+var people_pages: VBoxContainer
+var building_pages: VBoxContainer
+var economy_pages: VBoxContainer
+var politics_pages: VBoxContainer
+var expedition_pages: VBoxContainer
+var stock_filter := 0
+var people_filter := 0
+var journal_filter := 0
+var catalog_filter := 0
+var catalog_page := 0
+var catalog_search: LineEdit
+var catalog_grid: GridContainer
+var catalog_page_text: Label
+var catalog_previous: Button
+var catalog_next: Button
+var catalog_buttons: Dictionary = {}
+var metrics: Dictionary = {}
+var tables: Dictionary = {}
+var summaries: Dictionary = {}
+var actions: Dictionary = {}
+var journal_facts: Dictionary = {}
+var commitments: Dictionary = {}
+var expedition_reports: Dictionary = {}
+var expedition_destinations: Dictionary = {}
+
+func _init(host) -> void:
+	main = host
+
+func t(en: String, fr: String) -> String:
+	return main.tr2(en,fr)
+
+func number(value: float) -> String:
+	return UI.number(value,main.language == "fr")
+
+func money(cents: int) -> String:
+	return number(float(cents)/100.0)+" "+t("tokens","jetons")
+
+func metric_row(parent: Node, entries: Array) -> void:
+	var row := UI.row(parent)
+	for pair in entries:
+		metrics[pair[0]] = UI.metric(row,pair[1])
+
+func values(data: Dictionary) -> void:
+	for key in data:
+		metrics[key].text = str(data[key])
+
+func summaries_for(parent: Node, key: String, title: String, paper: bool = false) -> VBoxContainer:
+	var card := UI.card(parent,title,paper)
+	summaries[key] = UI.label(card,"",15,Color("3a2a1e") if paper else Menu.IVORY)
+	return card
+
+func summary(key: String, value: String) -> void:
+	summaries[key].text = value
+
+func table_for(parent: Node, key: String, headers: Array, height: int = 235) -> Tree:
+	var table := UI.table(parent,headers,height)
+	tables[key] = table
+	return table
+
+func build_overview(parent: VBoxContainer) -> void:
+	overview_pages = UI.pages(parent,[t("Situation","Situation"),t("Projects and promises","Projets et promesses")])
+	var situation := UI.view(overview_pages,0)
+	metric_row(situation,[["water",t("Potable water","Eau potable")],["food",t("Food reserves","Réserve de vivres")],["homes",t("People housed","Habitants logés")],["jobs",t("Vacant jobs","Postes vacants")]])
+	var columns := UI.row(situation)
+	var left := UI.column(columns,1.35)
+	var reserves := summaries_for(left,"supply",t("Reserves and production","Réserves et production"))
+	UI.button(reserves,t("Open public stocks","Voir les stocks publics"),open_economy.bind(0),true)
+	var treasury := summaries_for(left,"balance",t("Council treasury","Trésor du Conseil"))
+	UI.button(treasury,t("Open the accounts","Voir les comptes"),open_economy.bind(1))
+	var right := UI.column(columns)
+	var decisions := summaries_for(right,"deadline",t("Decisions and deadlines","Décisions et échéances"))
+	actions["tribute"] = UI.button(decisions,t("Review the tribute","Examiner le tribut"),open_politics.bind(4),true)
+	UI.button(decisions,t("Projects and promises","Projets et promesses"),UI.activate.bind(overview_pages,1))
+	var leader := UI.card(right,t("Your mandate","Votre mandat"),true)
+	main.overview_label = UI.label(leader,"",15,Color("3a2a1e"))
+	var promises := UI.view(overview_pages,1)
+	var promise_columns := UI.row(promises)
+	var register := UI.card(UI.column(promise_columns,1.65),t("Open commitments","Engagements en cours"))
+	table_for(register,"promises",[t("Commitment","Engagement"),t("Due","Échéance"),t("Status","État")],320).item_selected.connect(refresh_promise_detail)
+	var selected := summaries_for(UI.column(promise_columns),"promise",t("Selected commitment","Engagement sélectionné"),true)
+	actions.promise = UI.button(selected,t("Open commitment","Ouvrir l’engagement"),open_promise,true)
+
+func build_people(parent: VBoxContainer) -> void:
+	people_pages = UI.pages(parent,[t("Residents","Habitants"),t("Housing and jobs","Logements et emplois")])
+	var columns := UI.row(UI.view(people_pages,0))
+	var roster := UI.card(columns,t("Resident register","Registre des habitants"))
+	var filters := UI.row(roster)
+	main.people_filter = LineEdit.new()
+	main.people_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main.people_filter.placeholder_text = t("Name or occupation","Nom ou métier")
+	main.people_filter.text_changed.connect(main._filter_people)
+	filters.add_child(main.people_filter)
+	var filter := OptionButton.new()
+	for item in [t("All residents","Tous les habitants"),t("Without work","Sans emploi"),t("Without housing","Sans logement"),t("On expeditions","En expédition"),t("Archived","Registre des absents")]:
+		filter.add_item(item)
+	filters.add_child(filter)
+	filter.item_selected.connect(func(i: int):
+		people_filter = i
+		main.populate_people())
+	main.people_list = table_for(roster,"people",[t("Name","Nom"),t("Age","Âge"),t("Occupation","Métier"),t("Activity","Activité")],370)
+	main.people_list.set_column_expand_ratio(1,1)
+	main.people_list.set_column_expand_ratio(2,2)
+	main.people_list.item_selected.connect(main.choose_from_list)
+	var dossier := UI.column(columns,1.25)
+	summaries["person_title"] = UI.heading(dossier,t("Select a resident","Choisir un habitant"),26)
+	summaries["person_status"] = UI.label(dossier,"",14,Menu.MUTED)
+	metric_row(dossier,[["health",t("Health","Santé")],["satiety",t("Satiety","Satiété")],["hydration",t("Hydration","Hydratation")],["energy",t("Energy","Énergie")]])
+	var links := UI.flow(dossier)
+	actions["locate_person"] = UI.button(links,t("Locate","Localiser"),main.locate_resident,true)
+	actions["person_work"] = UI.button(links,t("Open workplace","Voir le lieu de travail"),main.open_resident_work)
+	main.dismiss_button = UI.button(links,t("Dismiss worker","Licencier"),main.ask_dismiss_worker)
+	main.dismiss_button.modulate = UI.DANGER
+	var details := UI.pages(dossier,[t("Household and work","Foyer et emploi"),t("Aspirations and finances","Aspirations et comptes"),t("Skills","Compétences")])
+	main.person_label = UI.label(UI.card(UI.view(details,0)),"")
+	main.person_aspirations = UI.label(UI.card(UI.view(details,1)),"")
+	main.person_career = UI.label(UI.card(UI.view(details,2)),"")
+	var housing := UI.view(people_pages,1)
+	metric_row(housing,[["alive",t("Living residents","Habitants vivants")],["without_homes",t("Without housing","Sans logement")],["idle",t("Without work","Sans emploi")],["vacancy",t("Vacant posts","Postes vacants")]])
+	var housing_columns := UI.row(housing)
+	var jobs := UI.card(housing_columns,t("Vacant posts","Postes vacants"))
+	table_for(jobs,"jobs",[t("Building","Bâtiment"),t("Vacant","À pourvoir")]).item_selected.connect(func(): open_selected_building("jobs"))
+	var relay := summaries_for(housing_columns,"relay",t("Passeur relay","Relais des Passeurs"))
+	actions["relay"] = UI.button(relay,t("Open relay controls","Ouvrir les réglages du relais"),main.open_relay,true)
+
+func build_buildings(parent: VBoxContainer) -> Array:
+	building_pages = UI.pages(parent,[t("Catalogue","Catalogue"),t("Buildings in service","Bâtiments en service"),t("Sites and clearing","Chantiers et défrichage")])
+	var catalogue := UI.view(building_pages,0)
+	var controls := UI.row(catalogue)
+	catalog_search = LineEdit.new()
+	catalog_search.placeholder_text = t("Find a building","Chercher un bâtiment")
+	catalog_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	controls.add_child(catalog_search)
+	catalog_search.text_changed.connect(func(_value):
+		catalog_page = 0
+		refresh_catalogue())
+	var categories := OptionButton.new()
+	for item in [t("All buildings","Tous les bâtiments"),t("Water and food","Eau et vivres"),t("Housing","Logement"),t("Workshops","Ateliers"),t("Defence","Défense"),t("Institutions","Institutions")]:
+		categories.add_item(item)
+	controls.add_child(categories)
+	categories.item_selected.connect(func(index: int):
+		catalog_filter = index
+		catalog_page = 0
+		refresh_catalogue())
+	var catalog_columns := UI.row(catalogue)
+	var left := UI.column(catalog_columns,1.65)
+	catalog_grid = GridContainer.new()
+	catalog_grid.columns = 3
+	catalog_grid.add_theme_constant_override("h_separation",8)
+	catalog_grid.add_theme_constant_override("v_separation",8)
+	left.add_child(catalog_grid)
+	var pager := UI.row(left)
+	catalog_previous = UI.button(pager,"‹",step_catalogue.bind(-1))
+	catalog_page_text = UI.label(pager,"",14,Menu.MUTED)
+	catalog_next = UI.button(pager,"›",step_catalogue.bind(1))
+	var catalog_detail := UI.card(UI.column(catalog_columns),t("Building blueprint","Fiche de construction"))
+	var service_columns := UI.row(UI.view(building_pages,1))
+	var register := UI.card(UI.column(service_columns,0.87),t("Building register","Registre des bâtiments"))
+	var register_table := table_for(register,"buildings",[t("Building","Bâtiment"),t("Level","Niveau"),t("Workers","Personnel"),t("Condition","État")],300)
+	register_table.set_column_expand_ratio(0,4)
+	register_table.item_selected.connect(func(): open_selected_building("buildings"))
+	var service := UI.column(service_columns,1.46)
+	var sites_columns := UI.row(UI.view(building_pages,2))
+	var sites := UI.card(UI.column(sites_columns,1.35),t("Construction and upgrades","Construction et améliorations"))
+	table_for(sites,"sites",[t("Building","Bâtiment"),t("Work done","Avancement"),t("Builders","Ouvriers")],280).item_selected.connect(func(): open_selected_building("sites"))
+	var clearing := UI.card(UI.column(sites_columns),t("Clear land inside the walls","Défricher dans l’enceinte"))
+	return [catalog_detail,service,clearing]
+
+func build_economy(parent: VBoxContainer) -> Array:
+	economy_pages = UI.pages(parent,[t("Reserves","Réserves"),t("Treasury","Trésor"),t("External trade","Commerce extérieur")])
+	var reserves := UI.view(economy_pages,0)
+	var tools := UI.row(reserves)
+	var filter := OptionButton.new()
+	for title in [t("Essentials","Essentiels"),t("Materials","Matériaux"),t("All resources","Toutes les ressources")]:
+		filter.add_item(title)
+	tools.add_child(filter)
+	filter.item_selected.connect(func(i: int):
+		stock_filter = i
+		refresh_stock_rows())
+	UI.button(tools,t("Manage storage","Gérer le stockage"),main.open_storage_policy,true)
+	var stock_columns := UI.row(reserves)
+	var stocks := UI.card(UI.column(stock_columns,1.8),t("Public stocks","Stocks publics"))
+	table_for(stocks,"stocks",[t("Resource","Ressource"),t("In stock","En réserve"),t("Daily inflow","Entrées hier"),t("Daily outflow","Sorties hier"),t("Days of reserve","Jours de réserve")],330).item_selected.connect(refresh_stock_detail)
+	var side := UI.column(stock_columns)
+	var stock_detail := summaries_for(side,"stock_detail",t("Selected resource","Ressource sélectionnée"))
+	actions["water"] = UI.button(stock_detail,t("Open filtration station","Voir la station de filtration"),main.open_filtration)
+	summaries_for(side,"storage",t("Shared storage","Entrepôt commun"))
+	var accounts := UI.view(economy_pages,1)
+	metric_row(accounts,[["public",t("Available treasury","Trésor disponible")],["inflow",t("Inflow yesterday","Entrées hier")],["outflow",t("Outflow yesterday","Sorties hier")],["net",t("Yesterday’s balance","Bilan d’hier")]])
+	var account_columns := UI.row(accounts)
+	table_for(UI.card(UI.column(account_columns,1.6),t("Public receipts and expenses","Recettes et dépenses publiques")),"accounts",[t("Transaction","Transaction"),t("Net flow","Flux net")],285)
+	var account_side := UI.column(account_columns)
+	var policy := summaries_for(account_side,"tax",t("Current policies","Politiques actuelles"))
+	UI.button(policy,t("Open rations and taxation","Ouvrir les rations et l’impôt"),open_politics.bind(0))
+	var loan := UI.card(account_side,t("Underworld loan","Prêt de la pègre"))
+	var trade := UI.view(economy_pages,2)
+	var trade_columns := UI.row(trade)
+	var partners := UI.card(UI.column(trade_columns,1.65),t("Trade partners","Bastions partenaires"))
+	table_for(partners,"trade",[t("Bastion","Bastion"),t("Trust","Confiance"),t("Journey","Trajet"),t("Risk","Risque"),t("Next offer","Nouvelle offre")],176)
+	actions["partner"] = UI.button(partners,t("Show the selected offers","Voir les offres sélectionnées"),main.open_partner,true)
+	tables.trade.item_selected.connect(func(): actions.partner.disabled = false)
+	var trade_policy := UI.card(UI.column(trade_columns),t("Trading post policy","Politique du comptoir"))
+	UI.label(trade_policy,t("The Council orders through the trading post. Food and water are imported in emergencies.","Le Conseil commande par le comptoir. Les vivres et l’eau sont importés en urgence."))
+	table_for(UI.card(trade,t("Caravans on the road","Caravanes en route")),"caravans",[t("Partner","Partenaire"),t("Cargo","Cargaison"),t("Arrival","Arrivée")],205)
+	return [stocks,loan,trade_policy]
+
+func build_politics(parent: VBoxContainer) -> Array:
+	politics_pages = UI.pages(parent,[t("Rations and tax","Rations et impôt"),t("Laws","Lois"),t("Council","Conseil"),t("Organizations","Organisations"),t("Burners","Brûleurs")])
+	var policies := UI.row(UI.view(politics_pages,0))
+	var ration := UI.card(UI.column(policies),t("Public rations","Rations publiques"))
+	var tax := UI.card(UI.column(policies),t("Income tax","Impôt sur le revenu"))
+	var laws := UI.row(UI.view(politics_pages,1))
+	summaries_for(laws,"laws",t("Laws in force","Lois en vigueur"))
+	summaries_for(laws,"identities",t("Bastion identity","Orientation du bastion"),true)
+	var council := UI.row(UI.view(politics_pages,2))
+	var advisors := table_for(UI.card(UI.column(council,1.65),t("Councillors","Conseillers")),"council",[t("Councillor","Conseiller"),t("Leaning","Orientation"),t("Trust","Confiance")],285)
+	advisors.set_column_expand_ratio(1,2)
+	advisors.item_selected.connect(refresh_councillor_detail)
+	var council_side := UI.column(council)
+	summaries_for(council_side,"councillor",t("Selected councillor","Conseiller sélectionné"),true)
+	var council_note := UI.card(council_side,t("Consulting the Council","Consulter le Conseil"))
+	UI.label(council_note,t("For eligible decisions, ask the councillors for advice or let their majority decide.","Pour les décisions éligibles, demandez l’avis des conseillers ou laissez la majorité trancher."))
+	var orgs := UI.row(UI.view(politics_pages,3))
+	var org_controls := UI.card(UI.column(orgs,1.55),t("Underworld and public faiths","Pègre et cultes publics"))
+	var projects := UI.card(UI.column(orgs),t("Project submitted to the Council","Projet soumis au Conseil"))
+	var tribute := UI.row(UI.view(politics_pages,4))
+	var demands := UI.card(UI.column(tribute,1.45),t("Tribute and defence","Tribut et défense"))
+	var reply := summaries_for(UI.column(tribute),"tribute",t("Reply to the tribute","Répondre au tribut"))
+	return [ration,tax,org_controls,projects,demands,reply]
+
+func build_journal(parent: VBoxContainer) -> void:
+	var filter := OptionButton.new()
+	for caption in [t("All facts","Tous les faits"),t("Economy","Économie"),t("Population","Population"),t("Construction","Construction"),t("Expeditions","Expéditions"),t("Politics","Politiques")]:
+		filter.add_item(caption)
+	parent.add_child(filter)
+	filter.item_selected.connect(func(i: int):
+		journal_filter = i
+		main.update_journal())
+	var columns := UI.row(parent)
+	var facts := table_for(UI.card(UI.column(columns,1.7),t("Bastion chronicle","Chronique du bastion")),"journal",[t("Date","Date"),t("Fact","Fait")],345)
+	facts.set_column_expand_ratio(0,1)
+	facts.set_column_expand_ratio(1,5)
+	facts.item_selected.connect(refresh_journal_detail)
+	var detail := summaries_for(UI.column(columns),"journal",t("Selected entry","Entrée sélectionnée"),true)
+	actions.journal = UI.button(detail,t("Open related panel","Ouvrir l’écran associé"),open_journal_entry,true)
+
+func build_diagnostics(parent: VBoxContainer) -> void:
+	var sections := UI.pages(parent,[t("Simulation","Simulation"),t("Stocks","Stocks"),t("Transactions","Transactions"),t("Rendering","Rendu")])
+	var simulation := UI.view(sections,0)
+	metric_row(simulation,[["debug_fps","FPS"],["debug_tick",t("Last tick","Dernier tick")],["debug_paths",t("Cached routes","Trajets en cache")],["debug_transactions",t("Transactions","Transactions")]])
+	var columns := UI.row(simulation)
+	summaries_for(columns,"debug_state",t("Game state","État de la partie"))
+	var checks := summaries_for(columns,"debug_check",t("Simulation invariants","Invariants de simulation"))
+	summary("debug_check",t("Run a check to validate the current state.","Lancez une vérification de l’état actuel."))
+	UI.button(checks,t("Check invariants","Vérifier les invariants"),main.check_invariants,true)
+	var controls := UI.flow(simulation)
+	UI.button(controls,t("Advance 1 hour","Avancer d’une heure"),main.manual_step.bind(1))
+	UI.button(controls,t("Advance 1 day","Avancer d’un jour"),main.manual_step.bind(24))
+	var ledger := UI.card(UI.view(sections,1),t("Stock reconciliation","Rapprochement des stocks"))
+	table_for(ledger,"debug_stocks",[t("Resource","Ressource"),t("Initial","Initial"),t("Change","Variation"),t("Current","Actuel")],325)
+	summaries_for(ledger,"debug_money",t("Currency","Monnaie"))
+	var transactions := UI.card(UI.view(sections,2),t("Recent physical transactions","Transactions physiques récentes"))
+	table_for(transactions,"debug_transactions",[t("Number","Numéro"),t("Reason","Motif"),t("Amounts","Quantités")],350)
+	summaries_for(UI.view(sections,3),"debug_render",t("Rendering and caches","Rendu et caches"))
+
+func update_diagnostics() -> void:
+	var sim = main.sim
+	var painter = main.map_view
+	values({"debug_fps":Engine.get_frames_per_second(),"debug_tick":"%.2f ms" % sim.last_tick_ms,"debug_paths":sim.town.path_cache.size(),"debug_transactions":int(sim.state.transaction_seq)})
+	summary("debug_state",t("Seed %s\nTick %d\nGodot %s\nStatic memory %.1f MB","Graine %s\nTick %d\nGodot %s\nMémoire statique %.1f Mo") % [str(sim.state.seed),int(sim.state.tick),Engine.get_version_info().string,float(Performance.get_monitor(Performance.MEMORY_STATIC))/1048576.0])
+	var stock_rows: Array = []
+	for key in sim.catalog.data.resources:
+		stock_rows.append([key,"%s · %s" % [key,resource_name(str(key))],int(sim.state.initial_stocks[key]),int(sim.state.net_flows[key]),int(sim.state.stocks[key])])
+	UI.fill(tables.debug_stocks,stock_rows)
+	var current_money := 0
+	for amount in sim.state.money.values():
+		current_money += int(amount)
+	summary("debug_money",t("Current / initial: %d / %d","Actuelle / initiale : %d / %d") % [current_money,int(sim.state.initial_money)])
+	var transaction_rows: Array = []
+	var transactions: Array = sim.state.transactions
+	for i in range(transactions.size()-1,maxi(-1,transactions.size()-40),-1):
+		var transaction: Dictionary = transactions[i]
+		var deltas: Array[String] = []
+		for key in transaction.delta:
+			deltas.append("%s %s" % [resource_name(str(key)),quantity(str(key),int(transaction.delta[key]))])
+		transaction_rows.append([transaction.id,"#%d" % int(transaction.id),transaction_name(str(transaction.reason)),", ".join(deltas)])
+	UI.fill(tables.debug_transactions,transaction_rows)
+	var ash = painter.ash_world
+	summary("debug_render",t("Layout: %s\nGraphic Lab: %s\nRendering CPU: %.2f ms\nResidents drawn: %d / %d\nEnvironment sprites: %d\nForest stands: %d\nWall modules: %d\nGate edges: %d\nTowers: %d\nGround cache: %d builds, %d decals, %.2f ms on last build","Plan : %s\nLabo graphique : %s\nRendu CPU : %.2f ms\nHabitants dessinés : %d / %d\nÉléments d’environnement : %d\nMassifs forestiers : %d\nModules de rempart : %d\nArêtes de porte : %d\nTours : %d\nCache du sol : %d générations, %d décors, %.2f ms à la dernière génération") % [str(sim.state.map.get("layout","classic")),str(painter.lab_enabled),painter.last_paint_ms,painter.drawn_residents,sim.state.residents.size(),painter.drawn_environment,ash.forest_clusters,ash.wall_modules,ash.gate_span,ash.tower_count,ash.builds,ash.decal_count,ash.last_build_ms])
+
+func build_expeditions(parent: VBoxContainer) -> void:
+	expedition_pages = UI.pages(parent,[t("Active","En cours"),t("History","Historique")])
+	for i in [0,1]:
+		var columns := UI.row(UI.view(expedition_pages,i))
+		var key: String = "active" if i == 0 else "reports"
+		var card := UI.card(UI.column(columns,1.65),t("Active missions","Missions en cours") if i == 0 else t("Completed missions","Missions terminées"))
+		table_for(card,key,[t("Mission","Mission"),t("Destination","Destination"),t("Return","Retour")],285).item_selected.connect(refresh_expedition_detail.bind(key))
+		var detail := summaries_for(UI.column(columns),key,t("Selected mission","Mission sélectionnée"),i == 1)
+		UI.button(detail,t("Locate destination","Localiser la destination"),locate_expedition.bind(key))
+		UI.button(detail,t("Choose a destination","Choisir une destination"),main.begin_world_contract,true)
+
+func open_economy(page: int) -> void:
+	main.open_tab(5)
+	UI.activate(economy_pages,page)
+
+func open_politics(page: int) -> void:
+	main.open_tab(6)
+	UI.activate(politics_pages,page)
+
+func open_selected_building(key: String) -> void:
+	var id := UI.selection(tables[key])
+	if id != "":
+		main.select_building(id)
+
+func org_name(key: String) -> String:
+	match key:
+		"mafia": return t("Underworld","Pègre")
+		"faith0": return t("The Circle","Le Cercle")
+		"faith1": return t("Witnesses of the Ash","Témoins de la Cendre")
+		"faith2": return t("Listeners of the Hum","Auditeurs du Bourdon")
+		"faith3": return t("The Last Flame","Dernière Flamme")
+		_: return key
+
+func update_overview(data: Dictionary, supply: Dictionary) -> void:
+	var sim = main.sim
+	var available := 0
+	var vacant := 0
+	var jobs: Array = []
+	for person in sim.state.residents:
+		if person.alive and int(person.age) >= 18 and person.work_id == "" and person.presence == "resident":
+			available += 1
+	for b in sim.state.map.buildings:
+		var count: int = sim.agents.vacant_total(b)
+		if count > 0:
+			vacant += count
+			jobs.append([b.id,main.building_name(b.id),count])
+	UI.fill(tables.jobs,jobs)
+	var days := " "+t("d","j")
+	values({
+		"water":number(supply.water_days)+days,"food":number(supply.food_days)+days,
+		"homes":"%d / %d" % [int(data.alive)-int(data.homeless),int(data.alive)],"jobs":vacant,
+		"alive":data.alive,"without_homes":data.homeless,"idle":available,"vacancy":vacant
+	})
+	metrics.water.modulate = UI.WARN if float(supply.water_days) < 5.0 else Color.WHITE
+	metrics.food.modulate = UI.WARN if float(supply.food_days) < 5.0 else Color.WHITE
+	summary("supply",t("Water yesterday: %d L in · %d L needed per day.\nFood: %d quarters consumed · %d needed per day.","Eau hier : %d L entrés · %d L nécessaires par jour.\nVivres : %d quarts consommés · %d nécessaires par jour.") % [supply.water_made,supply.water_need,supply.meals_eaten_quarters,supply.food_need])
+	summary("balance",money(sim.economy.balance("public")))
+	var relay: Dictionary = sim.agents.building_for("B41")
+	actions.relay.disabled = relay.is_empty()
+	summary("relay",t("Build the Passeur relay to regulate arrivals and organized departures.","Construisez le relais des Passeurs pour régler les arrivées et les départs organisés.") if relay.is_empty() else t("Maximum arrivals per day: %d\nOrganized departures: %s","Arrivées par jour au plus : %d\nÉmigration organisée : %s") % [int(sim.state.get("immigration_quota",3)),t("open","ouverte") if bool(sim.state.get("emigration_open",false)) else t("closed","fermée")])
+	var demand: Dictionary = Sim.Burners.ensure(sim.state).demand
+	actions.tribute.visible = not demand.is_empty()
+	var rows: Array = []
+	commitments.clear()
+	if not demand.is_empty():
+		add_commitment(rows,"tribute",t("Burner tribute","Tribut des Brûleurs"),int(demand.deadline),t("Awaiting a decision","À décider"),"tribute")
+	for promise in Sim.Events.ensure(sim).promises:
+		var definition: String = "B23" if promise.kind == "assembly" else str(promise.get("building",""))
+		var title: String = main.evolution_art.name_for(definition,1,main.language)
+		add_commitment(rows,"building:"+definition,title,int(promise.deadline),t("Promised","Promis") if promise.promised else t("Requested","Demandé"),"blueprint",definition)
+	var request: Dictionary = sim.state.economy.project
+	if not request.is_empty():
+		var project_name: String = main.evolution_art.name_for(str(request.bid),int(request.level),main.language)
+		var project_due: int = int(request.get("finish",-1)) if request.approved else int(request.get("deadline",-1))
+		add_commitment(rows,"project",project_name,project_due,t("Approved","Autorisé") if request.approved else t("Awaiting a decision","À décider"),"project")
+	for building in sim.state.map.buildings:
+		var work: Dictionary = building.get("upgrade",building.get("site",{}))
+		if not work.is_empty():
+			add_commitment(rows,"site:"+str(building.id),main.building_name(building.id),-1,t("%d / %d workdays","%d / %d journées de travail") % [int(work.done),int(work.work)],"site",str(building.id))
+	rows.sort_custom(func(a: Array,b: Array): return int(commitments[a[0]].deadline) < int(commitments[b[0]].deadline))
+	var selected := UI.selection(tables.promises)
+	UI.fill(tables.promises,rows,selected if commitments.has(selected) else ("" if rows.is_empty() else str(rows[0][0])))
+	refresh_promise_detail()
+	summary("deadline",t("No commitments awaiting action.","Aucun engagement en attente.") if commitments.is_empty() else t("%d open commitments.","%d engagements en cours.") % commitments.size())
+
+func add_commitment(rows: Array, id: String, title: String, deadline: int, state: String, destination: String, target: String = "") -> void:
+	var date := t("Day %d","Jour %d") % (deadline+1) if deadline >= 0 else "—"
+	rows.append([id,title,date,state])
+	commitments[id] = {"title":title,"date":date,"deadline":deadline if deadline >= 0 else 2147483647,"state":state,"destination":destination,"target":target}
+
+func refresh_promise_detail() -> void:
+	var row: Dictionary = commitments.get(UI.selection(tables.promises),{})
+	actions.promise.visible = not row.is_empty()
+	if row.is_empty():
+		summary("promise",t("No current commitments.","Aucun engagement en cours."))
+		return
+	summary("promise",str(row.title)+"\n\n"+str(row.state)+("\n"+t("Due date: ","Échéance : ")+str(row.date) if row.date != "—" else ""))
+	match str(row.destination):
+		"tribute": actions.promise.text = t("Review tribute","Examiner le tribut")
+		"blueprint": actions.promise.text = t("Open the blueprint","Ouvrir la fiche de construction")
+		"project": actions.promise.text = t("Open the organization project","Voir le projet de l’organisation")
+		"site": actions.promise.text = t("Open construction site","Voir le chantier")
+
+func open_promise() -> void:
+	var row: Dictionary = commitments.get(UI.selection(tables.promises),{})
+	match str(row.get("destination","")):
+		"tribute": open_politics(4)
+		"blueprint":
+			main.show_tab(4)
+			main.choose_blueprint(str(row.target))
+		"project": open_politics(3)
+		"site": main.select_building(str(row.target))
+
+func update_people() -> void:
+	var content: Array = []
+	var needle: String = main.people_filter.text.strip_edges().to_lower()
+	for p in main.sim.state.residents:
+		var occupation: String = main.job_label(p.occupation_id)
+		if not needle.is_empty() and not (str(p.name)+" "+occupation).to_lower().contains(needle):
+			continue
+		match people_filter:
+			1:
+				if not p.alive or int(p.age) < 18 or p.work_id != "" or p.presence != "resident": continue
+			2:
+				if not p.alive or p.home_id != "" or p.presence != "resident": continue
+			3:
+				if p.presence != "expedition": continue
+			4:
+				if p.alive and p.presence != "departed": continue
+		var activity: String = main.activity_label(str(p.activity)) if p.alive else t("Absent","Absent")
+		content.append([p.id,p.name,p.age,occupation,activity])
+	UI.fill(tables.people,content,main.selected_resident)
+
+func update_person(person: Dictionary) -> void:
+	var empty := person.is_empty()
+	summary("person_title",t("Select a resident","Choisir un habitant") if empty else str(person.name))
+	summary("person_status","" if empty else ("%d %s · %s · %s" % [int(person.age),t("years","ans"),main.job_label(person.occupation_id),main.activity_label(person.activity)]))
+	for key in ["health","satiety","hydration","energy"]:
+		var amount := int(person.get(key,0))
+		metrics[key].text = "—" if empty else "%d %%" % amount
+		metrics[key].modulate = UI.WARN if not empty and amount < 35 else Color.WHITE
+	actions.locate_person.disabled = empty or not bool(person.get("alive",false)) or person.get("presence","") != "resident"
+	actions.person_work.disabled = empty or str(person.get("work_id","")) == ""
+
+func step_catalogue(offset: int) -> void:
+	catalog_page += offset
+	refresh_catalogue()
+
+func catalogue_matches(id: String) -> bool:
+	var category_matches: bool = true
+	match catalog_filter:
+		1: category_matches = id in ["B06","B07","B08","B09","B10","B39","B42"]
+		2: category_matches = id in ["B02","B03","B44"]
+		3: category_matches = id in ["B11","B12","B13","B14","B15","B16","B18","B19","B29","B32","B38"]
+		4: category_matches = id in ["B04","B05","B21","B22"]
+		5: category_matches = id not in ["B02","B03","B04","B05","B06","B07","B08","B09","B10","B11","B12","B13","B14","B15","B16","B18","B19","B21","B22","B29","B32","B38","B39","B42","B44"]
+	var needle := catalog_search.text.strip_edges().to_lower()
+	return category_matches and (needle == "" or (id+" "+main.evolution_art.name_for(id,1,main.language)).to_lower().contains(needle))
+
+func refresh_catalogue() -> void:
+	for child in catalog_grid.get_children():
+		catalog_grid.remove_child(child)
+		child.queue_free()
+	catalog_buttons.clear()
+	var ids: Array = main.evolution_art.entries.keys().filter(func(id): return catalogue_matches(str(id)))
+	var count := maxi(1,ceili(float(ids.size())/6.0))
+	catalog_page = clampi(catalog_page,0,count-1)
+	catalog_previous.disabled = catalog_page == 0
+	catalog_next.disabled = catalog_page >= count-1
+	catalog_page_text.text = t("%d buildings · page %d / %d","%d bâtiments · page %d / %d") % [ids.size(),catalog_page+1,count]
+	for option in ids.slice(catalog_page*6,(catalog_page+1)*6):
+		var id := str(option)
+		var tile := UI.card(catalog_grid)
+		var image := TextureRect.new()
+		image.texture = main.evolution_art.texture_for(id,1)
+		image.custom_minimum_size = Vector2(0,91)
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tile.add_child(image)
+		var choice := UI.button(tile,main.evolution_art.name_for(id,1,main.language),main.choose_blueprint.bind(id))
+		choice.toggle_mode = true
+		choice.clip_text = true
+		choice.tooltip_text = choice.text
+		catalog_buttons[id] = choice
+	select_blueprint()
+
+func select_blueprint() -> void:
+	for id in catalog_buttons:
+		catalog_buttons[id].set_pressed_no_signal(id == main.lab_type)
+
+func update_buildings() -> void:
+	var sim = main.sim
+	var opened: Array = []
+	var sites: Array = []
+	for b in sim.state.map.buildings:
+		var name: String = main.building_name(b.id)
+		var assigned: int = int(sim.agents.total_jobs(b))-int(sim.agents.vacant_total(b))
+		var capacity: int = sim.agents.total_jobs(b)
+		var work: Dictionary = b.get("upgrade",b.get("site",{}))
+		if not work.is_empty():
+			sites.append([b.id,name,"%d / %d" % [int(work.done),int(work.work)],int(work.get("crew",0))])
+		if not b.has("site"):
+			opened.append([b.id,name,b.level,"%d / %d" % [assigned,capacity] if capacity > 0 else "—","%d %%" % int(b.get("condition",100))])
+	UI.fill(tables.buildings,opened,main.selected_building)
+	UI.fill(tables.sites,sites)
+	select_blueprint()
+
+func resource_name(id: String) -> String:
+	var title: String = main.sim.catalog.label("resources",id,main.language)
+	return title.get_slice(" (",0)
+
+func quantity(id: String, raw_count: int) -> String:
+	if id == Sim.FOOD or id == "R05.free":
+		return number(float(raw_count)/4.0)+" "+t("portions","portions")
+	if id.begins_with("R06."):
+		return "%d L" % raw_count
+	if id == Sim.INSECTS:
+		return "%d %s" % [raw_count,t("lots","lots")]
+	var unit := "u"
+	if id in ["R05.raw","R08","R17","R18"]: unit = "kg"
+	if id in ["R04","R19"]: unit = "L"
+	if id == "R10": unit = t("doses","doses")
+	return number(float(raw_count)/1000.0)+" "+unit
+
+func refresh_stock_rows() -> void:
+	var sim = main.sim
+	var supply: Dictionary = sim.supply_report()
+	var ids: Array = STOCKS
+	if stock_filter == 1: ids = MATERIALS
+	if stock_filter == 2: ids = sim.catalog.data.resources.keys()
+	var content: Array = []
+	var flows: Dictionary = sim.state.last_daily_flows
+	var selection := UI.selection(tables.stocks)
+	for id in ids:
+		var flow: Dictionary = flows.get(id,{})
+		var coverage: String = "—"
+		if id == Sim.FOOD: coverage = number(supply.food_days)+" "+t("with raw food","avec le brut")
+		if id == Sim.WATER: coverage = number(supply.water_days)
+		content.append([id,resource_name(id),quantity(id,sim.ledger.amount(id)),quantity(id,int(flow.get("in",0))),quantity(id,int(flow.get("out",0))),coverage])
+	UI.fill(tables.stocks,content,selection if selection in ids else str(ids[0]))
+	refresh_stock_detail()
+
+func refresh_stock_detail() -> void:
+	var id := UI.selection(tables.stocks)
+	var sim = main.sim
+	var supply: Dictionary = sim.supply_report()
+	var text := "%s\n%s" % [resource_name(id),quantity(id,sim.ledger.amount(id))] if id != "" else "—"
+	if id == Sim.WATER:
+		text += "\n"+t("%s days of reserve\n%d L came in yesterday · %d L needed daily.","%s jours de réserve\n%d L entrés hier · %d L nécessaires par jour.") % [number(supply.water_days),supply.water_made,supply.water_need]
+	if id == Sim.FOOD:
+		text += "\n"+t("%s days, counting raw food and ready meals.","%s jours, vivres bruts et repas prêts compris.") % number(supply.food_days)
+	summary("stock_detail",text)
+	actions.water.visible = id == Sim.WATER
+	actions.water.disabled = sim.agents.building_for("B07").is_empty()
+
+func update_economy() -> void:
+	var sim = main.sim
+	refresh_stock_rows()
+	var capacity: int = sim.ledger.storage_capacity()
+	var used: int = sim.ledger.storage_used()
+	summary("storage",t("%s / %s used\nRaw water, potable water and ready meals have separate capacities.","%s / %s utilisés\nL’eau brute, l’eau potable et les repas prêts ont des capacités séparées.") % [number(used/1000.0),number(capacity/1000.0)])
+	var history: Array = sim.state.economy.get("audit_history",[])
+	var audit: Dictionary = {} if history.is_empty() else history.back()
+	values({"public":money(sim.economy.balance("public")),"inflow":"—" if audit.is_empty() else money(int(audit.receipts)),"outflow":"—" if audit.is_empty() else money(int(audit.outflow)),"net":"—" if audit.is_empty() else money(int(audit.closing)-int(audit.opening))})
+	var entries: Array = []
+	for key in audit.get("public_by_reason",{}):
+		if not str(key).begins_with("root_"):
+			entries.append([key,transaction_name(str(key)),money(int(audit.public_by_reason[key]))])
+	UI.fill(tables.accounts,entries)
+	summary("tax",t("Income tax: %d %%\nPublic rations: %d %%","Impôt sur le revenu : %d %%\nRations publiques : %d %%") % [sim.economy.tax_percent(),int(sim.state.ration)*25])
+	var market: Dictionary = Market.ensure(sim.state)
+	var partners: Array = []
+	for i in market.partners.size():
+		var partner: Dictionary = market.partners[i]
+		partners.append([i,partner.name,"%d / 100" % int(partner.trust),t("%d days","%d jours") % Market.travel_days(partner),"%d %%" % Market.risk(partner),t("Day %d","Jour %d") % (int(partner.next)+1)])
+	UI.fill(tables.trade,partners)
+	actions.partner.disabled = UI.selection(tables.trade) == ""
+	var caravans: Array = []
+	for caravan in market.caravans:
+		var cargo: Array[String] = []
+		for key in caravan.items:
+			cargo.append(main.trade_amount(str(key),int(caravan.items[key])))
+		caravans.append([str(caravan.id),str(market.partners[int(caravan.partner)].name),", ".join(cargo),t("Day %d","Jour %d") % (int(caravan.arrival)+1)])
+	for shipment in sim.state.industrial_supply.pending:
+		caravans.append([str(shipment.resource)+str(shipment.arrival),t("External supply","Fourniture extérieure"),quantity(str(shipment.resource),int(shipment.quantity)),t("Day %d","Jour %d") % (int(shipment.arrival)+1)])
+	UI.fill(tables.caravans,caravans)
+
+func transaction_name(key: String) -> String:
+	match key:
+		"food": return t("Meals","Repas")
+		"premium": return t("Premium meals","Repas améliorés")
+		"water": return t("Water","Eau")
+		"rent": return t("Rent","Loyers")
+		"tax": return t("Taxes","Impôts")
+		"wages": return t("Wages","Salaires")
+		"construction_wage": return t("Construction wages","Salaires de chantier")
+		"expedition_wages": return t("Expedition pay","Rémunération d’expédition")
+		"expedition_reserve": return t("Expedition reservation","Réservation d’expédition")
+		"expedition_refund": return t("Expedition refund","Remboursement d’expédition")
+		_: return key.replace("_"," ").capitalize()
+
+func update_politics() -> void:
+	var sim = main.sim
+	var lines: Array = Sim.Events.law_lines(sim,main.language)
+	lines.push_front(t("Ronde cutters: ages %d to 19.","Coupe des Rondes : de %d à 19 ans.") % Sim.Expeditions.rondes_min_age(sim.state))
+	summary("laws","\n\n".join(lines))
+	var identities: Array = Sim.Events.Society.lines(sim.state,main.language)
+	summary("identities",t("No distinct identity has emerged yet.","Aucune identité distincte n’a encore émergé.") if identities.is_empty() else "\n\n".join(identities))
+	var council: Array = []
+	var texts := Sim.Events.texts()
+	for a in Sim.Events.advisors(sim):
+		var leaning := Sim.Events.say(texts.leanings.get(str(a.leaning),{}),main.language)
+		council.append([a.id,a.name,leaning,"%d / 100" % int(a.trust)])
+	var selected := UI.selection(tables.council)
+	UI.fill(tables.council,council,(str(council[0][0]) if not council.is_empty() else "") if selected == "" else selected)
+	refresh_councillor_detail()
+	var b: Dictionary = Sim.Burners.ensure(sim.state)
+	var relation := int(b.relation)
+	var refusal := maxi(0,relation-30)
+	var refusal_text := t("Refusal: %d / 100. The next visit will be an assault.","Refus : %d / 100. La prochaine visite sera un assaut.") if refusal < Sim.Burners.CHAOTIC else t("Refusal: %d / 100.","Refus : %d / 100.")
+	summary("tribute",t("No tribute awaiting a response.","Aucun tribut en attente.") if b.demand.is_empty() else t("Complete tribute: %d / 100.\nPartial tribute: %d / 100.\n","Tribut complet : %d / 100.\nTribut incomplet : %d / 100.\n") % [mini(100,relation+15),maxi(0,relation-15)]+(refusal_text % refusal))
+
+func refresh_councillor_detail() -> void:
+	var id := UI.selection(tables.council)
+	for advisor in Sim.Events.advisors(main.sim):
+		if str(advisor.id) == id:
+			summary("councillor",Sim.Events.advisor_line(advisor,main.language))
+			return
+	summary("councillor",t("Select a councillor.","Sélectionnez un conseiller."))
+
+func update_journal() -> void:
+	var history: Array = main.sim.state.history
+	var content: Array = []
+	journal_facts.clear()
+	for i in range(history.size()-1,-1,-1):
+		var entry: Dictionary = history[i]
+		var kind: String = str(entry.kind)
+		if journal_filter != 0 and fact_category(kind) != journal_filter:
+			continue
+		var id := "%d:%d" % [int(entry.tick),i]
+		var caption: String = main.journal_entry(entry)
+		var date := t("D%d · %02d:00","J%d · %02d:00") % [int(int(entry.tick)/24)+1,int(entry.tick)%24]
+		journal_facts[id] = {"text":date+"\n\n"+caption,"kind":kind,"data":entry.data}
+		content.append([id,date,caption])
+	var selection := UI.selection(tables.journal)
+	UI.fill(tables.journal,content,selection if journal_facts.has(selection) else ("" if content.is_empty() else str(content[0][0])))
+	refresh_journal_detail()
+
+func fact_category(kind: String) -> int:
+	if kind in ["day","ration","tax","caravan","caravan_arrived","loan","storage_overflow"]: return 1
+	if kind in ["start","death","birth","immigration","emigration","dismissal","immigration_quota","emigration_policy"]: return 2
+	if kind.begins_with("construction") or kind.begins_with("upgrade") or kind.begins_with("clearing") or kind in ["build","demolish","site_crew"]: return 3
+	if kind.begins_with("expedition"): return 4
+	if kind.begins_with("burner") or kind.begins_with("event") or kind.begins_with("promise") or kind in ["policy","regime","defeat"]: return 5
+	return 0
+
+func refresh_journal_detail() -> void:
+	var row: Dictionary = journal_facts.get(UI.selection(tables.journal),{})
+	summary("journal",str(row.get("text",t("No entry in this category.","Aucun fait dans cette catégorie."))))
+	actions.journal.visible = not row.is_empty() and fact_category(str(row.kind)) > 0
+	var kind := str(row.get("kind",""))
+	match fact_category(kind):
+		1:
+			if kind == "ration" or kind == "tax":
+				actions.journal.text = t("Open policies","Ouvrir les politiques")
+			elif kind.begins_with("caravan"):
+				actions.journal.text = t("Open caravans","Ouvrir les caravanes")
+			else:
+				actions.journal.text = t("Open the economy","Ouvrir l’économie")
+		2: actions.journal.text = t("Open the resident register","Ouvrir le registre des habitants")
+		3: actions.journal.text = t("Open the building register","Ouvrir le registre des bâtiments")
+		4: actions.journal.text = t("Open expedition history","Ouvrir l’historique des expéditions")
+		5: actions.journal.text = t("Open political decisions","Ouvrir les décisions politiques")
+
+func open_journal_entry() -> void:
+	var row: Dictionary = journal_facts.get(UI.selection(tables.journal),{})
+	var kind := str(row.get("kind",""))
+	var data: Dictionary = row.get("data",{})
+	var id := str(data.get("id",""))
+	match fact_category(kind):
+		1:
+			if kind == "ration" or kind == "tax":
+				open_politics(0)
+			else:
+				open_economy(2 if kind.begins_with("caravan") else 0)
+		2:
+			if id != "" and not main.sim.agents.person(id).is_empty():
+				main.select_resident(id)
+			else:
+				main.open_tab(1)
+				UI.activate(people_pages,1 if kind in ["immigration","emigration","immigration_quota","emigration_policy"] else 0)
+		3:
+			if id != "" and not main.sim.agents.building_by_id(id).is_empty():
+				main.select_building(id)
+			else:
+				main.show_tab(4)
+				UI.activate(building_pages,2)
+		4:
+			main.open_tab(7)
+			UI.activate(expedition_pages,1)
+			select_expedition_report(data)
+		5:
+			if kind.begins_with("promise"):
+				main.open_tab(0)
+				UI.activate(overview_pages,1)
+			else:
+				open_politics(4 if kind.begins_with("burner") else (1 if kind in ["policy","regime"] else 2))
+
+func select_expedition_report(data: Dictionary) -> void:
+	for id in expedition_reports:
+		if str(id).begins_with("report:") and expedition_reports[id] == data:
+			UI.select(tables.reports,id)
+			refresh_expedition_detail("reports")
+			return
+
+func update_expeditions() -> void:
+	var data: Dictionary = main.sim.state.get("expeditions",{})
+	var active: Array = []
+	var finished: Array = []
+	expedition_reports.clear()
+	expedition_destinations.clear()
+	for job in data.get("active",[]):
+		var id: String = str(job.account)
+		active.append([id,main.expedition_mission_name(str(job.mission)),str(job.key),"%d h" % maxi(0,int(job.due)-int(main.sim.state.tick))])
+		expedition_reports[id] = job
+		expedition_destinations[id] = str(job.key)
+	var reports: Array = data.get("completed",[]).duplicate()
+	reports.reverse()
+	for i in reports.size():
+		var report: Dictionary = reports[i]
+		var id := "report:%s:%s:%d" % [str(report.tick),str(report.key),i]
+		finished.append([id,main.expedition_mission_name(str(report.mission)),str(report.key),t("Day %d","Jour %d") % (int(int(report.tick)/24)+1)])
+		expedition_reports[id] = report
+		expedition_destinations[id] = str(report.key)
+	for pair in [["active",active],["reports",finished]]:
+		var table: Tree = tables[pair[0]]
+		var selected := UI.selection(table)
+		UI.fill(table,pair[1],selected if expedition_reports.has(selected) else ("" if pair[1].is_empty() else str(pair[1][0][0])))
+		refresh_expedition_detail(str(pair[0]))
+
+func refresh_expedition_detail(key: String) -> void:
+	var report: Dictionary = expedition_reports.get(UI.selection(tables[key]),{})
+	if report.is_empty():
+		summary(key,t("No mission to show.","Aucune mission à afficher."))
+		return
+	var lines: Array[String] = [main.expedition_mission_name(str(report.mission))+" · "+str(report.key)]
+	if key == "active":
+		var names: Array[String] = []
+		for id in report.team:
+			names.append(str(main.sim.agents.person(str(id)).get("name",id)))
+		lines.append(t("Team: ","Équipe : ")+", ".join(names))
+		lines.append(t("Reserved pay: ","Rémunération réservée : ")+money(main.sim.economy.balance(str(report.account))))
+	else:
+		lines.append(main.expedition_result(report))
+		lines.append(t("Survivors: %d / %d · injuries: %d","Survivants : %d / %d · blessés : %d") % [report.get("survivors",[]).size(),report.get("team",[]).size(),report.get("injured",[]).size()])
+		lines.append(t("Reserved / paid / refunded: ","Réservé / versé / remboursé : ")+"/".join([money(int(report.get("reserved",0))),money(int(report.get("paid",0))),money(int(report.get("refunded",0)))]))
+		for id in report.get("loot",{}):
+			lines.append(t("Loot: ","Butin : ")+Sim.Region.resource_name(str(id),main.language)+" · "+number(float(report.loot[id])))
+		for id in report.get("losses",{}):
+			lines.append(t("Lost to overflow: ","Excédent perdu : ")+Sim.Region.resource_name(str(id),main.language)+" · "+number(float(report.losses[id])))
+	summary(key,"\n\n".join(lines))
+
+func locate_expedition(key: String) -> void:
+	var dest: String = str(expedition_destinations.get(UI.selection(tables[key]),""))
+	if dest == "":
+		return
+	var parts := dest.split(",")
+	if parts.size() == 2:
+		main.open_destination(Vector2i(int(parts[0]),int(parts[1])))

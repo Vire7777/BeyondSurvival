@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.96** (12 décembre 2026).
+Version du jeu : **0.0.98** (13 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -14,6 +14,14 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Défaite** : la partie se termine si le joueur perd le pouvoir. Aujourd'hui, une seule cause est en place : un assaut des Brûleurs qui submerge le bastion. La révolution est prévue, mais pas encore implémentée.
 - **Départ normal** : 50 habitants. Les départs à 75 et 100 habitants existent mais ne sont pas viables *(provisoire)*.
 - **Temps** : la simulation avance heure par heure ; une année dure 30 jours.
+
+### Interfaces en partie
+
+- Le **bandeau permanent** présente l’eau potable et les vivres en jours de réserve, le trésor, les habitants, le soutien estimé, le bois, le métal, la pierre, le combustible et les pièces mécaniques. Une alerte de réserve ouvre les stocks. Une alerte de tribut ouvre les Brûleurs dans Politiques.
+- Les **écrans de gestion** s’ouvrent depuis le bandeau inférieur. Bastion, Plan et Région ont leurs propres commandes de vue. Une parcelle sélectionnée sur le Plan ouvre une fiche qui mène au catalogue ou aux chantiers.
+- Les **registres** permettent de sélectionner un habitant, un établissement, un stock, une expédition, un partenaire ou un fait du journal. Les filtres et sous-sections donnent accès aux détails et aux commandes correspondantes.
+- **Projets et promesses** réunit les échéances et les chantiers actifs. Une entrée ouvre directement le tribut, le projet de l’organisation, la fiche de construction ou le chantier concerné. Dans le **Journal**, les faits associés à une action renvoient à leur écran de gestion.
+- Lors d’un **événement**, le joueur confirme son choix ou délègue au Conseil. La partie reste en pause pendant la décision. Le refus et la livraison du tribut demandent également confirmation.
 
 ## 2. Besoins vitaux
 

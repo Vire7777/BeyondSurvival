@@ -2,6 +2,8 @@ extends Control
 const LeaderProfiles = preload("res://simulation/leader_profiles.gd")
 const MenuStyle = preload("res://presentation/menu_style.gd")
 const FrontStyle = preload("res://presentation/front_menu_style.gd")
+const BastionUI = preload("res://presentation/bastion_ui.gd")
+const Management = preload("res://presentation/bastion_management.gd")
 const ProfessionalMastery = preload("res://simulation/production.gd")
 const FRONT_VERSION: String = "v"+preload("res://version.gd").GAME
 const BastionSetup = preload("res://simulation/bastion_setup.gd")
@@ -40,11 +42,12 @@ var status_label: Label
 var metrics: Dictionary = {}
 var overview_label: Label
 var building_label: Label
+var building_quick_label: Label
+var building_detail_pages: VBoxContainer
 var expedition_yard_button: Button
 var expedition_panel: PanelContainer
-var expedition_active_label: Label
-var expedition_history_label: Label
 var expedition_content: VBoxContainer
+var expedition_footer: HFlowContainer
 var expedition_refresh: Callable
 var expedition_coord := Vector2i.ZERO
 var forge_controls: VBoxContainer
@@ -63,19 +66,18 @@ var transfer_source: OptionButton
 var transfer_count: SpinBox
 var transfer_button: Button
 var transfer_sources: Array[String] = []
-var vacancy_label: Label
 var clearing_label: Label
 var clearing_button: Button
 var clearing_crew: SpinBox
 var relay_emigration: CheckBox
 var import_toggle: CheckButton
 var ration_label: Label
-var people_list: ItemList
+var people_list: Tree
 var people_filter: LineEdit
 var person_label: Label
+var person_aspirations: Label
+var person_career: Label
 var dismiss_button: Button
-var journal_label: Label
-var debug_label: Label
 var seed_input: LineEdit
 var ration_choice: OptionButton
 var tax_spin: SpinBox
@@ -84,10 +86,10 @@ var event_panel: PanelContainer
 var event_title: Label
 var event_body: Label
 var event_advice: Label
+var event_majority: Label
 var event_choices: VBoxContainer
 var event_deadline: Label
 var event_shown: String = ""
-var council_label: Label
 var burner_accept: Button
 var burner_refuse: Button
 var time_buttons: Dictionary = {}
@@ -102,8 +104,6 @@ var ash_button: Button
 var labels_button: Button
 var focus_button: Button
 var compact: bool = false
-var new_dialog: ConfirmationDialog
-var load_dialog: ConfirmationDialog
 var fps_elapsed: float = 0.0
 var boot_error: String = ""
 var view_mode: int = 2
@@ -114,6 +114,44 @@ var resources_panel: PanelContainer
 var utility_panel: PanelContainer
 var bottom_panel: PanelContainer
 var mini_panel: PanelContainer
+var map_navigation: PanelContainer
+var alerts_panel: PanelContainer
+var supply_alert: Button
+var tribute_alert: Button
+var parcel_panel: PanelContainer
+var parcel_title: Label
+var parcel_summary: Label
+var overlay_shade: ColorRect
+var defeat_panel: PanelContainer
+var defeat_report: Label
+var action_panel: PanelContainer
+var action_body: VBoxContainer
+var action_title: Label
+var action_commit: Button
+var action_callback: Callable
+var action_is_wide := false
+var action_previous_speed := 0
+var tax_draft_edited := false
+var defeat_dismissed := false
+var settings_previous_speed := 0
+var management
+var resource_grid: GridContainer
+var resource_details: Dictionary = {}
+var event_actions: HFlowContainer
+var event_reading: VBoxContainer
+var event_options: VBoxContainer
+var event_reading_heading: Label
+var event_options_heading: Label
+var event_advice_table: Tree
+var event_impact: Label
+var building_art: TextureRect
+var locate_building_button: Button
+var building_preview_button: Button
+var tribute_request: Label
+var tribute_gifts: Label
+var event_selection := ""
+var event_confirm: Button
+var event_advice_shown := false
 var settings_panel: PanelContainer
 var audio: Node
 var region_view
@@ -147,7 +185,6 @@ var level_images: Array[TextureRect] = []
 var place_preview_button: Button
 var remove_preview_button: Button
 var demolish_button: Button
-var demolish_dialog: ConfirmationDialog
 var gate_pose_button: Button
 var lab_render_key: String = ""
 
@@ -948,62 +985,16 @@ func show_encyclopedia() -> void:
 	add_child(encyclopedia_overlay)
 	encyclopedia_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	encyclopedia_overlay.setup(language, sim.catalog.data, evolution_art)
+	if is_instance_valid(ui_root) and not is_instance_valid(startup_menu):
+		encyclopedia_overlay.theme = theme
+		encyclopedia_overlay.add_theme_stylebox_override("panel",MenuStyle.frame(Color("1d1714"),MenuStyle.LINE,17))
 	encyclopedia_overlay.closed.connect(func():
 		encyclopedia_overlay.queue_free()
 		encyclopedia_overlay = null)
 
 
-func make_style(bg: Color,border_color: Color,radius: int = 7) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border_color
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(radius)
-	s.content_margin_left = 10
-	s.content_margin_right = 10
-	s.content_margin_top = 6
-	s.content_margin_bottom = 6
-	return s
-
 func make_theme() -> void:
-	var t := Theme.new()
-	t.default_font_size = 15
-	for typ in ["Label","Button","LineEdit","OptionButton","TabContainer","ItemList"]:
-		t.set_color("font_color",typ,TEXT)
-	t.set_stylebox("panel","PanelContainer",make_style(PANEL,MenuStyle.LINE))
-	for type in ["Button","OptionButton"]:
-		t.set_stylebox("normal",type,make_style(MenuStyle.BUTTON,MenuStyle.LINE))
-		t.set_stylebox("hover",type,make_style(MenuStyle.HOVER,ACCENT))
-		t.set_stylebox("pressed",type,make_style(MenuStyle.SELECTED,ACCENT))
-		t.set_stylebox("hover_pressed",type,make_style(MenuStyle.SELECTED.lightened(0.08),ACCENT))
-		t.set_stylebox("disabled",type,make_style(MenuStyle.DISABLED,MenuStyle.DISABLED_LINE))
-		t.set_stylebox("focus",type,make_style(Color.TRANSPARENT,ACCENT))
-		t.set_color("font_disabled_color",type,MUTED)
-		t.set_color("font_hover_color",type,TEXT)
-		t.set_color("font_pressed_color",type,TEXT)
-	t.set_stylebox("panel","PopupMenu",MenuStyle.style(MenuStyle.DARK,MenuStyle.LINE,8))
-	t.set_stylebox("hover","PopupMenu",MenuStyle.style(MenuStyle.HOVER,MenuStyle.LINE,4))
-	t.set_color("font_color","PopupMenu",TEXT)
-	t.set_color("font_hover_color","PopupMenu",TEXT)
-	t.set_color("font_disabled_color","PopupMenu",MUTED)
-	t.set_stylebox("separator","HSeparator",MenuStyle.style(MenuStyle.LINE,MenuStyle.LINE,0))
-	MenuStyle.apply_scrollbars(t)
-	t.set_stylebox("normal","LineEdit",make_style(MenuStyle.DEEP,MenuStyle.LINE))
-	t.set_stylebox("focus","LineEdit",make_style(MenuStyle.DEEP,ACCENT))
-	t.set_stylebox("panel","ItemList",make_style(MenuStyle.DEEP,MenuStyle.LINE))
-	t.set_stylebox("selected","ItemList",make_style(MenuStyle.SELECTED,ACCENT,3))
-	t.set_stylebox("selected_focus","ItemList",make_style(MenuStyle.SELECTED,ACCENT,3))
-	t.set_stylebox("panel","TabContainer",make_style(PANEL,MenuStyle.LINE))
-	t.set_stylebox("tab_selected","TabContainer",make_style(MenuStyle.SELECTED,ACCENT,4))
-	t.set_stylebox("tab_unselected","TabContainer",make_style(MenuStyle.BUTTON,MenuStyle.LINE,4))
-	t.set_stylebox("tab_hovered","TabContainer",make_style(MenuStyle.HOVER,MenuStyle.LINE,4))
-	t.set_color("font_selected_color","TabContainer",TEXT)
-	t.set_color("font_unselected_color","TabContainer",MUTED)
-	t.set_constant("separation","VBoxContainer",7)
-	t.set_constant("separation","HBoxContainer",7)
-	t.set_constant("h_separation","HFlowContainer",6)
-	t.set_constant("v_separation","HFlowContainer",6)
-	theme = t
+	theme = BastionUI.theme()
 
 func make_label(value: String, font_size: int = 15, color: Color = TEXT, wrap: bool = true) -> Label:
 	var label := Label.new()
@@ -1030,42 +1021,20 @@ func hflow(parent: Node) -> HFlowContainer:
 	parent.add_child(flow)
 	return flow
 
-func add_metric(parent: Node,key: String,label_text: String) -> void:
-	var card := PanelContainer.new()
-	card.custom_minimum_size.x = 158
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	parent.add_child(card)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation",1)
-	card.add_child(column)
-	column.add_child(make_label(label_text,12,MUTED,false))
-	var value := make_label("—",22,TEXT,false)
-	column.add_child(value)
-	metrics[key] = value
-
 func tab_content(title: String) -> VBoxContainer:
-	var scroll := ScrollContainer.new()
-	scroll.name = title
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	tabs.add_child(scroll)
-	var content := VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation",10)
-	scroll.add_child(content)
-	return content
+	return BastionUI.section(tabs,title)
 
 func hud_panel(node_name: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.name = node_name
-	var style := make_style(Color("#181411ee"),MenuStyle.LINE,5)
-	style.content_margin_left = 7
-	style.content_margin_right = 7
-	style.content_margin_top = 5
-	style.content_margin_bottom = 5
+	var style := MenuStyle.frame(Color("1d1714f7"),MenuStyle.LINE,10)
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
 	panel.add_theme_stylebox_override("panel",style)
 	# Direct child of plain Control, never of a Container managing its rectangle.
 	ui_root.add_child(panel)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.minimum_size_changed.connect(fit_hud_to_layout.bind(panel),CONNECT_DEFERRED)
 	return panel
 
 func hud_icon(id: String) -> Texture2D:
@@ -1080,27 +1049,38 @@ func hud_button(parent: Node, value: String, icon_id: String, callback: Callable
 	button.tooltip_text = value
 	return button
 
-func add_hud_metric(parent: Node,key: String,label_text: String) -> void:
-	var row := HBoxContainer.new()
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+func add_hud_metric(parent: Node,key: String,label_text: String,icon_id: String = "") -> void:
+	var cell := PanelContainer.new()
+	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cell.add_theme_stylebox_override("panel",MenuStyle.style(MenuStyle.PANEL,MenuStyle.DISABLED_LINE,5))
+	parent.add_child(cell)
+	var row := BastionUI.row(cell)
 	row.add_theme_constant_override("separation",5)
-	row.tooltip_text = label_text
-	parent.add_child(row)
-	var icon := TextureRect.new()
-	icon.texture = hud_icon(key)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2(20,25)
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(icon)
-	var value: Label = make_label("—",16,TEXT,false)
-	value.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	value.tooltip_text = label_text
-	row.add_child(value)
+	if icon_id != "":
+		var icon := TextureRect.new()
+		icon.texture = hud_icon(icon_id)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(18,23)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(icon)
+	var box := BastionUI.column(row)
+	box.add_theme_constant_override("separation",0)
+	box.tooltip_text = label_text
+	box.add_child(make_label(label_text,12,MUTED,false))
+	var value := make_label("—",17,TEXT,false)
+	box.add_child(value)
 	metrics[key] = value
+	if key in ["food","water","people","money","support"]:
+		var detail := make_label("",11,MUTED,false)
+		box.add_child(detail)
+		resource_details[key] = detail
 
 func build_ui() -> void:
 	metrics.clear()
+	resource_details.clear()
+	tax_draft_edited = false
+	management = Management.new(self)
 	time_buttons.clear()
 	view_buttons.clear()
 	menu_buttons.clear()
@@ -1156,50 +1136,54 @@ func build_ui() -> void:
 	region_view.hide()
 
 	time_panel = hud_panel("TimeHUD")
-	var tl := VBoxContainer.new()
-	tl.add_theme_constant_override("separation",2)
-	time_panel.add_child(tl)
 	var clock := HBoxContainer.new()
-	clock.add_theme_constant_override("separation",3)
-	tl.add_child(clock)
+	clock.add_theme_constant_override("separation",5)
+	time_panel.add_child(clock)
+	city_label = BastionUI.heading(clock,"",22)
+	city_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	city_label.custom_minimum_size.x = 130
+	city_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	city_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	date_label = make_label("",14,TEXT,false)
-	date_label.custom_minimum_size.x = 104
+	date_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	date_label.custom_minimum_size.x = 130
 	clock.add_child(date_label)
 	for value in [0,1,2,4]:
 		var button: Button = hud_button(clock,"" if value == 0 else "×%d" % value,"pause" if value == 0 else ("play" if value == 1 else "fast"),set_speed.bind(value),true)
-		button.custom_minimum_size.x = 31 if value == 0 else 49
+		button.custom_minimum_size.x = 32
 		button.tooltip_text = tr2("Pause","Pause") if value == 0 else "×%d" % value
 		time_buttons[value] = button
-	city_label = make_label("",12,MUTED,false)
-	tl.add_child(city_label)
 
 	resources_panel = hud_panel("ResourcesHUD")
-	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation",9)
-	resources_panel.add_child(stats)
-	add_hud_metric(stats,"people",tr2("Living residents / registered residents","Habitants vivants / enregistrés"))
-	add_hud_metric(stats,"food",tr2("Food portions","Portions de nourriture"))
-	add_hud_metric(stats,"water",tr2("Potable water","Eau potable"))
-	add_hud_metric(stats,"money",tr2("Public tokens","Jetons publics"))
-	add_hud_metric(stats,"support",tr2("Estimated support","Soutien estimé"))
+	resource_grid = GridContainer.new()
+	resource_grid.columns = 10
+	resource_grid.add_theme_constant_override("h_separation",4)
+	resource_grid.add_theme_constant_override("v_separation",3)
+	resources_panel.add_child(resource_grid)
+	add_hud_metric(resource_grid,"food",tr2("Food","Vivres"),"food")
+	add_hud_metric(resource_grid,"water",tr2("Potable water","Eau potable"),"water")
+	add_hud_metric(resource_grid,"money",tr2("Treasury","Trésor"),"money")
+	add_hud_metric(resource_grid,"people",tr2("Residents","Habitants"),"people")
+	add_hud_metric(resource_grid,"support",tr2("Support","Soutien"),"support")
+	add_hud_metric(resource_grid,"R01",tr2("Wood","Bois"))
+	add_hud_metric(resource_grid,"R02",tr2("Metal","Métal"))
+	add_hud_metric(resource_grid,"R03",tr2("Stone","Pierre"))
+	add_hud_metric(resource_grid,"R04",tr2("Fuel","Combustible"))
+	add_hud_metric(resource_grid,"R15",tr2("Mech. parts","Pièces méca."))
 
 	utility_panel = hud_panel("UtilityHUD")
-	var utility := HBoxContainer.new()
-	utility.add_theme_constant_override("separation",3)
-	utility_panel.add_child(utility)
-	var settings_button: Button = hud_button(utility,"","settings",toggle_settings)
-	settings_button.custom_minimum_size.x = 36
-	settings_button.tooltip_text = tr2("Settings and game controls","Options et commandes de partie")
-	make_button(utility,"FR" if language == "en" else "EN",toggle_language).custom_minimum_size = Vector2(39,31)
+	var utility := BastionUI.row(utility_panel)
+	hud_button(utility,tr2("Encyclopedia","Encyclopédie"),"journal",show_encyclopedia).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud_button(utility,tr2("Options","Options"),"settings",toggle_settings)
 
 	# All detailed content is on demand, not a permanent opaque sidebar.
 	side_panel = hud_panel("DetailWindow")
+	side_panel.add_theme_stylebox_override("panel",MenuStyle.frame(Color("1e1814fb"),MenuStyle.LINE,15))
 	var detail := VBoxContainer.new()
 	side_panel.add_child(detail)
 	var detail_header := HBoxContainer.new()
 	detail.add_child(detail_header)
-	detail_title = make_label("",16,ACCENT,false)
-	detail_header.add_child(detail_title)
+	detail_title = BastionUI.heading(detail_header,"",33)
 	compact_button = make_button(detail_header,"×",close_details)
 	compact_button.custom_minimum_size = Vector2(30,30)
 	compact_button.tooltip_text = tr2("Close details","Fermer la fiche")
@@ -1208,53 +1192,24 @@ func build_ui() -> void:
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail.add_child(tabs)
-	var overview := tab_content(tr2("Overview","Gestion"))
-	overview.add_child(make_label(tr2("SOCIETY & STOCKS","SOCIÉTÉ ET STOCKS"),16,ACCENT))
-	overview_label = make_label("",15,TEXT)
-	overview.add_child(overview_label)
-	var people := tab_content(tr2("Population","Population"))
-	people.add_child(make_label(tr2("RESIDENT REGISTER","REGISTRE DES HABITANTS"),15,ACCENT))
-	people_filter = LineEdit.new()
-	people_filter.placeholder_text = tr2("Filter by name or job","Filtrer par nom ou métier")
-	people_filter.custom_minimum_size.y = 36
-	people_filter.text_changed.connect(_filter_people)
-	people.add_child(people_filter)
-	people_list = ItemList.new()
-	people_list.custom_minimum_size.y = 150
-	people_list.item_selected.connect(choose_from_list)
-	people.add_child(people_list)
-	person_label = make_label("",15,TEXT)
-	people.add_child(person_label)
-	dismiss_button = make_button(people,tr2("Dismiss worker","Licencier"),dismiss_selected_worker)
-	dismiss_button.disabled = true
-	var journal := tab_content(tr2("Journal","Journal"))
-	journal.add_child(make_label(tr2("BASTION CHRONICLE","CHRONIQUE DU BASTION"),16,ACCENT))
-	journal_label = make_label("",14,TEXT)
-	journal.add_child(journal_label)
-	var debug := tab_content("Debug")
-	debug.add_child(make_label(tr2("DEVELOPMENT DIAGNOSTICS","DIAGNOSTIC DE DÉVELOPPEMENT"),16,ACCENT))
-	debug.add_child(make_label(tr2("Internal simulation truth. Not final player information.","Vérité interne du moteur. Pas l'information définitive du joueur."),13,MUTED))
-	make_button(debug,tr2("Check invariants","Vérifier les invariants"),check_invariants)
-	debug_label = make_label("",14,TEXT)
-	debug.add_child(debug_label)
-	var buildings := tab_content(tr2("Buildings","Bâtiments"))
-	construction_controls = VBoxContainer.new()
-	construction_controls.add_theme_constant_override("separation",10)
-	buildings.add_child(construction_controls)
-	construction_controls.add_child(make_label(tr2("BUILDING CATALOGUE","CATALOGUE DES BÂTIMENTS"),15,ACCENT))
-	construction_controls.add_child(make_label(tr2("Building costs wood, metal and stone; unemployed adults then work on the site, paid by the Council, plus any workers you lend from their workplace. Free and instant in debug mode.","Construire coûte du bois, du métal et de la pierre ; des chômeurs travaillent ensuite au chantier, payés par le Conseil, ainsi que les ouvriers que tu y prêtes depuis leur poste. Gratuit et immédiat en mode debug."),12,MUTED))
-	construction_controls.add_child(make_label(tr2("ENLARGE THE BASTION","AGRANDIR LE BASTION"),15,ACCENT))
-	construction_controls.add_child(make_label(tr2("Clear waste ground inside the walls: the work takes time and builders (unemployed, paid by the Council, and workers you lend), yields some wood, stone or metal, then opens 3 to 5 new plots. The zone, its size and its yield are decided by the ground, not by you.","Défricher une friche dans les murs : le travail prend du temps et des ouvriers (chômeurs payés par le Conseil et ouvriers que tu prêtes), rapporte un peu de bois, de pierre ou de métal, puis ouvre 3 à 5 nouvelles parcelles. La zone, sa taille et ce qu'elle rapporte dépendent du terrain, pas de toi."),12,MUTED))
+	management.build_overview(tab_content(tr2("Overview","Gestion")))
+	management.build_people(tab_content(tr2("Population","Population")))
+	management.build_journal(tab_content(tr2("Journal","Journal")))
+	management.build_diagnostics(tab_content(tr2("Diagnostics","Diagnostics")))
+	var building_sections: Array = management.build_buildings(tab_content(tr2("Buildings","Bâtiments")))
+	var buildings: VBoxContainer = building_sections[1]
+	var clearing: VBoxContainer = building_sections[2]
+	construction_controls = BastionUI.column(building_sections[0])
 	clearing_label = make_label("",13,TEXT)
-	construction_controls.add_child(clearing_label)
+	clearing.add_child(clearing_label)
 	clearing_button = Button.new()
 	clearing_button.text = tr2("Clear the next waste zone","Défricher la prochaine friche")
-	construction_controls.add_child(clearing_button)
+	clearing.add_child(clearing_button)
 	clearing_button.pressed.connect(start_clearing)
-	construction_controls.add_child(make_label(tr2("Workers lent to the clearing","Ouvriers prêtés au défrichage"),12,MUTED))
+	clearing.add_child(make_label(tr2("Workers lent to the clearing","Ouvriers prêtés au défrichage"),13,MUTED))
 	clearing_crew = SpinBox.new()
 	clearing_crew.max_value = Simulation.Construction.MAX_BUILDERS
-	construction_controls.add_child(clearing_crew)
+	clearing.add_child(clearing_crew)
 	clearing_crew.value_changed.connect(change_clearing_crew)
 	lab_catalog = OptionButton.new()
 	lab_catalog.fit_to_longest_item = false
@@ -1268,8 +1223,8 @@ func build_ui() -> void:
 			lab_catalog.select(idx)
 	lab_catalog.item_selected.connect(choose_lab_type)
 	construction_controls.add_child(lab_catalog)
-	lab_title = make_label("",14,ACCENT)
-	construction_controls.add_child(lab_title)
+	lab_catalog.hide() # The illustrated catalogue drives this existing selector.
+	lab_title = BastionUI.heading(construction_controls,"",24)
 	var level_row := HBoxContainer.new()
 	level_row.add_theme_constant_override("separation",4)
 	construction_controls.add_child(level_row)
@@ -1290,47 +1245,57 @@ func build_ui() -> void:
 		level_buttons.append(button)
 	lab_status = make_label("",12,MUTED)
 	construction_controls.add_child(lab_status)
-	place_preview_button = make_button(construction_controls,tr2("Build on free plot","Construire sur parcelle libre"),place_lab_preview)
+	place_preview_button = BastionUI.button(construction_controls,tr2("Build on free plot","Construire sur parcelle libre"),place_lab_preview,true)
+	BastionUI.button(construction_controls,tr2("Choose a parcel on the plan","Choisir une parcelle sur le plan"),func():
+		close_details()
+		set_view_mode(1))
 	remove_preview_button = make_button(buildings,tr2("Remove test building","Retirer le bâtiment test"),remove_lab_preview)
 	demolish_button = make_button(buildings,tr2("Demolish","Démolir"),ask_demolish)
 	demolish_button.add_theme_color_override("font_color",Color("e5a69a"))
-	demolish_dialog = ConfirmationDialog.new()
-	demolish_dialog.title = tr2("Demolish building in the lab?","Démolir le bâtiment dans le laboratoire ?")
-	demolish_dialog.dialog_text = tr2("This removes the actual building and reallocates its occupants and workers.","Le bâtiment réel sera supprimé et ses occupants et employés réaffectés.")
-	demolish_dialog.confirmed.connect(demolish_selected)
-	ui_root.add_child(demolish_dialog)
 	gate_pose_button = make_button(buildings,tr2("Open gate (visual)","Ouvrir la porte (visuel)"),toggle_gate_pose)
-	building_label = make_label("",14,TEXT)
-	buildings.add_child(building_label)
-	expedition_yard_button = make_button(buildings,tr2("Create a new expedition","Créer une nouvelle expédition"),begin_world_contract)
+	var building_card := BastionUI.card(buildings,tr2("Building details","Fiche du bâtiment"))
+	var building_top := BastionUI.row(building_card)
+	building_art = TextureRect.new()
+	building_art.custom_minimum_size = Vector2(150,108)
+	building_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	building_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	building_top.add_child(building_art)
+	building_quick_label = BastionUI.label(BastionUI.column(building_top),"")
+	var building_links := BastionUI.flow(building_card)
+	locate_building_button = BastionUI.button(building_links,tr2("Locate building","Localiser le bâtiment"),locate_building)
+	building_preview_button = BastionUI.button(building_links,tr2("Graphic Lab controls","Réglages du labo graphique"),func(): BastionUI.activate(management.building_pages,0))
+	building_detail_pages = BastionUI.pages(buildings,[tr2("Operations","Fonctionnement"),tr2("Report","Rapport")])
+	var building_operations := BastionUI.view(building_detail_pages,0)
+	var building_report := BastionUI.card(BastionUI.view(building_detail_pages,1),tr2("Activity, production and accounts","Activité, production et comptes"))
+	building_label = BastionUI.label(building_report,"")
+	expedition_yard_button = make_button(building_operations,tr2("Create a new expedition","Créer une nouvelle expédition"),begin_world_contract)
 	expedition_yard_button.hide()
-	forge_controls = VBoxContainer.new()
-	buildings.add_child(forge_controls)
-	forge_controls.add_child(make_label(tr2("FORGE — TIME ALLOCATION","FORGE — RÉPARTITION DU TEMPS"),14,ACCENT))
-	forge_controls.add_child(make_label(tr2("Tools %","Outils %"),14,TEXT))
+	forge_controls = BastionUI.card(building_operations,tr2("Forge allocation","Répartition du temps de forge"))
+	var forge_inputs := BastionUI.row(forge_controls)
+	var tool_input := BastionUI.column(forge_inputs)
+	tool_input.add_child(make_label(tr2("Tools %","Outils %"),14,TEXT))
 	forge_tools = SpinBox.new()
 	forge_tools.max_value = 100
-	forge_controls.add_child(forge_tools)
-	forge_controls.add_child(make_label(tr2("Weapons %","Armes %"),14,TEXT))
+	tool_input.add_child(forge_tools)
+	var weapon_input := BastionUI.column(forge_inputs)
+	weapon_input.add_child(make_label(tr2("Weapons %","Armes %"),14,TEXT))
 	forge_weapons = SpinBox.new()
 	forge_weapons.max_value = 100
-	forge_controls.add_child(forge_weapons)
+	weapon_input.add_child(forge_weapons)
 	forge_armor = make_label("",14,TEXT)
 	forge_controls.add_child(forge_armor)
 	forge_tools.value_changed.connect(change_forge.bind(true))
-	site_controls = VBoxContainer.new()
-	buildings.add_child(site_controls)
-	site_controls.add_child(make_label(tr2("SITE — LENT WORKERS","CHANTIER — OUVRIERS PRÊTÉS"),14,ACCENT))
+	site_controls = BastionUI.card(building_operations,tr2("Lend workers to the site","Prêter des ouvriers au chantier"))
 	site_controls.add_child(make_label(tr2("Workers taken from their workplace (non-vital first). They keep their wage and go back when the site is finished.","Ouvriers retirés de leur poste (non vitaux d'abord). Ils gardent leur salaire et y retournent à la fin du chantier."),13,TEXT))
 	site_crew = SpinBox.new()
 	site_crew.max_value = Simulation.Construction.MAX_BUILDERS
 	site_controls.add_child(site_crew)
 	site_crew.value_changed.connect(change_site_crew)
-	site_controls.hide()
-	transfer_controls = VBoxContainer.new()
-	buildings.add_child(transfer_controls)
-	transfer_controls.add_child(make_label(tr2("TRANSFER WORKERS HERE","MUTER DES EMPLOYÉS ICI"),14,ACCENT))
+	BastionUI.show_card(site_controls,false)
+	transfer_controls = BastionUI.card(building_operations,tr2("Transfer workers here","Muter des employés ici"))
 	transfer_source = OptionButton.new()
+	transfer_source.fit_to_longest_item = false
+	transfer_source.clip_text = true
 	transfer_controls.add_child(transfer_source)
 	transfer_count = SpinBox.new()
 	transfer_count.min_value = 1
@@ -1340,19 +1305,15 @@ func build_ui() -> void:
 	transfer_button.text = tr2("Transfer","Muter")
 	transfer_controls.add_child(transfer_button)
 	transfer_button.pressed.connect(do_transfer)
-	transfer_controls.hide()
-	upgrade_controls = VBoxContainer.new()
-	buildings.add_child(upgrade_controls)
-	upgrade_controls.add_child(make_label(tr2("UPGRADE","AMÉLIORATION"),14,ACCENT))
+	BastionUI.show_card(transfer_controls,false)
+	upgrade_controls = BastionUI.card(building_operations,tr2("Upgrade","Amélioration"))
 	upgrade_label = make_label("",13,TEXT)
 	upgrade_controls.add_child(upgrade_label)
 	upgrade_button = Button.new()
 	upgrade_controls.add_child(upgrade_button)
 	upgrade_button.pressed.connect(start_upgrade)
-	upgrade_controls.hide()
-	relay_controls = VBoxContainer.new()
-	buildings.add_child(relay_controls)
-	relay_controls.add_child(make_label(tr2("IMMIGRATION — ARRIVALS A DAY AT MOST","IMMIGRATION — ARRIVÉES PAR JOUR AU PLUS"),14,ACCENT))
+	BastionUI.show_card(upgrade_controls,false)
+	relay_controls = BastionUI.card(building_operations,tr2("Maximum arrivals per day","Arrivées par jour au plus"))
 	relay_controls.add_child(make_label(tr2("0 closes immigration. Without the relay, 0 to 3 adults arrive each day.","0 ferme l'immigration. Sans le relais, 0 à 3 adultes arrivent chaque jour."),13,TEXT))
 	relay_quota = SpinBox.new()
 	relay_quota.max_value = 3
@@ -1362,121 +1323,78 @@ func build_ui() -> void:
 	relay_emigration.text = tr2("Organised emigration: 0 to 2 discontented adults (satisfaction under 50) leave each day","Émigration organisée : 0 à 2 adultes mécontents (satisfaction sous 50) partent chaque jour")
 	relay_controls.add_child(relay_emigration)
 	relay_emigration.toggled.connect(change_emigration)
-	relay_controls.hide()
+	BastionUI.show_card(relay_controls,false)
 	forge_weapons.value_changed.connect(change_forge.bind(false))
-	forge_controls.hide()
+	BastionUI.show_card(forge_controls,false)
 	buildings.move_child(demolish_button, -1)
-	var economy := tab_content(tr2("Economy","Économie"))
-	economy.add_child(make_label(tr2("PUBLIC INVENTORY","STOCKS PUBLICS"),16,ACCENT))
-	economy_label = make_label("",14,TEXT)
-	economy.add_child(economy_label)
-	var storage_button := Button.new()
-	storage_button.text = tr2("Storage management","Gestion du stockage")
-	economy.add_child(storage_button)
-	economy.move_child(storage_button,1)
-	storage_button.pressed.connect(open_storage_policy)
+	var economy_sections: Array = management.build_economy(tab_content(tr2("Economy","Économie")))
+	economy_label = BastionUI.label(economy_sections[0],"",13,MUTED)
 	import_toggle = CheckButton.new()
 	import_toggle.text = tr2("Automatic industrial imports","Importations industrielles automatiques")
 	import_toggle.toggled.connect(change_industrial_import)
-	economy.add_child(import_toggle)
-	economy.move_child(import_toggle,1)
-	vacancy_label = make_label("",14,TEXT)
-	economy.add_child(vacancy_label)
-	loan_label = make_label("",14,TEXT)
-	economy.add_child(loan_label)
-	loan_button = Button.new()
-	loan_button.text = tr2("Accept mafia loan","Accepter le prêt mafieux")
-	economy.add_child(loan_button)
-	loan_button.pressed.connect(accept_mafia_loan)
-	var laws := tab_content(tr2("Policies","Politiques"))
-	laws.add_child(make_label(tr2("PUBLIC RATIONS","RATIONS PUBLIQUES"),16,ACCENT))
-	laws.add_child(make_label(tr2("Two meal windows per day. 100% = one portion per meal. The policy changes actual distribution.","Deux services par jour. 100 % = une portion par repas. La politique modifie réellement la distribution."),14,MUTED))
+	economy_sections[2].add_child(import_toggle)
+	loan_label = BastionUI.label(economy_sections[1],"")
+	loan_button = BastionUI.button(economy_sections[1],tr2("Accept mafia loan","Accepter le prêt de la pègre"),accept_mafia_loan)
+	var politics: Array = management.build_politics(tab_content(tr2("Policies","Politiques")))
+	BastionUI.label(politics[0],tr2("Two meals per day. 100% provides one portion per meal.","Deux repas par jour. À 100 %, chaque repas correspond à une portion."))
 	ration_choice = OptionButton.new()
 	ration_choice.custom_minimum_size.y = 40
 	for q in range(6):
-		ration_choice.add_item("%d%%" % (q*25),q)
+		ration_choice.add_item("%d %%" % (q*25),q)
 	ration_choice.item_selected.connect(change_ration)
-	laws.add_child(ration_choice)
-	ration_label = make_label("",14,TEXT)
-	laws.add_child(ration_label)
-	laws.add_child(make_label(tr2("INCOME TAX","IMPÔT SUR LE REVENU"),16,ACCENT))
-	laws.add_child(make_label(tr2("Share of every wage paid to the Council. A high tax makes workers a little less content, a low one a little more (neutral at 20%).","Part de chaque salaire versée au Conseil. Un impôt élevé rend les travailleurs un peu moins contents, un impôt faible un peu plus (neutre à 20 %)."),14,MUTED))
+	politics[0].add_child(ration_choice)
+	ration_label = BastionUI.label(politics[0],"",14,MUTED)
+	BastionUI.label(politics[1],tr2("Share of each wage paid to the Council. The effect on opinion is neutral at 20%.","Part de chaque salaire versée au Conseil. À 20 %, l’effet sur l’opinion est neutre."))
 	tax_spin = SpinBox.new()
 	tax_spin.min_value = 0
 	tax_spin.max_value = 80
 	tax_spin.step = 1
 	tax_spin.suffix = "%"
-	tax_spin.value_changed.connect(change_tax)
-	laws.add_child(tax_spin)
-	laws.add_child(make_label(tr2("THE COUNCIL","LE CONSEIL"),16,ACCENT))
-	laws.add_child(make_label(tr2("Six advisors give their opinion on events; the decision is yours. Following an advisor's advice raises their trust in you, going against it lowers it.","Six conseillers donnent leur avis sur les événements ; la décision t'appartient. Suivre l'avis d'un conseiller augmente sa confiance en toi, passer outre la diminue."),14,MUTED))
-	council_label = make_label("",14,TEXT)
-	laws.add_child(council_label)
-	laws.add_child(make_label(tr2("THE BURNERS","LES BRÛLEURS"),16,ACCENT))
-	burner_label = make_label("",14,TEXT)
-	laws.add_child(burner_label)
-	burner_accept = Button.new()
-	burner_accept.text = tr2("Hand over the tribute","Livrer le tribut")
-	laws.add_child(burner_accept)
-	burner_accept.pressed.connect(answer_burners.bind(true))
-	burner_refuse = Button.new()
-	burner_refuse.text = tr2("Refuse","Refuser")
-	laws.add_child(burner_refuse)
-	burner_refuse.pressed.connect(answer_burners.bind(false))
-	laws.add_child(make_label(tr2("ORGANIZATIONS","ORGANISATIONS"),16,ACCENT))
+	tax_spin.value_changed.connect(func(_value): tax_draft_edited = true)
+	politics[1].add_child(tax_spin)
+	BastionUI.button(politics[1],tr2("Apply tax rate","Appliquer le taux"),func(): change_tax(tax_spin.value),true)
 	org_policy_controls.clear()
-	for org in ["mafia","faith0","faith1","faith2","faith3"]:
-		laws.add_child(make_label(org,14,TEXT))
+	var organization_grid := GridContainer.new()
+	organization_grid.columns = 3
+	politics[2].add_child(organization_grid)
+	for heading in [tr2("Organization","Organisation"),tr2("Council stance","Attitude du Conseil"),tr2("Levy","Prélèvement")]:
+		BastionUI.label(organization_grid,heading,13,ACCENT)
+	for org in Management.ORGS:
+		var organization := BastionUI.label(organization_grid,management.org_name(org),14)
 		var control := OptionButton.new()
-		for title in [tr2("Unyielding","Intraitable"),tr2("Strict","Dure"),tr2("Neutral","Neutre"),tr2("Tolerant","Tolérante"),tr2("Cooperative","Coopérative")]:
+		control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for title in [tr2("Unyielding","Intraitable"),tr2("Strict","Stricte"),tr2("Neutral","Neutre"),tr2("Tolerant","Tolérante"),tr2("Cooperative","Coopérative")]:
 			control.add_item(title)
-		laws.add_child(control)
+		organization_grid.add_child(control)
 		var levy := SpinBox.new()
 		levy.min_value = 0
 		levy.max_value = 50
 		levy.step = 1
 		levy.suffix = "%"
-		laws.add_child(levy)
-		org_policy_controls[org] = [control,levy]
+		organization_grid.add_child(levy)
+		org_policy_controls[org] = [control,levy,organization]
 		control.item_selected.connect(set_org_control.bind(org))
 		levy.value_changed.connect(set_org_levy.bind(org))
-	project_label = make_label("",14,TEXT)
-	laws.add_child(project_label)
-	project_accept = Button.new()
-	project_accept.text = tr2("Approve project","Autoriser le projet")
-	laws.add_child(project_accept)
-	project_accept.pressed.connect(resolve_org_project.bind(true))
-	project_refuse = Button.new()
-	project_refuse.text = tr2("Refuse project","Refuser le projet")
-	laws.add_child(project_refuse)
-	project_refuse.pressed.connect(resolve_org_project.bind(false))
-	# Separate scroll areas keep the tab header visible even with long histories.
-	var expedition_log := TabContainer.new()
-	expedition_log.name = tr2("Expeditions","Expéditions")
-	expedition_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	expedition_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tabs.add_child(expedition_log)
-	for section in [tr2("Active","En cours"),tr2("History","Historique")]:
-		var log_scroll := ScrollContainer.new()
-		log_scroll.name = section
-		log_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		expedition_log.add_child(log_scroll)
-		var log_column := VBoxContainer.new()
-		log_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		log_scroll.add_child(log_column)
-		var log_label := make_label("",14,TEXT)
-		log_column.add_child(log_label)
-		if expedition_log.get_tab_count() == 1:
-			expedition_active_label = log_label
-		else:
-			expedition_history_label = log_label
-	expedition_log.current_tab = 0
+	project_label = BastionUI.label(politics[3],"")
+	var decisions := BastionUI.flow(politics[3])
+	project_accept = BastionUI.button(decisions,tr2("Approve project","Autoriser le projet"),resolve_org_project.bind(true),true)
+	project_refuse = BastionUI.button(decisions,tr2("Refuse project","Refuser le projet"),resolve_org_project.bind(false))
+	burner_label = BastionUI.label(politics[4],"")
+	tribute_request = BastionUI.label(BastionUI.card(politics[4],tr2("What they demand","Ce qu’ils exigent")),"")
+	tribute_gifts = BastionUI.label(BastionUI.card(politics[4],tr2("Gifts already received","Dons déjà reçus")),"")
+	var tribute_buttons := BastionUI.flow(politics[5])
+	burner_accept = BastionUI.button(tribute_buttons,tr2("Review delivery","Examiner la livraison"),ask_tribute.bind(true))
+	burner_refuse = BastionUI.button(tribute_buttons,tr2("Review refusal","Examiner le refus"),ask_tribute.bind(false))
+	burner_refuse.modulate = BastionUI.DANGER
+	management.build_expeditions(tab_content(tr2("Expeditions","Expéditions")))
 	side_panel.hide()
 	expedition_refresh = Callable()
 	expedition_panel = hud_panel("ExpeditionPanel")
 	var expedition_column := VBoxContainer.new()
 	expedition_panel.add_child(expedition_column)
-	expedition_column.add_child(make_label(tr2("EXPEDITION","EXPÉDITION"),16,ACCENT))
+	var expedition_header := BastionUI.row(expedition_column)
+	BastionUI.heading(expedition_header,tr2("Regional map","Région"),23)
+	BastionUI.button(expedition_header,"×",func(): expedition_panel.hide())
 	var expedition_scroll := ScrollContainer.new()
 	expedition_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	expedition_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1484,6 +1402,8 @@ func build_ui() -> void:
 	expedition_content = VBoxContainer.new()
 	expedition_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	expedition_scroll.add_child(expedition_content)
+	FrontStyle.rule(expedition_column)
+	expedition_footer = BastionUI.flow(expedition_column)
 	expedition_panel.hide()
 
 	# Bottom dock: only currently implemented management functions.
@@ -1514,131 +1434,216 @@ func build_ui() -> void:
 	minimap.custom_minimum_size = Vector2(222,108)
 	minimap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mc.add_child(minimap)
-	var views := HBoxContainer.new()
-	views.add_theme_constant_override("separation",3)
-	mc.add_child(views)
-	var mode_names: Array = [tr2("World","Monde"),tr2("High","Haut"),tr2("Inner","Interne")]
+	map_navigation = hud_panel("MapViews")
+	var views := BastionUI.row(map_navigation)
+	views.add_theme_constant_override("separation",4)
+	var mode_names: Array = [tr2("Region","Région"),tr2("Plan","Plan"),tr2("Bastion","Bastion")]
 	var mode_icons: Array = ["world","high","inner"]
-	for i in range(3):
+	for i in [2,1,0]:
 		var button: Button = hud_button(views,str(mode_names[i]),str(mode_icons[i]),set_view_mode.bind(i),true)
-		button.add_theme_constant_override("icon_max_width",16)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		view_buttons[i] = button
-	var zoom_row := HBoxContainer.new()
-	zoom_row.add_theme_constant_override("separation",3)
-	mc.add_child(zoom_row)
 	for entry in [["−",map_zoom.bind(1.0/1.3)],["+",map_zoom.bind(1.3)],[tr2("Fit","Centrer"),map_fit]]:
-		var button: Button = make_button(zoom_row,str(entry[0]),entry[1])
-		button.custom_minimum_size.y = 29
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		make_button(views,str(entry[0]),entry[1])
+	build_map_cards()
+	overlay_shade = ColorRect.new()
+	overlay_shade.color = Color("100c09c7")
+	overlay_shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	ui_root.add_child(overlay_shade)
+	overlay_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay_shade.hide()
 
-	# Utilities/debug are kept off the main canvas behind the gear button.
 	settings_panel = hud_panel("SettingsWindow")
-	var sc := VBoxContainer.new()
-	settings_panel.add_child(sc)
-	var sh := HBoxContainer.new()
-	sc.add_child(sh)
-	sh.add_child(make_label("SOUPIR · "+FRONT_VERSION,15,ACCENT,false))
-	make_button(sh,"×",toggle_settings).custom_minimum_size.y = 30
-	var sr := HBoxContainer.new()
-	sc.add_child(sr)
-	make_button(sr,tr2("Save","Sauver"),save_current).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	make_button(sr,tr2("Load","Charger"),ask_load).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sc := BastionUI.column(BastionUI.scroll(settings_panel))
+	var sh := BastionUI.row(sc)
+	BastionUI.heading(sh,tr2("Game paused","Partie en pause"),34)
+	make_button(sh,"×",toggle_settings)
+	var controls := BastionUI.row(sc)
+	var session := BastionUI.card(BastionUI.column(controls),tr2("Session","Partie"))
+	BastionUI.button(session,tr2("Resume the game","Reprendre la partie"),resume_from_settings,true)
+	BastionUI.button(session,tr2("Save","Sauvegarder"),save_current)
+	BastionUI.button(session,tr2("Load saved game","Charger la sauvegarde"),ask_load)
 	seed_input = LineEdit.new()
 	seed_input.max_length = 10
 	seed_input.text = str(sim.state.seed)
 	seed_input.placeholder_text = tr2("Seed (blank = random)","Graine (vide = aléatoire)")
-	sc.add_child(seed_input)
-	make_button(sc,tr2("New bastion","Nouveau bastion"),ask_new)
-	var step_row := HBoxContainer.new()
-	sc.add_child(step_row)
-	make_button(step_row,"+1 h",manual_step.bind(1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	make_button(step_row,tr2("+1 day","+1 jour"),manual_step.bind(24)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var render_row := HBoxContainer.new()
-	sc.add_child(render_row)
-	lab_button = make_button(render_row,tr2("Lab","Labo"),toggle_lab,true)
-	lab_button.set_pressed_no_signal(lab_mode)
-	ash_button = make_button(render_row,tr2("Ash","Cendre"),toggle_ash,true)
+	seed_input.hide()
+	session.add_child(seed_input)
+	BastionUI.button(session,tr2("New bastion","Nouveau bastion"),ask_new)
+	var display := BastionUI.card(BastionUI.column(controls),tr2("Display and sound","Affichage et son"))
+	BastionUI.button(display,tr2("Language: English","Langue : français"),toggle_language)
+	var display_row := BastionUI.flow(display)
+	ash_button = make_button(display_row,tr2("Ash","Cendre"),toggle_ash,true)
 	ash_button.set_pressed_no_signal(lab_ash)
-	labels_button = make_button(render_row,tr2("Names","Noms"),toggle_labels,true)
+	labels_button = make_button(display_row,tr2("Names","Noms"),toggle_labels,true)
 	labels_button.set_pressed_no_signal(lab_labels)
-	var fog_button: Button = make_button(sc,tr2("Perimeter fog","Brume périphérique"),toggle_fog,true)
+	var fog_button := make_button(display_row,tr2("Perimeter fog","Brume périphérique"),toggle_fog,true)
 	fog_button.set_pressed_no_signal(fog_enabled)
-	focus_button = make_button(sc,tr2("Close all panels","Fermer les panneaux"),toggle_city_focus)
-	make_button(sc,tr2("Encyclopedia","Encyclopédie"),show_encyclopedia)
-	make_button(sc,tr2("Diagnostics","Diagnostics"),show_tab.bind(3))
-	add_volume_sliders(sc)
-	status_label = make_label("",12,MUTED)
-	sc.add_child(status_label)
+	add_volume_sliders(display)
+	var utilities := BastionUI.card(sc,tr2("Development tools","Outils de développement"))
+	var tool_row := BastionUI.flow(utilities)
+	lab_button = make_button(tool_row,tr2("Graphic Lab","Labo graphique"),toggle_lab,true)
+	lab_button.set_pressed_no_signal(lab_mode)
+	make_button(tool_row,"+1 h",manual_step.bind(1))
+	make_button(tool_row,tr2("+1 day","+1 jour"),manual_step.bind(24))
+	make_button(tool_row,tr2("Diagnostics","Diagnostics"),show_tab.bind(3))
+	var footer := BastionUI.row(sc)
+	focus_button = make_button(footer,tr2("Back to the map","Revenir à la carte"),toggle_city_focus)
+	make_button(footer,tr2("Encyclopedia","Encyclopédie"),show_encyclopedia)
+	status_label = BastionUI.label(footer,"",13,MUTED)
 	settings_panel.hide()
-	new_dialog = ConfirmationDialog.new()
-	new_dialog.title = tr2("Generate another bastion?","Générer un autre bastion ?")
-	new_dialog.dialog_text = tr2("Unsaved progress in the current town will be lost. The manual save is not overwritten.","La progression non sauvegardée sera perdue. La sauvegarde manuelle sera conservée.")
-	new_dialog.confirmed.connect(return_to_setup)
-	add_child(new_dialog)
-	load_dialog = ConfirmationDialog.new()
-	load_dialog.title = tr2("Load saved town?","Charger la sauvegarde ?")
-	load_dialog.dialog_text = tr2("Replace current unsaved progress?","Remplacer la progression non sauvegardée ?")
-	load_dialog.confirmed.connect(load_current)
-	add_child(load_dialog)
 	build_event_panel()
+	build_defeat_panel()
+	build_action_panel()
+	management.refresh_catalogue()
 	set_speed(speed)
 	set_view_mode(view_mode)
 	adapt_layout()
 
 func place_hud(panel: Control, rect: Rect2) -> void:
 	panel.position = rect.position
-	panel.size = rect.size
+	panel.set_meta("layout_size",rect.size)
+	fit_hud_to_layout(panel)
+
+func fit_hud_to_layout(panel: Control) -> void:
+	# A wrapping label can temporarily need extra height before its column is laid out.
+	# Reapply the wanted size once the minimum has been calculated at the real width.
+	if not is_instance_valid(panel) or not panel.has_meta("layout_size"):
+		return
+	var wanted: Vector2 = panel.get_meta("layout_size")
+	var fitted: Vector2 = wanted.max(panel.get_combined_minimum_size())
+	if not panel.size.is_equal_approx(fitted):
+		panel.size = fitted
 
 func adapt_layout() -> void:
-	if not is_instance_valid(mini_panel):
+	if not is_instance_valid(action_panel) or not is_instance_valid(defeat_panel):
 		return
-	# Layout in logical viewport units. Project canvas scaling keeps this usable
-	# on smaller desktop windows; phone-specific UX remains a later milestone.
 	var w: float = size.x
 	var h: float = size.y
-	var time_w: float = 365.0
-	var res_w: float = minf(615.0,maxf(430.0,w-time_w-130.0-48.0))
-	var res_x: float = maxf(time_w+24.0,(w-res_w)*0.5)
-	place_hud(time_panel,Rect2(12,12,time_w,61))
-	place_hud(resources_panel,Rect2(res_x,12,res_w,42))
-	place_hud(utility_panel,Rect2(w-101,12,89,42))
-	var mini_w: float = 280.0
-	var mini_h: float = 218.0
-	place_hud(mini_panel,Rect2(w-mini_w-12,h-mini_h-12,mini_w,mini_h))
-	var dock_w: float = minf(920.0,w-mini_w-36.0)
-	place_hud(bottom_panel,Rect2(12+(maxf(0.0,w-mini_w-36.0-dock_w))*0.5,h-65,dock_w,53))
-	var details_w: float = 358.0
-	place_hud(side_panel,Rect2(12 if view_mode == 0 else w-details_w-12,80,details_w,maxf(190.0,h-mini_h-104.0)))
-	place_hud(expedition_panel,Rect2(w-details_w-12,80,details_w,maxf(190.0,h-mini_h-104.0)))
-	place_hud(settings_panel,Rect2(12 if view_mode == 0 else w-300,80 if view_mode == 0 else 61,288,500))
+	var wide := w >= 1040.0
+	resource_grid.columns = 10 if wide else 5
+	var stocks_height := 76.0 if wide else 127.0
+	var detail_top := 73.0+stocks_height
+	var utility_width: float = maxf(260.0,utility_panel.get_combined_minimum_size().x)
+	place_hud(time_panel,Rect2(16,10,w-utility_width-48,48))
+	place_hud(utility_panel,Rect2(w-utility_width-16,10,utility_width,48))
+	place_hud(resources_panel,Rect2(16,63,w-32,stocks_height))
+	place_hud(bottom_panel,Rect2(16,h-62,w-32,52))
+	place_hud(mini_panel,Rect2(16,h-223,230,151))
+	var contextual_w := minf(455.0,w*0.49)
+	var nav_w: float = minf(408.0,w-32.0)
+	var nav_x: float = (w-nav_w)*0.5
+	if view_mode == 0:
+		nav_x = maxf(16.0,minf(nav_x,w-contextual_w-nav_w-30.0))
+	elif view_mode == 1 and w >= 690.0:
+		nav_x = maxf(258.0,nav_x)
+	place_hud(map_navigation,Rect2(nav_x,h-122,nav_w,45))
+	place_hud(side_panel,Rect2(16,detail_top,w-32,maxf(180.0,h-detail_top-73.0)))
+	place_hud(expedition_panel,Rect2(w-contextual_w-16,detail_top,contextual_w,maxf(160.0,h-detail_top-75.0)))
+	var alert_w: float = minf(310.0,w*0.45)
+	var alert_height := 59.0+(53.0 if supply_alert.visible else 0.0)+(40.0 if tribute_alert.visible else 0.0)
+	place_hud(alerts_panel,Rect2(w-alert_w-16,detail_top,alert_w,alert_height))
+	place_hud(parcel_panel,Rect2(w-contextual_w-16,detail_top,contextual_w,0))
+	var settings_w: float = minf(790.0,w-32.0)
+	var settings_h := minf(520.0,h-40.0)
+	place_hud(settings_panel,Rect2((w-settings_w)*0.5,(h-settings_h)*0.5,settings_w,settings_h))
+	var decision_w: float = minf(1050.0,w-32.0)
+	place_hud(event_panel,Rect2((w-decision_w)*0.5,maxf(15.0,h*0.16),decision_w,minf(h*0.68,620.0)))
+	var defeat_w: float = minf(700.0,w-32.0)
+	place_hud(defeat_panel,Rect2((w-defeat_w)*0.5,h*0.31,defeat_w,210))
+	var action_w := minf(850.0 if action_is_wide else 670.0,w-32.0)
+	var action_h := minf(630.0 if action_is_wide else 265.0,h-40.0)
+	place_hud(action_panel,Rect2((w-action_w)*0.5,(h-action_h)*0.5,action_w,action_h))
+	update_overlay_visibility()
+
+func build_map_cards() -> void:
+	alerts_panel = hud_panel("Alerts")
+	var alerts := BastionUI.column(alerts_panel)
+	BastionUI.heading(alerts,tr2("Watch list","À surveiller"),22)
+	supply_alert = alert_button(alerts,management.open_economy.bind(0))
+	tribute_alert = alert_button(alerts,management.open_politics.bind(4))
+	alerts_panel.hide()
+	parcel_panel = hud_panel("ParcelInspector")
+	var box := BastionUI.column(parcel_panel)
+	var heading := BastionUI.row(box)
+	parcel_title = BastionUI.heading(heading,"",25)
+	BastionUI.button(heading,"×",func():
+		parcel_panel.hide()
+		strategic_view.selected_parcel = ""
+		strategic_view.queue_redraw()
+		update_overlay_visibility())
+	parcel_summary = BastionUI.label(box,"")
+	BastionUI.button(box,tr2("Choose a building","Choisir un bâtiment"),func():
+		parcel_panel.hide()
+		BastionUI.activate(management.building_pages,0)
+		open_tab(4)
+		update_building(),true)
+	BastionUI.button(box,tr2("Open construction sites","Voir les chantiers"),func():
+		open_tab(4)
+		BastionUI.activate(management.building_pages,2))
+	parcel_panel.hide()
+
+func alert_button(parent: Node, action: Callable) -> Button:
+	var button := BastionUI.button(parent,"",action)
+	button.clip_text = true
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.modulate = BastionUI.WARN
+	return button
+
+func update_map_alerts(report: Dictionary) -> void:
+	var supply: Array[String] = []
+	if float(report.water_days) < 5.0:
+		supply.append(tr2("Potable water: %s days","Eau potable : %s jours") % management.number(report.water_days))
+	if float(report.food_days) < 5.0:
+		supply.append(tr2("Food: %s days","Vivres : %s jours") % management.number(report.food_days))
+	supply_alert.text = "\n".join(supply)
+	supply_alert.visible = not supply.is_empty()
+	var demand: Dictionary = Simulation.Burners.ensure(sim.state).demand
+	tribute_alert.visible = not demand.is_empty()
+	if tribute_alert.visible:
+		tribute_alert.text = tr2("Burner tribute · respond by day %d","Tribut des Brûleurs · réponse avant le jour %d") % (int(demand.deadline)+1)
+	adapt_layout()
+
+func update_overlay_visibility() -> void:
+	if not is_instance_valid(overlay_shade) or not is_instance_valid(defeat_panel) or not is_instance_valid(action_panel):
+		return
+	var modal: bool = settings_panel.visible or event_panel.visible or defeat_panel.visible or action_panel.visible
+	overlay_shade.visible = modal
+	var canvas_visible: bool = not side_panel.visible and not modal
+	mini_panel.visible = canvas_visible and view_mode != 2 and size.x >= (960.0 if view_mode == 0 else 690.0)
+	map_navigation.visible = canvas_visible
+	alerts_panel.visible = canvas_visible and view_mode != 0 and not parcel_panel.visible and (supply_alert.visible or tribute_alert.visible)
+	if not canvas_visible:
+		parcel_panel.hide()
 
 func update_menu_buttons() -> void:
 	for key in menu_buttons:
 		menu_buttons[key].set_pressed_no_signal(side_panel.visible and tabs.current_tab == int(key))
 
 func open_tab(index: int) -> void:
-	if view_mode == 0 and index == 4: return
-	if view_mode == 0: expedition_panel.show()
 	settings_panel.hide()
+	parcel_panel.hide()
+	expedition_panel.hide()
 	side_panel.show()
 	tabs.current_tab = index
 	detail_title.text = tabs.get_tab_title(index)
 	update_menu_buttons()
+	update_overlay_visibility()
 	if index == 3:
 		update_debug()
 	if index == 7:
 		update_expedition_log()
 
 func show_tab(index: int) -> void:
-	if view_mode == 0 and index == 4: return
 	if index == 4:
+		if view_mode == 0: set_view_mode(1)
 		selected_building = ""
 		lab_parcel = ""
 		map_view.selected_building = ""
 		strategic_view.set_selection("")
 		map_view.queue_redraw()
 		open_tab(4)
+		BastionUI.activate(management.building_pages,0)
 		update_building()
 		tabs.get_child(4).set_deferred("scroll_vertical",0)
 		return
@@ -1649,7 +1654,9 @@ func show_tab(index: int) -> void:
 
 func close_details() -> void:
 	side_panel.hide()
-	if is_instance_valid(expedition_panel): expedition_panel.visible = view_mode == 0
+	parcel_panel.hide()
+	if is_instance_valid(expedition_panel):
+		expedition_panel.visible = view_mode == 0
 	selected_building = ""
 	lab_parcel = ""
 	map_view.selected_building = ""
@@ -1657,16 +1664,27 @@ func close_details() -> void:
 	map_view.queue_redraw()
 	update_building()
 	update_menu_buttons()
+	update_overlay_visibility()
 
 func toggle_settings() -> void:
-	settings_panel.visible = not settings_panel.visible
 	if settings_panel.visible:
+		resume_from_settings()
+	elif not event_panel.visible and not defeat_panel.visible:
+		settings_previous_speed = speed
+		set_speed(0)
 		close_details()
+		settings_panel.show()
+		update_overlay_visibility()
+
+func resume_from_settings() -> void:
+	settings_panel.hide()
+	set_speed(settings_previous_speed)
+	update_overlay_visibility()
 
 func update_minimap_label() -> void:
 	if not is_instance_valid(mini_label):
 		return
-	var title: String = tr2("KNOWN WORLD","MONDE CONNU") if view_mode == 0 else (tr2("BASTION · OVERVIEW","BASTION · VUE HAUTE") if view_mode == 1 else tr2("BASTION · STREETS","BASTION · INTÉRIEUR"))
+	var title: String = tr2("KNOWN WORLD","MONDE CONNU") if view_mode == 0 else tr2("BASTION · OVERVIEW","BASTION · VUE HAUTE")
 	mini_label.text = title
 
 func set_view_mode(mode: int) -> void:
@@ -1674,9 +1692,8 @@ func set_view_mode(mode: int) -> void:
 	map_view.visible = view_mode == 2
 	strategic_view.visible = view_mode == 1
 	region_view.visible = view_mode == 0
+	parcel_panel.hide()
 	expedition_panel.visible = view_mode == 0
-	for key in menu_buttons:
-		menu_buttons[key].disabled = view_mode == 0 and int(key) == 4
 	if view_mode == 0:
 		side_panel.hide()
 		update_menu_buttons()
@@ -1690,8 +1707,8 @@ func set_view_mode(mode: int) -> void:
 	adapt_layout()
 
 func toggle_city_focus() -> void:
-	close_details()
 	settings_panel.hide()
+	close_details()
 
 func reveal_selection() -> void:
 	if view_mode == 0: return
@@ -1733,11 +1750,12 @@ func toggle_language() -> void:
 	var old_region_selection: Vector2i = region_view.selected
 	var old_tab: int = tabs.current_tab
 	var old_details: bool = side_panel.visible
+	var old_settings: bool = settings_panel.visible
+	var pages := [management.overview_pages,management.people_pages,management.building_pages,management.economy_pages,management.politics_pages,management.expedition_pages]
+	var old_pages: Array = pages.map(func(page): return int(page.get_meta("page",0)))
 	language = "fr" if language == "en" else "en"
 	remove_child(ui_root)
 	ui_root.queue_free()
-	new_dialog.queue_free()
-	load_dialog.queue_free()
 	build_ui()
 	refresh(true)
 	map_view.pan = old_pan
@@ -1753,12 +1771,16 @@ func toggle_language() -> void:
 	region_view.queue_redraw()
 	if old_details:
 		open_tab(old_tab)
+	pages = [management.overview_pages,management.people_pages,management.building_pages,management.economy_pages,management.politics_pages,management.expedition_pages]
+	for i in pages.size(): BastionUI.activate(pages[i],int(old_pages[i]))
+	settings_panel.visible = old_settings and not event_panel.visible
+	update_overlay_visibility()
 
 func set_speed(value: int) -> void:
 	if sim.state.get("status","") != "active":
 		value = 0
 	# A political event must be answered before time moves again.
-	if sim.state.has("events") and not Simulation.Events.pending(sim).is_empty():
+	if sim.state.has("events") and (not Simulation.Events.pending(sim).is_empty() or Simulation.Events.outcome_text(sim,language) != ""):
 		value = 0
 	speed = value
 	for key in time_buttons:
@@ -1772,7 +1794,7 @@ func _process(delta: float) -> void:
 	if speed > 0 and sim.state.status == "active":
 		accumulator += delta*float(speed)
 		var count: int = 0
-		while accumulator >= hour_seconds and count < 8 and sim.state.status == "active":
+		while accumulator >= hour_seconds and count < 8 and sim.state.status == "active" and Simulation.Events.pending(sim).is_empty():
 			accumulator -= hour_seconds
 			sim.step()
 			count += 1
@@ -1793,7 +1815,7 @@ func manual_step(count: int) -> void:
 	set_speed(0)
 	accumulator = 0.0
 	for i in range(count):
-		if not sim.step():
+		if not Simulation.Events.pending(sim).is_empty() or not sim.step():
 			break
 	refresh(false)
 	map_view.set_progress(1.0)
@@ -1826,10 +1848,10 @@ func save_current() -> void:
 		status_label.text = tr2("Save error: ","Erreur de sauvegarde : ")+saves.error
 
 func ask_load() -> void:
-	load_dialog.popup_centered()
+	confirm_action(tr2("Load the saved game?","Charger la sauvegarde ?"),tr2("The current unsaved progress will be replaced.","La progression actuelle non sauvegardée sera remplacée."),tr2("Load","Charger"),load_current)
 
 func ask_new() -> void:
-	new_dialog.popup_centered()
+	confirm_action(tr2("Create a new bastion?","Créer un nouveau bastion ?"),tr2("Unsaved progress in the current town will be lost. The manual save is kept.","La progression non sauvegardée sera perdue. La sauvegarde manuelle sera conservée."),tr2("Create a new bastion","Créer un nouveau bastion"),return_to_setup)
 
 func return_to_setup() -> void:
 	set_speed(0)
@@ -1860,6 +1882,7 @@ func load_current() -> void:
 	status_label.text = tr2("Save loaded.","Sauvegarde chargée.")
 
 func install_sim(candidate) -> void:
+	defeat_dismissed = false
 	visual_levels.clear()
 	lab_previews.clear()
 	demolished.clear()
@@ -1897,21 +1920,28 @@ func activity_label(id: String) -> String:
 func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	snapshot = sim.snapshot()
 	var summary: Dictionary = sim.overview()
-	city_label.text = "%s  ·  %s" % [snapshot.map.name,FRONT_VERSION]
-	if sim.is_debug():
-		city_label.text = "DEBUG  ·  "+FRONT_VERSION
-	city_label.tooltip_text = ("DEBUG · " if sim.is_debug() else tr2("Sandbox · Seed ","Bac à sable · Graine "))+str(snapshot.seed)
-	date_label.text = "%s %d · %02d:00" % [tr2("DAY","JOUR"),sim.day(),sim.hour()]
-	metrics.people.text = "%d / %d" % [summary.alive,snapshot.residents.size()]
+	city_label.text = str(snapshot.map.name) if not sim.is_debug() else "DEBUG · "+str(snapshot.map.name)
+	city_label.tooltip_text = FRONT_VERSION+" · "+tr2("Seed ","Graine ")+str(snapshot.seed)
+	date_label.text = "%s %d · %02d:00" % [tr2("Day","Jour"),sim.day(),sim.hour()]
 	var supply: Dictionary = sim.supply_report()
 	var heard: Dictionary = {} if selected_building == "" else sim.agents.building_by_id(selected_building)
 	audio.update_game(sim,supply,str(heard.get("definition_id","")),lab_ash)
-	metrics.food.text = "%.1f · %.0f %s" % [float(snapshot.stocks[Simulation.FOOD])/4.0,floorf(float(supply.food_days)),tr2("d","j")]
-	metrics.water.text = "%d · %.0f %s" % [int(snapshot.stocks[Simulation.WATER]),floorf(float(supply.water_days)),tr2("d","j")]
-	metrics.food.add_theme_color_override("font_color",Color(1.0,0.45,0.35) if float(supply.food_days) < 5.0 else TEXT)
-	metrics.water.add_theme_color_override("font_color",Color(1.0,0.45,0.35) if float(supply.water_days) < 5.0 else TEXT)
-	metrics.money.text = "%d" % summary.public_money
-	metrics.support.text = "%d%%" % summary.support
+	for metric in ["food","water"]:
+		var days: float = float(supply[metric+"_days"])
+		metrics[metric].text = management.number(days)+" "+tr2("days","jours")
+		metrics[metric].add_theme_color_override("font_color",BastionUI.WARN if days < 5.0 else TEXT)
+	resource_details.food.text = "%s %s" % [management.number(float(sim.ledger.amount(Simulation.FOOD))/4.0),tr2("ready portions","portions prêtes")]
+	resource_details.water.text = "%d L" % sim.ledger.amount(Simulation.WATER)
+	metrics.people.text = str(summary.alive)
+	resource_details.people.text = tr2("%d unhoused","%d sans logement") % int(summary.homeless)
+	metrics.money.text = str(summary.public_money)
+	resource_details.money.text = tr2("Public tokens","Jetons publics")
+	metrics.support.text = "%d %%" % int(summary.support)
+	resource_details.support.text = tr2("Estimated","Estimation")
+	for id in Management.MATERIALS:
+		metrics[id].text = management.quantity(id,sim.ledger.amount(id))
+	management.update_overview(summary,supply)
+	update_map_alerts(supply)
 	ration_choice.select(int(snapshot.ration))
 	ration_choice.disabled = snapshot.status != "active"
 	ration_label.text = tr2("Expected daily distribution: ","Distribution quotidienne théorique : ")+"%.1f" % (float(summary.alive)*int(snapshot.ration)*2.0/4.0)+tr2(" portions."," portions.")
@@ -1919,10 +1949,7 @@ func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	var traits: Array[String] = []
 	for id in leader.get("leader_traits",[]):
 		traits.append(profile_text(LeaderProfiles.find_row("traits",str(id))))
-	var previous: Dictionary = snapshot.last_daily_flows.get(Simulation.FOOD,{})
-	var flow_text: String = "—" if previous.is_empty() else "+%.1f / −%.1f" % [float(previous["in"])/4.0,float(previous["out"])/4.0]
-	var lines: Array[String] = [tr2("Leader (you): ","Dirigeant (vous) : ")+str(leader.get("name","—"))+"  ·  "+profile_text(LeaderProfiles.find_row("backgrounds",str(leader.get("background",""))))+("" if traits.is_empty() else "\n"+", ".join(traits)),tr2("Working / travelling: ","Travail / trajet : ")+"%d / %d" % [summary.working,summary.travelling],tr2("Hungry residents: ","Habitants affamés : ")+str(summary.hungry),tr2("Est. satisfaction: ","Satisfaction estimée : ")+"%d%%" % summary.satisfaction,tr2("Food days at normal rations: ","Jours de vivres à ration normale : ")+"%.1f" % summary.food_days,tr2("Insect lots: ","Lots d'insectes : ")+str(int(snapshot.stocks[Simulation.INSECTS])),tr2("Raw water: ","Eau brute : ")+str(int(snapshot.stocks["R06.raw"])),tr2("Food flow last day (portions): ","Flux de vivres hier (portions) : ")+flow_text,tr2("Meals short of requested ration today: ","Repas incomplets aujourd'hui : ")+str(int(snapshot.daily_shortage)),tr2("Recorded deaths: ","Décès enregistrés : ")+str(int(snapshot.deaths))]
-	overview_label.text = "\n\n".join(lines)
+	overview_label.text = "%s\n%s%s\n\n%s" % [str(leader.get("name","—")),profile_text(LeaderProfiles.find_row("backgrounds",str(leader.get("background","")))),("" if traits.is_empty() else "\n"+", ".join(traits)),tr2("Satisfaction %d %% · %d hungry residents","Satisfaction %d %% · %d habitants affamés") % [int(summary.satisfaction),int(summary.hungry)]]
 	map_view.set_data(snapshot,sim.catalog.data.buildings,sim.visual_paths,reset)
 	if not sim.state.map.get("towers_registered",false) and not map_view.ash_world.defenses.is_empty():
 		sim.register_towers(map_view.ash_world.defenses)
@@ -1944,16 +1971,12 @@ func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	map_view.selected_building = selected_building
 	if not preserve_progress:
 		map_view.set_progress(0.0 if speed > 0 else 1.0)
-	if reset or people_list.item_count == 0:
-		populate_people()
-	else:
-		for i in range(people_list.item_count):
-			var p: Dictionary = sim.agents.person(str(people_list.get_item_metadata(i)))
-			if not p.is_empty():
-				people_list.set_item_text(i,person_list_line(p))
+	populate_people()
+	management.update_buildings()
 	update_person()
 	update_building()
 	update_journal()
+	update_defeat_panel()
 	if tabs.current_tab == 3 or reset:
 		update_debug()
 	if snapshot.status != "active":
@@ -1976,13 +1999,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if is_instance_valid(settings_panel) and (settings_panel.visible or side_panel.visible):
-			toggle_city_focus()
+		if is_instance_valid(action_panel) and action_panel.visible:
+			close_action()
+			get_viewport().set_input_as_handled()
+		elif is_instance_valid(event_panel) and event_panel.visible:
+			get_viewport().set_input_as_handled()
+		elif is_instance_valid(settings_panel):
+			if settings_panel.visible: resume_from_settings()
+			elif side_panel.visible or parcel_panel.visible: close_details()
+			else: toggle_settings()
 			get_viewport().set_input_as_handled()
 
 func refresh_burners() -> void:
 	var b: Dictionary = Simulation.Burners.ensure(sim.state)
 	var moods: Dictionary = {"cordial":tr2("cordial","cordiale"),"tense":tr2("tense","tendue"),"hostile":tr2("hostile","hostile"),"chaotic":tr2("chaotic: an assault is coming","chaotique : un assaut se prépare")}
+	BastionUI.show_card(tribute_request.get_parent(),not b.demand.is_empty())
+	BastionUI.show_card(tribute_gifts.get_parent(),not b.demand.is_empty())
 	var lines: Array[String] = [tr2("Relation: %d/100 (%s)","Relation : %d/100 (%s)") % [int(b.relation),moods[Simulation.Burners.mood(int(b.relation))]]]
 	lines.append(tr2("Defence of the bastion: %d","Défense du bastion : %d") % Simulation.Burners.defence(sim))
 	var d: Dictionary = b.demand
@@ -1994,7 +2026,11 @@ func refresh_burners() -> void:
 		var people: Array[String] = [tr2("%d children for the Ronde harvest","%d enfants pour la coupe des Rondes") % int(d.children),tr2("%d young women","%d jeunes femmes") % int(d.get("women",d.get("adults",0)))]
 		if int(d.get("men",0)) > 0: people.append(tr2("%d young men","%d jeunes hommes") % int(d.men))
 		if int(d.get("escort",0)) > 0: people.append(tr2("%d older adult to escort the children","%d adulte âgé pour accompagner les enfants") % int(d.escort))
-		lines.append(tr2("They brought gifts and demand: %s, %s. Answer before day %d; no answer is a refusal.","Ils ont apporté des dons et exigent : %s, %s. Réponse avant le jour %d ; sans réponse, c'est un refus.") % [", ".join(people),", ".join(goods),int(d.deadline)+1])
+		tribute_request.text = "\n".join(people+goods)
+		var gifts: Array[String] = []
+		for item in d.get("gifts",{}): gifts.append(trade_amount(str(item),int(d.gifts[item])))
+		tribute_gifts.text = tr2("Nothing was stored.","Aucun don stocké.") if gifts.is_empty() else "\n".join(gifts)
+		lines.append(tr2("Reply by day %d. Silence counts as refusal.","Réponse avant le jour %d. Le silence vaut refus.") % (int(d.deadline)+1))
 	for a in b.assaults.slice(maxi(0,b.assaults.size()-2)):
 		var outcomes: Dictionary = {"repelled":tr2("repelled","repoussé"),"held":tr2("held at great cost","tenu au prix fort"),"overrun":tr2("overrun","submergé")}
 		lines.append(tr2("Assault on day %d: %s (%d dead).","Assaut du jour %d : %s (%d morts).") % [int(a.day)+1,outcomes[a.outcome],int(a.dead)])
@@ -2002,78 +2038,174 @@ func refresh_burners() -> void:
 	burner_accept.disabled = d.is_empty() or sim.state.status != "active"
 	burner_refuse.disabled = burner_accept.disabled
 
-# Decision window for political events: it pauses the game when an event arrives.
+# A decision and its report use the same modal over the current map.
 func build_event_panel() -> void:
 	event_shown = ""
-	event_panel = PanelContainer.new()
-	event_panel.name = "EventDecision"
-	event_panel.visible = false
-	event_panel.add_theme_stylebox_override("panel",make_style(MenuStyle.DARK,ACCENT,10))
-	ui_root.add_child(event_panel)
-	event_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	event_panel.custom_minimum_size = Vector2(620,0)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation",10)
-	event_panel.add_child(box)
-	event_title = make_label("",20,ACCENT)
-	box.add_child(event_title)
-	event_body = make_label("",15,TEXT)
-	event_body.custom_minimum_size = Vector2(600,0)
-	box.add_child(event_body)
-	event_advice = make_label("",13,TEXT)
-	box.add_child(event_advice)
-	event_choices = VBoxContainer.new()
-	box.add_child(event_choices)
-	event_deadline = make_label("",12,MUTED)
-	box.add_child(event_deadline)
+	event_selection = ""
+	event_advice_shown = false
+	event_panel = hud_panel("EventDecision")
+	event_panel.hide()
+	var box := BastionUI.column(event_panel)
+	event_title = BastionUI.heading(box,"",35)
+	event_deadline = BastionUI.label(box,"",14,MUTED)
+	FrontStyle.rule(box)
+	var scroll := BastionUI.scroll(box)
+	var columns := BastionUI.row(BastionUI.column(scroll))
+	event_reading = BastionUI.card(BastionUI.column(columns),"",true)
+	event_reading_heading = BastionUI.heading(event_reading,"",22,FrontStyle.INK)
+	FrontStyle.rule(event_reading)
+	event_body = BastionUI.label(event_reading,"",17,FrontStyle.INK)
+	event_impact = BastionUI.label(event_reading,"",15,FrontStyle.INK)
+	event_majority = BastionUI.label(event_reading,"",15,FrontStyle.INK)
+	event_advice = BastionUI.label(event_reading,"",14,FrontStyle.INK)
+	event_options = BastionUI.card(BastionUI.column(columns,1.15))
+	event_options_heading = BastionUI.heading(event_options,"",22)
+	FrontStyle.rule(event_options)
+	event_choices = BastionUI.column(event_options)
+	event_advice_table = BastionUI.table(event_options,[tr2("Councillor","Conseiller"),tr2("Choice","Choix"),tr2("Reason","Motif")],246)
+	event_advice_table.set_column_expand_ratio(0,2)
+	event_advice_table.set_column_expand_ratio(1,3)
+	event_advice_table.set_column_expand_ratio(2,3)
+	event_advice_table.item_selected.connect(show_council_opinion)
+	FrontStyle.rule(box)
+	event_actions = BastionUI.flow(box)
+
+func show_council_opinion() -> void:
+	var item := event_advice_table.get_selected()
+	if item:
+		event_advice.text = "%s\n%s\n%s" % [item.get_text(0),item.get_text(1),item.get_text(2)]
+	else:
+		event_advice.text = ""
+
+func clear_controls(parent: Node) -> void:
+	for child in parent.get_children():
+		parent.remove_child(child)
+		child.queue_free()
 
 func refresh_event() -> void:
 	var d: Dictionary = Simulation.Events.describe(sim,language)
 	if d.is_empty() or sim.state.status != "active":
-		# After a choice, its result (or a later notice) is shown once.
 		var result: String = Simulation.Events.outcome_text(sim,language) if sim.state.status == "active" else ""
+		event_panel.visible = result != ""
 		if result == "":
-			event_panel.visible = false
 			event_shown = ""
-			return
-		if event_shown != "outcome:"+result:
+		elif event_shown != "outcome:"+result:
+			set_speed(0)
 			event_shown = "outcome:"+result
-			event_title.text = ""
+			var state: Dictionary = Simulation.Events.ensure(sim)
+			var report: Dictionary = state.outcome if not state.outcome.is_empty() else state.get("notice",{})
+			event_title.text = event_name(str(report.get("event","")))
+			if event_title.text == "":
+				event_title.text = tr2("Outcome of the decision","Résultat de la décision")
+			event_majority.hide()
+			event_reading_heading.text = tr2("Report","Rapport")
+			event_body.show()
 			event_body.text = result
-			event_advice.text = ""
-			event_deadline.text = ""
-			for child in event_choices.get_children(): child.queue_free()
-			make_button(event_choices,Simulation.Events.say(Simulation.Events.texts().meta.ok,language),close_event_outcome)
-		event_panel.visible = true
-		event_panel.reset_size()
-		event_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+			event_advice.hide()
+			event_impact.hide()
+			event_options.get_parent().get_parent().hide()
+			event_deadline.text = tr2("Bastion report · Day %d","Rapport du bastion · Jour %d") % sim.day()
+			clear_controls(event_actions)
+			BastionUI.button(event_actions,tr2("Open the journal","Voir le journal"),func():
+				close_event_outcome()
+				open_tab(2))
+			BastionUI.button(event_actions,tr2("Close the report","Fermer le rapport"),close_event_outcome,true)
+		update_overlay_visibility()
 		return
-	var key: String = str(d.id)+"@"+str(Simulation.Events.pending(sim).day)
+	var pending: Dictionary = Simulation.Events.pending(sim)
+	var key: String = str(d.id)+"@"+str(pending.day)
 	if key != event_shown:
 		event_shown = key
-		set_speed(0) # a decision waits: the game stops until the leader answers
+		event_selection = ""
+		event_advice_shown = false
+		set_speed(0)
+		settings_panel.hide()
 		audio.fx("root" if str(d.id) == "racine_sabotage" else "event")
 		event_title.text = str(d.title)
 		event_body.text = str(d.body)
-		for child in event_choices.get_children(): child.queue_free()
-		for c in d.options:
-			make_button(event_choices,str(c.label),choose_event.bind(str(c.id)))
-		if bool(d.council):
-			var ask := make_button(event_choices,str(d.ask),ask_event_advice)
-			ask.name = "AskAdvice"
-			make_button(event_choices,str(d.let),let_council_choose)
-		event_deadline.text = str(d.deadline)
-	var lines: Array = Simulation.Events.advice_lines(sim,language)
-	event_advice.text = "" if lines.is_empty() else str(d.advice_title)+"\n"+"\n".join(lines)
-	var ask_button: Node = event_choices.get_node_or_null("AskAdvice")
-	if ask_button: ask_button.disabled = not lines.is_empty()
-	event_panel.visible = true
-	event_panel.reset_size()
-	event_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		event_deadline.text = tr2("Day %d · time is paused until a decision","Jour %d · le temps reste en pause jusqu’à la décision") % (int(pending.day)+1)
+		event_impact.text = event_common_impact(str(d.id))
+	event_panel.show()
+	rebuild_event_options(d,pending)
+	update_overlay_visibility()
+
+func rebuild_event_options(event: Dictionary, pending: Dictionary) -> void:
+	event_reading_heading.text = tr2("Council recommendation","Recommandation du Conseil") if event_advice_shown else tr2("Report","Signalement")
+	event_options_heading.text = tr2("Councillors’ votes","Votes des conseillers") if event_advice_shown else tr2("Your decision","Votre décision")
+	event_body.visible = not event_advice_shown
+	event_impact.visible = not event_advice_shown and event_impact.text != ""
+	event_advice.visible = event_advice_shown
+	event_majority.visible = event_advice_shown
+	event_options.get_parent().get_parent().show()
+	event_advice_table.visible = event_advice_shown
+	event_choices.visible = not event_advice_shown
+	clear_controls(event_choices)
+	clear_controls(event_actions)
+	if event_advice_shown:
+		var advisor_rows: Array = []
+		var choices: Dictionary = {}
+		for option in event.options: choices[option.id] = str(option.label)
+		for a in Simulation.Events.advisors(sim):
+			for opinion in pending.advice:
+				if opinion.advisor == a.id:
+					var reason: String = Simulation.Events.say(Simulation.Events.texts().reasons.get(str(opinion.reason),{}),language)
+					advisor_rows.append([a.id,a.name,choices.get(opinion.option,opinion.option),reason])
+		BastionUI.fill(event_advice_table,advisor_rows)
+		if not advisor_rows.is_empty() and not event_advice_table.get_selected():
+			BastionUI.select(event_advice_table,str(advisor_rows[0][0]))
+		show_council_opinion()
+		var winner: String = Simulation.Events.council_choice(sim)
+		var counted := 0
+		for opinion in pending.advice:
+			if str(opinion.option) == winner: counted += 1
+		event_majority.text = tr2("Council choice · %d of %d votes\n%s","Choix du Conseil · %d voix sur %d\n%s") % [counted,pending.advice.size(),str(choices.get(winner,""))]
+		BastionUI.button(event_actions,tr2("Return to choices","Revenir aux choix"),func():
+			event_advice_shown = false
+			refresh_event())
+		BastionUI.button(event_actions,tr2("Apply the majority decision","Appliquer la décision du Conseil"),let_council_choose,true)
+		return
+	for option in event.options:
+		var id := str(option.id)
+		var description := event_choice_impact(str(event.id),id)
+		var choice := BastionUI.button(event_choices,str(option.label)+("\n"+description if description != "" else ""),select_event_choice.bind(id))
+		choice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		choice.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		choice.toggle_mode = true
+		choice.set_pressed_no_signal(event_selection == id)
+	if bool(event.council):
+		var ask := BastionUI.button(event_actions,tr2("Consult the councillors","Consulter les conseillers"),ask_event_advice)
+		ask.name = "AskAdvice"
+		BastionUI.button(event_actions,tr2("Let the Council decide","Laisser le Conseil choisir"),ask_council_decision)
+	event_confirm = BastionUI.button(event_actions,tr2("Confirm the selected decision","Confirmer la décision choisie"),func(): choose_event(event_selection),true)
+	event_confirm.disabled = event_selection == ""
+
+func select_event_choice(id: String) -> void:
+	event_selection = id
+	refresh_event()
+	if is_instance_valid(event_confirm):
+		event_confirm.grab_focus()
+
+func event_common_impact(id: String) -> String:
+	match id:
+		"hum_fast": return tr2("The risk of death while cutting Rondes doubles for ten days. There is a 40% chance of attack.","Le risque mortel de la coupe des Rondes double pendant dix jours. Les Crocheuses ont 40 % de chances d’attaquer.")
+		"hum_slow": return tr2("The risk of death while cutting Rondes is halved for ten days.","Le risque mortel de la coupe des Rondes est divisé par deux pendant dix jours.")
+		_: return ""
+
+func event_choice_impact(id: String, choice: String) -> String:
+	if id != "hum_fast":
+		return ""
+	match choice:
+		"walls": return tr2("+20 defence if an attack occurs.","+20 en défense en cas d’attaque.")
+		"chant": return tr2("+10 defence if attacked. Relations with the Listeners improve.","+10 en défense en cas d’attaque. Les relations avec les Auditeurs s’améliorent.")
+		_: return ""
+
+func ask_council_decision() -> void:
+	confirm_action(tr2("Let the Council decide?","Laisser le Conseil décider ?"),tr2("The majority choice will be applied immediately.","Le choix majoritaire sera appliqué immédiatement."),tr2("Apply the majority choice","Appliquer le choix majoritaire"),let_council_choose)
 
 func close_event_outcome() -> void:
 	Simulation.Events.clear_outcome(sim)
 	refresh_event()
+	update_defeat_panel()
 
 func choose_event(option_id: String) -> void:
 	if sim.command_event_choice(option_id):
@@ -2082,36 +2214,20 @@ func choose_event(option_id: String) -> void:
 
 func ask_event_advice() -> void:
 	sim.command_event_advice()
+	event_advice_shown = true
 	refresh_event()
 
 func let_council_choose() -> void:
 	if sim.command_event_council(): refresh(false)
 
 func refresh_council() -> void:
-	var lines: Array[String] = []
-	for a in Simulation.Events.advisors(sim): lines.append("• "+Simulation.Events.advisor_line(a,language))
-	var ev: Dictionary = Simulation.Events.ensure(sim)
-	if sim.state.has("mascot"):
-		lines.append(tr2("Mascot of the bastion: ","Mascotte du bastion : ")+Simulation.Events.say(Simulation.Events.texts().animals.get(str(sim.state.mascot),{}),language))
-	for promise in ev.promises:
-		if str(promise.kind) == "building":
-			lines.append(tr2("The residents expect %s by day %d (%s).","Les habitants attendent %s avant le jour %d (%s).") % [Simulation.Events.say(Simulation.Events.texts().services.get(str(promise.building),{}),language),int(promise.deadline)+1,tr2("promised","promis") if bool(promise.promised) else tr2("not promised","sans promesse")])
-		if str(promise.kind) == "assembly":
-			lines.append(tr2("Assembly house expected by day %d (%s).","Maison des assemblées attendue avant le jour %d (%s).") % [int(promise.deadline)+1,tr2("promised","promis") if bool(promise.promised) else tr2("not promised","sans promesse")])
-	lines.append(tr2("LAWS","LOIS"))
-	lines.append(tr2("Ronde harvest: from age %d to 19.","Coupe des Rondes : de %d à 19 ans.") % Simulation.Expeditions.rondes_min_age(sim.state))
-	for law in Simulation.Events.law_lines(sim,language): lines.append(str(law))
-	# The hidden orientation of the society shows only through the identities reached.
-	var identities: Array = Simulation.Events.Society.lines(sim.state,language)
-	if not identities.is_empty():
-		lines.append(tr2("IDENTITY OF THE BASTION","IDENTITÉ DU BASTION"))
-		for line in identities: lines.append("• "+str(line))
-	council_label.text = "\n".join(lines)
+	management.update_politics()
 
 func answer_burners(accept: bool) -> void:
 	if sim.command_burner_tribute(accept): refresh(false)
 
 func change_tax(value: float) -> void:
+	tax_draft_edited = false
 	if sim.command_tax(int(value)): refresh(false)
 
 func set_org_control(value: int, org: String) -> void:
@@ -2133,7 +2249,7 @@ func change_industrial_import(enabled: bool) -> void:
 	refresh()
 
 func update_transfer_controls(b: Dictionary) -> void:
-	transfer_controls.hide()
+	BastionUI.show_card(transfer_controls,false)
 	if b.is_empty() or b.has("site") or sim.economy.owner(str(b.definition_id)) != "public": return
 	var open: int = sim.agents.vacant_total(b)
 	if open <= 0: return
@@ -2148,7 +2264,7 @@ func update_transfer_controls(b: Dictionary) -> void:
 		transfer_sources.append(str(other.id))
 		transfer_source.add_item("%s (%d)" % [building_name(other.id),staff])
 	if transfer_sources.is_empty(): return
-	transfer_controls.show()
+	BastionUI.show_card(transfer_controls,true)
 	transfer_count.max_value = open
 	transfer_button.disabled = sim.state.status != "active"
 
@@ -2170,23 +2286,23 @@ func change_immigration_quota(value: float) -> void:
 	relay_quota.set_value_no_signal(float(sim.agents.immigration_quota()))
 
 func update_upgrade_controls(b: Dictionary) -> void:
-	upgrade_controls.hide()
-	relay_controls.hide()
+	BastionUI.show_card(upgrade_controls,false)
+	BastionUI.show_card(relay_controls,false)
 	if b.is_empty(): return
 	if b.definition_id == "B41" and not b.has("site"):
-		relay_controls.show()
+		BastionUI.show_card(relay_controls,true)
 		relay_quota.set_value_no_signal(float(sim.agents.immigration_quota()))
 		relay_quota.editable = sim.state.status == "active"
 		relay_emigration.set_pressed_no_signal(sim.agents.emigration_open())
 		relay_emigration.disabled = sim.state.status != "active"
 	if b.has("upgrade"):
-		upgrade_controls.show()
+		BastionUI.show_card(upgrade_controls,true)
 		upgrade_label.text = tr2("Works towards level %d: %d / %d person-days (%d builders yesterday). The building keeps working at its current level.","Travaux vers le niveau %d : %d / %d journées de travail (%d ouvriers hier). Le bâtiment continue de tourner à son niveau actuel.") % [int(b.upgrade.to),int(b.upgrade.done),int(b.upgrade.work),int(b.upgrade.get("crew",0))]
 		upgrade_button.hide()
 		return
 	if not Simulation.Construction.can_upgrade(b): return
 	var c: Dictionary = Simulation.Construction.upgrade_cost(str(b.definition_id),int(b.level))
-	upgrade_controls.show()
+	BastionUI.show_card(upgrade_controls,true)
 	upgrade_button.show()
 	upgrade_label.text = tr2("To level %d: %d wood, %d metal, %d stone, %d person-days.","Vers le niveau %d : %d bois, %d métal, %d pierre, %d journées de travail.") % [int(b.level)+1,int(c.R01)/1000,int(c.R02)/1000,int(c.R03)/1000,int(c.work)]
 	var enough: bool = sim.ledger.amount("R01") >= int(c.R01) and sim.ledger.amount("R02") >= int(c.R02) and sim.ledger.amount("R03") >= int(c.R03)
@@ -2233,25 +2349,8 @@ func update_clearing() -> void:
 
 func update_economy() -> void:
 	update_clearing()
-	var vac_total: int = 0
-	var vac_lines: Array[String] = []
-	for b in sim.state.map.buildings:
-		var n: int = sim.agents.vacant_total(b)
-		if n > 0:
-			vac_total += n
-			vac_lines.append("%s %d" % [building_name(b.id),n])
-	var idle: int = 0
-	for p in sim.state.residents:
-		if p.alive and int(p.age) >= 18 and p.work_id == "" and p.presence == "resident": idle += 1
-	var sup: Dictionary = sim.supply_report()
-	vacancy_label.text = tr2("Potable water: %.0f days of reserve · yesterday %d made / %d drunk (need %d a day)","Eau potable : %.0f jours de réserve · hier %d produits / %d bus (besoin %d par jour)") % [floorf(float(sup.water_days)),int(sup.water_made),int(sup.water_used),int(sup.water_need)]
-	vacancy_label.text += "\n"+tr2("Food: %.0f days of reserve (raw and cooked) · yesterday %d quarter portions of raw food made / %d eaten (need %d a day)","Vivres : %.0f jours de réserve (brut et cuisiné) · hier %d quarts de portion de nourriture brute produits / %d mangés (besoin %d par jour)") % [floorf(float(sup.food_days)),int(sup.raw_made_quarters),int(sup.meals_eaten_quarters),int(sup.food_need)]
-	if float(sup.water_days) < 5.0 or int(sup.water_made) < int(sup.water_need):
-		vacancy_label.text += "\n"+tr2("⚠ Water production below needs: build or upgrade water points and filtration before taking in more residents.","⚠ Production d'eau insuffisante : construis ou améliore points d'eau et filtration avant d'accueillir plus d'habitants.")
-	if float(sup.food_days) < 5.0 or int(sup.raw_made_quarters) < int(sup.food_need):
-		vacancy_label.text += "\n"+tr2("⚠ Food production below needs: build or upgrade insect farms before taking in more residents.","⚠ Production de vivres insuffisante : construis ou améliore les fermes à insectes avant d'accueillir plus d'habitants.")
-	vacancy_label.text += "\n"+tr2("Vacant posts: %d · unemployed: %d","Postes vacants : %d · chômeurs : %d") % [vac_total,idle]
-	if not vac_lines.is_empty(): vacancy_label.text += "\n"+", ".join(vac_lines)
+	management.update_economy()
+	economy_label.text = tr2("Public treasury: ","Trésor public : ")+management.money(sim.economy.balance("public"))
 	var offer: int = sim.economy.loan_offer(sim)
 	var debt: Dictionary = sim.state.economy.loan
 	loan_button.disabled = offer<=0
@@ -2261,85 +2360,39 @@ func update_economy() -> void:
 	var request: Dictionary = sim.state.economy.project
 	project_accept.disabled = request.is_empty() or request.get("approved",false)
 	project_refuse.disabled = project_accept.disabled
-	project_label.text = tr2("No pending project","Aucun projet en attente") if request.is_empty() else "%s — %s L%d — %d tokens%s" % [request.org,request.bid,int(request.level),float(request.cost)/100.0,tr2(" (under construction)"," (en construction)") if request.get("approved",false) else ""]
+	project_label.text = tr2("No pending project","Aucun projet en attente") if request.is_empty() else "%s · %s · %s%s" % [management.org_name(str(request.org)),evolution_art.name_for(str(request.bid),int(request.level),language),management.money(int(request.cost)),tr2(" (under construction)"," (en construction)") if request.get("approved",false) else ""]
 	if not request.is_empty() and not request.get("approved",false):
 		if int(request.get("deadline",-1)) >= 0:
 			project_label.text += "\n"+tr2("The organization demands an answer before day ","L'organisation exige une réponse avant le jour ")+str(int(request.deadline))
 		else:
 			project_label.text += "\n"+tr2("We believe this investment could benefit the bastion.","Nous pensons que cet investissement pourrait profiter au bastion.")
-	if is_instance_valid(tax_spin): tax_spin.set_value_no_signal(float(sim.economy.tax_percent()))
-	if is_instance_valid(burner_label): refresh_burners()
-	if is_instance_valid(council_label): refresh_council()
-	if is_instance_valid(event_panel): refresh_event()
+	if not tax_draft_edited and not tax_spin.get_line_edit().has_focus():
+		tax_spin.set_value_no_signal(float(sim.economy.tax_percent()))
+	refresh_burners()
+	refresh_council()
+	refresh_event()
 	for org in org_policy_controls:
 		var pol: Dictionary = sim.state.economy.policies[org]
 		org_policy_controls[org][0].select(int(pol.control))
 		org_policy_controls[org][1].set_value_no_signal(float(pol.levy))
-	var lines: Array[String] = [tr2("Public tokens: ","Jetons publics : ")+str(int(sim.overview().public_money)),""]
-	for org in ["mafia","faith0","faith1","faith2","faith3"]:
-		lines.append("%s: %d | %s %.1f" % [org,sim.economy.balance(org)/100.0,tr2("Relations","Relations"),float(sim.state.economy.relations[org])])
-		lines.append("  %s %.1f / %.1f %%" % [tr2("Influence","Influence"),float(sim.state.economy.influence[org]),float(sim.state.economy.ceiling[org])])
-	lines.append("")
-	var audit: Array = sim.state.economy.get("audit_history",[])
-	if not audit.is_empty():
-		var a: Dictionary = audit.back()
-		lines.append(tr2("DAILY PUBLIC ACCOUNTS","COMPTES PUBLICS DU JOUR"))
-		for key in ["opening","receipts","outflow","closing","household_outflow","public_wages_due","public_wages_paid","expedition_reserve","expedition_refund","external_in","external_out","residual"]:
-			lines.append("%s: %d" % [key,float(a.get(key,0))/100.0])
-		lines.append("")
-	for reason in sim.state.economy.last_daily:
-		if str(reason).begins_with("root_"): continue
-		lines.append("%s: %d" % [reason,float(sim.state.economy.last_daily[reason])/100.0])
-	lines.append("")
-	# Current stock keys are authoritative; portions are stored in quarter units.
-	for id in snapshot.stocks:
-		var resource: Dictionary = sim.catalog.data.resources.get(id,{})
-		var title: String = tr2("Food (portions)","Vivres (portions)") if id == Simulation.FOOD else str(resource.get(language,id))
-		var amount: String = "%.1f" % (float(snapshot.stocks[id])/4.0) if id == Simulation.FOOD else str(int(snapshot.stocks[id]))
-		lines.append(title+": "+amount)
-	lines.append("")
-	lines.append(tr2("CARAVANS","CARAVANES"))
-	var supply: Dictionary = sim.state.industrial_supply
-	var market: Dictionary = ExternalMarket.ensure(sim.state)
-	if market.caravans.is_empty() and supply.pending.is_empty(): lines.append(tr2("No caravan on the way","Aucune caravane en route"))
-	for caravan in market.caravans:
-		var goods: Array[String] = []
-		for key in caravan.items: goods.append(trade_amount(str(key),int(caravan.items[key])))
-		var who: String = str(market.partners[int(caravan.partner)].name)
-		lines.append(("%s %s — %s — J%d" % [tr2("From","De") if caravan.kind == "buy" else tr2("To","Vers"),who,", ".join(goods),int(caravan.arrival)+1]))
-	for shipment in supply.pending:
-		lines.append("%s: %.3f — J%d" % [sim.catalog.label("resources",shipment.resource,language),float(shipment.quantity)/1000.0,int(shipment.arrival)])
-	import_toggle.set_pressed_no_signal(bool(supply.enabled))
+		org_policy_controls[org][2].text = management.org_name(org)+" · %d / 100" % int(sim.state.economy.relations[org])
+	import_toggle.set_pressed_no_signal(bool(sim.state.industrial_supply.enabled))
 	import_toggle.disabled = sim.state.status != "active"
-	economy_label.text = "\n".join(lines)
 
 # A ledger amount of a traded good, in the unit players read (meals, litres, units).
 func trade_amount(key: String, amount: int) -> String:
-	if key == Simulation.FOOD: return "%d %s" % [int(amount/4),tr2("meals","repas")]
-	if key == "R06.potable": return "%d L" % amount
-	return "%d %s" % [int(amount/1000),sim.catalog.label("resources",key,language)]
-
-func person_list_line(p: Dictionary) -> String:
-	return "%s · %s%s" % [p.name,job_label(p.occupation_id),"" if p.alive else " †"]
+	return management.resource_name(key)+" · "+management.quantity(key,amount)
 
 func populate_people() -> void:
-	people_list.clear()
-	var needle: String = people_filter.text.strip_edges().to_lower()
-	for p in sim.state.residents:
-		var text: String = person_list_line(p)
-		if not needle.is_empty() and not text.to_lower().contains(needle):
-			continue
-		var index: int = people_list.item_count
-		people_list.add_item(text)
-		people_list.set_item_metadata(index,p.id)
-		if p.id == selected_resident:
-			people_list.select(index)
+	management.update_people()
 
 func _filter_people(_value: String) -> void:
 	populate_people()
 
-func choose_from_list(index: int) -> void:
-	select_resident(str(people_list.get_item_metadata(index)))
+func choose_from_list() -> void:
+	var id := BastionUI.selection(people_list)
+	if id != "":
+		select_resident(id)
 
 func select_resident(id: String) -> void:
 	reveal_selection()
@@ -2350,11 +2403,8 @@ func select_resident(id: String) -> void:
 	map_view.queue_redraw()
 	strategic_view.set_selection("")
 	open_tab(1)
-	for i in range(people_list.item_count):
-		if str(people_list.get_item_metadata(i)) == id:
-			people_list.select(i)
-			people_list.ensure_current_is_visible()
-			break
+	BastionUI.select(people_list,id)
+	BastionUI.activate(management.people_pages,0)
 	update_person()
 	update_building()
 
@@ -2365,8 +2415,17 @@ func select_parcel(id: String) -> void:
 	map_view.selected_building = ""
 	map_view.selected_id = ""
 	map_view.queue_redraw()
-	people_list.deselect_all()
-	open_tab(4)
+	side_panel.hide()
+	expedition_panel.hide()
+	var free := 0
+	for parcel in sim.state.map.parcels:
+		if str(parcel.building_id) == "": free += 1
+	parcel_title.text = tr2("Parcel %s","Parcelle %s") % id
+	parcel_summary.text = tr2("Free building site. %d vacant parcels inside the walls.","Emplacement libre. %d parcelles libres dans l’enceinte.") % free
+	parcel_panel.show()
+	parcel_panel.reset_size()
+	update_menu_buttons()
+	update_overlay_visibility()
 	update_building()
 	update_person()
 
@@ -2380,6 +2439,8 @@ func select_building(id: String) -> void:
 	map_view.queue_redraw()
 	strategic_view.set_selection(id)
 	open_tab(4)
+	BastionUI.activate(management.building_pages,1)
+	BastionUI.activate(building_detail_pages,0)
 	tabs.get_child(4).set_deferred("scroll_vertical",0)
 	update_building()
 
@@ -2387,21 +2448,180 @@ func dismiss_selected_worker() -> void:
 	if sim.dismiss_worker(selected_resident):
 		refresh()
 
+func locate_resident() -> void:
+	var person: Dictionary = sim.agents.person(selected_resident)
+	if person.is_empty() or not person.alive or person.presence != "resident":
+		return
+	side_panel.hide()
+	set_view_mode(2)
+	map_view.pan += size*0.5-(map_view.draw_origin+map_view.cell_pos(person.pos)*map_view.draw_scale)
+	map_view.queue_redraw()
+	update_menu_buttons()
+
+func open_resident_work() -> void:
+	var person: Dictionary = sim.agents.person(selected_resident)
+	if not person.is_empty() and not str(person.work_id).is_empty():
+		select_building(str(person.work_id))
+
+func open_filtration() -> void:
+	var station: Dictionary = sim.agents.building_for("B07")
+	if not station.is_empty():
+		select_building(str(station.id))
+
+func open_relay() -> void:
+	var relay: Dictionary = sim.agents.building_for("B41")
+	if not relay.is_empty():
+		select_building(str(relay.id))
+
+func locate_building() -> void:
+	var building: Dictionary = sim.agents.building_by_id(selected_building)
+	if building.is_empty():
+		return
+	side_panel.hide()
+	set_view_mode(1)
+	strategic_view.set_selection(selected_building)
+	strategic_view.center_on(Vector2(int(building.entry[0])+0.5,int(building.entry[1])+0.5))
+	update_menu_buttons()
+
+func choose_blueprint(id: String) -> void:
+	for i in lab_catalog.item_count:
+		if str(lab_catalog.get_item_metadata(i)) == id:
+			lab_catalog.select(i)
+			choose_lab_type(i)
+			management.select_blueprint()
+			return
+
+func build_action_panel() -> void:
+	action_panel = hud_panel("ActionDialog")
+	var box := BastionUI.column(action_panel)
+	action_title = BastionUI.heading(box,"",33)
+	FrontStyle.rule(box)
+	action_body = BastionUI.column(BastionUI.scroll(box))
+	FrontStyle.rule(box)
+	var buttons := BastionUI.row(box)
+	BastionUI.button(buttons,tr2("Go back","Revenir"),close_action)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	buttons.add_child(spacer)
+	action_commit = BastionUI.button(buttons,"",func():
+		if not action_callback.is_valid() or action_commit.disabled:
+			return
+		var callback := action_callback
+		close_action()
+		callback.call(),true)
+	action_panel.hide()
+
+func open_action(title: String, button_title: String, wide: bool = false) -> VBoxContainer:
+	if not action_panel.visible:
+		action_previous_speed = speed
+		set_speed(0)
+	clear_controls(action_body)
+	action_title.text = title
+	action_commit.text = button_title
+	action_commit.disabled = false
+	action_commit.modulate = Color.WHITE
+	action_callback = Callable()
+	action_is_wide = wide
+	action_panel.show()
+	adapt_layout()
+	return action_body
+
+func close_action() -> void:
+	action_panel.hide()
+	action_callback = Callable()
+	set_speed(action_previous_speed)
+	# Keep the fields alive until a just-confirmed callback has read them.
+	update_overlay_visibility()
+
+func confirm_action(title: String,message: String,button_title: String,action: Callable,destructive: bool = false) -> void:
+	var body := open_action(title,button_title)
+	BastionUI.label(BastionUI.card(body),message)
+	action_callback = action
+	if destructive:
+		action_commit.modulate = BastionUI.DANGER
+
+func ask_dismiss_worker() -> void:
+	var person: Dictionary = sim.agents.person(selected_resident)
+	if not person.is_empty() and str(person.work_id) != "":
+		var id: String = str(person.id)
+		confirm_action(tr2("Dismiss this worker?","Licencier cet employé ?"),tr2("%s will lose their current assignment.","%s perdra son poste actuel.") % str(person.name),tr2("Dismiss","Licencier"),func():
+			if sim.dismiss_worker(id): refresh(),true)
+
+func ask_tribute(accept: bool) -> void:
+	var b: Dictionary = Simulation.Burners.ensure(sim.state)
+	if b.demand.is_empty():
+		return
+	if accept:
+		confirm_action(tr2("Confirm the tribute","Confirmer la livraison"),tr2("The Burners will take the eligible residents and goods available. The households affected will lose support.","Les Brûleurs emporteront les habitants et les biens disponibles. Le soutien des foyers touchés baissera."),tr2("Deliver the tribute","Livrer le tribut"),answer_burners.bind(true))
+	else:
+		var relation := maxi(0,int(b.relation)-30)
+		var message := tr2("Relation with the Burners: %d → %d.","Relation avec les Brûleurs : %d → %d.") % [int(b.relation),relation]
+		if relation < Simulation.Burners.CHAOTIC:
+			message += " "+tr2("Their next visit will be an assault.","Leur prochaine visite sera un assaut.")
+		confirm_action(tr2("Confirm refusal","Confirmer le refus"),message,tr2("Refuse the tribute","Refuser le tribut"),answer_burners.bind(false),true)
+
+func open_partner() -> void:
+	var id := BastionUI.selection(management.tables.trade)
+	if id == "":
+		return
+	var market: Dictionary = ExternalMarket.ensure(sim.state)
+	var partner: Dictionary = market.partners[int(id)]
+	open_destination(Vector2i(int(partner.coord[0]),int(partner.coord[1])))
+
+func open_destination(coord: Vector2i) -> void:
+	set_view_mode(0)
+	region_view.selected = coord
+	region_view.center_on_coord(coord)
+	region_view.queue_redraw()
+	open_expedition_contract(coord)
+
+func build_defeat_panel() -> void:
+	defeat_panel = hud_panel("DefeatReport")
+	var body := BastionUI.column(defeat_panel)
+	BastionUI.heading(body,tr2("The bastion has fallen","Le bastion est tombé"),32)
+	defeat_report = BastionUI.label(BastionUI.card(body,tr2("Final report","Dernier rapport"),true),"",17,FrontStyle.INK)
+	var buttons := BastionUI.flow(body)
+	BastionUI.button(buttons,tr2("Read the journal","Consulter le journal"),func():
+		defeat_dismissed = true
+		update_defeat_panel()
+		open_tab(2))
+	BastionUI.button(buttons,tr2("Return to menu","Revenir au menu"),func():
+		defeat_dismissed = true
+		defeat_panel.hide()
+		ui_root.hide()
+		show_start_menu(),true)
+	defeat_panel.hide()
+
+func update_defeat_panel() -> void:
+	defeat_panel.visible = sim.state.status != "active" and not defeat_dismissed
+	if defeat_panel.visible:
+		settings_panel.hide()
+		var base := tr2("You have lost power. Day %d · %d living residents.","Vous avez perdu le pouvoir. Jour %d · %d habitants vivants.") % [sim.day(),int(sim.overview().alive)]
+		var attacks: Array = Simulation.Burners.ensure(sim.state).assaults
+		if str(sim.state.get("defeat_reason","")) == "burners" and not attacks.is_empty():
+			var attack: Dictionary = attacks.back()
+			base += "\n"+tr2("Burner assault · Defence %d · Attacking strength %d.","Assaut des Brûleurs · Défense %d · Force adverse %d.") % [int(attack.defence),int(attack.attack)]
+		defeat_report.text = base
+	update_overlay_visibility()
+
 func update_person() -> void:
 	var p: Dictionary = sim.agents.person(selected_resident)
+	management.update_person(p)
 	if is_instance_valid(dismiss_button):
 		dismiss_button.disabled = p.is_empty() or not p.get("alive",false) or p.get("work_id","")==""
 	if p.is_empty():
 		person_label.text = tr2("Select a name or a resident on the map.","Choisis un nom ou un habitant sur la carte.")
+		person_aspirations.text = "—"
+		person_career.text = "—"
 		return
 	var people_in_household: int = 0
 	for hh in sim.state.households:
 		if hh.id == p.household_id:
 			people_in_household = hh.members.size()
 			break
-	var text_lines: Array[String] = [str(p.name),"%d %s · %s" % [int(p.age),tr2("years","ans"),job_label(p.occupation_id)],tr2("Status: ","État : ")+activity_label(p.activity),tr2("Health: ","Santé : ")+"%d%%" % int(p.health),tr2("Satiety: ","Satiété : ")+"%d%%" % int(p.satiety),tr2("Hydration: ","Hydratation : ")+"%d%%" % int(p.hydration),tr2("Energy: ","Énergie : ")+"%d%%" % int(p.energy),tr2("Est. satisfaction: ","Satisfaction estimée : ")+"%d%%" % int(p.satisfaction),tr2("Est. support: ","Soutien estimé : ")+"%d%%" % int(p.support),tr2("Household tokens: ","Jetons du ménage : ")+ ("%d" % (sim.economy.household_balance(p.household_id)/100.0)),tr2("Personal tokens: ","Jetons personnels : ")+ ("%d" % (sim.economy.balance(p.id)/100.0)),tr2("Household members: ","Membres du ménage : ")+str(people_in_household),tr2("Home: ","Logement : ")+building_name(p.home_id),tr2("Work: ","Travail : ")+building_name(p.work_id),tr2("Destination: ","Destination : ")+building_name(p.target_id),tr2("Last ration: ","Dernière ration : ")+"%d" % (float(p.last_ration)/4.0),str(p.id)]
-	text_lines.append("")
-	text_lines.append(tr2("ECONOMIC PROFILE","PROFIL ÉCONOMIQUE"))
+	var text_lines: Array[String] = [tr2("Est. satisfaction: ","Satisfaction estimée : ")+"%d%%" % int(p.satisfaction),tr2("Est. support: ","Soutien estimé : ")+"%d%%" % int(p.support),tr2("Household tokens: ","Jetons du ménage : ")+ ("%d" % (sim.economy.household_balance(p.household_id)/100.0)),tr2("Personal tokens: ","Jetons personnels : ")+ ("%d" % (sim.economy.balance(p.id)/100.0)),tr2("Household members: ","Membres du ménage : ")+str(people_in_household),tr2("Home: ","Logement : ")+building_name(p.home_id),tr2("Work: ","Travail : ")+building_name(p.work_id),tr2("Destination: ","Destination : ")+building_name(p.target_id),tr2("Last ration: ","Dernière ration : ")+"%d" % (float(p.last_ration)/4.0),str(p.id)]
+	person_label.text = "\n".join(text_lines)
+	text_lines.clear()
 	text_lines.append(tr2("Daily wage entitlement: ","Salaire journalier théorique : ")+"%d" % (sim.economy.wage(p)/100.0))
 	if p.has("aspiration"):
 		var a: Dictionary = p.aspiration
@@ -2413,9 +2633,10 @@ func update_person() -> void:
 		text_lines.append(tr2("Unmet secondary purchases: ","Achats secondaires non satisfaits : ")+str(a.get("secondary_unmet",0)))
 		text_lines.append(tr2("Aspiration opinion: ","Opinion liée aux aspirations : ")+"%.1f" % float(a.get("opinion",50.0)))
 		text_lines.append(tr2("Days with unmet vital needs (employed): ","Jours de besoins vitaux non satisfaits (employé) : ")+str(a.get("primary_unmet_days",0)))
+	text_lines.append(tr2("Unpaid wages recorded: ","Salaires impayés enregistrés : ")+management.money(int(sim.state.economy.arrears.get(p.id,0))))
+	person_aspirations.text = "\n".join(text_lines)
+	text_lines.clear()
 	var ranks: Array = [tr2("Beginner","Débutant"),tr2("Apprentice","Apprenti"),tr2("Qualified","Confirmé"),tr2("Expert","Expert"),tr2("Master","Maître")]
-	text_lines.append("")
-	text_lines.append(tr2("PROFESSIONAL KNOWLEDGE","CONNAISSANCES PROFESSIONNELLES"))
 	var roles: Array = p.get("profession_hours",{}).keys()
 	roles.sort_custom(func(a,b): return ProfessionalMastery.mastery(p,str(a)) > ProfessionalMastery.mastery(p,str(b)))
 	var shown_count: int = 0
@@ -2429,7 +2650,8 @@ func update_person() -> void:
 		text_lines.append("%s: %s · %.1f%%" % [title,ranks[ProfessionalMastery.rank_for(p,str(role))],value])
 		shown_count += 1
 	if shown_count == 0: text_lines.append(tr2("No professional knowledge yet.","Aucune connaissance professionnelle acquise."))
-	text_lines.append(tr2("Unpaid wages recorded: ","Salaires impayés enregistrés : ")+"%d" % (float(sim.state.economy.arrears.get(p.id,0))/100.0))
+	person_career.text = "\n".join(text_lines)
+	text_lines.clear()
 	var traits: Dictionary = p.get("economic_traits",{})
 	var trait_names: Dictionary = {"alcohol":"Alcool","gambling":"Jeu","risk":"Risque","brothel":"Maison de passe","culture":"Culture","thrift":"Épargne","fervor":"Ferveur"}
 	for key in traits:
@@ -2437,7 +2659,7 @@ func update_person() -> void:
 	# Hidden affiliations are deliberately not exposed to the leader.
 	var flows: Dictionary = sim.state.economy.get("account_flows",{}).get(p.id,{})
 	text_lines.append(tr2("Personal recorded inflows / outflows: ","Entrées / sorties personnelles enregistrées : ")+"%d / %d" % [float(flows.get("in",0))/100.0,float(flows.get("out",0))/100.0])
-	person_label.text = "\n".join(text_lines)
+	person_aspirations.text += "\n\n"+"\n".join(text_lines)
 
 func preview_by_id(id: String) -> Dictionary:
 	for b in lab_previews.values():
@@ -2493,7 +2715,7 @@ func available_construction_plot() -> Dictionary:
 			return candidate
 		if fallback.is_empty():
 			fallback = candidate
-	return fallback
+	return fallback if lab_parcel == "" else {}
 
 func has_vacant_tower() -> bool:
 	for id in sim.state.map.get("tower_slots",{}):
@@ -2508,7 +2730,13 @@ func update_art_controls() -> void:
 	var actual: bool = not selected_building.is_empty()
 	var defense_selected: bool = map_view.ash_world.defenses.has(selected_building) and sim.agents.building_by_id(selected_building).is_empty()
 	construction_controls.visible = not actual or defense_selected or sim.is_debug()
-	building_label.visible = actual
+	var operating_building: bool = actual and not sim.agents.building_by_id(selected_building).is_empty()
+	building_label.visible = operating_building
+	building_detail_pages.visible = operating_building
+	building_art.visible = actual
+	locate_building_button.visible = actual and not sim.agents.building_by_id(selected_building).is_empty()
+	building_preview_button.visible = actual and (defense_selected or sim.is_debug())
+	building_art.texture = evolution_art.texture_for(selected_art_type(),lab_level) if actual else null
 	remove_preview_button.visible = actual and not preview_by_id(selected_building).is_empty()
 	demolish_button.visible = actual and not defense_selected and not demolished.has(selected_building)
 	gate_pose_button.visible = selected_building == "gate_main"
@@ -2544,6 +2772,8 @@ func update_art_controls() -> void:
 		lab_status.text += "\n"+tr2("Selected plot: ","Parcelle choisie : ")+lab_parcel
 	var def_mode: bool = str(entry.category) == "defense"
 	place_preview_button.text = tr2("Rebuild watchtower","Reconstruire une tour") if lab_type == "B22" else (tr2("Select an existing defense","Sélectionner une défense") if def_mode else tr2("Build on free plot","Construire sur parcelle libre"))
+	if not def_mode and lab_parcel != "":
+		place_preview_button.text = tr2("Build on %s","Construire sur %s") % lab_parcel
 	place_preview_button.disabled = false
 	if sim.is_debug():
 		lab_status.text += "\n"+tr2("DEBUG · instant, free, all buildings unlocked.","DEBUG · immédiat, gratuit, tous les bâtiments débloqués.")
@@ -2573,11 +2803,15 @@ func update_art_controls() -> void:
 	elif not def_mode:
 		place_preview_button.disabled = not bool(entry.get("placeable",false)) or available_construction_plot().is_empty()
 		if place_preview_button.disabled and bool(entry.get("placeable",false)):
-			lab_status.text += "\n"+tr2("No free plot.","Aucune parcelle libre.")
+			lab_status.text += "\n"+(tr2("Choose another parcel.","Choisissez une autre parcelle.") if lab_parcel != "" else tr2("No free plot.","Aucune parcelle libre."))
 	remove_preview_button.visible = not preview_by_id(selected_building).is_empty()
 	demolish_button.visible = actual and not defense_selected and not demolished.has(selected_building)
 	gate_pose_button.visible = selected_building == "gate_main"
 	gate_pose_button.text = tr2("Close gate (visual)","Fermer la porte (visuel)") if gate_open else tr2("Open gate (visual)","Ouvrir la porte (visuel)")
+	if not sim.is_debug() and (not def_mode or lab_type == "B22") and not place_preview_button.disabled and not actual and not Simulation.Construction.affordable(sim.ledger,lab_type,level):
+		place_preview_button.disabled = true
+		lab_status.text += "\n"+tr2("Not enough construction materials.","Matériaux de construction insuffisants.")
+
 
 func apply_lab_previews() -> void:
 	map_view.set_preview_buildings(lab_previews.values())
@@ -2663,11 +2897,14 @@ func place_lab_preview() -> void:
 
 func construction_cost_text(definition_id: String, level: int) -> String:
 	var c: Dictionary = Simulation.Construction.cost(definition_id,level)
-	return tr2("Cost: %d wood, %d metal, %d stone, %d person-days","Coût : %d bois, %d métal, %d pierre, %d journées de travail") % [int(c.R01)/1000,int(c.R02)/1000,int(c.R03)/1000,int(c.work)]
+	var items: Array[String] = []
+	for id in ["R01","R02","R03"]:
+		items.append("%s · %s / %s" % [management.resource_name(id),management.quantity(id,int(c[id])),management.quantity(id,sim.ledger.amount(id))])
+	return tr2("Required / in stock","Requis / en stock")+"\n"+"\n".join(items)+"\n"+tr2("%d person-days of work","%d journées de travail") % int(c.work)
 
 func ask_demolish() -> void:
-	if not selected_art_type().is_empty() and not sim.agents.building_by_id(selected_building).is_empty():
-		demolish_dialog.popup_centered(Vector2i(430,190))
+	if not selected_building.is_empty():
+		confirm_action(tr2("Demolish the building?","Démolir le bâtiment ?"),tr2("The building will be removed and its occupants and workers reassigned.","Le bâtiment sera supprimé et ses occupants et employés réaffectés."),tr2("Demolish","Démolir"),demolish_selected,true)
 
 func demolish_selected() -> void:
 	if selected_building.is_empty():
@@ -2720,8 +2957,8 @@ func toggle_fog() -> void:
 func update_building() -> void:
 	if is_instance_valid(expedition_yard_button):
 		expedition_yard_button.visible = sim.agents.building_by_id(selected_building).get("definition_id","") == "B20"
-	forge_controls.hide()
-	site_controls.hide()
+	BastionUI.show_card(forge_controls,false)
+	BastionUI.show_card(site_controls,false)
 	update_upgrade_controls(sim.agents.building_by_id(selected_building))
 	update_transfer_controls(sim.agents.building_by_id(selected_building))
 	update_art_controls()
@@ -2735,15 +2972,15 @@ func update_building() -> void:
 			lines.append(tr2("Perimeter lookout (no assigned guards yet).","Poste de surveillance (gardes non affectés pour l'instant)."))
 		else:
 			lines.append(tr2("Boundary edges:","Tronçons élémentaires :")+" %d" % defense.edges.size())
-		building_label.text = "\n".join(lines)
+		building_quick_label.text = "\n".join(lines)
 		return
 	var test_building: Dictionary = preview_by_id(selected_building)
 	if not test_building.is_empty():
-		building_label.text = tr2("Graphic prototype only. No workers, stock or income.","Prototype graphique uniquement. Aucun travailleur, stock ou revenu.")+"\n"+tr2("Plot: ","Parcelle : ")+str(test_building.parcel_id)
+		building_quick_label.text = tr2("Graphic prototype only. No workers, stock or income.","Prototype graphique uniquement. Aucun travailleur, stock ou revenu.")+"\n"+tr2("Plot: ","Parcelle : ")+str(test_building.parcel_id)
 		return
 	var b: Dictionary = sim.agents.building_by_id(selected_building)
 	if b.is_empty():
-		building_label.text = tr2("Click a building or defense to inspect it, or select a catalogue entry.","Clique sur un bâtiment ou une défense, ou choisis une entrée du catalogue.")
+		building_quick_label.text = tr2("Click a building or defense to inspect it, or select a catalogue entry.","Clique sur un bâtiment ou une défense, ou choisis une entrée du catalogue.")
 		return
 	var residents: int = 0
 	var jobs: int = 0
@@ -2760,6 +2997,11 @@ func update_building() -> void:
 			jobs += 1
 			if p.activity == "work" and p.inside_id == b.id:
 				active_workers += 1
+	building_quick_label.text = "\n".join([
+		building_name(b.id),
+		tr2("Level %d · Condition %.1f%%","Niveau %d · État %.1f %%") % [int(b.level),float(b.get("condition",100))],
+		tr2("Jobs filled: %d / %d","Postes pourvus : %d / %d") % [jobs,sim.agents.total_jobs(b)],
+		tr2("Housing: %d / %d","Logement : %d / %d") % [residents,sim.agents.resident_capacity(b)]])
 	building_label.text = "%s\n%s %d · %s\n%s %d / %d\n%s %d / %d\n%s %d\n%s %s" % [building_name(b.id),tr2("Actual level","Niveau réel"),int(b.level),tr2("Account: ","Compte : ")+sim.economy.owner(str(b.definition_id)),tr2("Residents:","Résidents :"),residents,sim.agents.resident_capacity(b),tr2("Working / assigned:","Au travail / affectés :"),active_workers,jobs,tr2("Job capacity:","Capacité emplois :"),sim.agents.total_jobs(b),tr2("Parcel:","Parcelle :"),b.parcel_id]
 
 	var open_posts: int = sim.agents.vacant_total(b)
@@ -2776,7 +3018,7 @@ func update_building() -> void:
 		if b.has("upgrade"): building_label.text += "\n"+tr2("Upgrade works: %d / %d person-days","Travaux d'amélioration : %d / %d journées de travail") % [int(b.upgrade.done),int(b.upgrade.work)]
 		else: building_label.text += "\n"+tr2("Under construction: %d / %d person-days (%d builders yesterday)","En chantier : %d / %d journées de travail (%d ouvriers hier)") % [int(b.site.done),int(b.site.work),int(b.site.get("crew",0))]
 		var lent: Array = Simulation.Construction.lent(sim.state,b.id)
-		site_controls.show()
+		BastionUI.show_card(site_controls,true)
 		site_crew.set_value_no_signal(float(lent.size()))
 		site_crew.editable = sim.state.status == "active"
 		if not lent.is_empty():
@@ -2788,7 +3030,7 @@ func update_building() -> void:
 		building_label.text += "\n"+tr2("Daily maintenance (parts): ","Entretien quotidien (pièces) : ")+"%.3f / %.3f" % [float(upkeep.used)/1000.0,float(upkeep.required)/1000.0]
 	if b.definition_id == "B12":
 		var allocation: Dictionary = b.get("forge_allocation",{"outils":100,"armes":0,"armures":0})
-		forge_controls.show()
+		BastionUI.show_card(forge_controls,true)
 		forge_tools.set_value_no_signal(float(allocation.outils))
 		forge_weapons.set_value_no_signal(float(allocation.armes))
 		forge_armor.text = tr2("Armor: ","Armures : ")+str(int(allocation.armures))+"%"
@@ -2827,42 +3069,47 @@ func update_building() -> void:
 		building_label.text += "\n%s: %d" % [reason,float(flows[reason])/100.0]
 
 func update_journal() -> void:
-	var lines: Array[String] = []
-	var history: Array = sim.state.history
-	for i in range(history.size()-1,maxi(-1,history.size()-35),-1):
-		var entry: Dictionary = history[i]
-		var data: Dictionary = entry.data
-		var text: String = ""
-		match str(entry.kind):
-			"start": text = tr2("A new bastion: %d inhabitants.","Un nouveau bastion : %d habitants.") % int(data.population)
-			"ration": text = tr2("Public rations: %d%% → %d%%.","Rations publiques : %d %% → %d %%.") % [int(data.old)*25,int(data.new)*25]
-			"death": text = tr2("Resident died: ","Décès : ")+str(data.name)
-			"day": text = tr2("Daily balance: %d alive, support %d%%, food %.1f portions.","Bilan : %d vivants, soutien %d %%, vivres %.1f portions.") % [int(data.alive),int(data.support),float(data.food)/4.0]
-			"defeat": text = tr2("The leader has lost power. The run is over.","Le dirigeant a perdu le pouvoir. La partie est terminée.")
-			_: text = str(entry.kind)
-		lines.append("%s %d · %02d:00\n%s" % [tr2("Day","Jour"),int(int(entry.tick)/24)+1,int(entry.tick)%24,text])
-	journal_label.text = "\n\n".join(lines)
+	management.update_journal()
+
+func event_name(id: String) -> String:
+	return Simulation.Events.say(Simulation.Events.texts().events.get(id,{}).get("title",{}),language)
+
+func journal_entry(entry: Dictionary) -> String:
+	var data: Dictionary = entry.data
+	match str(entry.kind):
+		"start": return tr2("A new bastion: %d inhabitants.","Un nouveau bastion : %d habitants.") % int(data.population)
+		"ration": return tr2("Public rations: %d %% → %d %%.","Rations publiques : %d %% → %d %%.") % [int(data.old)*25,int(data.new)*25]
+		"death": return tr2("Death: ","Décès : ")+str(data.get("name",data.get("id","")))
+		"birth": return tr2("Birth: ","Naissance : ")+str(data.get("name",data.get("id","")))
+		"immigration": return tr2("%d new arrivals at the gate.","%d arrivées à la Porte.") % int(data.get("count",0))
+		"day": return tr2("Daily balance: %d alive, support %d %%, food %.1f portions.","Bilan : %d vivants, soutien %d %%, vivres %.1f portions.") % [int(data.alive),int(data.support),float(data.food)/4.0]
+		"event": return event_name(str(data.get("id","")))
+		"event_decision":
+			return tr2("Decision made · %s","Décision prise · %s") % event_name(str(data.get("event","")))
+		"event_outcome":
+			return tr2("Outcome reported · %s","Résultat consigné · %s") % event_name(str(data.get("event","")))
+		"construction_started", "upgrade_started":
+			return tr2("Work started · %s","Travaux commencés · %s") % evolution_art.name_for(str(data.get("definition_id","")),int(data.get("level",1)),language)
+		"expedition_return":
+			return tr2("Expedition returned · %s · %s","Retour d’expédition · %s · %s") % [expedition_mission_name(str(data.get("mission",""))),expedition_result(data)]
+		"promise_kept":
+			return tr2("Commitment fulfilled","Engagement tenu")
+		"promise_broken":
+			return tr2("Commitment expired","Engagement arrivé à échéance")
+		"defeat": return tr2("The leader has lost power. The run is over.","Le dirigeant a perdu le pouvoir. La partie est terminée.")
+		"burner_visit": return tr2("Visit from the Burners.","Visite des Brûleurs.")
+		"burner_refused": return tr2("The Council refuses the tribute.","Le Conseil refuse le tribut.")
+		"burner_tribute": return tr2("The Burners collect the tribute.","Les Brûleurs emportent le tribut.")
+		"burner_assault": return tr2("The Burners attack.","Les Brûleurs donnent l’assaut.")
+		_: return management.transaction_name(str(entry.kind))
 
 func check_invariants() -> void:
 	var issues: Array[String] = sim.errors()
-	status_label.text = tr2("Invariant check: OK.","Invariants : OK.") if issues.is_empty() else "; ".join(issues)
+	management.summary("debug_check",tr2("The current state passed the invariant check.","L’état actuel respecte les invariants.") if issues.is_empty() else "\n".join(issues))
 	update_debug()
 
 func update_debug() -> void:
-	var lines: Array[String] = ["Graphic Lab: "+str(map_view.lab_enabled),"Ash perimeter: "+str(map_view.ash_world.available),"Environment: %d visible sprites; %d forest stands; %d wall modules" % [map_view.drawn_environment,map_view.ash_world.forest_clusters,map_view.ash_world.wall_modules],"Ground cache: %d build(s), %d decals, %.2f ms last build" % [map_view.ash_world.builds,map_view.ash_world.decal_count,map_view.ash_world.last_build_ms],"Layout: "+str(sim.state.map.get("layout","classic")),"Art paint CPU: %.2f ms (not GPU)" % map_view.last_paint_ms,"Visible residents: %d / %d" % [map_view.drawn_residents,sim.state.residents.size()],"Godot: "+str(Engine.get_version_info().string),"FPS: %d" % Engine.get_frames_per_second(),"Tick: %d | %.3f ms" % [int(sim.state.tick),sim.last_tick_ms],"RAM (static): %.1f MB" % (float(Performance.get_monitor(Performance.MEMORY_STATIC))/1048576.0),tr2("Path cache:","Cache trajets :")+" %d" % sim.town.path_cache.size(),tr2("Transactions:","Transactions :")+" %d" % int(sim.state.transaction_seq),"Seed: "+str(sim.state.seed),"",tr2("Ledger reconciliation:","Rapprochement des stocks :")]
-	lines.insert(3,"Defenses: %d gate (%d edges), %d standalone towers, %d wall modules" % [map_view.ash_world.gate_count,map_view.ash_world.gate_span,map_view.ash_world.tower_count,map_view.ash_world.wall_modules])
-	for key in sim.catalog.data.resources:
-		lines.append("%s: %d + (%d) = %d" % [key,int(sim.state.initial_stocks[key]),int(sim.state.net_flows[key]),int(sim.state.stocks[key])])
-	var money: int = 0
-	for key in sim.state.money:
-		money += int(sim.state.money[key])
-	lines.append(tr2("Total money:","Monnaie totale :")+" %d / %d" % [money,int(sim.state.initial_money)])
-	lines.append("")
-	lines.append(tr2("Recent physical transactions:","Transactions physiques récentes :"))
-	var tx: Array = sim.state.transactions
-	for i in range(tx.size()-1,maxi(-1,tx.size()-9),-1):
-		lines.append("#%d %s %s" % [int(tx[i].id),str(tx[i].reason),str(tx[i].delta)])
-	debug_label.text = "\n".join(lines)
+	management.update_diagnostics()
 
 func begin_world_contract() -> void:
 	close_details()
@@ -2873,9 +3120,8 @@ func open_expedition_contract(coord: Vector2i) -> void:
 	update_menu_buttons()
 	expedition_refresh = Callable()
 	expedition_coord = coord
-	for child in expedition_content.get_children():
-		expedition_content.remove_child(child)
-		child.queue_free()
+	clear_controls(expedition_content)
+	clear_controls(expedition_footer)
 	var column := expedition_content
 	var cell: Dictionary = sim.state.get("region",{}).get(Simulation.Region.key(coord),{})
 	if coord == Vector2i.ZERO or cell.is_empty():
@@ -2883,36 +3129,28 @@ func open_expedition_contract(coord: Vector2i) -> void:
 		return
 	var known: bool = int(cell.get("visited",-1)) >= 0
 	var terrain: String = str(cell.get("terrain","unknown")) if known else "unknown"
-	column.add_child(make_label(str((WorldMap.FR if language == "fr" else WorldMap.EN).get(terrain,terrain))+" · %d, %d" % [coord.x,coord.y],15,ACCENT))
 	if terrain in Simulation.Region.SETTLEMENTS:
-		for foreign in Simulation.Region.new().foreign_bastions(int(sim.state.seed)):
-			if foreign.coord != coord: continue
-			column.add_child(make_label(region_view.foreign_name(foreign),14,TEXT))
-			if foreign.kind == "partner_bastion":
-				column.add_child(make_label(tr2("Trade partner: its goods are bought through the trading post (B36).","Partenaire commercial : ses biens s'achètent par le comptoir (B36)."),13,TEXT))
-				var market: Dictionary = ExternalMarket.ensure(sim.state)
-				var partner: Dictionary = market.partners[int(foreign.index)]
-				column.add_child(make_label(tr2("Trust: %d/100 · caravan: %d days · risk on the way: %d%%","Confiance : %d/100 · caravane : %d jours · risque en chemin : %d %%") % [int(partner.trust),ExternalMarket.travel_days(partner),ExternalMarket.risk(partner)],13,TEXT))
-				column.add_child(make_label(tr2("Current offer (changes on day %d):","Offre en cours (change le jour %d) :") % (int(partner.next)+1),13,ACCENT))
-				for key in partner.goods:
-					var offer: Dictionary = partner.offer.get(key,{})
-					if offer.is_empty(): continue
-					var unit: int = int(ExternalMarket.GOODS[key].unit)
-					column.add_child(make_label("%s × %d — %d j" % [trade_amount(key,unit),int(offer.lots),int(offer.price)/100],13,TEXT))
-			else:
-				column.add_child(make_label(tr2("The Burners do not trade.","Les Brûleurs ne commercent pas."),13,TEXT))
+		var market: Dictionary = ExternalMarket.ensure(sim.state)
+		for index in market.partners.size():
+			var partner: Dictionary = market.partners[index]
+			if coord == Vector2i(int(partner.coord[0]),int(partner.coord[1])):
+				build_partner_offer(column,index)
+				return
+		BastionUI.heading(column,tr2("Burner bastion","Bastion des Brûleurs"),23)
+		BastionUI.label(column,tr2("The Burners do not trade.","Les Brûleurs ne commercent pas."))
 		return
-	var report_label := make_label("",13,TEXT)
-	column.add_child(report_label)
+	BastionUI.heading(column,str((WorldMap.FR if language == "fr" else WorldMap.EN).get(terrain,terrain)),23)
+	var report_label := BastionUI.label(column,"",14,MUTED)
+	var contract := BastionUI.card(column,tr2("Prepare an expedition","Préparer une expédition"))
 	var mission := OptionButton.new()
 	var mission_ids: Array = Simulation.Expeditions.missions_for(sim,coord)
 	for id in mission_ids: mission.add_item(expedition_mission_name(str(id)))
-	column.add_child(make_label(tr2("Mission type","Type de mission"),13,ACCENT))
-	column.add_child(mission)
+	BastionUI.label(contract,tr2("Mission type","Type de mission"),13,ACCENT)
+	contract.add_child(mission)
 	var choices: Dictionary = {}
 	if known:
-		column.add_child(make_label(tr2("Resource priorities","Ressources prioritaires"),13,ACCENT))
-		var flow := hflow(column)
+		BastionUI.label(contract,tr2("Resource priorities","Ressources prioritaires"),13,ACCENT)
+		var flow := hflow(contract)
 		for k in cell.get("report",{}):
 			var b := Button.new()
 			b.text = Simulation.Region.resource_name(k,language)
@@ -2923,22 +3161,32 @@ func open_expedition_contract(coord: Vector2i) -> void:
 	count.min_value = 1
 	count.max_value = 6
 	count.value = 2
-	column.add_child(make_label(tr2("Team size","Effectif"),13,ACCENT))
-	column.add_child(count)
+	var staffing := BastionUI.row(contract)
+	var team := BastionUI.column(staffing)
+	BastionUI.label(team,tr2("Team size","Effectif"),13,ACCENT)
+	team.add_child(count)
 	var rank := OptionButton.new()
+	rank.fit_to_longest_item = false
+	rank.clip_text = true
 	for name in (["Débutant","Apprenti","Confirmé","Expert","Maître","Maître absolu"] if language == "fr" else ["Beginner","Apprentice","Confirmed","Expert","Master","Absolute master"]): rank.add_item(name)
-	column.add_child(make_label(tr2("Preferred rank","Niveau privilégié"),13,ACCENT))
-	column.add_child(rank)
-	var estimate := make_label("",13,TEXT)
-	column.add_child(estimate)
+	var qualification := BastionUI.column(staffing,1.3)
+	BastionUI.label(qualification,tr2("Preferred rank","Niveau privilégié"),13,ACCENT)
+	qualification.add_child(rank)
+	var totals := BastionUI.row(contract)
+	var budget_label := BastionUI.metric(totals,tr2("Budget","Budget"))
+	var chance_label := BastionUI.metric(totals,tr2("Success","Réussite"))
+	var capacity_label := BastionUI.metric(totals,tr2("Available","Disponibles"))
+	var estimate := BastionUI.label(contract,"",14,MUTED)
 	var advice := Button.new()
 	advice.clip_text = true
-	column.add_child(advice)
-	var feedback := make_label("",13,MUTED)
-	column.add_child(feedback)
+	contract.add_child(advice)
+	var feedback := BastionUI.label(contract,"",14,BastionUI.WARN)
+	var buttons := expedition_footer
 	var launch := Button.new()
-	launch.text = tr2("Launch expedition","Lancer une expédition")
-	column.add_child(launch)
+	launch.text = tr2("Launch expedition","Lancer l’expédition")
+	buttons.add_child(launch)
+	FrontStyle.primary(launch)
+	BastionUI.button(buttons,tr2("Open register","Ouvrir le registre"),open_tab.bind(7))
 	var refresh_quote := func():
 		var current: Dictionary = sim.state.region.get(Simulation.Region.key(coord),{})
 		var age: int = maxi(0,sim.day()-int(current.get("visited",sim.day())))
@@ -2953,7 +3201,8 @@ func open_expedition_contract(coord: Vector2i) -> void:
 		var labels: Array = ["—","Très faible","Faible","Modérée","Élevée","Très élevée","Extrême"] if language=="fr" else ["—","Very low","Low","Moderate","High","Very high","Extreme"]
 		lines.append(tr2("Danger: ","Danger : ")+(str(labels[clampi(int(current.get("reported_danger",0)),0,6)]) if known and age<=60 else tr2("Unknown","Inconnu")))
 		lines.append(tr2("Round trip: ","Aller-retour : ")+str(sim.region_model.hex_distance(coord)*6)+" h")
-		report_label.text = "\n".join(lines)
+		report_label.tooltip_text = "\n".join(lines)
+		report_label.text = " · ".join(lines.slice(maxi(0,lines.size()-3)))
 		var m: String = str(mission_ids[mission.selected])
 		var priorities: Array = []
 		for k in choices:
@@ -2968,7 +3217,10 @@ func open_expedition_contract(coord: Vector2i) -> void:
 		count.set_block_signals(false)
 		var q: Dictionary = Simulation.Expeditions.quote(sim,coord,m,int(count.value),rank.selected,priorities)
 		var rec: Dictionary = Simulation.Expeditions.recommend(sim,coord,m,priorities)
-		estimate.text = tr2("Available: ","Disponibles : ")+str(pool.size())+"\n"+tr2("Professional explorers: ","Explorateurs professionnels : ")+str(pool.size()-unemployed)+"\n"+tr2("Unemployed: ","Sans emploi : ")+str(unemployed)+"\n"+tr2("Maximum team: ","Équipe maximale : ")+str(available)+"\n"+tr2("Cost / success: ","Coût / réussite : ")+"%d / %d%%" % [q.cost,roundi(q.chance*100)]
+		budget_label.text = "%d %s" % [q.cost,tr2("tokens","jetons")]
+		chance_label.text = "%d %%" % roundi(q.chance*100)
+		capacity_label.text = str(available)
+		estimate.text = tr2("%d explorers · %d unemployed candidates.","%d explorateurs · %d candidats sans emploi.") % [pool.size()-unemployed,unemployed]
 		estimate.text += "\n"+tr2("Total duration: ","Durée totale : ")+str(sim.region_model.hex_distance(coord)*6+Simulation.Expeditions.duration_extra(m))+" h"
 		if m == "rondes":
 			var min_age: int = Simulation.Expeditions.rondes_min_age(sim.state)
@@ -2978,7 +3230,13 @@ func open_expedition_contract(coord: Vector2i) -> void:
 			if key != "R16" and sim.ledger.room(key) < int(q.count*15*(1 if key=="R06.raw" else 1000)):
 				estimate.text += "\n"+tr2("Possible storage overflow: ","Risque de stockage saturé : ")+sim.catalog.label("resources",key,language)
 		if m!="scout" and q.value<=q.cost: estimate.text += "\n"+tr2("Warning: estimated value does not cover pay.","Attention : butin estimé insuffisant.")
-		launch.disabled = available==0 or q.count != int(count.value) or sim.economy.balance("public") < q.cost*100 or sim.state.status != "active"
+		var yard: Dictionary = sim.agents.building_for("B20")
+		var dispatch: Dictionary = sim.state.expeditions
+		var limit: bool = not yard.is_empty() and int(dispatch.get("day",-1)) == sim.day() and int(dispatch.get("launched",0)) >= int(yard.level)
+		var unavailable: bool = yard.is_empty() or int(yard.get("closed_until",0)) > sim.day()
+		launch.disabled = unavailable or limit or available == 0 or q.count != int(count.value) or sim.economy.balance("public") < q.cost*100 or sim.state.status != "active"
+		if unavailable: estimate.text += "\n"+tr2("An open expedition yard is required.","Il faut une cour des expéditions en service.")
+		if limit: estimate.text += "\n"+tr2("Daily departures reached.","Nombre de départs du jour atteint.")
 		advice.disabled = rec.is_empty()
 		advice.text = tr2("No profitable 75% recommendation","Aucune recommandation rentable à 75 %") if rec.is_empty() else tr2("Recommended: ","Conseillé : ")+"%d / %s / %d" % [rec.count,rank.get_item_text(rec.preferred),rec.cost]
 	for k in choices: choices[k].toggled.connect(func(_v): refresh_quote.call())
@@ -3009,6 +3267,33 @@ func open_expedition_contract(coord: Vector2i) -> void:
 	refresh_quote.call()
 
 
+func build_partner_offer(parent: Node, index: int) -> void:
+	var market: Dictionary = ExternalMarket.ensure(sim.state)
+	var partner: Dictionary = market.partners[index]
+	BastionUI.heading(parent,str(partner.name),25)
+	var facts := BastionUI.row(parent)
+	var trust := BastionUI.metric(facts,tr2("Trust","Confiance"))
+	var journey := BastionUI.metric(facts,tr2("Journey","Trajet"))
+	var risk := BastionUI.metric(facts,tr2("Risk","Risque"))
+	var data := BastionUI.card(parent,tr2("Current offers","Offres en cours"))
+	var renewal := BastionUI.label(data,"",13,MUTED)
+	var table := BastionUI.table(data,[tr2("Goods per lot","Biens par lot"),tr2("Lots","Lots"),tr2("Price","Prix")],220)
+	BastionUI.label(parent,tr2("The Council orders through the trading post.","Le Conseil passe ses commandes par le comptoir."),14,MUTED)
+	BastionUI.button(expedition_footer,tr2("Open caravans","Voir les caravanes"),management.open_economy.bind(2),true)
+	expedition_refresh = func():
+		var current: Dictionary = ExternalMarket.ensure(sim.state).partners[index]
+		trust.text = "%d / 100" % int(current.trust)
+		journey.text = "%d %s" % [ExternalMarket.travel_days(current),tr2("days","jours")]
+		risk.text = "%d %%" % ExternalMarket.risk(current)
+		renewal.text = tr2("Offer renewal: day %d","Renouvellement des offres : jour %d") % (int(current.next)+1)
+		var goods: Array = []
+		for key in current.goods:
+			var offer: Dictionary = current.offer.get(key,{})
+			if offer.is_empty(): continue
+			goods.append([key,trade_amount(str(key),int(ExternalMarket.GOODS[key].unit)),int(offer.lots),management.money(int(offer.price))])
+		BastionUI.fill(table,goods)
+	expedition_refresh.call()
+
 func expedition_mission_name(mission: String) -> String:
 	match mission:
 		"scout": return tr2("Scout","Reconnaissance")
@@ -3018,83 +3303,53 @@ func expedition_mission_name(mission: String) -> String:
 	return mission
 
 func update_expedition_log() -> void:
-	if not is_instance_valid(expedition_active_label): return
-	var data: Dictionary = sim.state.get("expeditions",{})
-	var active: Array[String] = []
-	for job in data.get("active",[]):
-		var names: Array[String] = []
-		for id in job.get("team",[]):
-			names.append(str(sim.agents.person(str(id)).get("name",id)))
-		active.append(expedition_mission_name(str(job.mission))+" · "+str(job.key))
-		active.append(tr2("Team: ","Équipe : ")+", ".join(names))
-		active.append(tr2("Estimated return: ","Retour estimé : ")+str(maxi(0,int(job.due)-int(sim.state.tick)))+" h")
-		active.append(tr2("Reserved pay: ","Rémunération réservée : ")+"%d" % (sim.economy.balance(str(job.account))/100.0))
-		active.append("")
-	expedition_active_label.text = tr2("No active expedition.","Aucune expédition en cours.") if active.is_empty() else "\n".join(active)
-	var history: Array[String] = []
-	var reports: Array = data.get("completed",[]).duplicate()
-	reports.reverse()
-	for report in reports:
-		history.append(tr2("Day ","Jour ")+str(int(int(report.tick)/24)+1)+" · "+expedition_mission_name(str(report.mission))+" · "+str(report.key))
-		if report.has("success"):
-			history.append(str(report.get("outcome",tr2("Success","Réussite") if report.success else tr2("Failure","Échec"))))
-			history.append(tr2("Injured: ","Blessés : ")+str(report.get("injured",[]).size()))
-			history.append(tr2("Survivors / team: ","Survivants / équipe : ")+"%d / %d" % [report.survivors.size(),report.team.size()])
-			history.append(tr2("Pay: ","Rémunération : ")+"%d" % (float(report.paid)/100.0))
-		if report.has("reserved"):
-			history.append(tr2("Reserved: ","Budget réservé : ")+"%d" % (float(report.reserved)/100.0))
-			history.append(tr2("Refunded: ","Budget remboursé : ")+"%d" % (float(report.refunded)/100.0))
-		for k in report.get("losses",{}):
-			history.append(tr2("Overflow: ","Excédent perdu : ")+Simulation.Region.resource_name(str(k),language)+": %.2f" % float(report.losses[k]))
-		var loot: Dictionary = report.get("loot",{})
-		if loot.is_empty(): history.append(tr2("No loot returned.","Aucun butin rapporté."))
-		for k in loot:
-			history.append(Simulation.Region.resource_name(str(k),language)+": %.2f" % float(loot[k]))
-		history.append("")
-	expedition_history_label.text = tr2("No mission reports yet.","Aucun rapport de mission.") if history.is_empty() else "\n".join(history)
+	management.update_expeditions()
+
+func expedition_result(report: Dictionary) -> String:
+	var outcome: String = str(report.get("outcome",""))
+	match outcome:
+		"success": return tr2("Success","Réussite")
+		"exceptional": return tr2("Exceptional result","Résultat exceptionnel")
+		"partial": return tr2("Partial success","Réussite partielle")
+		"poor": return tr2("Poor result","Résultat médiocre")
+		"catastrophe": return tr2("Disaster","Catastrophe")
+		"failure": return tr2("Failure","Échec")
+		_: return tr2("Success","Réussite") if report.get("success",false) else tr2("Failure","Échec")
 
 func open_storage_policy() -> void:
-	var dialog := AcceptDialog.new()
-	dialog.title = tr2("Storage management","Gestion du stockage")
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(420,420)
-	var content := VBoxContainer.new()
-	scroll.add_child(content)
-	dialog.add_child(scroll)
+	if sim.state.status != "active":
+		return
+	var body := open_action(tr2("Storage allocation","Répartition de l’entrepôt"),tr2("Apply allocation","Appliquer la répartition"),true)
+	BastionUI.label(body,tr2("Assign the shared capacity. Water and ready meals use separate stores.","Répartissez la capacité commune. L’eau et les repas prêts ont leurs propres réserves."))
+	var columns := BastionUI.row(body)
+	var groups := [BastionUI.card(BastionUI.column(columns)),BastionUI.card(BastionUI.column(columns))]
+	for group in groups:
+		group.add_theme_constant_override("separation",3)
+	var allocation: Dictionary = sim.ledger.storage_policy()
 	var fields: Dictionary = {}
-	var status := Label.new()
-	for key in sim.ledger.storage_policy():
-		var row := HBoxContainer.new()
-		var label := Label.new()
-		label.text = sim.catalog.label("resources",key,language)
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(label)
+	var index := 0
+	for key in allocation:
+		var group: int = 0 if index < ceili(float(allocation.size())/2.0) else 1
+		var row := BastionUI.row(groups[group])
+		BastionUI.label(row,management.resource_name(str(key)),14)
 		var field := SpinBox.new()
-		field.min_value = 0
 		field.max_value = 100
-		field.value = sim.ledger.storage_policy()[key]
+		field.value = int(allocation[key])
 		field.suffix = "%"
 		row.add_child(field)
-		content.add_child(row)
 		fields[key] = field
-	content.add_child(status)
-	var save := Button.new()
-	save.text = tr2("Apply allocation","Appliquer la répartition")
-	content.add_child(save)
+		index += 1
+	var status := BastionUI.label(body,"",14)
 	var update := func():
-		var total: int = 0
+		var total := 0
 		for key in fields: total += int(fields[key].value)
-		status.text = "%d / 100 %%" % total
-		save.disabled = total != 100
-	for key in fields: fields[key].value_changed.connect(func(_v): update.call())
-	save.pressed.connect(func():
+		status.text = tr2("%d / 100 %% allocated","%d / 100 %% répartis") % total
+		status.modulate = BastionUI.GOOD if total == 100 else BastionUI.WARN
+		action_commit.disabled = total != 100
+	for key in fields:
+		fields[key].value_changed.connect(func(_value): update.call())
+	action_callback = func():
 		var policy: Dictionary = {}
 		for key in fields: policy[key] = int(fields[key].value)
-		if sim.ledger.set_storage_policy(policy):
-			dialog.queue_free()
-			refresh(false))
-	dialog.confirmed.connect(dialog.queue_free)
-	dialog.canceled.connect(dialog.queue_free)
-	add_child(dialog)
+		if sim.ledger.set_storage_policy(policy): refresh(false)
 	update.call()
-	dialog.popup_centered()

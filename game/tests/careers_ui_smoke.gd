@@ -24,12 +24,17 @@ func run() -> void:
 	citizen.profession_hours = {"scout":800,"medic":200,"guard":80,"cook":0}
 	main.language = "en"
 	main.select_resident(citizen.id)
-	var content: String = main.person_label.text
+	var content: String = main.person_career.text
 	if not content.contains("Expeditions: Master · 100.0%") or not content.contains("Healthcare: Qualified · 40.0%") or not content.contains("Guard duty: Apprentice · 20.0%") or content.contains("Beginner · 0.0%") or main.dismiss_button.disabled:
 		printerr("FAIL career panel ",content)
 		quit(1)
 		return
 	main.dismiss_button.pressed.emit()
+	if not main.action_panel.visible or citizen.work_id == "":
+		printerr("FAIL dismissal must wait for confirmation")
+		quit(1)
+		return
+	main.action_commit.pressed.emit()
 	if citizen.work_id != "" or citizen.profession_hours.scout != 800 or not main.dismiss_button.disabled:
 		printerr("FAIL dismissal UI")
 		quit(1)

@@ -127,7 +127,7 @@ func run() -> void:
 		printerr("FAIL full-screen city startup / default overlay visibility")
 		quit(1)
 		return
-	var hud: Array = [main.time_panel,main.resources_panel,main.utility_panel,main.bottom_panel,main.mini_panel]
+	var hud: Array = [main.time_panel,main.resources_panel,main.utility_panel,main.bottom_panel,main.map_navigation]
 	for i in range(hud.size()):
 		var r: Rect2 = hud[i].get_global_rect()
 		if not frame.grow(1.0).encloses(r) or r.get_area() >= frame.get_area()*0.22:
@@ -139,8 +139,8 @@ func run() -> void:
 				printerr("FAIL HUD overlap: ",hud[i].name," / ",hud[j].name)
 				quit(1)
 				return
-	if main.minimap.town.is_empty() or main.minimap.size.x < 100.0 or main.minimap.size.y < 60.0:
-		printerr("FAIL minimap not populated")
+	if main.mini_panel.is_visible_in_tree() or not main.map_navigation.is_visible_in_tree():
+		printerr("FAIL Bastion view should show navigation without a minimap")
 		quit(1)
 		return
 	var initial_state: String = JSON.stringify(main.sim.snapshot(),"",true,true)
@@ -148,6 +148,10 @@ func run() -> void:
 	await process_frame
 	if main.map_view.visible or main.strategic_view.visible or not main.region_view.visible or not main.minimap.regional or main.region_view.textures.size() != 19 or main.region_view.cells.size() != 217:
 		printerr("FAIL distinct world view, original Haven textures or generated region")
+		quit(1)
+		return
+	if not main.mini_panel.is_visible_in_tree():
+		printerr("FAIL regional minimap is hidden")
 		quit(1)
 		return
 	for coord in main.region_view.ordered:
@@ -233,7 +237,7 @@ func run() -> void:
 		printerr("FAIL minimum interior zoom")
 		quit(1)
 		return
-	if not main.map_view.visible or main.region_view.visible or main.strategic_view.visible or main.minimap.regional:
+	if not main.map_view.visible or main.region_view.visible or main.strategic_view.visible or main.mini_panel.is_visible_in_tree():
 		printerr("FAIL interior camera")
 		quit(1)
 		return
@@ -243,6 +247,10 @@ func run() -> void:
 	await process_frame
 	if main.map_view.visible or main.region_view.visible or not main.strategic_view.visible or main.minimap.regional or main.strategic_view.town != main.sim.state.map:
 		printerr("FAIL real overhead map view")
+		quit(1)
+		return
+	if not main.mini_panel.is_visible_in_tree() or main.minimap.town.is_empty() or main.minimap.size.x < 100.0 or main.minimap.size.y < 60.0:
+		printerr("FAIL plan minimap is hidden or empty")
 		quit(1)
 		return
 	# v0.0.15: one overhead map, no obsolete paper/atlas toggle.
@@ -281,7 +289,7 @@ func run() -> void:
 		quit(1)
 		return
 	main.select_building(str(b.id))
-	if main.demolish_button.get_index() <= main.building_label.get_index():
+	if main.demolish_button.get_index() <= main.building_detail_pages.get_index():
 		printerr("FAIL demolish button must follow building details")
 		quit(1)
 		return
@@ -294,7 +302,7 @@ func run() -> void:
 	main.close_details()
 	await process_frame
 	main.set_view_mode(2)
-	if not is_equal_approx(main.map_view.zoom_factor,independent_zoom) or initial_state != JSON.stringify(main.sim.snapshot(),"",true,true):
+	if main.mini_panel.is_visible_in_tree() or not is_equal_approx(main.map_view.zoom_factor,independent_zoom) or initial_state != JSON.stringify(main.sim.snapshot(),"",true,true):
 		printerr("FAIL view switch changed state or camera")
 		quit(1)
 		return
@@ -309,7 +317,7 @@ func run() -> void:
 	var builds: int = env.builds
 	var before: String = JSON.stringify(main.sim.snapshot(),"",true,true)
 	main.select_building("gate_main")
-	if main.selected_building != "gate_main" or not main.building_label.text.contains("Main gate"):
+	if main.selected_building != "gate_main" or not main.building_quick_label.is_visible_in_tree() or not main.building_quick_label.text.contains("Main gate"):
 		printerr("FAIL gate selection")
 		quit(1)
 		return
