@@ -15,6 +15,7 @@ const NavigationMap = preload("res://presentation/navigation_map.gd")
 const StrategicPlan = preload("res://presentation/strategic_plan.gd")
 const ExternalMarket = preload("res://simulation/external_market.gd")
 const WorldMap = preload("res://presentation/world_map.gd")
+const AudioDirector = preload("res://presentation/audio_director.gd")
 const BACK = MenuStyle.DARK
 const PANEL = MenuStyle.PANEL
 const TEXT = MenuStyle.IVORY
@@ -114,6 +115,7 @@ var utility_panel: PanelContainer
 var bottom_panel: PanelContainer
 var mini_panel: PanelContainer
 var settings_panel: PanelContainer
+var audio: Node
 var region_view
 var strategic_view
 var minimap
@@ -180,6 +182,9 @@ var dossier_right: VBoxContainer
 var menu_footer: VBoxContainer
 
 func _ready() -> void:
+	audio = AudioDirector.new()
+	audio.name = "Audio"
+	add_child(audio)
 	make_theme()
 	if not evolution_art.load_catalog():
 		push_warning("Evolution art catalogue incomplete")
@@ -408,6 +413,7 @@ func menu_action(value: String, action: Callable, primary: bool = false, icon_id
 
 func show_start_menu() -> void:
 	menu_page("",true)
+	audio.play_menu()
 	menu_action(tr2("NEW GAME","NOUVELLE PARTIE"),show_modes,true,"play")
 	menu_action(tr2("LOAD GAME","CHARGER"),menu_load,false,"journal")
 	menu_action(tr2("ENCYCLOPEDIA","ENCYCLOPÉDIE"),show_encyclopedia,false,"overview")
@@ -898,7 +904,42 @@ func show_start_settings() -> void:
 	menu_action(tr2("Language: English","Langue : français"),func():
 		language = "fr" if language == "en" else "en"
 		show_start_settings())
+	add_volume_sliders(menu_column)
+	menu_action(tr2("Credits","Crédits"),show_credits)
 	menu_action(tr2("← Back","← Retour"),show_start_menu)
+
+# Music, ambiences and effects, saved between sessions.
+func add_volume_sliders(parent: Control) -> void:
+	for row in [["music",tr2("Music","Musique")],["ambience",tr2("Ambience","Ambiances")],["effects",tr2("Effects","Effets")]]:
+		var line := HBoxContainer.new()
+		parent.add_child(line)
+		var label := Label.new()
+		label.text = str(row[1])
+		label.custom_minimum_size.x = 110
+		line.add_child(label)
+		var slider := HSlider.new()
+		slider.name = "Volume_"+str(row[0])
+		slider.min_value = 0.0
+		slider.max_value = 1.0
+		slider.step = 0.05
+		slider.value = float(audio.volumes[row[0]])
+		slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slider.custom_minimum_size.x = 160
+		slider.value_changed.connect(func(v: float): audio.set_volume(str(row[0]),v))
+		line.add_child(slider)
+
+func show_credits() -> void:
+	menu_page(tr2("Credits","Crédits"))
+	var lines: Array[String] = [tr2("Sounds and music taken from SOUPIR: The Bastion.","Sons et musiques repris de SOUPIR : The Bastion."),""]
+	for c in audio.table.get("credits",[]):
+		lines.append("%s — %s · %s%s" % [str(c.title),str(c.author),str(c.license),("" if str(c.url) == "" else "\n   "+str(c.url))])
+	var text := Label.new()
+	text.name = "CreditsText"
+	text.text = "\n".join(lines)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_theme_font_size_override("font_size",12)
+	menu_column.add_child(text)
+	menu_action(tr2("← Back","← Retour"),show_start_settings)
 
 func show_encyclopedia() -> void:
 	if is_instance_valid(encyclopedia_overlay):
@@ -1526,6 +1567,7 @@ func build_ui() -> void:
 	focus_button = make_button(sc,tr2("Close all panels","Fermer les panneaux"),toggle_city_focus)
 	make_button(sc,tr2("Encyclopedia","Encyclopédie"),show_encyclopedia)
 	make_button(sc,tr2("Diagnostics","Diagnostics"),show_tab.bind(3))
+	add_volume_sliders(sc)
 	status_label = make_label("",12,MUTED)
 	sc.add_child(status_label)
 	settings_panel.hide()
@@ -1569,7 +1611,7 @@ func adapt_layout() -> void:
 	var details_w: float = 358.0
 	place_hud(side_panel,Rect2(12 if view_mode == 0 else w-details_w-12,80,details_w,maxf(190.0,h-mini_h-104.0)))
 	place_hud(expedition_panel,Rect2(w-details_w-12,80,details_w,maxf(190.0,h-mini_h-104.0)))
-	place_hud(settings_panel,Rect2(12 if view_mode == 0 else w-300,80 if view_mode == 0 else 61,288,405))
+	place_hud(settings_panel,Rect2(12 if view_mode == 0 else w-300,80 if view_mode == 0 else 61,288,500))
 
 func update_menu_buttons() -> void:
 	for key in menu_buttons:
@@ -1778,6 +1820,7 @@ func save_current() -> void:
 		status_label.text = tr2("DEBUG sessions cannot overwrite normal saves.","Les sessions DEBUG ne peuvent pas écraser les sauvegardes normales.")
 		return
 	if saves.save_game(sim):
+		audio.fx("save")
 		status_label.text = tr2("Saved (one slot + previous backup).","Sauvegarde enregistrée (un emplacement + copie précédente).")
 	else:
 		status_label.text = tr2("Save error: ","Erreur de sauvegarde : ")+saves.error
@@ -1861,6 +1904,8 @@ func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	date_label.text = "%s %d · %02d:00" % [tr2("DAY","JOUR"),sim.day(),sim.hour()]
 	metrics.people.text = "%d / %d" % [summary.alive,snapshot.residents.size()]
 	var supply: Dictionary = sim.supply_report()
+	var heard: Dictionary = {} if selected_building == "" else sim.agents.building_by_id(selected_building)
+	audio.update_game(sim,supply,str(heard.get("definition_id","")),lab_ash)
 	metrics.food.text = "%.1f · %.0f %s" % [float(snapshot.stocks[Simulation.FOOD])/4.0,floorf(float(supply.food_days)),tr2("d","j")]
 	metrics.water.text = "%d · %.0f %s" % [int(snapshot.stocks[Simulation.WATER]),floorf(float(supply.water_days)),tr2("d","j")]
 	metrics.food.add_theme_color_override("font_color",Color(1.0,0.45,0.35) if float(supply.food_days) < 5.0 else TEXT)
@@ -2007,6 +2052,7 @@ func refresh_event() -> void:
 	if key != event_shown:
 		event_shown = key
 		set_speed(0) # a decision waits: the game stops until the leader answers
+		audio.fx("root" if str(d.id) == "racine_sabotage" else "event")
 		event_title.text = str(d.title)
 		event_body.text = str(d.body)
 		for child in event_choices.get_children(): child.queue_free()
@@ -2030,7 +2076,9 @@ func close_event_outcome() -> void:
 	refresh_event()
 
 func choose_event(option_id: String) -> void:
-	if sim.command_event_choice(option_id): refresh(false)
+	if sim.command_event_choice(option_id):
+		audio.fx("choice")
+		refresh(false)
 
 func ask_event_advice() -> void:
 	sim.command_event_advice()
@@ -2598,6 +2646,7 @@ func place_lab_preview() -> void:
 		return
 	var pid: String = str(parcel.id)
 	var bid: String = sim.construct(lab_type,pid,lab_level,true) if sim.is_debug() else sim.command_build(lab_type,pid,lab_level)
+	if not bid.is_empty(): audio.fx("build")
 	if bid.is_empty():
 		if not sim.is_debug() and not Simulation.Construction.affordable(sim.ledger,lab_type,lab_level):
 			lab_status.text = tr2("Not enough materials: ","Matériaux insuffisants : ")+construction_cost_text(lab_type,lab_level)
@@ -2951,7 +3000,9 @@ func open_expedition_contract(coord: Vector2i) -> void:
 			if choices[k].button_pressed: priorities.append(k)
 		var ok: bool = Simulation.Expeditions.launch(sim,coord,str(mission_ids[mission.selected]),priorities,int(count.value),rank.selected)
 		feedback.text = tr2("Expedition launched","Expédition lancée") if ok else tr2("Contract refused: check funds, team and yard capacity.","Contrat refusé : vérifier les fonds, l'équipe et la capacité du B20.")
-		if ok: refresh(false,true)
+		if ok:
+			audio.fx("expedition")
+			refresh(false,true)
 		refresh_quote.call()
 		update_expedition_log())
 	expedition_refresh = refresh_quote

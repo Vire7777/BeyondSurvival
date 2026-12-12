@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.95** (12 décembre 2026).
+Version du jeu : **0.0.96** (12 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -252,6 +252,15 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Attaque de Crocheuses** : se calcule comme un assaut des Brûleurs (défense contre attaque de 20 + jour/5 + 0 à 30). Repoussée : 0 à 2 gardes morts ; tenue : 2 à 6 habitants morts ; débordée : 20 à 35 % des habitants meurent, mais la partie continue. Une Matrice du Cercle qui éclate déclenche une attaque.
 - **Le signal** (une fois par partie, Auditeurs présents) : un bastion lointain demande environ 30 % du trésor. Si on envoie tout ou la moitié, une chance sur deux qu'il rembourse trois fois la somme 30 à 60 jours plus tard ; sinon on n'en entend plus jamais parler.
 - **Arrivées** : les réductions (lois et identités) s'appliquent en probabilité, pour qu'un petit nombre d'arrivants ne soit pas arrondi à zéro (avant, la quarantaine en coupait bien plus que 10 %).
+
+## 12 quater. Son et musique
+
+- Sons et musiques repris de The Bastion (58 fichiers, `game/audio/`), avec leurs usages dans `game/content/audio.json` et leurs crédits dans `docs/CREDITS_AUDIO.md` et dans le jeu (Options → Crédits).
+- **Musique selon l'état du bastion** : menu ; jour ; nuit (20 h – 6 h) ; tension (moins de 5 jours d'eau ou de vivres, Brûleurs méfiants) ; crise (moins de 2 jours, Brûleurs hostiles, Bourdon emballé) ; deuil (3 morts ou plus d'un coup, pendant 2 min 30) ; défaite.
+- **Le Bourdon** vibre en fond : il se tait pendant l'événement du silence, accélère quand il s'emballe, ralentit quand il ralentit. Le vent de cendre souffle avec la cendre affichée, plus fort pendant une tempête.
+- **Ambiance du bâtiment sélectionné** : boucle et petits sons ponctuels (bar, tripot, ateliers, restaurant, entrepôt, caserne, cour des expéditions, maison des assemblées, salle du Cercle, dispensaire, logements…).
+- **Effets** : maillet à l'arrivée d'un événement (chuchotements pour un sabotage de la Racine), plume à la décision, outils à la construction, chaîne au départ d'une expédition, papiers à la sauvegarde.
+- **Volumes** (musique, ambiances, effets) réglables dans les options et gardés d'une session à l'autre.
 
 ## 13. Pas encore implémenté (prévu)
 

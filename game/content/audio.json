@@ -1,0 +1,737 @@
+{
+  "_doc": "Sounds and music, mostly taken from The Bastion. music = mood tracks; bed = the Hum under the colony view; buildings = ambience heard while a building is selected (loop + occasional spots); fx = one-shot effects. Credits must stay complete for every file in res://audio.",
+  "music": {
+    "menu": "music-title",
+    "day": "music-empty-city",
+    "night": "music-cavern",
+    "tension": "music-ghost-piano",
+    "crisis": "music-insistent",
+    "mourning": "music-bleeding-out",
+    "defeat": "music-shadows"
+  },
+  "bed": "bourdon-vibration",
+  "wind": "ash-storm-wind",
+  "buildings": {
+    "B01": {
+      "spots": [
+        "spot-council-paper",
+        "spot-council-chair",
+        "spot-council-footsteps",
+        "spot-council-library-pages",
+        "spot-writing"
+      ]
+    },
+    "B02": {
+      "spots": [
+        "spot-home-drips",
+        "spot-home-squeak",
+        "spot-home-wind",
+        "field-cough",
+        "field-cough-2"
+      ]
+    },
+    "B03": {
+      "loop": "music-upper-organ",
+      "spots": [
+        "spot-door-latch"
+      ]
+    },
+    "B04": {
+      "loop": "field-barracks",
+      "spots": [
+        "spot-door-latch"
+      ]
+    },
+    "B21": {
+      "loop": "field-barracks"
+    },
+    "B06": {
+      "spots": [
+        "spot-home-drips"
+      ]
+    },
+    "B07": {
+      "spots": [
+        "spot-home-drips"
+      ]
+    },
+    "B08": {
+      "loop": "field-warehouses"
+    },
+    "B09": {
+      "loop": "insect-hatchery"
+    },
+    "B10": {
+      "loop": "field-refectory",
+      "spots": [
+        "spot-restaurant-glass"
+      ]
+    },
+    "B29": {
+      "loop": "field-lower-restaurant-lunch"
+    },
+    "B11": {
+      "loop": "industrial-workshop",
+      "spots": [
+        "spot-junk-tools"
+      ]
+    },
+    "B12": {
+      "loop": "industrial-workshop",
+      "spots": [
+        "spot-junk-tools",
+        "spot-junk-toolbox"
+      ]
+    },
+    "B13": {
+      "loop": "industrial-workshop",
+      "spots": [
+        "spot-junk-toolbox"
+      ]
+    },
+    "B15": {
+      "loop": "industrial-workshop",
+      "spots": [
+        "spot-junk-tools",
+        "spot-junk-toolbox"
+      ]
+    },
+    "B16": {
+      "loop": "industrial-workshop",
+      "spots": [
+        "spot-junk-tools"
+      ]
+    },
+    "B14": {
+      "loop": "field-press"
+    },
+    "B17": {
+      "spots": [
+        "spot-hospital-drip-trolley",
+        "spot-hospital-cart",
+        "spot-infirmary-groan",
+        "spot-infirmary-pain-man",
+        "spot-infirmary-pain-woman",
+        "field-cough"
+      ]
+    },
+    "B18": {
+      "spots": [
+        "spot-healer-mortar",
+        "spot-shop-drawer-open",
+        "spot-shop-drawer-slam"
+      ]
+    },
+    "B19": {
+      "loop": "field-market",
+      "spots": [
+        "spot-shop-bell"
+      ]
+    },
+    "B36": {
+      "loop": "field-market",
+      "spots": [
+        "spot-shop-bell",
+        "spot-shop-drawer-open"
+      ]
+    },
+    "B42": {
+      "loop": "field-square"
+    },
+    "B20": {
+      "loop": "field-expedition-unloading",
+      "spots": [
+        "spot-expedition-chain",
+        "spot-truck-idle"
+      ]
+    },
+    "B23": {
+      "loop": "assembly-cathedral"
+    },
+    "B24": {
+      "loop": "music-healer-ritual"
+    },
+    "B25": {
+      "loop": "assembly-cathedral",
+      "spots": [
+        "spot-writing"
+      ]
+    },
+    "B26": {
+      "loop": "assembly-cathedral"
+    },
+    "B27": {
+      "loop": "assembly-cathedral"
+    },
+    "B28": {
+      "spots": [
+        "spot-dealer-door",
+        "spot-glass-bottles"
+      ]
+    },
+    "B30": {
+      "loop": "field-upper-casino",
+      "spots": [
+        "spot-casino-roulette"
+      ]
+    },
+    "B31": {
+      "loop": "field-lower-bar",
+      "spots": [
+        "spot-bar-brawl",
+        "spot-glass-bottles"
+      ]
+    },
+    "B34": {
+      "spots": [
+        "spot-council-library-pages",
+        "spot-library-shush",
+        "spot-writing"
+      ]
+    },
+    "B40": {
+      "loop": "jail-cell"
+    },
+    "B43": {
+      "loop": "gramophone-new-orleans-nights"
+    },
+    "B45": {
+      "loop": "gramophone-new-orleans-nights",
+      "spots": [
+        "spot-dealer-door"
+      ]
+    }
+  },
+  "fx": {
+    "event": "spot-council-gavel",
+    "choice": "spot-writing",
+    "build": "spot-junk-tools",
+    "expedition": "spot-expedition-chain",
+    "root": "spot-root-whispers",
+    "save": "spot-council-paper"
+  },
+  "credits": [
+    {
+      "file": "ash-storm-wind",
+      "title": "autumn wind city 151129_0831",
+      "author": "klankbeeld",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/klankbeeld/sounds/330520/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "conversion in OGG and loop processing"
+    },
+    {
+      "file": "assembly-cathedral",
+      "title": "Thriller Ambient",
+      "author": "unfa",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/unfa/sounds/157133/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "OGG conversion"
+    },
+    {
+      "file": "bourdon-vibration",
+      "title": "Loop_SimulatedHeartbeat_Normal",
+      "author": "RavenWolfProds",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/RavenWolfProds/sounds/547434/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "remixed/converted for in-game Bourdon"
+    },
+    {
+      "file": "field-barracks",
+      "title": "One of two owner-attested CC0 sounds; attribution ID open",
+      "author": "beautifuldaymonster1968 or freefire66 (exact contributor among two CC0 candidates to confirm)",
+      "license": "CC0 1.0",
+      "url": "",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "User-supplied original renamed and converted to OGG; specific source ID within both CC0 alternatives remains open."
+    },
+    {
+      "file": "field-cough",
+      "title": "Male sick cough",
+      "author": "elle-trudgett",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/elle-trudgett/sounds/146873/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted to OGG"
+    },
+    {
+      "file": "field-cough-2",
+      "title": "cough (2).mp3",
+      "author": "mariiao2",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/mariiao2/sounds/240373/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Conversion to OGG; original supplied with intermediate name"
+    },
+    {
+      "file": "field-expedition-unloading",
+      "title": "Truck, maneuvering and unloading (No. 1449)",
+      "author": "Joseph Sardin",
+      "license": "CC0 1.0",
+      "url": "https://bigsoundbank.com/truck-maneuvering-and-unloading-s1449.html",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "field-lower-bar",
+      "title": "Bar, Redneck 2, Indistinct Music",
+      "author": "CHallSmith",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/CHallSmith/sounds/870550/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Creator-provided edited OGG; 102.147s loop with crossfade and creator-attested jukebox removal. File unchanged from previous release."
+    },
+    {
+      "file": "field-lower-restaurant-lunch",
+      "title": "260809_135748_fr_tourists_at_lunch_time",
+      "author": "kevp888",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/kevp888/sounds/869547/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "Correction: 75s to 126s (51s) user-approved dining room ambience with audible plates/cutlery/conversations; Vorbis 44.1kHz q4, +4dB and 0.65s head/tail fades. v0.2.014-v0.2.015 OGG was defective almost-silence (-91dB), replaced with audible file (-25.5dB mean, -3.2dB peak)."
+    },
+    {
+      "file": "field-market",
+      "title": "Very Busy Bar",
+      "author": "richwise",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/richwise/sounds/497421/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Creator-selected crowd ambience used at the market; equal-power 1.5s loop seam, 0.63 gain, 44.1 kHz stereo Vorbis OGG q5. No user-rejected music included."
+    },
+    {
+      "file": "field-press",
+      "title": "Schnelllaeuferpresse 03.WAV",
+      "author": "mark646",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/mark646/sounds/209217/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted to OGG with edited/crossfaded duration; see identification evidence"
+    },
+    {
+      "file": "field-refectory",
+      "title": "French Bar Ambience",
+      "author": "aisselles",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/aisselles/sounds/722659/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "1.6-second loop crossfade and conversion from M4A to OGG"
+    },
+    {
+      "file": "field-square",
+      "title": "One of two owner-attested CC0 sounds; attribution ID open",
+      "author": "SpyrosPolitis or SamuelGremaud (exact contributor among two CC0 candidates to confirm)",
+      "license": "CC0 1.0",
+      "url": "",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "User-supplied original renamed and converted to OGG; specific source ID within both CC0 alternatives remains open."
+    },
+    {
+      "file": "field-upper-casino",
+      "title": "g16-05-casino-ambience_[cut_42sec].mp3",
+      "author": "craigsmith",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/438129/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "field-warehouses",
+      "title": "Ambience From Forklift Operator in Warehouse - voicemessage20260106T2302Z",
+      "author": "Malcolm_Wilson_Multimedia",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/Malcolm_Wilson_Multimedia/sounds/841261/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted to OGG with edited/crossfaded duration; see identification evidence"
+    },
+    {
+      "file": "gramophone-new-orleans-nights",
+      "title": "New Orleans Nights (old gramophone, adapted)",
+      "author": "djovan / Pixabay",
+      "license": "Pixabay Content License",
+      "url": "https://pixabay.com/music/traditional-jazz-new-orleans-nights-497011/",
+      "license_url": "https://pixabay.com/service/license-summary/",
+      "adaptation": "old gramophone effect"
+    },
+    {
+      "file": "industrial-workshop",
+      "title": "Industrial ambience",
+      "author": "Lewente",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/Lewente/sounds/393398/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted to OGG"
+    },
+    {
+      "file": "insect-hatchery",
+      "title": "Pile of Bugs",
+      "author": "TravieDoodle",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/TravieDoodle/sounds/634746/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Conversion to OGG; original supplied with intermediate name"
+    },
+    {
+      "file": "jail-cell",
+      "title": "Porte cachot+prison.wav",
+      "author": "Krinkron",
+      "license": "CC BY 3.0",
+      "url": "https://freesound.org/people/Krinkron/sounds/167071/",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "adaptation": "converted to OGG"
+    },
+    {
+      "file": "music-bleeding-out",
+      "title": "Bleeding out",
+      "author": "Brandon Morris",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/bleeding-out",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "original OGG/selected track"
+    },
+    {
+      "file": "music-cavern",
+      "title": "Dark Cavern Ambient",
+      "author": "Paul Wortmann",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/dark-cavern-ambient",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "original OGG"
+    },
+    {
+      "file": "music-empty-city",
+      "title": "EmptyCity: Background Music",
+      "author": "yd",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/emptycity-background-music",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "original OGG"
+    },
+    {
+      "file": "music-ghost-piano",
+      "title": "Dark environment / Horror games (GoshtPiano2)",
+      "author": "KiluaBoy",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/dark-environment-horror-games",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "original OGG"
+    },
+    {
+      "file": "music-healer-ritual",
+      "title": "didgeridoo-and-shaker-and-shamanic-drum-low-a-key.m4a",
+      "author": "nomadape",
+      "license": "CC BY 3.0",
+      "url": "https://freesound.org/s/444928/",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "music-insistent",
+      "title": "Insistent: background loop",
+      "author": "yd",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/insistent-background-loop",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "original OGG"
+    },
+    {
+      "file": "music-shadows",
+      "title": "When the Shadows Gather",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/when-the-shadows-gather",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "original OGG"
+    },
+    {
+      "file": "music-title",
+      "title": "Tragic ambient main menu",
+      "author": "Brandon Morris",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/tragic-ambient-main-menu",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "original OGG"
+    },
+    {
+      "file": "music-upper-organ",
+      "title": "titanic-philharmonie-organ-loin-du-bal",
+      "author": "Ohrwurm",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/Ohrwurm/sounds/76904/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 0 s to 244.0 s (original 244.0 s). Mechanical 1910s Welte organ plays public-domain Loin du bal by Ernest Gillet; occasional upper district music, non-looping"
+    },
+    {
+      "file": "spot-bar-brawl",
+      "title": "Bar Brawl - next room",
+      "author": "JoeDinesSound",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/JoeDinesSound/sounds/691587/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Conversion to mono 32 kHz OGG"
+    },
+    {
+      "file": "spot-casino-roulette",
+      "title": "s14-04-casino-roulette-walla-chips-clicking.wav",
+      "author": "craigsmith",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/675861/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-council-chair",
+      "title": "move-a-chair",
+      "author": "Nita6",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/Nita6/sounds/620180/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 0 s to 4.624 s (original 4.622 s). Chair movement in hearings and offices; third-party CC0 attribution noted"
+    },
+    {
+      "file": "spot-council-footsteps",
+      "title": "footsteps_hallway.wav",
+      "author": "georgisound",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/368834/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-council-gavel",
+      "title": "wood-hammer-gavel-knock-pound-jury-court.mp3",
+      "author": "johnsonbrandediting",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/173941/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-council-library-pages",
+      "title": "page_flipping.wav",
+      "author": "j1987",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/j1987/sounds/573068/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "OGG Vorbis 44.1kHz; Uncut source, -3dB, fades; page turning in Council Library."
+    },
+    {
+      "file": "spot-council-paper",
+      "title": "office-desk-movements-paper-rustling-object-touching-and-packing-up-a-zippered-bag.wav",
+      "author": "ahriik",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/631823/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono. Trimmed to 40s from 118.1s to remove prolonged non-relevant tail."
+    },
+    {
+      "file": "spot-dealer-door",
+      "title": "door-wood-old-heavy-cellar-door-with-metal-latch-basement-open-slow-close.wav",
+      "author": "kyles",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/452607/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-door-latch",
+      "title": "latch.wav",
+      "author": "Mihacappy",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/Mihacappy/sounds/868283/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-expedition-chain",
+      "title": "metal_chain_pickup2",
+      "author": "funkysandwich",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/funkysandwich/sounds/871036/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 0 s to 2.397 s (original 2.397 s). Small chain sound for loading supplies in expedition courtyard"
+    },
+    {
+      "file": "spot-glass-bottles",
+      "title": "glass-bottles.flac",
+      "author": "qubodup",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/189319/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-healer-mortar",
+      "title": "mincing-with-mortar-soundaction-204",
+      "author": "alexarje",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/alexarje/sounds/863182/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; source recording kept at full duration; Pestle and mortar in clandestine healer; converted from WAV to OGG, uncut."
+    },
+    {
+      "file": "spot-home-drips",
+      "title": "small-water-drops",
+      "author": "arseniiv",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/arseniiv/sounds/257349/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 0 s to 8.553 s (original 8.553 s). Slow drops for deteriorated housing"
+    },
+    {
+      "file": "spot-home-squeak",
+      "title": "squeaking-door",
+      "author": "NachtmahrTV",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/NachtmahrTV/sounds/556713/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 0 s to 9.0 s (original 71.715 s). Trimmed long creaky door for housing and clandestine healer"
+    },
+    {
+      "file": "spot-home-wind",
+      "title": "wind-multiple-recs",
+      "author": "HarmonicMess",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/HarmonicMess/sounds/842337/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 4 s to 22.0 s (original 59.25 s). Wind through crack; intermittent inside player housing"
+    },
+    {
+      "file": "spot-hospital-cart",
+      "title": "person-pushing-cart-down-hallway for inside.wav",
+      "author": "wavjunctioncom",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/456768/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-hospital-drip-trolley",
+      "title": "hospital-drip-trolley.wav",
+      "author": "hja",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/67285/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-infirmary-groan",
+      "title": "groans",
+      "author": "iggy1345",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/iggy1345/sounds/103072/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 0 s to 2.013 s (original 2.013 s). Quiet groans for infirmary and healer"
+    },
+    {
+      "file": "spot-infirmary-pain-man",
+      "title": "pain-man-crying-and-groaning",
+      "author": "Valerie-Vivegnis",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/Valerie-Vivegnis/sounds/768194/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 0 s to 8.072 s (original 8.072 s). Male patient groans in pain; credit required"
+    },
+    {
+      "file": "spot-infirmary-pain-woman",
+      "title": "cry-pain-woman-2",
+      "author": "Valerie-Vivegnis",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/Valerie-Vivegnis/sounds/767948/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; source recording kept at full duration; Woman crying in pain at infirmary; converted from WAV to OGG, uncut."
+    },
+    {
+      "file": "spot-junk-toolbox",
+      "title": "tool-box",
+      "author": "NWSP",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/NWSP/sounds/240743/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 0 s to 18.08 s (original 18.08 s). Tools handled for junkyard, dealer, forge"
+    },
+    {
+      "file": "spot-junk-tools",
+      "title": "tools-rummaging-through-tools-ext-metal-debris.wav",
+      "author": "kyles",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/450873/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-library-shush",
+      "title": "shush.wav",
+      "author": "owlstorm",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/151224/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-restaurant-glass",
+      "title": "glass-breaking.wav",
+      "author": "henkonen",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/757209/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-root-whispers",
+      "title": "ghostly-whispering.flac",
+      "author": "qubodup",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/194628/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono. Trimmed to 60s from 90.0s to remove prolonged non-relevant tail."
+    },
+    {
+      "file": "spot-shop-bell",
+      "title": "shop_door_bell.wav",
+      "author": "3bagbrew",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/57743/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-shop-drawer-open",
+      "title": "drawer-open",
+      "author": "SRuelas",
+      "license": "CC BY 3.0",
+      "url": "https://freesound.org/people/SRuelas/sounds/334495/",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 0 s to 1.506 s (original 1.506 s). Opening drawer in small shops and administrative desks"
+    },
+    {
+      "file": "spot-shop-drawer-slam",
+      "title": "drawer-slam",
+      "author": "maurelio817",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/maurelio817/sounds/680521/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Vorbis OGG 44.1 kHz; source recording kept at full duration; Drawer slamming in shop; converted from M4A to OGG, uncut."
+    },
+    {
+      "file": "spot-truck-idle",
+      "title": "ford-ltl-9000_engine-start-and-idle.wav",
+      "author": "yellowjacketstudios",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/s/435656/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-writing",
+      "title": "Pencil writing on paper.WAV",
+      "author": "Thomas Radio",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/Thomas%20Radio/sounds/370789/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "9-second extract, OGG conversion"
+    }
+  ]
+}

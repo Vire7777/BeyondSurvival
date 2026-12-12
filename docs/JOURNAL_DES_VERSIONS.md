@@ -624,3 +624,10 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Attaques de Crocheuses (repoussées, tenues, ou bastion décimé sans fin de partie) ; une Matrice qui éclate en déclenche une.
 - Le Bourdon se tait, ralentit (coupe deux fois moins risquée pendant 10 jours) ou s'emballe (coupe deux fois plus risquée, attaque possible ; les Auditeurs peuvent fredonner accordés à lui).
 - Le signal d'un bastion lointain : envoyer des marchandises, avec une chance sur deux d'être remboursé trois fois, plus tard. 82 événements.
+
+---
+
+# Version 0.0.96 : son et musique
+
+- 58 sons et musiques de The Bastion : musique selon l'état du bastion, Bourdon en fond (silence, emballement, ralentissement), vent de cendre, ambiance du bâtiment sélectionné, effets pour les événements, décisions, constructions, expéditions et sauvegardes.
+- Volumes réglables (musique, ambiances, effets) dans les options et le panneau de partie ; crédits complets dans le jeu et dans `docs/CREDITS_AUDIO.md`.
