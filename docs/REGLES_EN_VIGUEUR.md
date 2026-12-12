@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.93** (12 décembre 2026).
+Version du jeu : **0.0.94** (12 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -239,6 +239,12 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - communautaire : 5 % de l'argent au-delà de 20 j de chacun (au moins 1 j) revient au Conseil, pauvres +1, riches −1 ; capitalisme : habitants des logements aisés +2, pauvres −2.
 - **Événements propres à chaque identité** (seulement tant qu'elle est tenue) : purge des mécontents (dictature), élection d'un conseiller (république), la garde veut le pouvoir (militaire), les murs oubliés (civil), inquisition (théocratie), les fidèles protestent (laïc), révolte des quartiers bas (ségrégation), les aisés menacent de partir (égalitaire), les femmes s'organisent (patriarcat), les hommes réclament (matriarcat), monopole (marché libre), marché noir (économie contrôlée), salle de lecture (culture), bûcher des livres (obscurantisme), nuits d'excès (hédonisme), zélotes contre les lieux de plaisir (ascétisme), ceux qui ne travaillent plus (communautaire), grève (capitalisme).
 - **Deuxième série d'événements** (tirés de The Bastion) : rations fantômes, balance truquée, doses manquantes, réserve de tribut cachée, conduites coupées, eau droguée, doux sommeil, garde servi d'abord, bols propres des logements aisés, paie coupée après un accident, nom effacé du registre de la Porte, boîte de viande rose, femmes à la garde, maison de la veuve. S'y ajoutent l'école, les livres de l'Avant-Monde, le soir de fête, le prêcheur du jeûne, les cuisines communes et l'atelier à vendre (un atelier vendu rapporte 2 j par semaine à son propriétaire et revient au Conseil à sa mort ou à son départ). Chacun règle l'incident et oriente la société.
+- **Les cultes dans les événements** : chaque événement religieux est porté par le culte dont la doctrine le justifie (Cercle = 0, Témoins de la Cendre = 1, Auditeurs du Bourdon = 2, Dernière Flamme = 3 ; la Racine patiente reste secrète).
+  - Le bol commun (un jour par semaine, chaque famille verse une part au bol commun) et les zélotes contre le bar et la maison de passe viennent du Cercle.
+  - La fouille (événement de théocratie) vient de la Dernière Flamme, qui traque ceux qu'elle croit au service du champignon : la Racine, mais aussi le Cercle ; si on l'autorise, deux fidèles du Cercle fuient. Elle n'arrive que si la Flamme a au moins 3 fidèles.
+  - Le bûcher des livres est lancé par des fidèles, sur un fil blanc de la Racine ; les Témoins de la Cendre défendent les livres et peuvent les garder.
+  - Le doux sommeil frappe le rassemblement d'un culte précis, qui peut enquêter lui-même.
+  - Événements propres à chaque culte (au moins 3 fidèles) : la Matrice du Cercle (garder une jeune Ronde dans une cave : 60 % de chair partagée, 40 % d'éclatement), les noms des absents (les Témoins veulent lire les noms des morts, disparus et livrés aux Brûleurs), le Bourdon se resserre (les Auditeurs demandent d'évacuer un logement ; une chance sur deux qu'une Ronde éclate dessous, avec 2 morts s'il n'est pas évacué), le combustible sacré (la Dernière Flamme demande 10 mesures pour son brasier).
 - **Arrivées** : les réductions (lois et identités) s'appliquent en probabilité, pour qu'un petit nombre d'arrivants ne soit pas arrondi à zéro (avant, la quarantaine en coupait bien plus que 10 %).
 
 ## 13. Pas encore implémenté (prévu)

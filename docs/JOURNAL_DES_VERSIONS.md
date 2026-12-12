@@ -609,3 +609,10 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 # Version 0.0.93 : capitalisme et quartiers hauts
 
 - Le capitalisme profite chaque semaine aux habitants des logements aisés (+2), et non plus aux habitants à 20 j ou plus, dont la liste change sans cesse.
+
+---
+
+# Version 0.0.94 : les quatre cultes dans les événements
+
+- Les événements religieux sont rattachés au culte dont la doctrine les justifie : bol commun et zélotes (Cercle), fouille contre les « serviteurs du champignon » (Dernière Flamme contre la Racine et le Cercle), bûcher des livres défendu par les Témoins de la Cendre, doux sommeil pendant le rassemblement d'un culte nommé.
+- Un événement propre à chaque culte : la Matrice (Cercle), les noms des absents (Témoins de la Cendre), le Bourdon se resserre (Auditeurs du Bourdon), le combustible sacré (Dernière Flamme). 78 événements.

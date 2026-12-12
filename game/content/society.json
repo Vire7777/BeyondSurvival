@@ -810,7 +810,8 @@
       "allow": {
         "faith": 12,
         "power": 6,
-        "knowledge": -12
+        "knowledge": -12,
+        "equality": 4
       },
       "refuse": {
         "faith": -15,
@@ -968,7 +969,8 @@
     "fast_preacher": {
       "decree": {
         "pleasure": -12,
-        "faith": 4
+        "faith": 4,
+        "property": -6
       },
       "preach": {
         "pleasure": -4
@@ -1048,6 +1050,59 @@
       },
       "wait": {
         "property": 2
+      }
+    },
+    "matrices": {
+      "allow": {
+        "faith": 8,
+        "knowledge": -4
+      },
+      "refuse": {
+        "faith": -4,
+        "knowledge": 3
+      },
+      "outside": {
+        "faith": 3
+      }
+    },
+    "names_reading": {
+      "allow": {
+        "power": -8,
+        "knowledge": 5
+      },
+      "forbid": {
+        "power": 10,
+        "knowledge": -4
+      },
+      "partial": {
+        "power": 3
+      }
+    },
+    "tightening_hum": {
+      "heed": {
+        "knowledge": 5,
+        "faith": 2
+      },
+      "ignore": {
+        "knowledge": -4,
+        "power": 3
+      },
+      "measure": {
+        "knowledge": 8,
+        "faith": 2
+      }
+    },
+    "sacred_fuel": {
+      "give": {
+        "faith": 8,
+        "army": 2
+      },
+      "refuse": {
+        "faith": -5
+      },
+      "dispensary": {
+        "faith": 2,
+        "equality": -4
       }
     }
   }

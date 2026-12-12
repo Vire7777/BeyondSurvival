@@ -1326,7 +1326,7 @@ static func describe(sim, lang: String) -> Dictionary:
 	if d.has("stolen"): values.stolen = int(d.stolen)
 	var body: String = say(t.variants.get(str(d.get("building","")),{}),lang) if t.has("variants") else say(t.get("text",""),lang)
 	if d.has("building") and str(p.id) == "ultimatum": values.building = say(all.services.get(str(d.building),{}),lang)
-	for k in ["faith_a","faith_b","dominant"]:
+	for k in ["faith_a","faith_b","dominant","faith"]:
 		if d.has(k): values[k] = say(all.faiths.get(str(int(d[k])),{}),lang)
 	if d.has("animal"): values.animal = say(all.animals.get(str(d.animal),{}),lang)
 	if d.has("item"): values.item = say(all.items.get(str(d.item),{}),lang)

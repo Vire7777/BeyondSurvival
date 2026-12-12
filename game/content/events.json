@@ -1583,8 +1583,8 @@
         "en": "The sweet sleep"
       },
       "text": {
-        "fr": "Pendant un sermon de la maison des assemblées, {sick} fidèles s'effondrent après une odeur sucrée. La rumeur accuse aussitôt la Mange-Douce. Mais aucune masse jaune n'est là : c'était une boisson commune, partagée avant le sermon. Que fait le Conseil ?",
-        "en": "During a sermon at the assembly house, {sick} faithful collapse after a sweet smell. Rumour at once blames the Mange-Douce. But no yellow mass is there: it was a shared drink, passed round before the sermon. What does the Council do?"
+        "fr": "Pendant le rassemblement {faith}, à la maison des assemblées, {sick} fidèles s'effondrent après une odeur sucrée. La rumeur accuse aussitôt la Mange-Douce. Mais aucune masse jaune n'est là : c'était une boisson commune, partagée avant le sermon. Que fait le Conseil ?",
+        "en": "During the gathering {faith} at the assembly house, {sick} faithful collapse after a sweet smell. Rumour at once blames the Mange-Douce. But no yellow mass is there: it was a shared drink, passed round before the sermon. What does the Council do?"
       },
       "options": {
         "close": {
@@ -1592,8 +1592,8 @@
           "en": "Close the assembly house for a week"
         },
         "faiths": {
-          "fr": "Laisser les cultes mener leur propre enquête",
-          "en": "Let the faiths run their own investigation"
+          "fr": "Laisser ce culte mener sa propre enquête",
+          "en": "Let this faith run its own investigation"
         },
         "council": {
           "fr": "Le Conseil enquête lui-même (5 jetons)",
@@ -1602,8 +1602,8 @@
       },
       "outcomes": {
         "faiths": {
-          "fr": "Les cultes ont trouvé un coupable parmi eux, et l'ont jugé entre eux. Le Conseil n'a pas été invité.",
-          "en": "The faiths found a culprit among themselves, and judged him among themselves. The Council was not invited."
+          "fr": "Le culte a trouvé un coupable parmi les siens, et l'a jugé entre eux. Le Conseil n'a pas été invité.",
+          "en": "The faith found a culprit among its own, and judged him among themselves. The Council was not invited."
         },
         "council": {
           "fr": "La boisson venait d'une cuisine de quartier. Une erreur de dosage, pas un complot. Les cultes s'apaisent.",
@@ -1898,17 +1898,17 @@
     },
     "inquisition": {
       "title": {
-        "fr": "L'inquisition",
-        "en": "The inquisition"
+        "fr": "La Dernière Flamme veut fouiller",
+        "en": "The Last Flame wants to search"
       },
       "text": {
-        "fr": "Les chefs des cultes demandent le droit de rechercher ceux qui ne croient en rien, et ceux de la Racine patiente qui se cachent parmi eux. Ils veulent des noms, des fouilles, et des départs. Que fait le dirigeant ?",
-        "en": "The faith leaders ask for the right to seek out those who believe in nothing, and those of the Patient Root hiding among them. They want names, searches, and departures. What does the leader do?"
+        "fr": "La Fraternité de la Dernière Flamme demande le droit de fouiller les logements et d'interroger ceux qu'elle soupçonne de servir le champignon : la Racine patiente, mais aussi les fidèles du Cercle, qui parlent de communion là où elle voit une contamination. Les Témoins de la Cendre rappellent qu'on n'accuse pas sans savoir. Que fait le dirigeant ?",
+        "en": "The Brotherhood of the Last Flame asks for the right to search homes and question those it suspects of serving the fungus: the Patient Root, but also the faithful of the Circle, who speak of communion where it sees contamination. The Ash Witnesses recall that nobody is accused without proof. What does the leader do?"
       },
       "options": {
         "allow": {
-          "fr": "Leur donner ce droit",
-          "en": "Give them that right"
+          "fr": "Lui donner ce droit",
+          "en": "Give it that right"
         },
         "refuse": {
           "fr": "Refuser",
@@ -1921,8 +1921,8 @@
       },
       "outcomes": {
         "fled": {
-          "fr": "{count} habitants sans culte ont quitté le bastion avant qu'on vienne les chercher.",
-          "en": "{count} residents without a faith left the bastion before anyone came for them."
+          "fr": "{count} fidèles du Cercle ont quitté le bastion avant qu'on vienne les chercher.",
+          "en": "{count} faithful of the Circle left the bastion before anyone came for them."
         }
       }
     },
@@ -2142,8 +2142,8 @@
           "en": "Keep them in the archives, open to all"
         },
         "faiths": {
-          "fr": "Les confier aux cultes",
-          "en": "Entrust them to the faiths"
+          "fr": "Les confier aux Témoins de la Cendre, qui gardent les registres",
+          "en": "Entrust them to the Ash Witnesses, who keep the registers"
         },
         "sell": {
           "fr": "Les vendre (5 jetons)",
@@ -2179,8 +2179,8 @@
         "en": "The pyre"
       },
       "text": {
-        "fr": "Les fidèles ont dressé un bûcher sur la place. Ils veulent y jeter les livres et les reliques de l'Avant-Monde : c'est ce savoir, disent-ils, qui a réveillé le mycélium. Ils attendent la permission. Que fait le dirigeant ?",
-        "en": "The faithful have built a pyre on the square. They want to throw the books and relics of the Before-World onto it: that knowledge, they say, is what woke the mycelium. They await permission. What does the leader do?"
+        "fr": "Des fidèles ont dressé un bûcher sur la place. Ils veulent y jeter les livres et les registres de l'Avant-Monde : c'est ce savoir, disent-ils, qui a réveillé le mycélium. Les Témoins de la Cendre se sont assis devant les caisses. Personne ne sait qui a lancé l'idée, mais un fil blanc était noué à la base du bûcher. Que fait le dirigeant ?",
+        "en": "Faithful have built a pyre on the square. They want to throw the books and registers of the Before-World onto it: that knowledge, they say, is what woke the mycelium. The Ash Witnesses have sat down in front of the crates. Nobody knows who started it, but a white thread was tied at the foot of the pyre. What does the leader do?"
       },
       "options": {
         "allow": {
@@ -2192,14 +2192,14 @@
           "en": "Forbid the pyre"
         },
         "hide": {
-          "fr": "Faire cacher les livres par le Conseil",
-          "en": "Have the Council hide the books"
+          "fr": "Confier les livres aux Témoins de la Cendre",
+          "en": "Entrust the books to the Ash Witnesses"
         }
       },
       "outcomes": {
         "burned": {
-          "fr": "Le bûcher a brûlé toute la nuit. Le matin, il ne restait que de la cendre et des reliures de métal tordues.",
-          "en": "The pyre burned all night. In the morning, only ash and twisted metal bindings were left."
+          "fr": "Le bûcher a brûlé toute la nuit. Les Témoins ont récité les titres un à un, jusqu'à ce que la cendre les recouvre.",
+          "en": "The pyre burned all night. The Witnesses recited the titles one by one, until the ash covered them."
         }
       }
     },
@@ -2230,17 +2230,17 @@
     },
     "fast_preacher": {
       "title": {
-        "fr": "Le prêcheur du jeûne",
-        "en": "The preacher of fasting"
+        "fr": "Le bol commun",
+        "en": "The common bowl"
       },
       "text": {
-        "fr": "Un prêcheur parcourt les files : le bastion se perd dans les fioles, les cartes et les lits payés, dit-il ; il faut jeûner, renoncer, se purifier. Il réclame un jour de jeûne par semaine. On l'écoute de plus en plus. Que fait le Conseil ?",
-        "en": "A preacher walks the queues: the bastion is losing itself in vials, cards and paid beds, he says; it must fast, renounce, purify itself. He demands one day of fasting a week. More and more people listen. What does the Council do?"
+        "fr": "Un prêcheur du Cercle parcourt les files. « Garder une ration, je comprends. En cacher une autre, je comprends encore. Qui dira à la peur quand s'arrêter ? » Il demande qu'un jour par semaine, chaque famille lâche une part de ce qu'elle a et la verse au bol commun. On l'écoute de plus en plus. Que fait le Conseil ?",
+        "en": "A preacher of the Circle walks the queues. “Keeping one ration, I understand. Hiding another, I still understand. Who will tell fear when to stop?” He asks that one day a week, every family let go of a share of what it has and pour it into the common bowl. More and more people listen. What does the Council do?"
       },
       "options": {
         "decree": {
-          "fr": "Décréter le jeûne",
-          "en": "Decree the fast"
+          "fr": "Décréter le jour du bol commun",
+          "en": "Decree the day of the common bowl"
         },
         "preach": {
           "fr": "Le laisser prêcher",
@@ -2280,12 +2280,12 @@
     },
     "zealots": {
       "title": {
-        "fr": "Les zélotes",
-        "en": "The zealots"
+        "fr": "Les zélotes du Cercle",
+        "en": "The zealots of the Circle"
       },
       "text": {
-        "fr": "Une nuit, des zélotes ont brisé les vitres du bar et barbouillé la porte de la maison de passe. Ils disent faire ce que le Conseil n'ose pas. Que fait le dirigeant ?",
-        "en": "One night, zealots broke the bar's windows and smeared the door of the house of pleasure. They say they are doing what the Council dares not. What does the leader do?"
+        "fr": "Une nuit, des fidèles du Cercle, plus zélés que leurs prêcheurs, ont brisé les vitres du bar et barbouillé la porte de la maison de passe. Ce sont des lieux où chacun paie pour soi seul, disent-ils, où l'on ferme la main. Les prêcheurs du Cercle ne les désavouent qu'à demi. Que fait le dirigeant ?",
+        "en": "One night, faithful of the Circle, more zealous than their preachers, broke the bar's windows and smeared the door of the house of pleasure. These are places where everyone pays for themselves alone, they say, where hands close. The Circle's preachers only half disown them. What does the leader do?"
       },
       "options": {
         "punish": {
@@ -2417,6 +2417,128 @@
           "en": "The workshops stayed closed for two days. The workers went back, having won nothing and forgotten nothing."
         }
       }
+    },
+    "matrices": {
+      "title": {
+        "fr": "La Matrice du Cercle",
+        "en": "The Circle's Matrix"
+      },
+      "text": {
+        "fr": "Le Cercle a trouvé une jeune Ronde, à peine plus large qu'une main, sous les racines d'une cave. Pour lui, c'est une Matrice, une source de vie. Il demande de la garder vivante dans les murs, de la nourrir et d'en partager la chair. Les Auditeurs rappellent qu'une Ronde finit toujours par éclater. Que fait le Conseil ?",
+        "en": "The Circle found a young Ronde, barely wider than a hand, under the roots of a cellar. To them it is a Matrix, a source of life. They ask to keep it alive inside the walls, to feed it and share its flesh. The Listeners recall that a Ronde always bursts in the end. What does the Council do?"
+      },
+      "options": {
+        "allow": {
+          "fr": "La garder dans la cave",
+          "en": "Keep it in the cellar"
+        },
+        "refuse": {
+          "fr": "La faire détruire",
+          "en": "Have it destroyed"
+        },
+        "outside": {
+          "fr": "La replanter hors des murs",
+          "en": "Replant it outside the walls"
+        }
+      },
+      "outcomes": {
+        "fed": {
+          "fr": "La Matrice a grossi sans éclater. Le Cercle en a partagé la chair à tous ceux qui sont venus.",
+          "en": "The Matrix grew without bursting. The Circle shared its flesh with everyone who came."
+        },
+        "burst": {
+          "fr": "La Matrice a éclaté dans la cave. Les spores ont gagné les murs du logement voisin ; on gratte encore.",
+          "en": "The Matrix burst in the cellar. The spores reached the walls of the next building; people are still scraping."
+        }
+      }
+    },
+    "names_reading": {
+      "title": {
+        "fr": "Les noms des absents",
+        "en": "The names of the absent"
+      },
+      "text": {
+        "fr": "Les Témoins de la Cendre veulent lire à voix haute, devant la maison des assemblées, les noms de tous ceux que le bastion a perdus : morts de faim, disparus de la coupe, livrés aux Brûleurs. Tous, y compris ceux que le Conseil a choisi de livrer. « Effacer un nom d'un registre, c'est facile. Essayez de l'effacer dans vingt têtes. » Que fait le Conseil ?",
+        "en": "The Ash Witnesses want to read aloud, before the assembly house, the names of everyone the bastion has lost: starved, vanished at the cutting, handed to the Burners. All of them, including those the Council chose to hand over. “Erasing a name from a register is easy. Try erasing it from twenty heads.” What does the Council do?"
+      },
+      "options": {
+        "allow": {
+          "fr": "Laisser lire tous les noms",
+          "en": "Let them read every name"
+        },
+        "forbid": {
+          "fr": "Interdire la lecture",
+          "en": "Forbid the reading"
+        },
+        "partial": {
+          "fr": "Les noms, mais pas ceux du tribut",
+          "en": "The names, but not those of the tribute"
+        }
+      },
+      "outcomes": {}
+    },
+    "tightening_hum": {
+      "title": {
+        "fr": "Le Bourdon se resserre",
+        "en": "The Hum tightens"
+      },
+      "text": {
+        "fr": "Les Auditeurs du Bourdon ont posé leurs bols contre les murs d'un logement. Le rythme se resserre, comme avant l'explosion d'une Ronde, quelque part sous les fondations. Ils demandent d'évacuer le bâtiment trois nuits. « Je ne vous promets pas d'avoir raison. Je vous dis ce que mesure le bol. » Que fait le Conseil ?",
+        "en": "The Hum Listeners have set their bowls against the walls of a housing block. The rhythm tightens, as before a Ronde bursts, somewhere under the foundations. They ask to evacuate the building for three nights. “I do not promise to be right. I tell you what the bowl measures.” What does the Council do?"
+      },
+      "options": {
+        "heed": {
+          "fr": "Évacuer le logement",
+          "en": "Evacuate the building"
+        },
+        "ignore": {
+          "fr": "Ce n'est qu'une vibration",
+          "en": "It is only a vibration"
+        },
+        "measure": {
+          "fr": "Évacuer et financer leurs mesures (5 jetons)",
+          "en": "Evacuate and fund their measurements (5 tokens)"
+        }
+      },
+      "outcomes": {
+        "false_alarm": {
+          "fr": "Trois nuits passées dehors, et rien n'a éclaté. Les Auditeurs ont noté l'erreur dans leurs relevés, sans s'excuser.",
+          "en": "Three nights outside, and nothing burst. The Listeners noted the error in their records, without apologising."
+        },
+        "burst_empty": {
+          "fr": "La Ronde a éclaté sous le logement vide. Les murs ont souffert ; personne n'est mort.",
+          "en": "The Ronde burst under the empty building. The walls suffered; nobody died."
+        },
+        "burst_dead": {
+          "fr": "La Ronde a éclaté sous le logement endormi. {dead} morts. Les Auditeurs n'ont rien dit ; ils n'avaient pas besoin de le dire.",
+          "en": "The Ronde burst under the sleeping building. {dead} dead. The Listeners said nothing; they did not need to."
+        }
+      }
+    },
+    "sacred_fuel": {
+      "title": {
+        "fr": "Le combustible sacré",
+        "en": "The sacred fuel"
+      },
+      "text": {
+        "fr": "La Fraternité de la Dernière Flamme demande dix mesures de combustible pour son rite : un brasier élevé devant la maison des assemblées, la frontière de lumière qu'on nourrit. Le dispensaire, lui, manque de chaleur pour ses malades. Que fait le Conseil ?",
+        "en": "The Brotherhood of the Last Flame asks for ten measures of fuel for its rite: a brazier raised before the assembly house, the border of light that must be fed. The dispensary lacks heat for its sick. What does the Council do?"
+      },
+      "options": {
+        "give": {
+          "fr": "Donner le combustible au rite",
+          "en": "Give the fuel to the rite"
+        },
+        "refuse": {
+          "fr": "Refuser",
+          "en": "Refuse"
+        },
+        "dispensary": {
+          "fr": "Leur rappeler leur propre sermon : la chaleur pour les malades",
+          "en": "Remind them of their own sermon: the heat goes to the sick"
+        }
+      },
+      "outcomes": {}
     }
   },
   "services": {

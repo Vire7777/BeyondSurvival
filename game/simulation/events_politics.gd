@@ -14,7 +14,7 @@ const RAW := "R05.raw"
 const WATER := "R06.potable"
 const MEDICINE := "R10"
 
-const INCIDENTS := ["phantom_rations","weighted_scale","missing_medicine","tribute_reserve","cut_pipes","drugged_water","sweet_sleep","guard_first","upper_bowls","workshop_debt","gate_register","pink_meat","women_guard","widow_home","school","old_books","feast","fast_preacher","common_kitchen","private_workshop"]
+const INCIDENTS := ["phantom_rations","weighted_scale","missing_medicine","tribute_reserve","cut_pipes","drugged_water","sweet_sleep","guard_first","upper_bowls","workshop_debt","gate_register","pink_meat","women_guard","widow_home","school","old_books","feast","fast_preacher","common_kitchen","private_workshop","matrices","names_reading","tightening_hum","sacred_fuel"]
 const REGIME_EVENTS := {"purge":"dictatorship","election":"republic","military_coup":"military","defence_neglect":"civil","inquisition":"theocracy","faith_protest":"secular","lower_revolt":"segregated","rich_leave":"egalitarian","women_council":"patriarchal","men_complaint":"matriarchal","monopoly":"free_market","black_market":"controlled","library":"cultured","book_burning":"obscurantist","excess":"hedonist","zealots":"ascetic","free_riders":"communal","strike":"capitalist"}
 const COOLDOWN := 30
 const REGIME_COOLDOWN := 25
@@ -30,7 +30,9 @@ static func weight(sim, id: String, day: int) -> float:
 	if REGIME_EVENTS.has(id):
 		if not Society.has(s,str(REGIME_EVENTS[id])): return 0.0
 		match id:
-			"excess","zealots": return 1.2 if not pleasure_places(sim).is_empty() else 0.0
+			"excess": return 1.2 if not pleasure_places(sim).is_empty() else 0.0
+			"zealots": return 1.2 if not pleasure_places(sim).is_empty() and faithful(sim,CIRCLE).size() >= 3 else 0.0
+			"inquisition": return 1.2 if faithful(sim,FLAME).size() >= 3 else 0.0
 			"lower_revolt","rich_leave": return 1.2 if not tenants_of(sim,"B03").is_empty() else 0.0
 			"military_coup": return 1.2 if guards(sim).size() >= 2 else 0.0
 		return 1.2
@@ -41,7 +43,7 @@ static func weight(sim, id: String, day: int) -> float:
 		"tribute_reserve": return 0.5 if day >= 25 and int(Burners.ensure(s).visits) >= 1 else 0.0
 		"cut_pipes": return 0.5 if day >= 15 else 0.0
 		"drugged_water": return 0.5 if day >= 20 and str(s.get("laws",{}).get("drugs","none")) != "forbidden" else 0.0
-		"sweet_sleep": return 0.5 if day >= 20 and not sim.agents.building_for("B23").is_empty() else 0.0
+		"sweet_sleep": return 0.5 if day >= 20 and not sim.agents.building_for("B23").is_empty() and not present_faiths(sim).is_empty() else 0.0
 		"guard_first": return 0.6 if day >= 10 and guards(sim).size() >= 1 else 0.0
 		"upper_bowls": return 0.6 if day >= 12 and not tenants_of(sim,"B03").is_empty() else 0.0
 		"workshop_debt": return 0.5 if day >= 15 else 0.0
@@ -52,7 +54,12 @@ static func weight(sim, id: String, day: int) -> float:
 		"school": return 0.5 if day >= 12 and children(sim).size() >= 3 and not ev_done(sim,"school") else 0.0
 		"old_books": return 0.4 if day >= 18 else 0.0
 		"feast": return 0.5 if day >= 14 and sim.ledger.amount(RAW) >= 20000 else 0.0
-		"fast_preacher": return 0.4 if day >= 16 else 0.0
+		"fast_preacher": return 0.4 if day >= 16 and faithful(sim,CIRCLE).size() >= 3 else 0.0
+		# One event for each public faith, once it has a following in the bastion.
+		"matrices": return 0.4 if day >= 20 and faithful(sim,CIRCLE).size() >= 3 else 0.0
+		"names_reading": return 0.4 if day >= 20 and faithful(sim,WITNESSES).size() >= 3 else 0.0
+		"tightening_hum": return 0.4 if day >= 15 and faithful(sim,LISTENERS).size() >= 3 and not housing_blocks(sim).is_empty() else 0.0
+		"sacred_fuel": return 0.4 if day >= 15 and faithful(sim,FLAME).size() >= 3 and sim.ledger.amount("R04") >= 10000 else 0.0
 		"common_kitchen": return 0.5 if day >= 12 else 0.0
 		"private_workshop": return 0.5 if day >= 20 and not owned_workshops(sim).is_empty() and not richest(sim).is_empty() and sim.economy.balance(richest(sim)[0].id) >= 2000 else 0.0
 	return 0.0
@@ -69,12 +76,18 @@ static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 			if lost > 0: sim.ledger.apply({WATER:-lost},"cut_pipes","public")
 			return {"liters":int(lost/1000)}
 		"drugged_water","sweet_sleep":
+			var faith_id: int = -1
+			if id == "sweet_sleep":
+				var present: Array = present_faiths(sim)
+				if present.is_empty(): return {"cancel":true}
+				faith_id = int(present[rng.randi_range(0,present.size()-1)])
 			var pool: Array = adults(sim)
 			var sick: int = 0
 			for i in range(mini(pool.size(),rng.randi_range(3,6))):
 				var p: Dictionary = pool.pop_at(rng.randi_range(0,pool.size()-1))
 				p.health = maxi(1,int(p.health)-15)
 				sick += 1
+			if faith_id >= 0: return {"sick":sick,"faith":faith_id}
 			return {"sick":sick}
 		"workshop_debt":
 			var staff: Array = adults(sim).filter(func(p): return p.work_id != "")
@@ -93,6 +106,12 @@ static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 			var hostile: Array = adults(sim)
 			hostile.sort_custom(func(a,b): return int(a.support) < int(b.support) or (int(a.support) == int(b.support) and str(a.id) < str(b.id)))
 			return {"count":mini(3,hostile.size())}
+		# The outcome of a gamble is drawn when the event opens.
+		"matrices": return {"roll":rng.randf()}
+		"tightening_hum":
+			var blocks: Array = housing_blocks(sim)
+			if blocks.is_empty(): return {"cancel":true}
+			return {"roll":rng.randf(),"home":str(blocks[rng.randi_range(0,blocks.size()-1)].id)}
 		"rich_leave":
 			return {"count":mini(4,tenants_of(sim,"B03").size())}
 	return {}
@@ -130,6 +149,10 @@ static func options(sim, id: String, d: Dictionary) -> Array:
 		"strike": return [opt("bonus",{"morale":2,"money":-2}),opt("break",{"order":3,"freedom":-2,"morale":-2}),opt("wait",{"money":1,"food":-2})]
 		"feast": return [opt("feast",{"morale":3,"food":-2}),opt("modest",{"morale":1,"food":-1}),opt("fast",{"faith":2,"food":1,"morale":-1})]
 		"fast_preacher": return [opt("decree",{"faith":2,"food":2,"morale":-2}),opt("preach",{"freedom":1,"faith":1}),opt("expel",{"order":1,"morale":1,"faith":-2})]
+		"matrices": return [opt("allow",{"faith":3,"food":2,"safety":-3}),opt("refuse",{"safety":2,"faith":-2}),opt("outside",{"faith":1,"food":1,"safety":1})]
+		"names_reading": return [opt("allow",{"freedom":3,"morale":-1,"faith":2}),opt("forbid",{"order":3,"freedom":-2,"faith":-2}),opt("partial",{"order":1,"faith":1})]
+		"tightening_hum": return [opt("heed",{"safety":3,"morale":-1}),opt("ignore",{"order":1,"safety":-3}),opt("measure",{"safety":2,"money":-1,"faith":1})]
+		"sacred_fuel": return [opt("give",{"faith":3,"safety":-1}),opt("refuse",{"safety":1,"faith":-2}),opt("dispensary",{"safety":2,"faith":1,"morale":1})]
 		"excess": return [opt("curfew",{"order":2,"mafia":-1,"morale":-1}),opt("let",{"morale":2,"mafia":2,"safety":-1}),opt("tax",{"money":2,"mafia":-1})]
 		"zealots": return [opt("punish",{"order":2,"faith":-2}),opt("close",{"faith":3,"mafia":-3,"morale":-1}),opt("ignore",{"faith":1,"order":-2})]
 		"library": return [opt("fund",{"morale":2,"children":1,"money":-2}),opt("refuse",{"money":1,"order":1})]
@@ -201,7 +224,8 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> D
 				if not hall.is_empty(): hall.closed_until = maxi(int(hall.get("closed_until",0)),day+7)
 				for org in ["faith0","faith1","faith2","faith3"]: rel[org] = maxf(0.0,float(rel[org])-10.0)
 			elif option == "faiths":
-				for org in ["faith0","faith1","faith2","faith3"]: rel[org] = minf(100.0,float(rel[org])+5.0)
+				var org: String = "faith%d" % int(d.get("faith",0))
+				rel[org] = minf(100.0,float(rel[org])+8.0)
 				note(sim,"faiths",{})
 			else:
 				pay(sim,500,"investigation")
@@ -291,7 +315,7 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> D
 		"old_books":
 			if option == "archive": shift(adults(sim).filter(func(p): return int(p.age) < 30),1)
 			elif option == "faiths":
-				for org in ["faith0","faith1","faith2","faith3"]: rel[org] = minf(100.0,float(rel[org])+3.0)
+				rel["faith%d" % WITNESSES] = minf(100.0,float(rel["faith%d" % WITNESSES])+8.0)
 			else: sim.economy.transfer("mafia" if has_mafia(sim) and sim.economy.balance("mafia") >= 500 else "external","public",500,"old_books")
 		"common_kitchen":
 			if option == "pool": shift(poor(sim),2)
@@ -337,11 +361,17 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> D
 			elif option == "modest": shift(adults(sim),1)
 			else: shift(adults(sim).filter(func(p): return int(p.get("faith",-1)) in [0,1,2,3]),2)
 		"fast_preacher":
-			var believers: Array = adults(sim).filter(func(p): return int(p.get("faith",-1)) in [0,1,2,3])
+			var circle: Array = faithful(sim,CIRCLE)
+			var org: String = "faith%d" % CIRCLE
 			if option == "decree":
-				shift(believers,2)
-				shift(adults(sim).filter(func(p): return not int(p.get("faith",-1)) in [0,1,2,3]),-2)
-			elif option == "expel": shift(believers,-2)
+				shift(circle,3)
+				shift(adults(sim).filter(func(p): return int(p.get("faith",-1)) != CIRCLE),-1)
+				rel[org] = minf(100.0,float(rel[org])+8.0)
+				var bowl: int = mini(sim.ledger.amount(RAW),adults(sim).size()*250)
+				if bowl > 0: sim.ledger.apply({RAW:bowl},"common_bowl","public")
+			elif option == "expel":
+				shift(circle,-3)
+				rel[org] = maxf(0.0,float(rel[org])-8.0)
 		"excess":
 			if option == "curfew":
 				for b in pleasure_places(sim): b.closed_until = maxi(int(b.get("closed_until",0)),day+3)
@@ -352,10 +382,13 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> D
 				sim.economy.transfer("mafia","public",mini(1000,sim.economy.balance("mafia")),"pleasure_tax")
 		"zealots":
 			var places: Array = pleasure_places(sim)
-			if option == "punish": shift(adults(sim).filter(func(p): return int(p.get("faith",-1)) in [0,1,2,3]),-3)
+			if option == "punish":
+				shift(faithful(sim,CIRCLE),-3)
+				rel["faith%d" % CIRCLE] = maxf(0.0,float(rel["faith%d" % CIRCLE])-6.0)
 			elif option == "close":
 				for b in places: b.closed_until = maxi(int(b.get("closed_until",0)),day+7)
 				rel["mafia"] = maxf(0.0,float(rel["mafia"])-10.0)
+				rel["faith%d" % CIRCLE] = minf(100.0,float(rel["faith%d" % CIRCLE])+5.0)
 			elif not places.is_empty():
 				places[0].condition = maxf(0.0,float(places[0].get("condition",100.0))-20.0)
 				note(sim,"smashed",{})
@@ -367,12 +400,17 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> D
 		"book_burning":
 			var believers: Array = adults(sim).filter(func(p): return int(p.get("faith",-1)) in [0,1,2,3])
 			var others: Array = adults(sim).filter(func(p): return not int(p.get("faith",-1)) in [0,1,2,3])
+			var witnesses: String = "faith%d" % WITNESSES
 			if option == "allow":
-				shift(believers,3)
+				shift(believers.filter(func(p): return int(p.faith) != WITNESSES),3)
 				shift(others,-3)
+				shift(faithful(sim,WITNESSES),-6)
+				rel[witnesses] = maxf(0.0,float(rel[witnesses])-15.0)
 				note(sim,"burned",{})
-			elif option == "refuse": shift(believers,-3)
-			else: shift(others,1)
+			elif option == "refuse": shift(believers.filter(func(p): return int(p.faith) != WITNESSES),-3)
+			else:
+				shift(others,1)
+				rel[witnesses] = minf(100.0,float(rel[witnesses])+8.0)
 		"purge":
 			if option == "exile":
 				var hostile: Array = adults(sim)
@@ -410,18 +448,100 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> D
 				for b in sim.state.map.buildings:
 					if str(b.definition_id) in ["B04","B05","B21","B22"]: b.condition = maxf(0.0,float(b.get("condition",100.0))-10.0)
 		"inquisition":
-			var faithless: Array = adults(sim).filter(func(p): return not int(p.get("faith",-1)) in [0,1,2,3])
+			# The Last Flame hunts whoever seems to side with the fungus: the Patient
+			# Root, but also the Circle, which speaks of communion with the Humus.
+			var flame: String = "faith%d" % FLAME
+			var circle: String = "faith%d" % CIRCLE
 			if option == "allow":
-				shift(faithless,-5)
+				var suspects: Array = faithful(sim,CIRCLE)
+				suspects.sort_custom(func(a,b): return str(a.id) < str(b.id))
+				shift(suspects,-5)
+				shift(faithful(sim,FLAME),3)
 				var gone: int = 0
-				faithless.sort_custom(func(a,b): return str(a.id) < str(b.id))
-				for p in faithless.slice(0,2):
+				for p in suspects.slice(0,2):
 					sim.agents.emigrate(p,sim.economy)
 					gone += 1
+				rel[flame] = minf(100.0,float(rel[flame])+10.0)
+				rel[circle] = maxf(0.0,float(rel[circle])-20.0)
 				note(sim,"fled",{"count":gone})
 			elif option == "refuse":
-				for org in ["faith0","faith1","faith2","faith3"]: rel[org] = maxf(0.0,float(rel[org])-10.0)
-			else: shift(adults(sim),1)
+				shift(faithful(sim,FLAME),-4)
+				rel[flame] = maxf(0.0,float(rel[flame])-12.0)
+			else:
+				shift(adults(sim),1)
+				rel[flame] = minf(100.0,float(rel[flame])+3.0)
+		"matrices":
+			var circle_org: String = "faith%d" % CIRCLE
+			if option == "allow":
+				rel[circle_org] = minf(100.0,float(rel[circle_org])+10.0)
+				shift(faithful(sim,CIRCLE),3)
+				if float(d.get("roll",0.0)) < 0.6:
+					sim.ledger.apply({"R17":mini(3000,sim.ledger.room("R17"))},"matrice","public")
+					note(sim,"fed",{})
+				else:
+					var blocks: Array = housing_blocks(sim)
+					if not blocks.is_empty(): blocks[0].condition = maxf(0.0,float(blocks[0].get("condition",100.0))-30.0)
+					shift(adults(sim).filter(func(p): return int(p.get("faith",-1)) != CIRCLE),-3)
+					note(sim,"burst",{})
+			elif option == "refuse":
+				rel[circle_org] = maxf(0.0,float(rel[circle_org])-8.0)
+				shift(faithful(sim,CIRCLE),-3)
+			else:
+				rel[circle_org] = minf(100.0,float(rel[circle_org])+3.0)
+				sim.ledger.apply({"R17":mini(1000,sim.ledger.room("R17"))},"matrice","public")
+		"names_reading":
+			var witness_org: String = "faith%d" % WITNESSES
+			if option == "allow":
+				rel[witness_org] = minf(100.0,float(rel[witness_org])+10.0)
+				shift(faithful(sim,WITNESSES),3)
+				shift(adults(sim),-1)
+			elif option == "forbid":
+				rel[witness_org] = maxf(0.0,float(rel[witness_org])-12.0)
+				shift(faithful(sim,WITNESSES),-4)
+			else:
+				rel[witness_org] = minf(100.0,float(rel[witness_org])+2.0)
+		"tightening_hum":
+			var listen_org: String = "faith%d" % LISTENERS
+			var home: Dictionary = {}
+			for b in sim.state.map.buildings:
+				if str(b.id) == str(d.get("home","")): home = b
+			var inmates: Array = adults(sim).filter(func(p): return str(p.home_id) == str(d.get("home","")))
+			var burst: bool = float(d.get("roll",1.0)) < 0.5
+			if option == "heed" or option == "measure":
+				if option == "measure":
+					pay(sim,500,"hum_measures")
+					rel[listen_org] = minf(100.0,float(rel[listen_org])+6.0)
+				shift(inmates,-1)
+				if burst and not home.is_empty():
+					home.condition = maxf(0.0,float(home.get("condition",100.0))-40.0)
+					rel[listen_org] = minf(100.0,float(rel[listen_org])+6.0)
+					note(sim,"burst_empty",{})
+				else:
+					if option == "heed": rel[listen_org] = maxf(0.0,float(rel[listen_org])-3.0)
+					note(sim,"false_alarm",{})
+			else:
+				rel[listen_org] = maxf(0.0,float(rel[listen_org])-6.0)
+				if burst and not home.is_empty():
+					home.condition = maxf(0.0,float(home.get("condition",100.0))-40.0)
+					inmates.sort_custom(func(a,b): return str(a.id) < str(b.id))
+					var dead: int = 0
+					for p in inmates.slice(0,2):
+						sim.agents.die(p,"ronde",sim.economy)
+						dead += 1
+					shift(adults(sim),-3)
+					note(sim,"burst_dead",{"dead":dead})
+		"sacred_fuel":
+			var flame_org: String = "faith%d" % FLAME
+			if option == "give":
+				sim.ledger.apply({"R04":-mini(10000,sim.ledger.amount("R04"))},"sacred_fuel","public")
+				rel[flame_org] = minf(100.0,float(rel[flame_org])+10.0)
+				shift(faithful(sim,FLAME),3)
+			elif option == "refuse":
+				rel[flame_org] = maxf(0.0,float(rel[flame_org])-8.0)
+				shift(faithful(sim,FLAME),-3)
+			else:
+				rel[flame_org] = minf(100.0,float(rel[flame_org])+4.0)
+				shift(adults(sim).filter(func(p): return int(p.health) < 60),2)
 		"faith_protest":
 			var believers: Array = adults(sim).filter(func(p): return int(p.get("faith",-1)) in [0,1,2,3])
 			if option == "holiday":
@@ -549,6 +669,24 @@ static func richest(sim) -> Array:
 	var list: Array = adults(sim)
 	list.sort_custom(func(a,b): return sim.economy.balance(a.id) > sim.economy.balance(b.id) or (sim.economy.balance(a.id) == sim.economy.balance(b.id) and str(a.id) < str(b.id)))
 	return list
+
+# The four public faiths, as numbered everywhere in the game.
+const CIRCLE := 0
+const WITNESSES := 1
+const LISTENERS := 2
+const FLAME := 3
+
+static func faithful(sim, faith_id: int) -> Array:
+	return adults(sim).filter(func(p): return int(p.get("faith",-1)) == faith_id)
+
+static func present_faiths(sim) -> Array:
+	var list: Array = []
+	for i in range(4):
+		if faithful(sim,i).size() >= 2: list.append(i)
+	return list
+
+static func housing_blocks(sim) -> Array:
+	return sim.state.map.buildings.filter(func(b): return str(b.definition_id) in ["B02","B03"] and not b.has("site"))
 
 static func pleasure_places(sim) -> Array:
 	return sim.state.map.buildings.filter(func(b): return str(b.definition_id) in ["B30","B31","B43"] and not b.has("site"))
