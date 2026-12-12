@@ -118,6 +118,18 @@ func dismiss_worker(id: String) -> bool:
 	agents.reconcile()
 	return true
 
+# The player moves workers between Council buildings to fill vacant posts.
+func command_transfer(from_id: String, to_id: String, count: int) -> int:
+	var a: Dictionary = agents.building_by_id(from_id)
+	var b: Dictionary = agents.building_by_id(to_id)
+	if state.status != "active" or count <= 0 or a.is_empty() or b.is_empty() or from_id == to_id or b.has("site"): return 0
+	if economy.owner(str(a.definition_id)) != "public" or economy.owner(str(b.definition_id)) != "public": return 0
+	var moved: int = agents.transfer(from_id,to_id,count)
+	if moved > 0:
+		log_fact("transfer",{"from":from_id,"to":to_id,"count":moved})
+		agents.recruit()
+	return moved
+
 func command_forge(id: String, tools: int, weapons: int, armor: int) -> bool:
 	if state.status != "active" or mini(tools,mini(weapons,armor)) < 0 or tools+weapons+armor != 100: return false
 	var b: Dictionary = agents.building_by_id(id)

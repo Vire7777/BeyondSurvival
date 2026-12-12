@@ -646,4 +646,31 @@ func run_test() -> void:
 	trip_sim.step()
 	check(not trip_child.alive and trip_child.presence == "departed" and not trip_child.has("follow_family"),"the child leaves on return from the expedition")
 	check(trip_sim.errors().is_empty(),"money conserved: "+"; ".join(trip_sim.errors()))
+	# Vacant posts and transfers (decision 2026-12-12).
+	var tr_sim = Simulation.new()
+	tr_sim.new_game(711,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var tr_plot: String = ""
+	for parcel in tr_sim.state.map.parcels:
+		if tr_sim.can_construct_at("B15",str(parcel.id)): tr_plot = str(parcel.id); break
+	var tr_shop_id: String = tr_sim.construct("B15",tr_plot)
+	var tr_shop: Dictionary = tr_sim.agents.building_by_id(tr_shop_id)
+	if tr_shop.has("site"): tr_shop.erase("site")
+	for p in tr_sim.state.residents:
+		if p.alive and p.work_id == tr_shop_id: p.work_id = ""; p.occupation_id = "unemployed"; p.rehire_after_tick = 100000
+	check(tr_sim.agents.vacant_total(tr_shop) == tr_sim.agents.total_jobs(tr_shop),"a new workshop without staff shows all its posts vacant (%d)" % tr_sim.agents.vacant_total(tr_shop))
+	var tr_farm: Dictionary = tr_sim.agents.building_for("B09")
+	var tr_farm_staff: int = 0
+	for p in tr_sim.state.residents:
+		if p.alive and p.work_id == tr_farm.id: tr_farm_staff += 1
+	var tr_moved: int = tr_sim.command_transfer(tr_farm.id,tr_shop_id,4)
+	var tr_shop_staff: int = 0
+	var tr_farm_after: int = 0
+	for p in tr_sim.state.residents:
+		if p.alive and p.work_id == tr_shop_id: tr_shop_staff += 1
+		if p.alive and p.work_id == tr_farm.id: tr_farm_after += 1
+	check(tr_moved == 4 and tr_shop_staff >= 4 and tr_farm_after == tr_farm_staff-4,"four insect farmers tr_moved to the workshop")
+	check(tr_sim.agents.vacant_total(tr_shop) == tr_sim.agents.total_jobs(tr_shop)-tr_shop_staff,"vacancies drop after the transfer")
+	check(tr_sim.command_transfer(tr_farm.id,tr_shop_id,100) <= tr_sim.agents.total_jobs(tr_shop)-4,"a transfer never exceeds the vacant posts")
+	check(tr_sim.command_transfer(tr_farm.id,tr_farm.id,1) == 0,"no transfer to the same building")
+	check(tr_sim.errors().is_empty(),"invariants after transfers: "+"; ".join(tr_sim.errors()))
 	finish()

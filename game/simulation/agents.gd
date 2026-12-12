@@ -359,6 +359,46 @@ func match_vacancies(seekers: Array, vacancies: Array) -> void:
 		p.work_id = slot.id
 		p.occupation_id = slot.job
 
+# Vacant posts of a finished building, per occupation (decision 2026-12-12).
+func vacancies(b: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	if b.is_empty() or b.has("site"): return out
+	for slot in catalog.buildings[b.definition_id].job_slots:
+		var count: int = job_capacity(b,slot)
+		for p in state.residents:
+			if p.alive and p.work_id == b.id and p.occupation_id == slot.occupation: count -= 1
+		if count > 0: out[str(slot.occupation)] = int(out.get(str(slot.occupation),0))+count
+	return out
+
+func vacant_total(b: Dictionary) -> int:
+	var n: int = 0
+	for v in vacancies(b).values(): n += int(v)
+	return n
+
+# Moves up to count workers from one building to the vacant posts of another, least
+# experienced in their current job first. Lent and travelling workers stay put.
+func transfer(from_id: String, to_id: String, count: int) -> int:
+	var target: Dictionary = building_by_id(to_id)
+	var open: Dictionary = vacancies(target)
+	var movers: Array = []
+	for p in state.residents:
+		if p.alive and p.work_id == from_id and p.presence == "resident" and str(p.get("site_id","")) == "": movers.append(p)
+	movers.sort_custom(func(a,b): return Mastery.hours(a,str(a.occupation_id)) < Mastery.hours(b,str(b.occupation_id)) or (Mastery.hours(a,str(a.occupation_id)) == Mastery.hours(b,str(b.occupation_id)) and str(a.id) < str(b.id)))
+	var moved: int = 0
+	for p in movers:
+		if moved >= count: break
+		var job: String = ""
+		for k in open.keys():
+			if int(open[k]) > 0: job = k; break
+		if job == "": break
+		open[job] = int(open[job])-1
+		p.work_id = to_id
+		p.occupation_id = job
+		p.religious_employer = -1
+		p.activity = "travel"
+		moved += 1
+	return moved
+
 func dismiss(id: String) -> bool:
 	var p: Dictionary = person(id)
 	if p.is_empty() or not p.alive or p.work_id == "": return false

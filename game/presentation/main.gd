@@ -57,6 +57,12 @@ var upgrade_label: Label
 var upgrade_button: Button
 var relay_controls: VBoxContainer
 var relay_quota: SpinBox
+var transfer_controls: VBoxContainer
+var transfer_source: OptionButton
+var transfer_count: SpinBox
+var transfer_button: Button
+var transfer_sources: Array[String] = []
+var vacancy_label: Label
 var relay_emigration: CheckBox
 var import_toggle: CheckButton
 var ration_label: Label
@@ -1256,6 +1262,20 @@ func build_ui() -> void:
 	site_controls.add_child(site_crew)
 	site_crew.value_changed.connect(change_site_crew)
 	site_controls.hide()
+	transfer_controls = VBoxContainer.new()
+	buildings.add_child(transfer_controls)
+	transfer_controls.add_child(make_label(tr2("TRANSFER WORKERS HERE","MUTER DES EMPLOYÉS ICI"),14,ACCENT))
+	transfer_source = OptionButton.new()
+	transfer_controls.add_child(transfer_source)
+	transfer_count = SpinBox.new()
+	transfer_count.min_value = 1
+	transfer_count.max_value = 20
+	transfer_controls.add_child(transfer_count)
+	transfer_button = Button.new()
+	transfer_button.text = tr2("Transfer","Muter")
+	transfer_controls.add_child(transfer_button)
+	transfer_button.pressed.connect(do_transfer)
+	transfer_controls.hide()
 	upgrade_controls = VBoxContainer.new()
 	buildings.add_child(upgrade_controls)
 	upgrade_controls.add_child(make_label(tr2("UPGRADE","AMÉLIORATION"),14,ACCENT))
@@ -1295,6 +1315,8 @@ func build_ui() -> void:
 	import_toggle.toggled.connect(change_industrial_import)
 	economy.add_child(import_toggle)
 	economy.move_child(import_toggle,1)
+	vacancy_label = make_label("",14,TEXT)
+	economy.add_child(vacancy_label)
 	loan_label = make_label("",14,TEXT)
 	economy.add_child(loan_label)
 	loan_button = Button.new()
@@ -1921,6 +1943,31 @@ func change_industrial_import(enabled: bool) -> void:
 	sim.command_industrial_import(enabled)
 	refresh()
 
+func update_transfer_controls(b: Dictionary) -> void:
+	transfer_controls.hide()
+	if b.is_empty() or b.has("site") or sim.economy.owner(str(b.definition_id)) != "public": return
+	var open: int = sim.agents.vacant_total(b)
+	if open <= 0: return
+	transfer_sources.clear()
+	transfer_source.clear()
+	for other in sim.state.map.buildings:
+		if other.id == b.id or sim.economy.owner(str(other.definition_id)) != "public": continue
+		var staff: int = 0
+		for p in sim.state.residents:
+			if p.alive and p.work_id == other.id and p.presence == "resident": staff += 1
+		if staff == 0: continue
+		transfer_sources.append(str(other.id))
+		transfer_source.add_item("%s (%d)" % [building_name(other.id),staff])
+	if transfer_sources.is_empty(): return
+	transfer_controls.show()
+	transfer_count.max_value = open
+	transfer_button.disabled = sim.state.status != "active"
+
+func do_transfer() -> void:
+	if transfer_source.selected < 0 or transfer_source.selected >= transfer_sources.size(): return
+	sim.command_transfer(transfer_sources[transfer_source.selected],selected_building,int(transfer_count.value))
+	update_building()
+
 func start_upgrade() -> void:
 	sim.command_upgrade(selected_building)
 	update_building()
@@ -1972,6 +2019,18 @@ func change_forge(_value: float, changed_tools: bool) -> void:
 	refresh()
 
 func update_economy() -> void:
+	var vac_total: int = 0
+	var vac_lines: Array[String] = []
+	for b in sim.state.map.buildings:
+		var n: int = sim.agents.vacant_total(b)
+		if n > 0:
+			vac_total += n
+			vac_lines.append("%s %d" % [building_name(b.id),n])
+	var idle: int = 0
+	for p in sim.state.residents:
+		if p.alive and int(p.age) >= 18 and p.work_id == "" and p.presence == "resident": idle += 1
+	vacancy_label.text = tr2("Vacant posts: %d · unemployed: %d","Postes vacants : %d · chômeurs : %d") % [vac_total,idle]
+	if not vac_lines.is_empty(): vacancy_label.text += "\n"+", ".join(vac_lines)
 	var offer: int = sim.economy.loan_offer(sim)
 	var debt: Dictionary = sim.state.economy.loan
 	loan_button.disabled = offer<=0
@@ -2437,6 +2496,7 @@ func update_building() -> void:
 	forge_controls.hide()
 	site_controls.hide()
 	update_upgrade_controls(sim.agents.building_by_id(selected_building))
+	update_transfer_controls(sim.agents.building_by_id(selected_building))
 	update_art_controls()
 	var defense: Dictionary = map_view.ash_world.defenses.get(selected_building,{})
 	if not defense.is_empty() and sim.agents.building_by_id(selected_building).is_empty():
@@ -2475,6 +2535,9 @@ func update_building() -> void:
 				active_workers += 1
 	building_label.text = "%s\n%s %d · %s\n%s %d / %d\n%s %d / %d\n%s %d\n%s %s" % [building_name(b.id),tr2("Actual level","Niveau réel"),int(b.level),tr2("Account: ","Compte : ")+sim.economy.owner(str(b.definition_id)),tr2("Residents:","Résidents :"),residents,sim.agents.resident_capacity(b),tr2("Working / assigned:","Au travail / affectés :"),active_workers,jobs,tr2("Job capacity:","Capacité emplois :"),sim.agents.total_jobs(b),tr2("Parcel:","Parcelle :"),b.parcel_id]
 
+	var open_posts: int = sim.agents.vacant_total(b)
+	if open_posts > 0:
+		building_label.text += "\n"+tr2("Vacant posts: %d — nobody unemployed to fill them? Open immigration or transfer workers here.","Postes vacants : %d — pas de chômeur pour les occuper ? Ouvre l'immigration ou mute des employés ici.") % open_posts
 	building_label.text += "\n\n"+tr2("Inside now: ","Présents à l’intérieur : ")+str(occupants.size())
 	if not occupants.is_empty():
 		building_label.text += "\n"+"\n".join(occupants)

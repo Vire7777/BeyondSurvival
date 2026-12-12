@@ -510,3 +510,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Quand le dernier adulte d'un foyer émigre, un enfant du foyer parti en expédition (récolte de rondes) est marqué `follow_family` ; à son retour, il reçoit sa paie puis quitte le bastion (`agents.leave`), avec un fait « emigration » au journal.
 - 4 contrôles de plus dans `economy_loop_smoke`.
 
+---
+
+# Version 0.0.83 : postes vacants et mutation d'employés
+
+- **Constat** : avec l'immigration fermée, les bâtiments construits après le départ (atelier B15, forge, nouvelles fermes) restaient sans un seul employé toute la partie, car tous les adultes de départ ont déjà un poste.
+- `agents.vacancies` / `vacant_total` ; affichage des postes vacants dans le panneau du bâtiment et des postes vacants et chômeurs dans le panneau de l'économie.
+- `Simulation.command_transfer(from, to, count)` / `agents.transfer` : mutation d'employés entre bâtiments du Conseil, les moins expérimentés d'abord, dans la limite des postes vacants ; contrôle « Muter des employés ici » dans le panneau du bâtiment.
+- 6 contrôles de plus dans `economy_loop_smoke`.
+
