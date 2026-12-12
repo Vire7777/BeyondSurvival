@@ -2424,8 +2424,8 @@
         "en": "The Circle's Matrix"
       },
       "text": {
-        "fr": "Le Cercle a trouvé une jeune Ronde, à peine plus large qu'une main, sous les racines d'une cave. Pour lui, c'est une Matrice, une source de vie. Il demande de la garder vivante dans les murs, de la nourrir et d'en partager la chair. Les Auditeurs rappellent qu'une Ronde finit toujours par éclater. Que fait le Conseil ?",
-        "en": "The Circle found a young Ronde, barely wider than a hand, under the roots of a cellar. To them it is a Matrix, a source of life. They ask to keep it alive inside the walls, to feed it and share its flesh. The Listeners recall that a Ronde always bursts in the end. What does the Council do?"
+        "fr": "Le Cercle a trouvé une jeune Ronde, à peine plus large qu'une main, sous les racines d'une cave. Pour lui, c'est une Matrice, une source de vie. Il demande de la garder vivante dans les murs, de la nourrir et d'en partager la chair. Les Auditeurs rappellent qu'une Ronde finit toujours par éclater, et que son éclatement appelle les Crocheuses. Que fait le Conseil ?",
+        "en": "The Circle found a young Ronde, barely wider than a hand, under the roots of a cellar. To them it is a Matrix, a source of life. They ask to keep it alive inside the walls, to feed it and share its flesh. The Listeners recall that a Ronde always bursts in the end, and that its bursting calls the Crocheuses. What does the Council do?"
       },
       "options": {
         "allow": {
@@ -2446,9 +2446,17 @@
           "fr": "La Matrice a grossi sans éclater. Le Cercle en a partagé la chair à tous ceux qui sont venus.",
           "en": "The Matrix grew without bursting. The Circle shared its flesh with everyone who came."
         },
-        "burst": {
-          "fr": "La Matrice a éclaté dans la cave. Les spores ont gagné les murs du logement voisin ; on gratte encore.",
-          "en": "The Matrix burst in the cellar. The spores reached the walls of the next building; people are still scraping."
+        "burst_repelled": {
+          "fr": "La Matrice a éclaté dans la cave. Cette nuit-là, les Crocheuses sont venues jusqu'aux murs ; la garde les a repoussées. {dead} gardes ne sont pas rentrés.",
+          "en": "The Matrix burst in the cellar. That night the Crocheuses came up to the walls; the guard drove them back. {dead} guards did not come home."
+        },
+        "burst_held": {
+          "fr": "La Matrice a éclaté dans la cave. Les Crocheuses ont jailli du sol en grappes, jusque dans les rues. Le bastion a tenu, mais {dead} habitants ont été vidés sur place.",
+          "en": "The Matrix burst in the cellar. The Crocheuses sprang from the ground in clusters, into the streets. The bastion held, but {dead} residents were drained where they stood."
+        },
+        "burst_overrun": {
+          "fr": "La Matrice a éclaté dans la cave. Les Crocheuses ont traversé murs et planchers. Au matin, on a compté {dead} morts. Le bastion survit, décimé.",
+          "en": "The Matrix burst in the cellar. The Crocheuses went through walls and floors. In the morning, {dead} dead were counted. The bastion survives, decimated."
         }
       }
     },
@@ -2539,6 +2547,141 @@
         }
       },
       "outcomes": {}
+    },
+    "hum_silence": {
+      "title": {
+        "fr": "Le silence du Bourdon",
+        "en": "The silence of the Hum"
+      },
+      "text": {
+        "fr": "Le Bourdon s'est arrêté net, pendant près de trois heures. On entendait les machines, le vent, la respiration du voisin. Les murs ne vibraient plus. Puis il est revenu, comme si de rien n'était. Dans les files, on ne parle que de ça : présage, punition, délivrance ? Que dit le Conseil ?",
+        "en": "The Hum stopped dead, for nearly three hours. People heard the machines, the wind, a neighbour breathing. The walls no longer trembled. Then it came back, as if nothing had happened. In the queues, nobody talks of anything else: omen, punishment, deliverance? What does the Council say?"
+      },
+      "options": {
+        "good": {
+          "fr": "Un bon présage : le monde nous laisse respirer",
+          "en": "A good omen: the world lets us breathe"
+        },
+        "bad": {
+          "fr": "Un avertissement : chacun reste prudent",
+          "en": "A warning: everyone stays careful"
+        },
+        "measure": {
+          "fr": "Laisser les Auditeurs comparer à leurs relevés (5 jetons)",
+          "en": "Let the Listeners compare it with their records (5 tokens)"
+        }
+      },
+      "outcomes": {
+        "measured": {
+          "fr": "Les Auditeurs ont noté l'heure, la durée, ce que faisaient les bols. « Nous ne savons pas. » Pour une fois, personne n'a trouvé à y redire.",
+          "en": "The Listeners noted the hour, the length, what the bowls did. “We do not know.” For once, nobody found fault with that."
+        }
+      }
+    },
+    "hum_slow": {
+      "title": {
+        "fr": "Le Bourdon ralentit",
+        "en": "The Hum slows"
+      },
+      "text": {
+        "fr": "Depuis deux jours, le Bourdon est lent et égal. Les anciens disent qu'alors les Rondes tiennent, que la Mort Blanche reste sage et que les Crocheuses dorment. Les coupeurs veulent en profiter. Que fait le Conseil ?",
+        "en": "For two days the Hum has been slow and even. The elders say that then the Rondes hold, the White Death stays quiet and the Crocheuses sleep. The cutters want to make the most of it. What does the Council do?"
+      },
+      "options": {
+        "omen": {
+          "fr": "L'annoncer comme un bon présage",
+          "en": "Announce it as a good omen"
+        },
+        "cut": {
+          "fr": "Envoyer les coupeurs tant que ça dure",
+          "en": "Send the cutters while it lasts"
+        },
+        "quiet": {
+          "fr": "Ne rien dire",
+          "en": "Say nothing"
+        },
+        "measure": {
+          "fr": "Laisser les Auditeurs mesurer (5 jetons)",
+          "en": "Let the Listeners measure (5 tokens)"
+        }
+      },
+      "outcomes": {}
+    },
+    "hum_fast": {
+      "title": {
+        "fr": "Le Bourdon s'emballe",
+        "en": "The Hum races"
+      },
+      "text": {
+        "fr": "Le Bourdon bat trop vite. Les bols tremblent sur les tables, la chair des Rondes fermente dans les caves. Les anciens disent que c'est ainsi qu'il « se cabre », avant que les Rondes n'éclatent et que les Crocheuses sortent du bois. Que fait le Conseil ?",
+        "en": "The Hum beats too fast. Bowls tremble on the tables, the Ronde flesh ferments in the cellars. The elders say this is how it “rears up”, before the Rondes burst and the Crocheuses come out of the wood. What does the Council do?"
+      },
+      "options": {
+        "walls": {
+          "fr": "Renforcer les murs et doubler la garde (10 jetons)",
+          "en": "Reinforce the walls and double the guard (10 tokens)"
+        },
+        "calm": {
+          "fr": "Rassurer la population",
+          "en": "Reassure the people"
+        },
+        "chant": {
+          "fr": "Laisser les Auditeurs fredonner, accordés au Bourdon, le long des murs",
+          "en": "Let the Listeners hum along the walls, tuned to the Hum"
+        }
+      },
+      "outcomes": {
+        "raid_repelled": {
+          "fr": "Le Bourdon a battu trop vite pendant des jours. Les Crocheuses sont venues jusqu'aux murs ; la garde les a repoussées. {dead} gardes ne sont pas rentrés.",
+          "en": "The Hum beat too fast for days. The Crocheuses came up to the walls; the guard drove them back. {dead} guards did not come home."
+        },
+        "raid_held": {
+          "fr": "Le Bourdon a battu trop vite pendant des jours. Les Crocheuses ont déferlé de la forêt jusque dans les rues. Le bastion a tenu, mais {dead} habitants ont été vidés sur place.",
+          "en": "The Hum beat too fast for days. The Crocheuses swept from the forest into the streets. The bastion held, but {dead} residents were drained where they stood."
+        },
+        "raid_overrun": {
+          "fr": "Le Bourdon a battu trop vite pendant des jours. Les Crocheuses ont traversé murs, toits et planchers, comme une marée. Au matin, on a compté {dead} morts. Le bastion survit, décimé.",
+          "en": "The Hum beat too fast for days. The Crocheuses went through walls, roofs and floors, like a tide. In the morning, {dead} dead were counted. The bastion survives, decimated."
+        },
+        "passed": {
+          "fr": "Le Bourdon a battu trop vite pendant des jours, puis il est retombé. Rien n'est venu. Cette fois.",
+          "en": "The Hum beat too fast for days, then fell back. Nothing came. This time."
+        }
+      }
+    },
+    "radio_signal": {
+      "title": {
+        "fr": "Le signal",
+        "en": "The signal"
+      },
+      "text": {
+        "fr": "Dans les résonateurs des Auditeurs, entre deux vibrations, une voix : un bastion lointain, qui donne son nom et des coordonnées. Il dit manquer de tout, et promet en échange quelque chose d'extraordinaire : des machines, des semences, un remède. Il demande {ask} jetons de marchandises, laissés à un point de rendez-vous. Que fait le Conseil ?",
+        "en": "In the Listeners' resonators, between two vibrations, a voice: a distant bastion, giving its name and coordinates. It says it lacks everything, and promises something extraordinary in return: machines, seeds, a cure. It asks for {ask} tokens of goods, left at a meeting point. What does the Council do?"
+      },
+      "options": {
+        "send": {
+          "fr": "Tout envoyer ({ask} jetons)",
+          "en": "Send it all ({ask} tokens)"
+        },
+        "half": {
+          "fr": "Envoyer la moitié",
+          "en": "Send half"
+        },
+        "refuse": {
+          "fr": "Ne rien envoyer",
+          "en": "Send nothing"
+        }
+      },
+      "outcomes": {
+        "answered": {
+          "fr": "Le bastion lointain a répondu, bien plus tard. Une caravane inconnue a déposé à la Porte de quoi rembourser trois fois ce qui avait été envoyé : {amount} jetons.",
+          "en": "The distant bastion answered, much later. An unknown caravan left at the Gate enough to repay three times what was sent: {amount} tokens."
+        },
+        "silent": {
+          "fr": "On n'a plus jamais entendu parler du bastion lointain. Les Auditeurs écoutent encore, certains soirs.",
+          "en": "Nobody ever heard of the distant bastion again. The Listeners still listen, some evenings."
+        }
+      }
     }
   },
   "services": {

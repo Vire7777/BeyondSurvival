@@ -1104,6 +1104,54 @@
         "faith": 2,
         "equality": -4
       }
+    },
+    "hum_silence": {
+      "good": {
+        "faith": 4
+      },
+      "bad": {
+        "power": 5,
+        "faith": 3
+      },
+      "measure": {
+        "knowledge": 6
+      }
+    },
+    "hum_slow": {
+      "omen": {
+        "faith": 5
+      },
+      "cut": {
+        "market": 3,
+        "knowledge": 2
+      },
+      "measure": {
+        "knowledge": 6
+      }
+    },
+    "hum_fast": {
+      "walls": {
+        "army": 6
+      },
+      "calm": {
+        "power": 3
+      },
+      "chant": {
+        "faith": 6,
+        "knowledge": 3
+      }
+    },
+    "radio_signal": {
+      "send": {
+        "knowledge": 4,
+        "equality": -3
+      },
+      "half": {
+        "knowledge": 2
+      },
+      "refuse": {
+        "power": 3
+      }
     }
   }
 }

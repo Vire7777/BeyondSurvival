@@ -207,6 +207,19 @@ static func errors(state: Dictionary) -> Array[String]:
 
 const Agents = preload("res://simulation/agents.gd")
 
+# The Hum's rhythm for a while after it changed. Slow and even: the Rondes hold and
+# the Crocheuses sleep. Racing: the flesh ferments faster and the Rondes burst.
+static func set_hum(state: Dictionary, mode: String, until: int) -> void:
+	state.hum = {"mode":mode,"until":until}
+
+static func hum_factor(state: Dictionary, day: int) -> float:
+	var hum: Dictionary = state.get("hum",{})
+	if hum.is_empty() or day > int(hum.get("until",-1)): return 1.0
+	match str(hum.get("mode","")):
+		"fast": return 2.0
+		"slow": return 0.5
+	return 1.0
+
 static func say(entry, lang: String) -> String:
 	if entry is Dictionary: return str(entry.get(lang,entry.get("fr","")))
 	return str(entry)

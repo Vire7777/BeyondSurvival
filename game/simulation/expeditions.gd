@@ -1,5 +1,6 @@
 extends RefCounted
 const Region = preload("res://simulation/region_resources.gd")
+const Society = preload("res://simulation/society.gd")
 
 static var json_cache: Dictionary = {}
 
@@ -172,7 +173,7 @@ static func settle(sim) -> void:
 			var death_chance: float = float(outcome.death)*danger
 			var injury_chance: float = float(outcome.injury)*danger
 			if job.mission == "rondes":
-				death_chance = rondes_risk(int(member.age))*(1.0 if success else 2.5)
+				death_chance = rondes_risk(int(member.age))*(1.0 if success else 2.5)*Society.hum_factor(sim.state,sim.day())
 				injury_chance = death_chance*2.0
 			if rng.randf()<death_chance:
 				member.alive = false

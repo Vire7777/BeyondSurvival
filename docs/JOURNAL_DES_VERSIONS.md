@@ -616,3 +616,11 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 
 - Les événements religieux sont rattachés au culte dont la doctrine les justifie : bol commun et zélotes (Cercle), fouille contre les « serviteurs du champignon » (Dernière Flamme contre la Racine et le Cercle), bûcher des livres défendu par les Témoins de la Cendre, doux sommeil pendant le rassemblement d'un culte nommé.
 - Un événement propre à chaque culte : la Matrice (Cercle), les noms des absents (Témoins de la Cendre), le Bourdon se resserre (Auditeurs du Bourdon), le combustible sacré (Dernière Flamme). 78 événements.
+
+---
+
+# Version 0.0.95 : le Bourdon, les Crocheuses et le signal
+
+- Attaques de Crocheuses (repoussées, tenues, ou bastion décimé sans fin de partie) ; une Matrice qui éclate en déclenche une.
+- Le Bourdon se tait, ralentit (coupe deux fois moins risquée pendant 10 jours) ou s'emballe (coupe deux fois plus risquée, attaque possible ; les Auditeurs peuvent fredonner accordés à lui).
+- Le signal d'un bastion lointain : envoyer des marchandises, avec une chance sur deux d'être remboursé trois fois, plus tard. 82 événements.

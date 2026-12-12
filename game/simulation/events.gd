@@ -1101,6 +1101,12 @@ static func follow_ups(sim, day: int) -> void:
 			var hit: Dictionary = targets[rng_for(sim,"racine_again%d" % day).randi_range(0,targets.size()-1)]
 			hit.condition = maxf(0.0,float(hit.get("condition",100.0))-35.0)
 			ev.notice = {"event":"racine_sabotage","key":"again","values":{},"day":day}
+		elif str(f.kind) == "radio":
+			if bool(f.answer):
+				var back: int = sim.economy.transfer("external","public",int(f.paid)*3,"radio_bastion")
+				ev.notice = {"event":"radio_signal","key":"answered","values":{"amount":int(back/100)},"day":day}
+			else:
+				ev.notice = {"event":"radio_signal","key":"silent","values":{},"day":day}
 		elif str(f.kind) == "bad_meat":
 			var pool: Array = adults(sim)
 			var rng := rng_for(sim,"badmeat%d" % day)

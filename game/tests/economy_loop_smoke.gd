@@ -863,6 +863,41 @@ func run_test() -> void:
 			Events.clear_outcome(po_sim)
 			Events.clear_outcome(po_sim)
 	check(po_sim.errors().is_empty(),"invariants after political events: "+"; ".join(po_sim.errors()))
+	# The Hum, the Crocheuses and the distant signal (decision 2026-12-12).
+	var hu_sim = Simulation.new()
+	hu_sim.new_game(720,{"mode":"sandbox","population":100,"difficulty":"normal"})
+	Events.ensure(hu_sim).next_day = 9999
+	var hu_day: int = hu_sim.day()
+	Society.set_hum(hu_sim.state,"fast",hu_day+10)
+	check(Society.hum_factor(hu_sim.state,hu_day) == 2.0 and Society.hum_factor(hu_sim.state,hu_day+11) == 1.0,"a racing Hum doubles the cutters' risk for ten days")
+	Society.set_hum(hu_sim.state,"slow",hu_day+10)
+	check(Society.hum_factor(hu_sim.state,hu_day) == 0.5,"a slow Hum halves the cutters' risk")
+	var hu_alive: int = hu_sim.state.residents.filter(func(p): return p.alive).size()
+	var hu_weak: Dictionary = Politics.crocheuse_raid(hu_sim,hu_day,7,-1000)
+	var hu_after: int = hu_sim.state.residents.filter(func(p): return p.alive).size()
+	check(hu_weak.outcome == "overrun" and hu_after < hu_alive and hu_after >= int(hu_alive*0.6) and str(hu_sim.state.status) == "active","an undefended bastion is decimated by the Crocheuses, not ended")
+	var hu_strong: Dictionary = Politics.crocheuse_raid(hu_sim,hu_day,7,1000)
+	check(hu_strong.outcome == "repelled" and int(hu_strong.dead) <= 2,"strong walls repel the Crocheuses")
+	var hu_public: int = hu_sim.economy.balance("public")
+	Events.open(hu_sim,"radio_signal",hu_day,Events.rng_for(hu_sim,"radio"))
+	var hu_d: Dictionary = Events.pending(hu_sim).data
+	hu_d.roll = 0.1
+	hu_d.delay = 1
+	hu_sim.command_event_choice("send")
+	var hu_paid: int = hu_public-hu_sim.economy.balance("public")
+	check(hu_paid == int(hu_d.ask_cents),"the whole sum leaves for the distant bastion")
+	Events.follow_ups(hu_sim,hu_day+1)
+	check(hu_sim.economy.balance("public") == hu_public-hu_paid+hu_paid*3 and str(Events.ensure(hu_sim).get("notice",{}).get("key","")) == "answered","an answer repays three times the sum")
+	Events.clear_outcome(hu_sim)
+	Events.clear_outcome(hu_sim)
+	Events.open(hu_sim,"radio_signal",hu_day,Events.rng_for(hu_sim,"radio2"))
+	Events.pending(hu_sim).data.roll = 0.9
+	Events.pending(hu_sim).data.delay = 1
+	var hu_before: int = hu_sim.economy.balance("public")
+	hu_sim.command_event_choice("half")
+	Events.follow_ups(hu_sim,hu_day+1)
+	check(hu_sim.economy.balance("public") < hu_before and str(Events.ensure(hu_sim).get("notice",{}).get("key","")) == "silent","a silent bastion never pays back")
+	check(hu_sim.errors().is_empty(),"invariants after the Hum and the signal: "+"; ".join(hu_sim.errors()))
 	# The hidden axes: choices push them; an identity comes at 60 and goes under 40.
 	var so_sim = Simulation.new()
 	so_sim.new_game(719,{"mode":"sandbox","population":50,"difficulty":"normal"})

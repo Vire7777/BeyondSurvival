@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.94** (12 décembre 2026).
+Version du jeu : **0.0.95** (12 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -244,7 +244,13 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - La fouille (événement de théocratie) vient de la Dernière Flamme, qui traque ceux qu'elle croit au service du champignon : la Racine, mais aussi le Cercle ; si on l'autorise, deux fidèles du Cercle fuient. Elle n'arrive que si la Flamme a au moins 3 fidèles.
   - Le bûcher des livres est lancé par des fidèles, sur un fil blanc de la Racine ; les Témoins de la Cendre défendent les livres et peuvent les garder.
   - Le doux sommeil frappe le rassemblement d'un culte précis, qui peut enquêter lui-même.
-  - Événements propres à chaque culte (au moins 3 fidèles) : la Matrice du Cercle (garder une jeune Ronde dans une cave : 60 % de chair partagée, 40 % d'éclatement), les noms des absents (les Témoins veulent lire les noms des morts, disparus et livrés aux Brûleurs), le Bourdon se resserre (les Auditeurs demandent d'évacuer un logement ; une chance sur deux qu'une Ronde éclate dessous, avec 2 morts s'il n'est pas évacué), le combustible sacré (la Dernière Flamme demande 10 mesures pour son brasier).
+  - Événements propres à chaque culte (au moins 3 fidèles) : la Matrice du Cercle (garder une jeune Ronde dans une cave : 60 % de chair partagée, 40 % d'éclatement suivi d'une attaque de Crocheuses), les noms des absents (les Témoins veulent lire les noms des morts, disparus et livrés aux Brûleurs), le Bourdon se resserre (les Auditeurs demandent d'évacuer un logement ; une chance sur deux qu'une Ronde éclate dessous, avec 2 morts s'il n'est pas évacué), le combustible sacré (la Dernière Flamme demande 10 mesures pour son brasier).
+- **Le Bourdon** : trois événements de présage.
+  - Silence (environ trois heures) : sans effet matériel ; le Conseil l'annonce comme bon ou mauvais présage, ou laisse les Auditeurs le mesurer.
+  - Ralentissement : pendant 10 jours, le risque mortel de la coupe des Rondes est divisé par 2.
+  - Emballement : pendant 10 jours, ce risque est doublé, et il y a 40 % de chances que les Crocheuses attaquent. On peut renforcer les murs (+20 de défense, 10 j) ou laisser les Auditeurs fredonner accordés au Bourdon le long des murs (+10).
+- **Attaque de Crocheuses** : se calcule comme un assaut des Brûleurs (défense contre attaque de 20 + jour/5 + 0 à 30). Repoussée : 0 à 2 gardes morts ; tenue : 2 à 6 habitants morts ; débordée : 20 à 35 % des habitants meurent, mais la partie continue. Une Matrice du Cercle qui éclate déclenche une attaque.
+- **Le signal** (une fois par partie, Auditeurs présents) : un bastion lointain demande environ 30 % du trésor. Si on envoie tout ou la moitié, une chance sur deux qu'il rembourse trois fois la somme 30 à 60 jours plus tard ; sinon on n'en entend plus jamais parler.
 - **Arrivées** : les réductions (lois et identités) s'appliquent en probabilité, pour qu'un petit nombre d'arrivants ne soit pas arrondi à zéro (avant, la quarantaine en coupait bien plus que 10 %).
 
 ## 13. Pas encore implémenté (prévu)

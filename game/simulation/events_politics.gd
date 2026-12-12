@@ -14,7 +14,7 @@ const RAW := "R05.raw"
 const WATER := "R06.potable"
 const MEDICINE := "R10"
 
-const INCIDENTS := ["phantom_rations","weighted_scale","missing_medicine","tribute_reserve","cut_pipes","drugged_water","sweet_sleep","guard_first","upper_bowls","workshop_debt","gate_register","pink_meat","women_guard","widow_home","school","old_books","feast","fast_preacher","common_kitchen","private_workshop","matrices","names_reading","tightening_hum","sacred_fuel"]
+const INCIDENTS := ["phantom_rations","weighted_scale","missing_medicine","tribute_reserve","cut_pipes","drugged_water","sweet_sleep","guard_first","upper_bowls","workshop_debt","gate_register","pink_meat","women_guard","widow_home","school","old_books","feast","fast_preacher","common_kitchen","private_workshop","matrices","names_reading","tightening_hum","sacred_fuel","hum_silence","hum_fast","hum_slow","radio_signal"]
 const REGIME_EVENTS := {"purge":"dictatorship","election":"republic","military_coup":"military","defence_neglect":"civil","inquisition":"theocracy","faith_protest":"secular","lower_revolt":"segregated","rich_leave":"egalitarian","women_council":"patriarchal","men_complaint":"matriarchal","monopoly":"free_market","black_market":"controlled","library":"cultured","book_burning":"obscurantist","excess":"hedonist","zealots":"ascetic","free_riders":"communal","strike":"capitalist"}
 const COOLDOWN := 30
 const REGIME_COOLDOWN := 25
@@ -59,6 +59,9 @@ static func weight(sim, id: String, day: int) -> float:
 		"matrices": return 0.4 if day >= 20 and faithful(sim,CIRCLE).size() >= 3 else 0.0
 		"names_reading": return 0.4 if day >= 20 and faithful(sim,WITNESSES).size() >= 3 else 0.0
 		"tightening_hum": return 0.4 if day >= 15 and faithful(sim,LISTENERS).size() >= 3 and not housing_blocks(sim).is_empty() else 0.0
+		"hum_silence","hum_slow": return 0.25 if day >= 10 else 0.0
+		"hum_fast": return 0.25 if day >= 15 else 0.0
+		"radio_signal": return 0.3 if day >= 25 and faithful(sim,LISTENERS).size() >= 2 and sim.economy.balance("public") >= 2000 and not ev_done(sim,"radio_signal") else 0.0
 		"sacred_fuel": return 0.4 if day >= 15 and faithful(sim,FLAME).size() >= 3 and sim.ledger.amount("R04") >= 10000 else 0.0
 		"common_kitchen": return 0.5 if day >= 12 else 0.0
 		"private_workshop": return 0.5 if day >= 20 and not owned_workshops(sim).is_empty() and not richest(sim).is_empty() and sim.economy.balance(richest(sim)[0].id) >= 2000 else 0.0
@@ -107,7 +110,11 @@ static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 			hostile.sort_custom(func(a,b): return int(a.support) < int(b.support) or (int(a.support) == int(b.support) and str(a.id) < str(b.id)))
 			return {"count":mini(3,hostile.size())}
 		# The outcome of a gamble is drawn when the event opens.
-		"matrices": return {"roll":rng.randf()}
+		"matrices": return {"roll":rng.randf(),"seed":rng.randi()}
+		"hum_fast": return {"roll":rng.randf(),"seed":rng.randi()}
+		"radio_signal":
+			var ask: int = maxi(1000,int(sim.economy.balance("public")*3/1000)*100)
+			return {"ask":int(ask/100),"ask_cents":ask,"roll":rng.randf(),"delay":rng.randi_range(30,60)}
 		"tightening_hum":
 			var blocks: Array = housing_blocks(sim)
 			if blocks.is_empty(): return {"cancel":true}
@@ -152,6 +159,19 @@ static func options(sim, id: String, d: Dictionary) -> Array:
 		"matrices": return [opt("allow",{"faith":3,"food":2,"safety":-3}),opt("refuse",{"safety":2,"faith":-2}),opt("outside",{"faith":1,"food":1,"safety":1})]
 		"names_reading": return [opt("allow",{"freedom":3,"morale":-1,"faith":2}),opt("forbid",{"order":3,"freedom":-2,"faith":-2}),opt("partial",{"order":1,"faith":1})]
 		"tightening_hum": return [opt("heed",{"safety":3,"morale":-1}),opt("ignore",{"order":1,"safety":-3}),opt("measure",{"safety":2,"money":-1,"faith":1})]
+		"hum_silence":
+			var list: Array = [opt("good",{"faith":2,"morale":2}),opt("bad",{"order":2,"morale":-2})]
+			if faithful(sim,LISTENERS).size() >= 1: list.append(opt("measure",{"safety":1,"money":-1,"faith":1}))
+			return list
+		"hum_slow":
+			var list: Array = [opt("omen",{"faith":2,"morale":2}),opt("cut",{"food":3,"safety":-1}),opt("quiet",{"order":1})]
+			if faithful(sim,LISTENERS).size() >= 1: list.append(opt("measure",{"safety":1,"money":-1,"faith":1}))
+			return list
+		"hum_fast":
+			var list: Array = [opt("walls",{"safety":3,"money":-2}),opt("calm",{"order":1,"safety":-2})]
+			if faithful(sim,LISTENERS).size() >= 1: list.append(opt("chant",{"safety":2,"faith":2}))
+			return list
+		"radio_signal": return [opt("send",{"money":-3,"freedom":1}),opt("half",{"money":-1}),opt("refuse",{"money":1,"order":1})]
 		"sacred_fuel": return [opt("give",{"faith":3,"safety":-1}),opt("refuse",{"safety":1,"faith":-2}),opt("dispensary",{"safety":2,"faith":1,"morale":1})]
 		"excess": return [opt("curfew",{"order":2,"mafia":-1,"morale":-1}),opt("let",{"morale":2,"mafia":2,"safety":-1}),opt("tax",{"money":2,"mafia":-1})]
 		"zealots": return [opt("punish",{"order":2,"faith":-2}),opt("close",{"faith":3,"mafia":-3,"morale":-1}),opt("ignore",{"faith":1,"order":-2})]
@@ -482,7 +502,9 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> D
 					var blocks: Array = housing_blocks(sim)
 					if not blocks.is_empty(): blocks[0].condition = maxf(0.0,float(blocks[0].get("condition",100.0))-30.0)
 					shift(adults(sim).filter(func(p): return int(p.get("faith",-1)) != CIRCLE),-3)
-					note(sim,"burst",{})
+					# The burst calls the Crocheuses to the walls.
+					var raid: Dictionary = crocheuse_raid(sim,day,int(d.get("seed",0)),0)
+					note(sim,"burst_"+str(raid.outcome),{"dead":raid.dead})
 			elif option == "refuse":
 				rel[circle_org] = maxf(0.0,float(rel[circle_org])-8.0)
 				shift(faithful(sim,CIRCLE),-3)
@@ -530,6 +552,45 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> D
 						dead += 1
 					shift(adults(sim),-3)
 					note(sim,"burst_dead",{"dead":dead})
+		"hum_silence":
+			if option == "good":
+				shift(adults(sim),1)
+				shift(faithful(sim,LISTENERS),-1)
+			elif option == "bad":
+				shift(adults(sim),-2)
+			else:
+				pay(sim,500,"hum_measures")
+				rel["faith%d" % LISTENERS] = minf(100.0,float(rel["faith%d" % LISTENERS])+6.0)
+				note(sim,"measured",{})
+		"hum_slow":
+			set_hum(sim,"slow",day+10)
+			if option == "omen": shift(adults(sim),2)
+			elif option == "cut": shift(faithful(sim,LISTENERS),-2)
+			elif option == "measure":
+				pay(sim,500,"hum_measures")
+				rel["faith%d" % LISTENERS] = minf(100.0,float(rel["faith%d" % LISTENERS])+6.0)
+		"hum_fast":
+			set_hum(sim,"fast",day+10)
+			shift(adults(sim),-1)
+			var bonus: int = 0
+			if option == "walls":
+				pay(sim,1000,"walls")
+				bonus = 20
+			elif option == "chant":
+				bonus = 10
+				rel["faith%d" % LISTENERS] = minf(100.0,float(rel["faith%d" % LISTENERS])+8.0)
+				shift(faithful(sim,LISTENERS),3)
+			if float(d.get("roll",1.0)) < 0.4:
+				var raid: Dictionary = crocheuse_raid(sim,day,int(d.get("seed",0)),bonus)
+				note(sim,"raid_"+str(raid.outcome),{"dead":raid.dead})
+			else: note(sim,"passed",{})
+		"radio_signal":
+			if option == "refuse":
+				shift(faithful(sim,LISTENERS),-2)
+			else:
+				var sent: int = int(d.ask_cents) if option == "send" else int(int(d.ask_cents)/200)*100
+				sim.economy.transfer("public","external",mini(sent,sim.economy.balance("public")),"radio_bastion")
+				sim.state.events.followups.append({"kind":"radio","day":day+int(d.delay),"paid":sent,"answer":float(d.roll) < 0.5})
 		"sacred_fuel":
 			var flame_org: String = "faith%d" % FLAME
 			if option == "give":
@@ -669,6 +730,31 @@ static func richest(sim) -> Array:
 	var list: Array = adults(sim)
 	list.sort_custom(func(a,b): return sim.economy.balance(a.id) > sim.economy.balance(b.id) or (sim.economy.balance(a.id) == sim.economy.balance(b.id) and str(a.id) < str(b.id)))
 	return list
+
+static func set_hum(sim, mode: String, until: int) -> void:
+	Society.set_hum(sim.state,mode,until)
+
+# Crocheuses at the walls: the same reckoning as a Burner assault (defence against
+# attack), but an overrun decimates the bastion instead of ending the run.
+static func crocheuse_raid(sim, day: int, seed_value: int, bonus: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var attack: int = 20+int(day/5)+rng.randi_range(0,30)
+	var guard: int = Burners.defence(sim)+bonus
+	var ratio: float = float(guard)/maxf(1.0,float(attack))
+	var outcome: String = "repelled" if ratio >= 1.2 else ("held" if ratio >= 0.8 else "overrun")
+	var living: Array = sim.state.residents.filter(func(p): return p.alive and p.presence == "resident")
+	living.sort_custom(func(a,b): return str(a.id) < str(b.id))
+	var pool: Array = living.filter(func(p): return p.occupation_id == "guard") if outcome == "repelled" else living
+	var losses: int = rng.randi_range(0,2) if outcome == "repelled" else (rng.randi_range(2,6) if outcome == "held" else int(living.size()*rng.randi_range(20,35)/100))
+	var dead: int = 0
+	for i in range(mini(losses,pool.size())):
+		var victim: Dictionary = pool.pop_at(rng.randi_range(0,pool.size()-1))
+		sim.agents.die(victim,"crocheuses",sim.economy)
+		dead += 1
+	if dead > 0: sim.agents.reconcile()
+	sim.log_fact("crocheuse_raid",{"attack":attack,"defence":guard,"outcome":outcome,"dead":dead})
+	return {"outcome":outcome,"dead":dead}
 
 # The four public faiths, as numbered everywhere in the game.
 const CIRCLE := 0
