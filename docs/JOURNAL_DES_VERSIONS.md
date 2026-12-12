@@ -594,3 +594,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Les conseillers peuvent être remplacés (élection, coup de la garde, femmes ou hommes au Conseil, dénonciation).
 - Arrivées réduites par les lois et les identités : fraction tirée au hasard au lieu d'être arrondie à zéro.
 - Un message différé passe maintenant après le résultat d'un choix, au lieu d'être effacé avec lui.
+
+---
+
+# Version 0.0.92 : culture, plaisir et propriété
+
+- Trois axes cachés de plus : savoir (obscurantisme ↔ culture), plaisir (ascétisme ↔ hédonisme), propriété (communautaire ↔ capitalisme) ; 18 identités en tout.
+- Six nouveaux événements (école, livres de l'Avant-Monde, soir de fête, prêcheur du jeûne, cuisines communes, atelier à vendre) et six événements d'identité (salle de lecture, bûcher, nuits d'excès, zélotes, ceux qui ne travaillent plus, grève) : 74 événements.
+- Les choix existants poussent aussi ces trois axes (enquêter, financer un artiste, tolérer la drogue, plafonner les prêts…).
+- Un atelier vendu à un habitant lui rapporte 2 j par semaine et revient au Conseil à sa mort ou à son départ.

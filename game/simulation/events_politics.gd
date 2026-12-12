@@ -14,8 +14,8 @@ const RAW := "R05.raw"
 const WATER := "R06.potable"
 const MEDICINE := "R10"
 
-const INCIDENTS := ["phantom_rations","weighted_scale","missing_medicine","tribute_reserve","cut_pipes","drugged_water","sweet_sleep","guard_first","upper_bowls","workshop_debt","gate_register","pink_meat","women_guard","widow_home"]
-const REGIME_EVENTS := {"purge":"dictatorship","election":"republic","military_coup":"military","defence_neglect":"civil","inquisition":"theocracy","faith_protest":"secular","lower_revolt":"segregated","rich_leave":"egalitarian","women_council":"patriarchal","men_complaint":"matriarchal","monopoly":"free_market","black_market":"controlled"}
+const INCIDENTS := ["phantom_rations","weighted_scale","missing_medicine","tribute_reserve","cut_pipes","drugged_water","sweet_sleep","guard_first","upper_bowls","workshop_debt","gate_register","pink_meat","women_guard","widow_home","school","old_books","feast","fast_preacher","common_kitchen","private_workshop"]
+const REGIME_EVENTS := {"purge":"dictatorship","election":"republic","military_coup":"military","defence_neglect":"civil","inquisition":"theocracy","faith_protest":"secular","lower_revolt":"segregated","rich_leave":"egalitarian","women_council":"patriarchal","men_complaint":"matriarchal","monopoly":"free_market","black_market":"controlled","library":"cultured","book_burning":"obscurantist","excess":"hedonist","zealots":"ascetic","free_riders":"communal","strike":"capitalist"}
 const COOLDOWN := 30
 const REGIME_COOLDOWN := 25
 
@@ -30,6 +30,7 @@ static func weight(sim, id: String, day: int) -> float:
 	if REGIME_EVENTS.has(id):
 		if not Society.has(s,str(REGIME_EVENTS[id])): return 0.0
 		match id:
+			"excess","zealots": return 1.2 if not pleasure_places(sim).is_empty() else 0.0
 			"lower_revolt","rich_leave": return 1.2 if not tenants_of(sim,"B03").is_empty() else 0.0
 			"military_coup": return 1.2 if guards(sim).size() >= 2 else 0.0
 		return 1.2
@@ -48,6 +49,12 @@ static func weight(sim, id: String, day: int) -> float:
 		"pink_meat": return 0.4 if day >= 15 else 0.0
 		"women_guard": return 0.5 if day >= 15 and not ev_done(sim,"women_guard") else 0.0
 		"widow_home": return 0.5 if day >= 20 else 0.0
+		"school": return 0.5 if day >= 12 and children(sim).size() >= 3 and not ev_done(sim,"school") else 0.0
+		"old_books": return 0.4 if day >= 18 else 0.0
+		"feast": return 0.5 if day >= 14 and sim.ledger.amount(RAW) >= 20000 else 0.0
+		"fast_preacher": return 0.4 if day >= 16 else 0.0
+		"common_kitchen": return 0.5 if day >= 12 else 0.0
+		"private_workshop": return 0.5 if day >= 20 and not owned_workshops(sim).is_empty() and not richest(sim).is_empty() and sim.economy.balance(richest(sim)[0].id) >= 2000 else 0.0
 	return 0.0
 
 static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
@@ -79,6 +86,9 @@ static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 			if women.is_empty(): return {"cancel":true}
 			var w: Dictionary = women[rng.randi_range(0,women.size()-1)]
 			return {"widow":w.id,"widow_name":w.name}
+		"private_workshop":
+			if owned_workshops(sim).is_empty() or richest(sim).is_empty(): return {"cancel":true}
+			return {"buyer_name":richest(sim)[0].name,"workshop":str(owned_workshops(sim)[0].definition_id)}
 		"purge":
 			var hostile: Array = adults(sim)
 			hostile.sort_custom(func(a,b): return int(a.support) < int(b.support) or (int(a.support) == int(b.support) and str(a.id) < str(b.id)))
@@ -109,6 +119,21 @@ static func options(sim, id: String, d: Dictionary) -> Array:
 			if has_mafia(sim): list.append(opt("sell",{"money":2,"mafia":2}))
 			return list
 		"women_guard": return [opt("allow",{"safety":2,"freedom":2,"order":-1}),opt("refuse",{"order":2,"freedom":-2}),opt("own",{"safety":2,"freedom":1})]
+		"school": return [opt("open",{"children":3,"money":-1,"morale":1}),opt("workshops",{"money":1,"food":1,"children":1}),opt("refuse",{"money":1,"order":1,"children":-1})]
+		"old_books":
+			var list: Array = [opt("archive",{"order":1,"morale":1}),opt("faiths",{"faith":3})]
+			list.append(opt("sell",{"money":2,"mafia":1} if has_mafia(sim) else {"money":2}))
+			return list
+		"common_kitchen": return [opt("pool",{"food":1,"morale":1,"children":1,"freedom":-1}),opt("families",{"freedom":2}),opt("paid",{"money":2,"morale":-1})]
+		"private_workshop": return [opt("sell",{"money":3,"freedom":1,"morale":-1}),opt("lease",{"money":2,"order":1}),opt("refuse",{"morale":1,"order":1,"money":-1})]
+		"free_riders": return [opt("duty",{"order":3,"freedom":-2}),opt("accept",{"morale":2,"food":-1}),opt("by_work",{"food":2,"money":1,"morale":-1})]
+		"strike": return [opt("bonus",{"morale":2,"money":-2}),opt("break",{"order":3,"freedom":-2,"morale":-2}),opt("wait",{"money":1,"food":-2})]
+		"feast": return [opt("feast",{"morale":3,"food":-2}),opt("modest",{"morale":1,"food":-1}),opt("fast",{"faith":2,"food":1,"morale":-1})]
+		"fast_preacher": return [opt("decree",{"faith":2,"food":2,"morale":-2}),opt("preach",{"freedom":1,"faith":1}),opt("expel",{"order":1,"morale":1,"faith":-2})]
+		"excess": return [opt("curfew",{"order":2,"mafia":-1,"morale":-1}),opt("let",{"morale":2,"mafia":2,"safety":-1}),opt("tax",{"money":2,"mafia":-1})]
+		"zealots": return [opt("punish",{"order":2,"faith":-2}),opt("close",{"faith":3,"mafia":-3,"morale":-1}),opt("ignore",{"faith":1,"order":-2})]
+		"library": return [opt("fund",{"morale":2,"children":1,"money":-2}),opt("refuse",{"money":1,"order":1})]
+		"book_burning": return [opt("allow",{"faith":4,"order":1,"freedom":-3}),opt("refuse",{"freedom":2,"faith":-3}),opt("hide",{"order":2,"faith":-1})]
 		"widow_home": return [opt("brother",{"order":2,"freedom":-2}),opt("widow",{"children":2,"freedom":2,"order":-1}),opt("share",{"morale":1,"order":1})]
 		"purge": return [opt("exile",{"order":4,"freedom":-4,"morale":-2}),opt("warn",{"order":2,"freedom":-1}),opt("listen",{"freedom":2,"morale":2,"order":-2})]
 		"election": return [opt("hold",{"freedom":3,"morale":2,"order":-1}),opt("postpone",{"order":2,"freedom":-3})]
@@ -256,6 +281,98 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> D
 				shift(women,2)
 				shift(men,-1)
 			else: shift(adults(sim),1)
+		"school":
+			var parents: Array = parents_of(sim)
+			if option == "open":
+				pay(sim,500,"school")
+				shift(parents,2)
+			elif option == "workshops": shift(parents,1)
+			else: shift(parents,-1)
+		"old_books":
+			if option == "archive": shift(adults(sim).filter(func(p): return int(p.age) < 30),1)
+			elif option == "faiths":
+				for org in ["faith0","faith1","faith2","faith3"]: rel[org] = minf(100.0,float(rel[org])+3.0)
+			else: sim.economy.transfer("mafia" if has_mafia(sim) and sim.economy.balance("mafia") >= 500 else "external","public",500,"old_books")
+		"common_kitchen":
+			if option == "pool": shift(poor(sim),2)
+			elif option == "families": shift(adults(sim),1)
+			else:
+				shift(poor(sim),-2)
+				for p in adults(sim).filter(func(x): return sim.economy.balance(x.id) >= 200): sim.economy.transfer(p.id,"public",100,"kitchen_fee")
+		"private_workshop":
+			var buyer: Dictionary = richest(sim)[0] if not richest(sim).is_empty() else {}
+			var shop: Dictionary = owned_workshops(sim)[0]
+			if option == "sell" and not buyer.is_empty():
+				var price: int = mini(2000,sim.economy.balance(buyer.id))
+				sim.economy.transfer(buyer.id,"public",price,"workshop_sale")
+				shop.private_owner = buyer.id
+				shift([buyer],10)
+				shift(workers_at(sim,str(shop.definition_id)),-2)
+				note(sim,"sold",{"name":buyer.name})
+			elif option == "lease" and not buyer.is_empty():
+				sim.economy.transfer(buyer.id,"public",mini(800,sim.economy.balance(buyer.id)),"workshop_lease")
+			else: shift(poor(sim),1)
+		"free_riders":
+			if option == "duty": shift(adults(sim).filter(func(p): return p.work_id == ""),-4)
+			elif option == "accept": shift(adults(sim).filter(func(p): return p.work_id != ""),-2)
+			else:
+				shift(adults(sim).filter(func(p): return p.work_id == ""),-3)
+				shift(adults(sim).filter(func(p): return p.work_id != ""),2)
+		"strike":
+			var staff: Array = adults(sim).filter(func(p): return p.work_id != "" and p.occupation_id != "guard")
+			if option == "bonus":
+				for p in staff.slice(0,20): sim.economy.transfer("public",p.id,mini(100,sim.economy.balance("public")),"strike_bonus")
+				shift(staff,2)
+			elif option == "break":
+				shift(staff,-5)
+				shift(guards(sim),1)
+			else:
+				for b in sim.state.map.buildings:
+					if str(b.definition_id) in ["B09","B12","B13","B14"] and not b.has("site"): b.closed_until = maxi(int(b.get("closed_until",0)),day+2)
+				note(sim,"stopped",{})
+		"feast":
+			var qty: int = mini(sim.ledger.amount(RAW),(20000 if option == "feast" else 8000) if option != "fast" else 0)
+			if qty > 0: sim.ledger.apply({RAW:-qty},"feast","public")
+			if option == "feast": shift(adults(sim),3)
+			elif option == "modest": shift(adults(sim),1)
+			else: shift(adults(sim).filter(func(p): return int(p.get("faith",-1)) in [0,1,2,3]),2)
+		"fast_preacher":
+			var believers: Array = adults(sim).filter(func(p): return int(p.get("faith",-1)) in [0,1,2,3])
+			if option == "decree":
+				shift(believers,2)
+				shift(adults(sim).filter(func(p): return not int(p.get("faith",-1)) in [0,1,2,3]),-2)
+			elif option == "expel": shift(believers,-2)
+		"excess":
+			if option == "curfew":
+				for b in pleasure_places(sim): b.closed_until = maxi(int(b.get("closed_until",0)),day+3)
+				rel["mafia"] = maxf(0.0,float(rel["mafia"])-5.0)
+			elif option == "let":
+				for p in adults(sim).filter(func(x): return float(x.get("economic_traits",{}).get("alcohol",0.0)) >= 0.7): p.health = maxi(1,int(p.health)-5)
+			else:
+				sim.economy.transfer("mafia","public",mini(1000,sim.economy.balance("mafia")),"pleasure_tax")
+		"zealots":
+			var places: Array = pleasure_places(sim)
+			if option == "punish": shift(adults(sim).filter(func(p): return int(p.get("faith",-1)) in [0,1,2,3]),-3)
+			elif option == "close":
+				for b in places: b.closed_until = maxi(int(b.get("closed_until",0)),day+7)
+				rel["mafia"] = maxf(0.0,float(rel["mafia"])-10.0)
+			elif not places.is_empty():
+				places[0].condition = maxf(0.0,float(places[0].get("condition",100.0))-20.0)
+				note(sim,"smashed",{})
+		"library":
+			if option == "fund":
+				pay(sim,1000,"reading_room")
+				shift(adults(sim),2)
+			else: shift(adults(sim).filter(func(p): return int(p.age) < 30),-2)
+		"book_burning":
+			var believers: Array = adults(sim).filter(func(p): return int(p.get("faith",-1)) in [0,1,2,3])
+			var others: Array = adults(sim).filter(func(p): return not int(p.get("faith",-1)) in [0,1,2,3])
+			if option == "allow":
+				shift(believers,3)
+				shift(others,-3)
+				note(sim,"burned",{})
+			elif option == "refuse": shift(believers,-3)
+			else: shift(others,1)
 		"purge":
 			if option == "exile":
 				var hostile: Array = adults(sim)
@@ -424,6 +541,25 @@ static func has_mafia(sim) -> bool:
 	for bid in ["B31","B30","B43","B28","B45"]:
 		if not sim.agents.building_for(bid).is_empty(): return true
 	return false
+
+static func owned_workshops(sim) -> Array:
+	return sim.state.map.buildings.filter(func(b): return str(b.definition_id) in ["B11","B12","B13"] and not b.has("site") and str(b.get("owner","public")) == "public" and str(b.get("private_owner","")) == "")
+
+static func richest(sim) -> Array:
+	var list: Array = adults(sim)
+	list.sort_custom(func(a,b): return sim.economy.balance(a.id) > sim.economy.balance(b.id) or (sim.economy.balance(a.id) == sim.economy.balance(b.id) and str(a.id) < str(b.id)))
+	return list
+
+static func pleasure_places(sim) -> Array:
+	return sim.state.map.buildings.filter(func(b): return str(b.definition_id) in ["B30","B31","B43"] and not b.has("site"))
+
+static func children(sim) -> Array:
+	return sim.state.residents.filter(func(p): return p.alive and p.presence == "resident" and int(p.age) >= 6 and int(p.age) <= 14)
+
+static func parents_of(sim) -> Array:
+	var homes: Dictionary = {}
+	for c in children(sim): homes[c.household_id] = true
+	return adults(sim).filter(func(p): return homes.has(p.household_id))
 
 static func lowest_trust(sim) -> String:
 	var best: Dictionary = {}

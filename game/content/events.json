@@ -1361,6 +1361,54 @@
         "controlled_lost": {
           "fr": "Le bastion n'est plus une économie contrôlée.",
           "en": "The bastion is no longer a controlled economy."
+        },
+        "cultured_gained": {
+          "fr": "Le bastion est devenu un bastion de culture. On lit, on enseigne, on note ce qu'on apprend.",
+          "en": "The bastion has become a bastion of learning. People read, teach, and write down what they learn."
+        },
+        "obscurantist_gained": {
+          "fr": "Le bastion a sombré dans l'obscurantisme. Le savoir de l'Avant-Monde y est tenu pour une malédiction.",
+          "en": "The bastion has sunk into obscurantism. The knowledge of the Before-World is held to be a curse."
+        },
+        "cultured_lost": {
+          "fr": "Le bastion n'est plus un bastion de culture.",
+          "en": "The bastion is no longer a bastion of learning."
+        },
+        "obscurantist_lost": {
+          "fr": "Le bastion sort de l'obscurantisme.",
+          "en": "The bastion is coming out of obscurantism."
+        },
+        "hedonist_gained": {
+          "fr": "Le bastion s'est livré à l'hédonisme. On vit pour la nuit qui vient.",
+          "en": "The bastion has given itself to hedonism. People live for the coming night."
+        },
+        "hedonist_lost": {
+          "fr": "Le bastion n'est plus hédoniste.",
+          "en": "The bastion is no longer hedonistic."
+        },
+        "ascetic_gained": {
+          "fr": "Le bastion est devenu ascétique. On renonce, on jeûne, on se méfie du plaisir.",
+          "en": "The bastion has become ascetic. People renounce, fast, and distrust pleasure."
+        },
+        "ascetic_lost": {
+          "fr": "Le bastion n'est plus ascétique.",
+          "en": "The bastion is no longer ascetic."
+        },
+        "communal_gained": {
+          "fr": "Le bastion est devenu communautaire. Ce qui est à chacun est un peu à tous.",
+          "en": "The bastion has become communal. What belongs to each belongs a little to all."
+        },
+        "communal_lost": {
+          "fr": "Le bastion n'est plus communautaire.",
+          "en": "The bastion is no longer communal."
+        },
+        "capitalist_gained": {
+          "fr": "Le bastion est devenu capitaliste. Qui possède décide.",
+          "en": "The bastion has become capitalist. Whoever owns decides."
+        },
+        "capitalist_lost": {
+          "fr": "Le bastion n'est plus capitaliste.",
+          "en": "The bastion is no longer capitalist."
         }
       }
     },
@@ -2053,6 +2101,322 @@
         }
       },
       "outcomes": {}
+    },
+    "school": {
+      "title": {
+        "fr": "Une école",
+        "en": "A school"
+      },
+      "text": {
+        "fr": "Une ancienne institutrice de l'Avant-Monde propose de réunir les enfants chaque matin, pour leur apprendre à lire, compter et reconnaître ce qui tue dans la forêt. Les ateliers, eux, comptent sur ces petites mains. Que fait le Conseil ?",
+        "en": "A former schoolteacher from the Before-World offers to gather the children every morning, to teach them to read, count and recognise what kills in the forest. The workshops count on those small hands. What does the Council do?"
+      },
+      "options": {
+        "open": {
+          "fr": "Ouvrir l'école (5 jetons)",
+          "en": "Open the school (5 tokens)"
+        },
+        "workshops": {
+          "fr": "Les enfants apprennent à l'atelier",
+          "en": "The children learn in the workshops"
+        },
+        "refuse": {
+          "fr": "Le bastion n'a pas le temps pour ça",
+          "en": "The bastion has no time for that"
+        }
+      },
+      "outcomes": {}
+    },
+    "old_books": {
+      "title": {
+        "fr": "Les livres de l'Avant-Monde",
+        "en": "Books from the Before-World"
+      },
+      "text": {
+        "fr": "Des récupérateurs ont rapporté une caisse de livres trouvée sous des gravats : des cartes, des manuels, des noms de maladies et de plantes, des histoires. Certains disent qu'ils contiennent ce qui a mené au monde d'aujourd'hui. Que fait le Conseil ?",
+        "en": "Salvagers brought back a crate of books found under rubble: maps, manuals, names of diseases and plants, stories. Some say they hold what led to today's world. What does the Council do?"
+      },
+      "options": {
+        "archive": {
+          "fr": "Les garder aux archives, ouvertes à tous",
+          "en": "Keep them in the archives, open to all"
+        },
+        "faiths": {
+          "fr": "Les confier aux cultes",
+          "en": "Entrust them to the faiths"
+        },
+        "sell": {
+          "fr": "Les vendre (5 jetons)",
+          "en": "Sell them (5 tokens)"
+        }
+      },
+      "outcomes": {}
+    },
+    "library": {
+      "title": {
+        "fr": "Une salle de lecture",
+        "en": "A reading room"
+      },
+      "text": {
+        "fr": "Des habitants demandent une salle de lecture, ouverte le soir, avec de la lumière et les livres des archives. Ils disent qu'un bastion qui ne sait plus lire finira comme les autres. Que fait le dirigeant ?",
+        "en": "Residents ask for a reading room, open in the evenings, with light and the books from the archives. They say a bastion that can no longer read will end like the others. What does the leader do?"
+      },
+      "options": {
+        "fund": {
+          "fr": "Ouvrir la salle de lecture (10 jetons)",
+          "en": "Open the reading room (10 tokens)"
+        },
+        "refuse": {
+          "fr": "Refuser",
+          "en": "Refuse"
+        }
+      },
+      "outcomes": {}
+    },
+    "book_burning": {
+      "title": {
+        "fr": "Le bûcher",
+        "en": "The pyre"
+      },
+      "text": {
+        "fr": "Les fidèles ont dressé un bûcher sur la place. Ils veulent y jeter les livres et les reliques de l'Avant-Monde : c'est ce savoir, disent-ils, qui a réveillé le mycélium. Ils attendent la permission. Que fait le dirigeant ?",
+        "en": "The faithful have built a pyre on the square. They want to throw the books and relics of the Before-World onto it: that knowledge, they say, is what woke the mycelium. They await permission. What does the leader do?"
+      },
+      "options": {
+        "allow": {
+          "fr": "Laisser brûler",
+          "en": "Let them burn"
+        },
+        "refuse": {
+          "fr": "Interdire le bûcher",
+          "en": "Forbid the pyre"
+        },
+        "hide": {
+          "fr": "Faire cacher les livres par le Conseil",
+          "en": "Have the Council hide the books"
+        }
+      },
+      "outcomes": {
+        "burned": {
+          "fr": "Le bûcher a brûlé toute la nuit. Le matin, il ne restait que de la cendre et des reliures de métal tordues.",
+          "en": "The pyre burned all night. In the morning, only ash and twisted metal bindings were left."
+        }
+      }
+    },
+    "feast": {
+      "title": {
+        "fr": "Un soir de fête",
+        "en": "A night of feasting"
+      },
+      "text": {
+        "fr": "Les réserves sont pleines pour une fois. Des habitants proposent une fête : un grand repas sur la place, de la musique, de quoi oublier les murs une nuit. Un prêcheur répond qu'on ne gaspille pas ce que la forêt a coûté. Que fait le Conseil ?",
+        "en": "For once the stores are full. Residents propose a feast: a great meal on the square, music, something to forget the walls for one night. A preacher answers that what the forest cost must not be wasted. What does the Council do?"
+      },
+      "options": {
+        "feast": {
+          "fr": "Une grande fête (20 kg de vivres)",
+          "en": "A great feast (20 kg of food)"
+        },
+        "modest": {
+          "fr": "Un repas simple en commun (8 kg)",
+          "en": "A simple shared meal (8 kg)"
+        },
+        "fast": {
+          "fr": "Un jour de jeûne et de recueillement",
+          "en": "A day of fasting and reflection"
+        }
+      },
+      "outcomes": {}
+    },
+    "fast_preacher": {
+      "title": {
+        "fr": "Le prêcheur du jeûne",
+        "en": "The preacher of fasting"
+      },
+      "text": {
+        "fr": "Un prêcheur parcourt les files : le bastion se perd dans les fioles, les cartes et les lits payés, dit-il ; il faut jeûner, renoncer, se purifier. Il réclame un jour de jeûne par semaine. On l'écoute de plus en plus. Que fait le Conseil ?",
+        "en": "A preacher walks the queues: the bastion is losing itself in vials, cards and paid beds, he says; it must fast, renounce, purify itself. He demands one day of fasting a week. More and more people listen. What does the Council do?"
+      },
+      "options": {
+        "decree": {
+          "fr": "Décréter le jeûne",
+          "en": "Decree the fast"
+        },
+        "preach": {
+          "fr": "Le laisser prêcher",
+          "en": "Let him preach"
+        },
+        "expel": {
+          "fr": "Lui interdire les files",
+          "en": "Ban him from the queues"
+        }
+      },
+      "outcomes": {}
+    },
+    "excess": {
+      "title": {
+        "fr": "Les nuits d'excès",
+        "en": "Nights of excess"
+      },
+      "text": {
+        "fr": "Les nuits ne finissent plus. Bagarres au bar, dettes de jeu, ouvriers qui arrivent ivres ou n'arrivent pas. La pègre n'a jamais aussi bien vendu. Que fait le dirigeant ?",
+        "en": "The nights never end. Fights at the bar, gambling debts, workers who come in drunk or do not come at all. The underworld has never sold so well. What does the leader do?"
+      },
+      "options": {
+        "curfew": {
+          "fr": "Fermer les lieux de plaisir trois nuits",
+          "en": "Close the places of pleasure for three nights"
+        },
+        "let": {
+          "fr": "Laisser vivre",
+          "en": "Let people live"
+        },
+        "tax": {
+          "fr": "Taxer les plaisirs (10 jetons)",
+          "en": "Tax the pleasures (10 tokens)"
+        }
+      },
+      "outcomes": {}
+    },
+    "zealots": {
+      "title": {
+        "fr": "Les zélotes",
+        "en": "The zealots"
+      },
+      "text": {
+        "fr": "Une nuit, des zélotes ont brisé les vitres du bar et barbouillé la porte de la maison de passe. Ils disent faire ce que le Conseil n'ose pas. Que fait le dirigeant ?",
+        "en": "One night, zealots broke the bar's windows and smeared the door of the house of pleasure. They say they are doing what the Council dares not. What does the leader do?"
+      },
+      "options": {
+        "punish": {
+          "fr": "Punir les zélotes",
+          "en": "Punish the zealots"
+        },
+        "close": {
+          "fr": "Leur donner raison : fermer ces lieux une semaine",
+          "en": "Prove them right: close these places for a week"
+        },
+        "ignore": {
+          "fr": "Ne rien faire",
+          "en": "Do nothing"
+        }
+      },
+      "outcomes": {
+        "smashed": {
+          "fr": "Les zélotes sont revenus la nuit suivante, avec des barres de fer.",
+          "en": "The zealots came back the next night, with iron bars."
+        }
+      }
+    },
+    "common_kitchen": {
+      "title": {
+        "fr": "Les cuisines communes",
+        "en": "The common kitchens"
+      },
+      "text": {
+        "fr": "Des familles proposent de mettre leurs vivres en commun : une marmite par immeuble, où chacun mange selon sa faim, pas selon sa bourse. D'autres veulent garder ce qui est à eux. Que fait le Conseil ?",
+        "en": "Families propose to pool their food: one pot per building, where everyone eats according to hunger, not purse. Others want to keep what is theirs. What does the Council do?"
+      },
+      "options": {
+        "pool": {
+          "fr": "Les marmites communes pour tous",
+          "en": "Common pots for everyone"
+        },
+        "families": {
+          "fr": "Chaque famille fait comme elle veut",
+          "en": "Every family does as it likes"
+        },
+        "paid": {
+          "fr": "Des cuisines communes payantes (1 jeton chacun)",
+          "en": "Paid common kitchens (1 token each)"
+        }
+      },
+      "outcomes": {}
+    },
+    "private_workshop": {
+      "title": {
+        "fr": "L'atelier à vendre",
+        "en": "The workshop for sale"
+      },
+      "text": {
+        "fr": "{buyer_name}, l'habitant le plus riche du bastion, propose d'acheter un atelier du Conseil. Il dit qu'il le fera mieux tourner, puisqu'il y gagnera. Les ouvriers craignent un patron. Que fait le Conseil ?",
+        "en": "{buyer_name}, the richest resident of the bastion, offers to buy one of the Council's workshops. They say they will run it better, since they will profit from it. The workers fear a boss. What does the Council do?"
+      },
+      "options": {
+        "sell": {
+          "fr": "Le lui vendre (20 jetons)",
+          "en": "Sell it (20 tokens)"
+        },
+        "lease": {
+          "fr": "Le lui louer (8 jetons)",
+          "en": "Lease it (8 tokens)"
+        },
+        "refuse": {
+          "fr": "Les ateliers restent au bastion",
+          "en": "The workshops stay with the bastion"
+        }
+      },
+      "outcomes": {
+        "sold": {
+          "fr": "{name} possède désormais l'atelier. Les ouvriers saluent leur nouveau propriétaire du bout des lèvres.",
+          "en": "{name} now owns the workshop. The workers greet their new owner through gritted teeth."
+        }
+      }
+    },
+    "free_riders": {
+      "title": {
+        "fr": "Ceux qui ne travaillent plus",
+        "en": "Those who no longer work"
+      },
+      "text": {
+        "fr": "Puisque tout se partage, certains ont cessé de travailler. Ils mangent à la marmite commune comme les autres. Les travailleurs grondent. Que fait le dirigeant ?",
+        "en": "Since everything is shared, some have stopped working. They eat from the common pot like everyone else. The workers grumble. What does the leader do?"
+      },
+      "options": {
+        "duty": {
+          "fr": "Le travail devient obligatoire",
+          "en": "Work becomes compulsory"
+        },
+        "accept": {
+          "fr": "Chacun selon ses forces",
+          "en": "Each according to their strength"
+        },
+        "by_work": {
+          "fr": "Les rations selon le travail",
+          "en": "Rations according to work"
+        }
+      },
+      "outcomes": {}
+    },
+    "strike": {
+      "title": {
+        "fr": "La grève",
+        "en": "The strike"
+      },
+      "text": {
+        "fr": "Les ouvriers des ateliers ont posé leurs outils. Les patrons s'enrichissent, disent-ils, et les salaires ne suivent pas. Ils ne reprendront pas sans une prime. Que fait le dirigeant ?",
+        "en": "The workshop workers have laid down their tools. The owners grow rich, they say, and wages do not follow. They will not resume without a bonus. What does the leader do?"
+      },
+      "options": {
+        "bonus": {
+          "fr": "Une prime d'1 jeton par gréviste",
+          "en": "A bonus of 1 token per striker"
+        },
+        "break": {
+          "fr": "Briser la grève avec la garde",
+          "en": "Break the strike with the guard"
+        },
+        "wait": {
+          "fr": "Attendre qu'ils cèdent",
+          "en": "Wait for them to give in"
+        }
+      },
+      "outcomes": {
+        "stopped": {
+          "fr": "Les ateliers sont restés fermés deux jours. Les ouvriers ont repris, sans rien obtenir et sans rien oublier.",
+          "en": "The workshops stayed closed for two days. The workers went back, having won nothing and forgotten nothing."
+        }
+      }
     }
   },
   "services": {

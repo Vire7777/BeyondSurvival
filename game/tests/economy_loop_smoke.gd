@@ -888,6 +888,31 @@ func run_test() -> void:
 	for p in so_women: so_after += int(p.support)
 	check(Society.has(so_sim.state,"patriarchal") and so_after < so_before,"a patriarchal bastion costs women's support every week")
 	check(Events.weight(so_sim,"women_council",so_sim.day()) > 0.0 and Events.weight(so_sim,"men_complaint",so_sim.day()) == 0.0,"identity events only come with their identity")
+	# Culture, pleasure and property (decision 2026-12-12).
+	for i in range(5): Society.push_choice(so_sim,"school","open",22)
+	check(Society.has(so_sim.state,"cultured"),"schools make a bastion of learning")
+	for i in range(5): Society.push_choice(so_sim,"feast","feast",22)
+	check(Society.has(so_sim.state,"hedonist"),"feasts make a hedonist bastion")
+	for i in range(5): Society.push_choice(so_sim,"common_kitchen","pool",22)
+	check(Society.has(so_sim.state,"communal"),"common pots make a communal bastion")
+	var so_rich: Dictionary = so_sim.state.residents.filter(func(p): return p.alive and int(p.age) >= 18)[0]
+	so_sim.economy.transfer("public",so_rich.id,3000,"test")
+	var so_rich_before: int = so_sim.economy.balance(so_rich.id)
+	var so_public_before: int = so_sim.economy.balance("public")
+	Society.weekly(so_sim,28)
+	check(so_sim.economy.balance(so_rich.id) < so_rich_before and so_sim.economy.balance("public") > so_public_before,"a communal bastion pools part of the wealth above 20 tokens")
+	check(Events.weight(so_sim,"free_riders",so_sim.day()) > 0.0 and Events.weight(so_sim,"strike",so_sim.day()) == 0.0,"communal events only in a communal bastion")
+	check(Society.lines(so_sim.state,"fr").size() >= 4,"every identity reached is listed")
+	var so_shop: Dictionary = so_sim.state.map.buildings.filter(func(x): return str(x.get("owner","public")) == "public" and not x.has("site"))[0]
+	if not so_shop.is_empty():
+		so_shop.private_owner = so_rich.id
+		var so_owner_before: int = so_sim.economy.balance(so_rich.id)
+		Society.weekly(so_sim,35)
+		check(so_sim.economy.balance(so_rich.id) >= so_owner_before+100,"a sold workshop pays its owner every week")
+		so_sim.agents.die(so_rich,"age",so_sim.economy)
+		Society.weekly(so_sim,42)
+		check(not so_shop.has("private_owner"),"a sold workshop returns to the Council when its owner dies")
+	check(so_sim.errors().is_empty(),"invariants after the society checks: "+"; ".join(so_sim.errors()))
 	# Laws of society set by events (decision 2026-12-12).
 	var lw_sim = Simulation.new()
 	lw_sim.new_game(716,{"mode":"sandbox","population":50,"difficulty":"normal"})

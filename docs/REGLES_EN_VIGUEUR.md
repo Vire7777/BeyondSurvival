@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.91** (12 décembre 2026).
+Version du jeu : **0.0.92** (12 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -220,7 +220,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 
 ## 12 ter. Orientation de la société (cachée)
 
-- **Six axes cachés**, de −100 à +100, partent de 0 : pouvoir (république ↔ dictature), armée (civil ↔ militaire), foi (laïc ↔ théocratie), égalité (égalitaire ↔ ségrégation), genre (matriarcal ↔ patriarcal), marché (contrôlé ↔ libre).
+- **Neuf axes cachés**, de −100 à +100, partent de 0 : pouvoir (république ↔ dictature), armée (civil ↔ militaire), foi (laïc ↔ théocratie), égalité (égalitaire ↔ ségrégation), genre (matriarcal ↔ patriarcal), marché (contrôlé ↔ libre), savoir (obscurantisme ↔ culture), plaisir (ascétisme ↔ hédonisme), propriété (communautaire ↔ capitalisme).
 - **Chaque choix d'événement** les pousse de quelques points (3 à 20), selon `game/content/society.json`. Le joueur ne voit ni les axes ni les poussées.
 - **Identités** : un axe à 60 ou plus (dans un sens ou l'autre) donne au bastion l'identité de ce côté, annoncée par un message et listée dans l'onglet Politiques avec ses effets. Elle se perd sous 40. Chaque semaine, chaque axe revient d'un point vers 0 : une identité s'entretient.
 - **Effets chaque semaine** :
@@ -233,9 +233,12 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - ségrégation : habitants des logements aisés +2, les autres −1, environ 10 % d'arrivants en moins ;
   - égalitaire : habitants des logements aisés −1, les autres +1 ;
   - patriarcat : femmes −2, hommes +1 ; matriarcat : hommes −1, femmes +2 ;
-  - marché libre : pègre +2, habitants à 20 j ou plus +1, pauvres −1 ; économie contrôlée : pègre −2, pauvres +1.
-- **Événements propres à chaque identité** (seulement tant qu'elle est tenue) : purge des mécontents (dictature), élection d'un conseiller (république), la garde veut le pouvoir (militaire), les murs oubliés (civil), inquisition (théocratie), les fidèles protestent (laïc), révolte des quartiers bas (ségrégation), les aisés menacent de partir (égalitaire), les femmes s'organisent (patriarcat), les hommes réclament (matriarcat), monopole (marché libre), marché noir (économie contrôlée).
-- **Deuxième série d'événements** (tirés de The Bastion) : rations fantômes, balance truquée, doses manquantes, réserve de tribut cachée, conduites coupées, eau droguée, doux sommeil, garde servi d'abord, bols propres des logements aisés, paie coupée après un accident, nom effacé du registre de la Porte, boîte de viande rose, femmes à la garde, maison de la veuve. Chacun règle l'incident et oriente la société.
+  - marché libre : pègre +2, habitants à 20 j ou plus +1, pauvres −1 ; économie contrôlée : pègre −2, pauvres +1 ;
+  - culture : moins de 30 ans +1, santé de tous +1, relations des cultes −1 ; obscurantisme : croyants +1, moins de 30 ans −1, relations des cultes +2 ;
+  - hédonisme : adultes +1, pègre +1, santé des gros buveurs −1 ; ascétisme : croyants +1, buveurs et clients des maisons de passe −2, pègre −2 ;
+  - communautaire : 5 % de l'argent au-delà de 20 j de chacun (au moins 1 j) revient au Conseil, pauvres +1, riches −1 ; capitalisme : habitants à 20 j ou plus +2, pauvres −2.
+- **Événements propres à chaque identité** (seulement tant qu'elle est tenue) : purge des mécontents (dictature), élection d'un conseiller (république), la garde veut le pouvoir (militaire), les murs oubliés (civil), inquisition (théocratie), les fidèles protestent (laïc), révolte des quartiers bas (ségrégation), les aisés menacent de partir (égalitaire), les femmes s'organisent (patriarcat), les hommes réclament (matriarcat), monopole (marché libre), marché noir (économie contrôlée), salle de lecture (culture), bûcher des livres (obscurantisme), nuits d'excès (hédonisme), zélotes contre les lieux de plaisir (ascétisme), ceux qui ne travaillent plus (communautaire), grève (capitalisme).
+- **Deuxième série d'événements** (tirés de The Bastion) : rations fantômes, balance truquée, doses manquantes, réserve de tribut cachée, conduites coupées, eau droguée, doux sommeil, garde servi d'abord, bols propres des logements aisés, paie coupée après un accident, nom effacé du registre de la Porte, boîte de viande rose, femmes à la garde, maison de la veuve. S'y ajoutent l'école, les livres de l'Avant-Monde, le soir de fête, le prêcheur du jeûne, les cuisines communes et l'atelier à vendre (un atelier vendu rapporte 2 j par semaine à son propriétaire et revient au Conseil à sa mort ou à son départ). Chacun règle l'incident et oriente la société.
 - **Arrivées** : les réductions (lois et identités) s'appliquent en probabilité, pour qu'un petit nombre d'arrivants ne soit pas arrondi à zéro (avant, la quarantaine en coupait bien plus que 10 %).
 
 ## 13. Pas encore implémenté (prévu)

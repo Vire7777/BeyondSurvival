@@ -1,12 +1,15 @@
 extends RefCounted
 # Hidden orientation of the society (decision 2026-12-12). Every choice the leader
-# makes in an event pushes the bastion along six hidden axes, from -100 to +100:
+# makes in an event pushes the bastion along nine hidden axes, from -100 to +100:
 #   power     republic (-)    <-> dictatorship (+)
 #   army      civil (-)       <-> military (+)
 #   faith     secular (-)     <-> theocracy (+)
 #   equality  egalitarian (-) <-> segregated (+)
 #   gender    matriarchal (-) <-> patriarchal (+)
 #   market    controlled (-)  <-> free (+)
+#   knowledge obscurantist (-) <-> cultured (+)
+#   pleasure  ascetic (-)     <-> hedonist (+)
+#   property  communal (-)    <-> capitalist (+)
 # The player never sees the axes. When one passes 60 (either way), the bastion takes
 # on that identity: its name and effects are shown, and its own events can occur. It
 # loses the identity when the axis falls back under 40. Every week each axis drifts
@@ -14,11 +17,11 @@ extends RefCounted
 # Deltas per choice live in content/society.json (event -> option -> axis -> delta).
 
 const SOURCE := "res://content/society.json"
-const AXES := ["power","army","faith","equality","gender","market"]
+const AXES := ["power","army","faith","equality","gender","market","knowledge","pleasure","property"]
 const GAIN := 60
 const KEEP := 40
 # Identity reached at each end of each axis: [negative, positive].
-const ENDS := {"power":["republic","dictatorship"],"army":["civil","military"],"faith":["secular","theocracy"],"equality":["egalitarian","segregated"],"gender":["matriarchal","patriarchal"],"market":["controlled","free_market"]}
+const ENDS := {"power":["republic","dictatorship"],"army":["civil","military"],"faith":["secular","theocracy"],"equality":["egalitarian","segregated"],"gender":["matriarchal","patriarchal"],"market":["controlled","free_market"],"knowledge":["obscurantist","cultured"],"pleasure":["ascetic","hedonist"],"property":["communal","capitalist"]}
 
 static var data_cache: Dictionary = {}
 
@@ -86,6 +89,16 @@ static func weekly(sim, day: int) -> void:
 	var people: Array = adults(sim)
 	sim.economy.ensure_organizations()
 	var rel: Dictionary = sim.state.economy.relations
+	# A workshop sold to a resident pays its owner 2 tokens of profit each
+	# week; it returns to the Council when the owner dies or leaves.
+	for b in sim.state.map.buildings:
+		var owner_id: String = str(b.get("private_owner",""))
+		if owner_id == "": continue
+		var owner: Dictionary = sim.agents.person(owner_id)
+		if owner.is_empty() or not owner.alive or owner.presence != "resident":
+			b.erase("private_owner")
+			continue
+		sim.economy.transfer("public",owner_id,200,"workshop_profit")
 	for regime in soc.regimes:
 		match str(regime):
 			"dictatorship": shift(people,-1)
@@ -124,6 +137,34 @@ static func weekly(sim, day: int) -> void:
 			"controlled":
 				rel["mafia"] = maxf(0.0,float(rel["mafia"])-2.0)
 				shift(people.filter(func(p): return sim.economy.balance(p.id) < 200),1)
+			"cultured":
+				shift(people.filter(func(p): return int(p.age) < 30),1)
+				for org in ["faith0","faith1","faith2","faith3"]: rel[org] = maxf(0.0,float(rel[org])-1.0)
+				for p in people: p.health = mini(100,int(p.health)+1)
+			"communal":
+				# Wealth above 20 tokens is partly pooled: 5 % a week goes to the Council,
+				# in whole tokens, at least 1 token.
+				for p in people:
+					var extra: int = sim.economy.balance(p.id)-2000
+					if extra >= 100: sim.economy.transfer(p.id,"public",mini(extra,maxi(100,int(extra/2000)*100)),"communal_share")
+				shift(people.filter(func(p): return sim.economy.balance(p.id) < 200),1)
+				shift(people.filter(func(p): return sim.economy.balance(p.id) >= 2000),-1)
+			"capitalist":
+				shift(people.filter(func(p): return sim.economy.balance(p.id) >= 2000),2)
+				shift(people.filter(func(p): return sim.economy.balance(p.id) < 200),-2)
+			"hedonist":
+				shift(people,1)
+				rel["mafia"] = minf(100.0,float(rel["mafia"])+1.0)
+				for p in people:
+					if float(p.get("economic_traits",{}).get("alcohol",0.0)) >= 0.7: p.health = maxi(1,int(p.health)-1)
+			"ascetic":
+				shift(people.filter(func(p): return believer(p)),1)
+				shift(people.filter(func(p): return float(p.get("economic_traits",{}).get("alcohol",0.0)) >= 0.7 or float(p.get("economic_traits",{}).get("brothel",0.0)) >= 0.6),-2)
+				rel["mafia"] = maxf(0.0,float(rel["mafia"])-2.0)
+			"obscurantist":
+				shift(people.filter(func(p): return believer(p)),1)
+				shift(people.filter(func(p): return int(p.age) < 30),-1)
+				for org in ["faith0","faith1","faith2","faith3"]: rel[org] = minf(100.0,float(rel[org])+2.0)
 
 # Hooks read by the other systems.
 static func immigration_factor(state: Dictionary) -> float:
