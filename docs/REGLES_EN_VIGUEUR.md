@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.89** (11 décembre 2026).
+Version du jeu : **0.0.90** (12 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -119,7 +119,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 
 - **Lancement** : depuis la cour des expéditions (B20), vers une case de la carte régionale.
 - **Types** : reconnaissance (révèle la case), récolte (terrains naturels), collecte de Rondes (terrains où poussent des Rondes) ou fouille (sites spéciaux).
-- **Collecte de Rondes** : seuls les jeunes coupent les Rondes, de l'âge minimum fixé par le Conseil (7 ans au départ ; 10, 13 ou 16 par décision) jusqu'à 19 ans. Les adultes de 18-19 ans n'y vont que s'ils sont sans emploi ou employés de la cour. Tous rapportent autant ; mais plus le coupeur est lourd, plus ses pas réveillent le champignon : risque d'accident mortel par sortie de 0,4 % par année au-dessus de 6 ans (0,4 % à 7 ans, 2,8 % à 13 ans, 5,2 % à 19 ans), multiplié par 2,5 lors d'une sortie ratée ; risque de blessure double. Les récoltes des adultes ne rapportent plus de Rondes.
+- **Collecte de Rondes** : seuls les jeunes coupent les Rondes, de l'âge minimum fixé par le Conseil (10 ans au départ ; 13 ou 16 par décision) jusqu'à 19 ans. Les adultes de 18-19 ans n'y vont que s'ils sont sans emploi ou employés de la cour. Tous rapportent autant ; mais plus le coupeur est lourd, plus ses pas réveillent le champignon : risque d'accident mortel par sortie de 0,4 % par année au-dessus de 6 ans (0,4 % à 7 ans, 2,8 % à 13 ans, 5,2 % à 19 ans), multiplié par 2,5 lors d'une sortie ratée ; risque de blessure double. Les récoltes des adultes ne rapportent plus de Rondes.
 - **Paie** : la paie d'expédition est versée aux membres à leur retour, en plus de leur salaire.
 - **Reliques** : seules les ruines en contiennent, et rarement. Une ruine de l'ancien monde a 35 % de chances d'en abriter 1 à 3, un bâtiment en ruine 15 % de chances d'en abriter une. On les récupère par la fouille.
 
@@ -147,12 +147,14 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 ## 11. Les Brûleurs
 
 - **Visites** : la première a lieu entre le jour 20 et le jour 30, puis une tous les 20 à 40 jours. Ils apportent des « dons » (rations, carburant, vêtements, outils) puis exigent un tribut :
-  - enfants : 1, plus 1 par tranche de 40 habitants ;
-  - adultes : 1, plus 1 par tranche de 60 habitants ;
+  - enfants de 8 à 15 ans, pour couper leurs Rondes : 1, plus 1 par tranche de 40 habitants ;
+  - jeunes femmes de 16 à 25 ans, pour les Brûleurs eux-mêmes : 1, plus 1 par tranche de 60 habitants ;
+  - parfois (1 visite sur 3) un jeune homme de 16 à 25 ans ;
+  - un adulte de 40 ans ou plus, pour accompagner les enfants ;
   - des vivres et du métal ;
   - un de plus de chaque quand la relation est hostile.
 - **Réponse** : le Conseil a 3 jours pour répondre, dans l'onglet Politiques. Ne pas répondre vaut refus.
-  - **Livrer** : les plus jeunes enfants et les adultes les plus âgés partent. Un tribut complet donne +15 de relation, un tribut incomplet −15. Tout le bastion perd du soutien, et les familles concernées beaucoup plus.
+  - **Livrer** : partent les plus jeunes des enfants, des jeunes femmes et des jeunes hommes demandés, et l'adulte le plus âgé comme accompagnateur. Un tribut complet donne +15 de relation, un tribut incomplet −15. Tout le bastion perd du soutien, et les familles concernées beaucoup plus.
   - **Refuser** : −30 de relation.
 - **Relation** (0 à 100, 50 au départ) : cordiale à partir de 60, tendue de 35 à 59, hostile de 15 à 34, chaotique en dessous de 15.
 - **Assaut** : quand la relation est chaotique, la visite suivante est un assaut.
@@ -177,9 +179,9 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Le Conseil** : 6 conseillers tirés au hasard en début de partie, chacun avec une orientation (humaniste, pragmatique, militariste, marchand, traditionaliste, proche de la pègre, fervent d'un culte) et deux traits. Ce ne sont pas des habitants. Plusieurs peuvent partager la même orientation.
 - **Choix offerts** : les choix propres à l'événement, plus « Demander l'avis des conseillers » (une fois : chaque conseiller indique son choix et sa raison, puis le joueur choisit) et « Laisser les conseillers choisir » (le choix majoritaire est appliqué ; égalité départagée par la confiance). La demande de maison des assemblées et l'ultimatum des habitants n'offrent que les deux réponses du dirigeant.
 - **Confiance** : quand le dirigeant tranche lui-même, chaque conseiller dont l'avis est suivi gagne 2 points de confiance, les autres en perdent 2 (0 à 100, 50 au départ). Elle n'a pas encore d'autre effet.
-- **Lois** : certains événements fixent une loi durable, affichée dans l'onglet Politiques : prostitution (tolérée, légale, interdite), cultes (libres, un seul officiel, interdits), pègre (tolérée, combattue, acceptée), arrivants d'autres origines (accueillis, refoulés), eau de mycélium (aucune règle, réservée aux soins, vente tolérée, distribuée par le dispensaire), coupe des Rondes (âge minimum). Une loi qui ferme un lieu le garde fermé tant qu'elle est en vigueur.
+- **Lois** : certains événements fixent une loi durable, affichée dans l'onglet Politiques : prostitution (tolérée, légale, interdite), cultes (libres, un seul officiel, interdits), pègre (tolérée, combattue, acceptée), arrivants d'autres origines (accueillis, refoulés, quarantaine pour tous), eau de mycélium (aucune règle, réservée aux soins, vente tolérée, distribuée par le dispensaire), coupe des Rondes (âge minimum). Une loi qui ferme un lieu le garde fermé tant qu'elle est en vigueur.
 - **Effets** : ils passent par les systèmes du jeu (soutien des habitants, argent, stocks, politiques, bâtiments). Événements actuels :
-  - **Les enfants de la coupe** (après une collecte de Rondes) : garder l'âge minimum (parents d'enfants de 7 à 15 ans −4) ou le relever à 10, 13 ou 16 ans (parents concernés +3).
+  - **Les enfants de la coupe** (après une collecte de Rondes) : garder l'âge minimum (parents d'enfants de 10 à 15 ans −4) ou le relever à 13 ou 16 ans (parents concernés +3).
   - **Un notable entreprenant / Le notable a une nouvelle idée** : arrivée de la mafia (voir § 12).
   - **Une maison pour la ferveur** : arrivée des cultes (voir § 12).
   - **Réserves sous tension** (moins de 3 jours de vivres) : rations aux trois quarts (adultes −2), maintien, ou le Conseil se rationne d'abord (adultes +1).
@@ -194,13 +196,27 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - **Des Ignifères dans la forge** : les tuer (chaque forgeron a une chance sur quatre d'y laisser la vie, deux morts au plus), les laisser (pendant 20 jours, chaque forgeron a chaque jour 3,5 % de risque d'être brûlé et 0,5 % d'en mourir), ou payer le joueur de flûte (15 à 25 j).
   - **Une petite bête** (une seule fois par partie) : un petit chien bâtard ou une petite marmotte ; l'adopter (3 à 6 j) donne +2 de soutien à tous et devient la mascotte du bastion.
   - **Un ultimatum** (à partir du jour 20) : les habitants exigent un bâtiment de service absent (relais, atelier d'artistes, forge, dispensaire, atelier du bois, séchoir, comptoir, atelier polyvalent) sous 20 jours. Construit à temps : adultes +3 (+2 sans promesse) ; délai dépassé : −6 si promis, −3 sinon.
-  - **Des fantômes** : enquêter (5 j : ce sont des Verriers, la case inconnue est révélée, adultes +2), parler de superstition (adultes −1) ou interdire la zone (croyants +1, les autres −1).
+  - **Des fantômes** : un éclaireur a vu des formes luisantes au fond d'une grotte. Enquêter (5 j : ce sont des Verriers, la case inconnue est révélée, adultes +2), parler de superstition (adultes −1) ou interdire la zone (croyants +1, les autres −1).
   - **La maison de passe** (si elle existe) : légale et encadrée (ponction +10 %, croyants −2, clients +2), interdite et fermée (pègre −10, clients −3, croyants +2), ou tolérée (croyants −1).
   - **Querelle de croyants** (maison des assemblées et au moins deux cultes) : liberté des cultes réaffirmée (les deux camps −1), un seul culte officiel, le plus suivi (ses fidèles +4, les autres −6, relations des autres cultes −25, leurs temples fermés), tout culte public interdit (croyants −8, relations −30, lieux de culte fermés), ou réparations à 10 j (croyants +1).
   - **Protection** (pègre installée, à partir du jour 25) : la combattre (contrôle au plus bas, relation −20, ses partisans −5), négocier (ponction +15 %, relation −5) ou laisser faire (contrôle élevé, relation +10, les autres habitants −2).
-  - **La peur de l'autre** (une fois par partie, à partir du jour 18) : une rumeur dit que les arrivants à la peau sombre ramèneraient la Mort Blanche dans leurs habits (croyance fausse : dans les romans, les gens ne portent pas la contamination). Les refouler (environ 40 % d'arrivants en moins, les habitants apeurés +2, les autres −3, Témoins de la Cendre −15), refuser cette exigence (les apeurés −3), ou faire examiner la rumeur par le dispensaire (elle est fausse, adultes +1).
-  - **L'eau de mycélium** (à partir du jour 15) : liquide pressé des bandes de mycélium, clair et sucré, à la fois soin et drogue (SOUPIR I). La réserver aux soins (consommateurs −3), laisser faire (consommateurs +2) ou la faire distribuer par le dispensaire (consommateurs +1, croyants −2). Tolérée ou distribuée, chaque consommateur (environ 30 % des adultes) paie une dose de 2 j tous les deux jours (à la pègre, à des passeurs extérieurs sans pègre, ou au Conseil si le dispensaire la distribue) ; tous les 5 jours, +1 de soutien et −2 de santé (−1 si distribuée).
+  - **La peur de l'autre** (une fois par partie, à partir du jour 18) : une rumeur dit que les arrivants à la peau sombre ramèneraient la Mort Blanche dans leurs habits (croyance fausse : le mycélium voyage dans la boue des bottes et des fourrures, pas dans les gens). Les refouler (environ 40 % d'arrivants en moins, les habitants apeurés +2, les autres −3, Témoins de la Cendre −15), refuser cette exigence (les apeurés −3), imposer une quarantaine à tous les arrivants, comme dans The Bastion (environ 10 % d'arrivants en moins, apeurés +1), ou faire examiner la rumeur par le dispensaire (elle est fausse, adultes +1).
+  - **L'eau de mycélium** (à partir du jour 15) : eau sombre pressée des plaques de mycélium des caves et des Rondes, officiellement un remède, qui rend dépendant et docile (SOUPIR III, The Bastion). La réserver aux soins (consommateurs −3 et −5 de santé : le manque), laisser faire (consommateurs +2) ou la faire distribuer par le dispensaire (consommateurs +1, croyants −2). Tolérée ou distribuée, chaque consommateur (environ 30 % des adultes) paie une dose de 2 j tous les deux jours (à la pègre, à des passeurs extérieurs sans pègre, ou au Conseil si le dispensaire la distribue) ; tous les 5 jours, +1 de soutien et −2 de santé (−1 si distribuée).
   - **Une chasse aux Voilards** (forêt connue) : chasser (40 % abondante : 30 à 60 de nourriture brute et 4 à 8 peaux ; 35 % modeste ; 25 % bredouille), refuser, ou les laisser en paix (croyants +1).
+  - **Événements tirés des romans et de The Bastion** (0.0.90) :
+    - **La Mort Blanche dans les murs** (à partir du jour 12, un logement) : gratter et brûler les joints (3 j, occupants −1), brosser et graisser (1 j ; elle revient 15 jours plus tard, état du logement −10), ou se taire (5 jours plus tard, les occupants perdent 25 de santé et les adultes −2).
+    - **Tempête de cendre** (à partir du jour 10) : couvrir les citernes (points d'eau fermés 2 jours), continuer de puiser (30 % de l'eau potable perdue, ouvriers −5 de santé), ou des foulards pour tous (1 vêtement pour 4 adultes, 10 % de l'eau perdue, adultes +1).
+    - **Les Cendriers dans les réserves** (à partir du jour 15) : brûler la réserve (25 % des vivres bruts), trier à la main (8 %, 1 à 3 trieurs mordus, −20 de santé) ou enfumer au carburant (10 L, 5 %).
+    - **Un sabotage** (à partir du jour 25) : un point d'eau, une filtration, une ferme, le restaurant, la forge ou l'atelier mycélium perd 35 d'état. Enquêter (5 j : traces de la Racine patiente, adultes +1), accuser le culte le plus suivi (relation −20, ses fidèles −5, les autres +1) ou réparer en silence (nouveau sabotage 8 à 12 jours plus tard).
+    - **Des entrepôts scellés** (à partir du jour 15, case inconnue) : les ouvrir (5 j, case révélée, 10 à 30 de métal et 2 à 5 outils, 25 % de risque qu'un ouvrier meure), vendre l'emplacement à la pègre (15 j, si elle existe) ou les laisser.
+    - **Des sillons sous le plancher** (Crocheuses, à partir du jour 12) : le chant des Auditeurs du Bourdon appris aux enfants (relation +15, leurs fidèles +4, parents +1), brûler le secteur (15 L de carburant, adultes +1) ou étouffer l'affaire (adultes −1).
+    - **Un Offert** (à partir du jour 30, au moins 3 fidèles du Cercle et un habitant de 65 ans ou plus) : respecter son choix (il meurt hors des murs, Cercle +15, ses fidèles +4, les autres −2), interdire (Cercle −15, ses fidèles −5) ou lui parler (une chance sur deux qu'il renonce).
+    - **Les colis des Brûleurs** (une fois, à partir du jour 40, après une visite) : un membre du Conseil renseigne les Brûleurs, qui retiennent sa fille. Le démettre (remplacé, Brûleurs −10, adultes +2), le garder (Brûleurs +10, confiance des autres conseillers −10) ou racheter sa fille (20 j, Brûleurs +5, sa confiance à 100).
+    - **Un restaurant de viande** (pègre installée et non combattue, à partir du jour 20) : « surtout du rat ». Fermer (pègre −10), faire inspecter par le dispensaire (pègre +5, adultes +2) ou laisser faire (adultes +1, 20 % de risque d'une mauvaise fournée : 2 à 4 malades).
+    - **Le prêteur** (au moins 5 travailleurs sous 1 j) : interdire l'usure (pègre −10, pauvres +2), avance de 3 j à chacun (10 au plus, pauvres +3) ou laisser faire (pauvres −3).
+    - **La pomme du comptoir** (à partir du jour 8) : un marchand accuse une jeune femme d'avoir volé une pomme ; elle dit qu'il se venge d'un refus. Croire le marchand (amende de 3 j pour elle, jeunes femmes −2), la croire (amende de 3 j pour lui), ou enquêter (2 j : il a menti, amende de 5 j, adultes +2).
+    - **La dernière dose** (dispensaire, à partir du jour 15) : un enfant et un travailleur, une seule dose. Celui qui n'est pas soigné meurt (sa famille −6) ; avec la pègre, on peut acheter une seconde dose aux contrebandiers (15 j).
+    - **Une exigence de plus** (entre deux visites des Brûleurs) : vivres et carburant demandés sans explication. Tout livrer (+5 si complet), marchander la moitié (−5 si incomplet), ou refuser (−10).
 
 ## 13. Pas encore implémenté (prévu)
 

@@ -1,7 +1,9 @@
 extends RefCounted
 # The Burners (decision 2026-12-11, from the SOUPIR novels). They come to the bastion
 # in armoured trucks every few weeks, bring "gifts" (rations, fuel, clothing, tools)
-# and demand a tribute in return: children, adults to go with them, and goods. The
+# and demand a tribute in return: children to cut their Rondes, young women (and
+# sometimes a young man) for the Burners themselves, an older adult to escort the
+# children, and goods (decision 2026-12-12, from The Bastion and SOUPIR III). The
 # Council accepts or refuses. Giving keeps the relation good; refusing or failing to
 # give damages it. When the relation turns chaotic, the next visit is an assault:
 # the bastion's guards and defences against the Burners' strength. Repelled, it costs
@@ -15,6 +17,10 @@ const CHAOTIC := 15
 const ANSWER_DAYS := 3
 const FIRST_VISIT = [20,30]
 const VISIT_EVERY = [20,40]
+const Agents = preload("res://simulation/agents.gd")
+const CHILD_AGES = [8,15] # light enough to cut Rondes
+const YOUNG_AGES = [16,25]
+const ESCORT_AGE := 40
 
 static func ensure(state: Dictionary) -> Dictionary:
 	if state.has("burners"): return state.burners
@@ -59,19 +65,23 @@ static func visit(sim, day: int, rng: RandomNumberGenerator) -> void:
 		var qty: int = mini(int(gifts[key]),sim.ledger.room(key))
 		if qty > 0 and sim.ledger.apply({key:qty},"burner_gifts","external"): received[key] = qty
 	var harsher: int = 1 if mood(int(b.relation)) == "hostile" else 0
+	var children: int = 1+int(people/40)+harsher
 	var demand: Dictionary = {
-		"children":1+int(people/40)+harsher,
-		"adults":1+int(people/60)+harsher,
+		"children":children,
+		"women":1+int(people/60)+harsher,
+		"men":1 if rng.randi_range(1,3) == 1 else 0, # sometimes a young man
+		"escort":1 if children > 0 else 0, # an older adult goes with the children
 		"goods":{"R05.raw":rng.randi_range(10,25)*1000*(1+harsher),"R02":rng.randi_range(5,15)*1000*(1+harsher)},
 		"gifts":received,
 		"day":day,
 		"deadline":day+ANSWER_DAYS,
 	}
 	b.demand = demand
-	sim.log_fact("burner_visit",{"relation":int(b.relation),"children":demand.children,"adults":demand.adults})
+	sim.log_fact("burner_visit",{"relation":int(b.relation),"children":demand.children,"women":demand.women,"men":demand.men})
 
-# Accepting hands over what the bastion has of the tribute: children under 12
-# (youngest first), adults over 40 (eldest first, as in the novels) and goods. A full
+# Accepting hands over what the bastion has of the tribute: children of 8 to 15
+# (youngest first), young women and young men of 16 to 25 (youngest first), an
+# escort of 40 or more (eldest first) and goods. A full
 # tribute improves the relation; a partial one or a refusal damages it. Every resident
 # resents the children taken; their families resent it most.
 static func answer(sim, accept: bool) -> bool:
@@ -83,12 +93,18 @@ static func answer(sim, accept: bool) -> bool:
 		b.relation = maxi(0,int(b.relation)-30)
 		sim.log_fact("burner_refused",{"relation":int(b.relation)})
 		return true
-	var children: Array = living(sim).filter(func(p): return int(p.age) < 12)
-	children.sort_custom(func(x,y): return int(x.age) < int(y.age) or (int(x.age) == int(y.age) and str(x.id) < str(y.id)))
-	var adults: Array = living(sim).filter(func(p): return int(p.age) >= 40)
-	adults.sort_custom(func(x,y): return int(x.age) > int(y.age) or (int(x.age) == int(y.age) and str(x.id) < str(y.id)))
-	var taken: Array = children.slice(0,int(d.children))+adults.slice(0,int(d.adults))
-	var full: bool = children.size() >= int(d.children) and adults.size() >= int(d.adults)
+	var youngest := func(x,y): return int(x.age) < int(y.age) or (int(x.age) == int(y.age) and str(x.id) < str(y.id))
+	var children: Array = living(sim).filter(func(p): return int(p.age) >= CHILD_AGES[0] and int(p.age) <= CHILD_AGES[1])
+	children.sort_custom(youngest)
+	var women: Array = living(sim).filter(func(p): return int(p.age) >= YOUNG_AGES[0] and int(p.age) <= YOUNG_AGES[1] and Agents.gender_of(p) == "female")
+	women.sort_custom(youngest)
+	var men: Array = living(sim).filter(func(p): return int(p.age) >= YOUNG_AGES[0] and int(p.age) <= YOUNG_AGES[1] and Agents.gender_of(p) == "male")
+	men.sort_custom(youngest)
+	var elders: Array = living(sim).filter(func(p): return int(p.age) >= ESCORT_AGE)
+	elders.sort_custom(func(x,y): return int(x.age) > int(y.age) or (int(x.age) == int(y.age) and str(x.id) < str(y.id)))
+	var asked: Dictionary = {"children":int(d.children),"women":int(d.get("women",d.get("adults",0))),"men":int(d.get("men",0)),"escort":int(d.get("escort",0))}
+	var taken: Array = children.slice(0,asked.children)+women.slice(0,asked.women)+men.slice(0,asked.men)+elders.slice(0,asked.escort)
+	var full: bool = children.size() >= asked.children and women.size() >= asked.women and men.size() >= asked.men and elders.size() >= asked.escort
 	var families: Dictionary = {}
 	for p in taken:
 		families[p.household_id] = true
@@ -104,7 +120,7 @@ static func answer(sim, accept: bool) -> bool:
 		var qty: int = mini(int(d.goods[key]),sim.ledger.amount(key))
 		if qty < int(d.goods[key]): full = false
 		if qty > 0: sim.ledger.apply({key:-qty},"burner_tribute","public")
-	var grief: int = 2*int(d.children)
+	var grief: int = 2*int(d.children)+int(asked.women)+int(asked.men)
 	for p in living(sim):
 		p.support = clampi(int(p.support)-(grief*4 if families.has(p.household_id) else grief),0,100)
 	b.relation = mini(100,int(b.relation)+(15 if full else -15))

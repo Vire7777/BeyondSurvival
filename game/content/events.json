@@ -218,10 +218,6 @@
           "fr": "Garder la même politique (à partir de {age} ans)",
           "en": "Keep the same policy (from age {age})"
         },
-        "age10": {
-          "fr": "Ne plus envoyer d'enfants de moins de 10 ans",
-          "en": "No more children under 10"
-        },
         "age13": {
           "fr": "Ne plus envoyer d'enfants de moins de 13 ans",
           "en": "No more children under 13"
@@ -652,8 +648,8 @@
         "en": "Ghosts"
       },
       "text": {
-        "fr": "Un éclaireur jure avoir vu des fantômes : des formes pâles et luisantes qui flottaient entre les arbres, dans une zone que personne n'a encore explorée. La peur se répand, et la population demande une enquête.",
-        "en": "A scout swears he saw ghosts: pale, glowing shapes floating among the trees, in an area nobody has explored yet. Fear spreads, and the people ask for an investigation."
+        "fr": "Un éclaireur revient pâle d'une zone que personne n'a encore explorée. Au fond d'une grotte, il jure avoir vu des fantômes : des formes laiteuses, collées aux parois froides, qui luisaient doucement dans le noir. La peur se répand, et la population demande une enquête.",
+        "en": "A scout comes back pale from an area nobody has explored yet. Deep in a cave, he swears he saw ghosts: milky shapes clinging to the cold walls, glowing softly in the dark. Fear spreads, and the people ask for an investigation."
       },
       "options": {
         "investigate": {
@@ -671,8 +667,8 @@
       },
       "outcomes": {
         "verriers": {
-          "fr": "Pas de fantômes : des Verriers, collés aux parois, translucides et gélatineux, qui luisent faiblement de l'intérieur. Ni plantes, ni bêtes, ni champignons tout à fait : de petits insectes s'y prennent et s'y fondent lentement. La zone est désormais connue.",
-          "en": "No ghosts: Verriers, clinging to the walls, translucent and gelatinous, faintly glowing from within. Not quite plants, beasts or fungi: small insects get caught in them and slowly dissolve. The area is now known."
+          "fr": "Pas de fantômes : des Verriers, collés aux parois de la grotte, translucides et gélatineux, qui luisent faiblement de l'intérieur. Ni plantes, ni bêtes, ni champignons tout à fait : de petits insectes s'y prennent et s'y fondent lentement. La zone est désormais connue.",
+          "en": "No ghosts: Verriers, clinging to the cave walls, translucent and gelatinous, faintly glowing from within. Not quite plants, beasts or fungi: small insects get caught in them and slowly dissolve. The area is now known."
         }
       }
     },
@@ -799,8 +795,8 @@
         "en": "Fear of the other"
       },
       "text": {
-        "fr": "Une rumeur court : les arrivants à la peau sombre ramèneraient la Mort Blanche avec eux, dans leurs habits, leurs cheveux, leurs ballots. Personne n'a rien vu. Mais beaucoup disent le sentir. Une partie des habitants exige qu'on refuse désormais à la porte tous ceux qui leur ressemblent. D'autres en ont honte.",
-        "en": "A rumour spreads: dark-skinned newcomers would bring the White Death in with them, in their clothes, their hair, their bundles. Nobody has seen anything. But many say they can feel it. Part of the residents demand that everyone who looks like them be turned away at the gate from now on. Others are ashamed of it."
+        "fr": "Une rumeur court : les arrivants à la peau sombre ramèneraient la Mort Blanche avec eux, dans leurs habits, leurs cheveux, leurs ballots. Personne n'a rien vu. Mais beaucoup disent le sentir. Une partie des habitants exige qu'on refuse désormais à la porte tous ceux qui leur ressemblent. D'autres en ont honte. Les anciens rappellent seulement une chose : le mycélium voyage dans la boue des bottes et des fourrures, quelle que soit la peau de celui qui les porte.",
+        "en": "A rumour spreads: dark-skinned newcomers would bring the White Death in with them, in their clothes, their hair, their bundles. Nobody has seen anything. But many say they can feel it. Part of the residents demand that everyone who looks like them be turned away at the gate from now on. Others are ashamed of it. The elders recall only one thing: the mycelium travels in the mud of boots and furs, whatever the skin of the one who wears them."
       },
       "options": {
         "ban": {
@@ -814,12 +810,20 @@
         "investigate": {
           "fr": "Faire examiner la rumeur par le dispensaire",
           "en": "Have the dispensary examine the rumour"
+        },
+        "quarantine": {
+          "fr": "Quarantaine pour tous à la porte : on brosse, on lave et on brûle la boue (environ 10 % d'arrivants en moins)",
+          "en": "Quarantine for everyone at the gate: brush, wash and burn the mud (about 10% fewer newcomers)"
         }
       },
       "outcomes": {
         "rumour_false": {
-          "fr": "Les soignants sont formels : les gens ne portent pas la contamination, pas plus que nous. La peur retombe, un peu.",
-          "en": "The healers are clear: people do not carry the contamination, no more than we do. Fear subsides, a little."
+          "fr": "Les soignants sont formels : le mycélium voyage dans la boue des bottes, des fourrures et des ballots, pas dans les gens, quelle que soit leur peau. La peur retombe, un peu.",
+          "en": "The healers are clear: the mycelium travels in the mud of boots, furs and bundles, not in people, whatever their skin. Fear subsides, a little."
+        },
+        "quarantine_set": {
+          "fr": "Une baraque de quarantaine est dressée près de la porte. Chaque arrivant y passe, quelle que soit sa peau : brosses, eau, feu pour la boue. Les plus inquiets respirent mieux.",
+          "en": "A quarantine shed goes up by the gate. Every newcomer goes through it, whatever their skin: brushes, water, fire for the mud. The most worried breathe easier."
         }
       }
     },
@@ -829,21 +833,424 @@
         "en": "Mycelium water"
       },
       "text": {
-        "fr": "Des gourdes d'eau de mycélium circulent dans le bastion, loin du dispensaire. Pressée des bandes blanches arrachées au mycélium de la forêt, elle est claire, sucrée, presque tiède. Une gourde tient un homme debout toute une journée, et elle fait tourner les têtes. Les soignants en ont besoin ; d'autres ne peuvent déjà plus s'en passer. Que décide le Conseil ?",
-        "en": "Gourds of mycelium water circulate in the bastion, far from the dispensary. Pressed from white bands torn from the forest mycelium, it is clear, sweet, almost warm. A gourd keeps a man on his feet for a whole day, and it turns heads. The healers need it; others already cannot do without it. What does the Council decide?"
+        "fr": "Des fioles d'eau de mycélium circulent dans le bastion, loin du dispensaire. On la presse des plaques blanches qui poussent sur les murs humides des caves, et parfois de Rondes : une eau sombre, au goût de terre. Officiellement, c'est un remède : elle apaise la douleur et la faim, et ceux qui en boivent ne se plaignent plus de rien. Mais ceux qui en ont pris ne peuvent plus s'en passer, et le manque les tord. Que décide le Conseil ?",
+        "en": "Vials of mycelium water circulate in the bastion, far from the dispensary. It is pressed from the white plates that grow on the damp cellar walls, and sometimes from Rondes: a dark water that tastes of earth. Officially it is a remedy: it soothes pain and hunger, and those who drink it complain about nothing any more. But those who have taken it cannot do without it, and withdrawal twists them. What does the Council decide?"
       },
       "options": {
         "forbid": {
-          "fr": "La réserver aux soins : la vente est interdite",
-          "en": "Reserve it for care: selling it is forbidden"
+          "fr": "La réserver aux soins : la vente est interdite (les buveurs subissent le manque)",
+          "en": "Reserve it for care: selling it is forbidden (drinkers go through withdrawal)"
         },
         "tolerate": {
-          "fr": "Laisser faire : chacun boit ce qu'il veut",
-          "en": "Let it be: everyone drinks what they want"
+          "fr": "Laisser faire : chacun boit ce qu'il veut (les buveurs deviennent dociles)",
+          "en": "Let it be: everyone drinks what they want (drinkers grow docile)"
         },
         "public": {
-          "fr": "Le dispensaire la distribue, dosée",
-          "en": "The dispensary distributes it, in measured doses"
+          "fr": "Le dispensaire la distribue comme remède, dosée",
+          "en": "The dispensary hands it out as a remedy, in measured doses"
+        }
+      },
+      "outcomes": {}
+    },
+    "white_death": {
+      "title": {
+        "fr": "La Mort Blanche dans les murs",
+        "en": "The White Death in the walls"
+      },
+      "text": {
+        "fr": "Dans un des logements, la Mort Blanche est revenue. Elle court dans les joints des plaques d'acier, pâle comme de la peau sèche, et elle aime l'humidité des chambres pleines. {families} habitants y dorment. Si on la laisse, elle ronge, et ceux qui la respirent toussent. Que fait le Conseil ?",
+        "en": "In one of the housing blocks, the White Death has come back. It runs along the joints of the steel plates, pale as dry skin, and it loves the damp of crowded rooms. {families} residents sleep there. Left alone, it gnaws, and those who breathe it cough. What does the Council do?"
+      },
+      "options": {
+        "scrape": {
+          "fr": "Gratter et brûler les joints (3 jetons, nuits dehors pour les occupants)",
+          "en": "Scrape and burn the joints (3 tokens, nights outside for the tenants)"
+        },
+        "grease": {
+          "fr": "Brosser et graisser pour retarder la repousse (1 jeton)",
+          "en": "Brush and grease to slow the regrowth (1 token)"
+        },
+        "hide": {
+          "fr": "Ne rien dire, pour ne pas affoler le bastion",
+          "en": "Say nothing, so as not to alarm the bastion"
+        }
+      },
+      "outcomes": {
+        "hidden_found": {
+          "fr": "La Mort Blanche du logement s'est étendue. Ceux qui y dormaient toussent et maigrissent, et tout le bastion sait maintenant qu'on l'a cachée.",
+          "en": "The White Death in the housing has spread. Those who slept there cough and grow thin, and the whole bastion now knows it was hidden."
+        },
+        "came_back": {
+          "fr": "La graisse n'a fait que gagner du temps : la Mort Blanche repousse dans les joints du logement. Elle revient toujours.",
+          "en": "The grease only bought time: the White Death grows back in the joints of the housing. It always comes back."
+        }
+      }
+    },
+    "ash_storm": {
+      "title": {
+        "fr": "Tempête de cendre",
+        "en": "Ash storm"
+      },
+      "text": {
+        "fr": "Le ciel a viré au gris dans l'après-midi. Une tempête de cendre arrive des plaines brûlées : la cendre tombera pendant des heures, dans les yeux, dans les poumons, et dans l'eau des citernes. Que fait le Conseil ?",
+        "en": "The sky turned grey in the afternoon. An ash storm is coming from the burned plains: ash will fall for hours, into eyes, into lungs, and into the water of the cisterns. What does the Council do?"
+      },
+      "options": {
+        "cover": {
+          "fr": "Couvrir les citernes et arrêter de puiser deux jours",
+          "en": "Cover the cisterns and stop drawing water for two days"
+        },
+        "keep": {
+          "fr": "Continuer de puiser : on filtrera après",
+          "en": "Keep drawing water: we will filter afterwards"
+        },
+        "scarves": {
+          "fr": "Prendre des vêtements en réserve pour faire des foulards à tous",
+          "en": "Take clothes from the stores to make scarves for everyone"
+        }
+      },
+      "outcomes": {
+        "ash_water": {
+          "fr": "La cendre est entrée dans les citernes : {liters} litres d'eau potable sont perdus, et les ouvriers restés dehors toussent.",
+          "en": "Ash got into the cisterns: {liters} litres of drinking water are lost, and the workers who stayed outside are coughing."
+        }
+      }
+    },
+    "cendriers": {
+      "title": {
+        "fr": "Les Cendriers dans les réserves",
+        "en": "Cendriers in the stores"
+      },
+      "text": {
+        "fr": "Un magasinier a été mordu cette nuit. Au matin, on a trouvé des brindilles mortes dans les sacs de vivres, qui n'étaient pas des brindilles : des Cendriers, immobiles le jour, qui avancent la nuit vers la chaleur et le sang. Leur morsure laisse une marque violacée qui pulse dans le noir. Que fait le Conseil ?",
+        "en": "A storekeeper was bitten last night. In the morning, dead twigs were found in the food sacks, and they were not twigs: Cendriers, still by day, crawling by night towards warmth and blood. Their bite leaves a purple mark that throbs in the dark. What does the Council do?"
+      },
+      "options": {
+        "burn": {
+          "fr": "Brûler toute la réserve touchée (environ un quart des vivres bruts)",
+          "en": "Burn the whole infested store (about a quarter of the raw food)"
+        },
+        "sort": {
+          "fr": "Trier les sacs à la main, de nuit, à la lampe",
+          "en": "Sort the sacks by hand, at night, by lamplight"
+        },
+        "smoke": {
+          "fr": "Enfumer les réserves au carburant (10 L)",
+          "en": "Smoke out the stores with fuel (10 L)"
+        }
+      },
+      "outcomes": {
+        "bitten": {
+          "fr": "Le tri a sauvé l'essentiel des vivres, mais plusieurs trieurs ont été mordus. Les marques violacées chauffent encore.",
+          "en": "Sorting saved most of the food, but several sorters were bitten. The purple marks are still burning."
+        }
+      }
+    },
+    "racine_sabotage": {
+      "title": {
+        "fr": "Un sabotage",
+        "en": "A sabotage"
+      },
+      "text": {
+        "fr": "Cette nuit, quelqu'un a abîmé {place}, proprement, sans rien voler. On a seulement trouvé un fil blanc noué à une poutre, et une odeur de pourriture sucrée. Certains parlent de la Racine patiente, ceux qui veulent que le mycélium reprenne tout. Personne ne sait qui en est. Que fait le Conseil ?",
+        "en": "Last night, someone damaged {place}, cleanly, stealing nothing. All that was found was a white thread tied to a beam, and a smell of sweet rot. Some speak of the Patient Root, those who want the mycelium to take everything back. Nobody knows who belongs to it. What does the Council do?"
+      },
+      "options": {
+        "investigate": {
+          "fr": "Ouvrir une enquête (5 jetons)",
+          "en": "Open an investigation (5 tokens)"
+        },
+        "blame": {
+          "fr": "Désigner le culte le plus suivi comme coupable",
+          "en": "Name the most followed faith as the culprit"
+        },
+        "silence": {
+          "fr": "Réparer en silence et ne rien ébruiter",
+          "en": "Repair quietly and keep it hushed"
+        }
+      },
+      "outcomes": {
+        "racine_traces": {
+          "fr": "L'enquête ne trouve personne. Seulement des noms d'emprunt dans un registre, d'autres fils blancs, et une vibration sous un plancher, la nuit. La Racine patiente existe, et elle sait attendre.",
+          "en": "The investigation finds nobody. Only borrowed names in a register, more white threads, and a vibration under a floor at night. The Patient Root exists, and it knows how to wait."
+        },
+        "again": {
+          "fr": "Un nouveau sabotage, au même endroit ou ailleurs : un fil blanc, une odeur sucrée. Ceux qui l'ont fait n'ont pas été dérangés la première fois.",
+          "en": "Another sabotage, in the same place or elsewhere: a white thread, a sweet smell. Whoever did it was not disturbed the first time."
+        }
+      }
+    },
+    "sealed_warehouse": {
+      "title": {
+        "fr": "Des entrepôts scellés",
+        "en": "Sealed warehouses"
+      },
+      "text": {
+        "fr": "Un récupérateur revient d'une zone inconnue avec un morceau de cadenas mangé par la rouille. Là-bas, dit-il, il y a des entrepôts de l'Avant-Monde, scellés, que personne n'a ouverts. Les portes tiennent encore ; les toits, il n'en est pas sûr. Que fait le Conseil ?",
+        "en": "A salvager comes back from an unknown area with a piece of padlock eaten by rust. Out there, he says, are warehouses from the Before-World, sealed, that nobody has opened. The doors still hold; the roofs, he is not so sure. What does the Council do?"
+      },
+      "options": {
+        "salvage": {
+          "fr": "Envoyer une équipe les ouvrir (5 jetons)",
+          "en": "Send a team to open them (5 tokens)"
+        },
+        "sell": {
+          "fr": "Vendre l'emplacement aux contrebandiers (15 jetons)",
+          "en": "Sell the location to the smugglers (15 tokens)"
+        },
+        "leave": {
+          "fr": "Laisser les morts garder leurs entrepôts",
+          "en": "Let the dead keep their warehouses"
+        }
+      },
+      "outcomes": {
+        "salvaged": {
+          "fr": "L'équipe revient chargée de métal et d'outils encore graissés. La zone est maintenant connue.",
+          "en": "The team comes back laden with metal and tools still in their grease. The area is now known."
+        },
+        "collapse": {
+          "fr": "L'équipe revient chargée de métal et d'outils, mais un toit s'est effondré, et il a fallu laisser {name} sous les gravats. La zone est maintenant connue.",
+          "en": "The team comes back laden with metal and tools, but a roof collapsed, and {name} had to be left under the rubble. The area is now known."
+        }
+      }
+    },
+    "crocheuse_chant": {
+      "title": {
+        "fr": "Des sillons sous le plancher",
+        "en": "Furrows under the floor"
+      },
+      "text": {
+        "fr": "Un nettoyeur a trouvé des sillons frais sous le plancher d'un entrepôt, près du mur : des Crocheuses sont venues jusqu'ici. Les Auditeurs du Bourdon disent qu'elles dévient de ceux qui fredonnent accordés au Bourdon, et proposent d'enseigner leur chant aux enfants. D'autres veulent tout brûler. Le magasinier, lui, préférerait qu'on n'en parle pas. Que fait le Conseil ?",
+        "en": "A cleaner found fresh furrows under a warehouse floor, near the wall: Crocheuses have come this far. The Hum Listeners say they turn away from those who hum in tune with the Hum, and offer to teach their chant to the children. Others want to burn everything. The storekeeper would rather nobody talked about it. What does the Council do?"
+      },
+      "options": {
+        "chant": {
+          "fr": "Laisser les Auditeurs apprendre le chant aux enfants",
+          "en": "Let the Listeners teach the chant to the children"
+        },
+        "burn": {
+          "fr": "Brûler le plancher et le bois du secteur (15 L de carburant)",
+          "en": "Burn the floor and the timber of the sector (15 L of fuel)"
+        },
+        "hush": {
+          "fr": "Faire taire l'histoire",
+          "en": "Hush the story up"
+        }
+      },
+      "outcomes": {}
+    },
+    "offerts": {
+      "title": {
+        "fr": "Un Offert",
+        "en": "An Offered one"
+      },
+      "text": {
+        "fr": "{elder_name}, {elder_age} ans, ne veut plus manger. {Il} dit avoir assez pris, et veut être offert{e} à l'Humus, comme le font ceux du Cercle : rendu{e} au mycélium, vivant{e}, hors des murs. Les fidèles du Cercle demandent au Conseil de respecter ce choix. D'autres parlent d'un meurtre en procession. Que fait le Conseil ?",
+        "en": "{elder_name}, aged {elder_age}, no longer wants to eat. {He} says {he} has taken enough, and wants to be offered to the Humus, as those of the Circle do: given back to the mycelium, alive, outside the walls. The Circle's faithful ask the Council to respect this choice. Others speak of murder in procession. What does the Council do?"
+      },
+      "options": {
+        "allow": {
+          "fr": "Respecter ce choix",
+          "en": "Respect this choice"
+        },
+        "forbid": {
+          "fr": "Interdire les offrandes de vivants",
+          "en": "Forbid offerings of the living"
+        },
+        "talk": {
+          "fr": "Recevoir {elder_name} d'abord, pour parler",
+          "en": "Receive {elder_name} first, to talk"
+        }
+      },
+      "outcomes": {
+        "offered": {
+          "fr": "{name} a écouté poliment. À l'aube, les fidèles du Cercle ont accompagné {name} hors des murs. Personne n'est revenu de cette marche avec {name}.",
+          "en": "{name} listened politely. At dawn, the Circle's faithful walked {name} outside the walls. Nobody came back from that walk with {name}."
+        },
+        "renounced": {
+          "fr": "{name} a gardé le silence longtemps, puis a demandé un bol de soupe. Le Cercle, lui, n'a pas apprécié.",
+          "en": "{name} kept silent for a long time, then asked for a bowl of soup. The Circle did not like it."
+        }
+      }
+    },
+    "bribed_councillor": {
+      "title": {
+        "fr": "Les colis des Brûleurs",
+        "en": "The Burners' parcels"
+      },
+      "text": {
+        "fr": "Des colis des Brûleurs arrivent chez {advisor_name}, membre du Conseil, sans passer par les circuits officiels. Le mot de corruption circule déjà. Interrogé{e}, {advisor_name} finit par avouer : les Brûleurs gardent sa fille depuis le dernier tribut, et les colis paient ce qu'on leur raconte du bastion. Que fait le Conseil ?",
+        "en": "Parcels from the Burners reach {advisor_name}, a member of the Council, outside the official channels. The word corruption is already going round. Questioned, {advisor_name} ends up confessing: the Burners have kept {his} daughter since the last tribute, and the parcels pay for what they are told about the bastion. What does the Council do?"
+      },
+      "options": {
+        "expose": {
+          "fr": "Démettre {advisor_name} publiquement",
+          "en": "Dismiss {advisor_name} publicly"
+        },
+        "use": {
+          "fr": "Garder {advisor_name}, et choisir ce qu'on leur raconte",
+          "en": "Keep {advisor_name}, and choose what they are told"
+        },
+        "ransom": {
+          "fr": "Racheter sa fille aux Brûleurs (20 jetons)",
+          "en": "Buy {his} daughter back from the Burners (20 tokens)"
+        }
+      },
+      "outcomes": {
+        "exposed": {
+          "fr": "{name} quitte le Conseil sous les regards. Un autre habitant prend sa place. Les Brûleurs ont perdu leur oreille, et ils le savent.",
+          "en": "{name} leaves the Council under everyone's eyes. Another resident takes the seat. The Burners have lost their ear, and they know it."
+        },
+        "ransomed": {
+          "fr": "La fille de {name} revient au convoi suivant, maigre et muette. {name} ne vous trahira plus.",
+          "en": "{name}'s daughter comes back with the next convoy, thin and silent. {name} will not betray you again."
+        }
+      }
+    },
+    "meat_restaurant": {
+      "title": {
+        "fr": "Un restaurant de viande",
+        "en": "A meat restaurant"
+      },
+      "text": {
+        "fr": "Dans une cave des quartiers bas, la pègre sert de la viande. Grillée, épicée, servie la nuit, et chère. Personne ne demande d'où elle vient ; ceux qui ont demandé ont reçu la même réponse : « surtout du rat ». Les clients reviennent. Que fait le Conseil ?",
+        "en": "In a cellar of the lower district, the underworld serves meat. Grilled, spiced, served at night, and dear. Nobody asks where it comes from; those who asked got the same answer: \"mostly rat\". The customers come back. What does the Council do?"
+      },
+      "options": {
+        "close": {
+          "fr": "Fermer la cave",
+          "en": "Close the cellar"
+        },
+        "inspect": {
+          "fr": "La faire inspecter par le dispensaire, puis la tolérer",
+          "en": "Have the dispensary inspect it, then tolerate it"
+        },
+        "tolerate": {
+          "fr": "Laisser faire : c'est de la viande",
+          "en": "Let it be: it is meat"
+        }
+      },
+      "outcomes": {
+        "rats": {
+          "fr": "Les soignants confirment : c'est surtout du rat, bien cuit. Ils exigent qu'on le cuise toujours ainsi. La cave reste ouverte, sous leurs yeux.",
+          "en": "The healers confirm it: mostly rat, well cooked. They demand it always be cooked that way. The cellar stays open, under their eyes."
+        },
+        "bad_meat": {
+          "fr": "Une mauvaise fournée à la cave : plusieurs clients sont tombés malades dans la nuit.",
+          "en": "A bad batch in the cellar: several customers fell ill during the night."
+        }
+      }
+    },
+    "lender": {
+      "title": {
+        "fr": "Le prêteur",
+        "en": "The lender"
+      },
+      "text": {
+        "fr": "Des ouvriers qui n'ont plus rien empruntent pour finir la semaine. Le prêteur prend un tiers d'intérêt chaque semaine, garde un outil ou un vêtement en gage, et ne perd jamais. Certains ont déjà vendu ce qu'ils avaient de mieux. Que fait le Conseil ?",
+        "en": "Workers with nothing left borrow to get to the end of the week. The lender takes a third in interest every week, keeps a tool or a garment as a pledge, and never loses. Some have already sold the best of what they had. What does the Council do?"
+      },
+      "options": {
+        "cap": {
+          "fr": "Interdire l'usure",
+          "en": "Forbid usury"
+        },
+        "advance": {
+          "fr": "Le Conseil leur avance 3 jetons chacun",
+          "en": "The Council advances them 3 tokens each"
+        },
+        "ignore": {
+          "fr": "Ce sont des affaires privées",
+          "en": "These are private matters"
+        }
+      },
+      "outcomes": {}
+    },
+    "apple_counter": {
+      "title": {
+        "fr": "La pomme du comptoir",
+        "en": "The apple at the counter"
+      },
+      "text": {
+        "fr": "{merchant_name}, marchand, accuse {woman_name}, une jeune femme, d'avoir volé une pomme sur son étal. Selon elle, il a monté ce vol de toutes pièces parce qu'elle a refusé l'arrangement qu'il lui proposait. Il n'y a qu'une pomme, et deux paroles. Que fait le Conseil ?",
+        "en": "{merchant_name}, a merchant, accuses {woman_name}, a young woman, of stealing an apple from his stall. According to her, he made up the theft because she refused the arrangement he was offering. There is only one apple, and two words against each other. What does the Council do?"
+      },
+      "options": {
+        "merchant": {
+          "fr": "Croire le marchand : elle paie une amende de 3 jetons",
+          "en": "Believe the merchant: she pays a 3-token fine"
+        },
+        "woman": {
+          "fr": "La croire : il paie une amende de 3 jetons",
+          "en": "Believe her: he pays a 3-token fine"
+        },
+        "investigate": {
+          "fr": "Faire enquêter (2 jetons)",
+          "en": "Have it investigated (2 tokens)"
+        }
+      },
+      "outcomes": {
+        "merchant_lied": {
+          "fr": "D'autres femmes ont parlé : {merchant} leur avait fait la même proposition. Il paie une amende, et {woman} est lavée de tout soupçon.",
+          "en": "Other women spoke up: {merchant} had made them the same offer. He pays a fine, and {woman} is cleared of all suspicion."
+        }
+      }
+    },
+    "closed_ward": {
+      "title": {
+        "fr": "La dernière dose",
+        "en": "The last dose"
+      },
+      "text": {
+        "fr": "Le dispensaire n'a plus qu'une dose d'un remède rare. Deux malades en ont besoin, et sans elle, aucun ne passera la semaine : {child_name}, {child_age} ans, et {worker_name}, dont le bastion a besoin à son poste. Les soignants refusent de choisir. Ils attendent la décision du Conseil.",
+        "en": "The dispensary has only one dose left of a rare remedy. Two patients need it, and without it, neither will see the end of the week: {child_name}, aged {child_age}, and {worker_name}, whom the bastion needs at work. The healers refuse to choose. They await the Council's decision."
+      },
+      "options": {
+        "child": {
+          "fr": "Soigner l'enfant",
+          "en": "Treat the child"
+        },
+        "worker": {
+          "fr": "Soigner l'adulte",
+          "en": "Treat the adult"
+        },
+        "smugglers": {
+          "fr": "Acheter une seconde dose aux contrebandiers (15 jetons)",
+          "en": "Buy a second dose from the smugglers (15 tokens)"
+        }
+      },
+      "outcomes": {
+        "one_lost": {
+          "fr": "{name} n'a pas passé la nuit. Sa famille ne vous regarde plus.",
+          "en": "{name} did not survive the night. The family no longer looks at you."
+        },
+        "both_saved": {
+          "fr": "La dose des contrebandiers est arrivée à temps. Les deux malades s'en sortent, et la pègre sait maintenant ce que vaut un remède au Conseil.",
+          "en": "The smugglers' dose arrived in time. Both patients pull through, and the underworld now knows what a remedy is worth to the Council."
+        }
+      }
+    },
+    "tribute_extra": {
+      "title": {
+        "fr": "Une exigence de plus",
+        "en": "One more demand"
+      },
+      "text": {
+        "fr": "Un messager des Brûleurs est venu seul, en dehors de toute visite. Il ne donne aucune explication : ils veulent {raw} kg de vivres et {fuel_wanted} L de carburant, maintenant. Ce qu'il en pensera, il le rapportera. Que fait le Conseil ?",
+        "en": "A Burner messenger came alone, outside any visit. He gives no explanation: they want {raw} kg of food and {fuel_wanted} L of fuel, now. What he makes of the answer, he will report. What does the Council do?"
+      },
+      "options": {
+        "give": {
+          "fr": "Tout livrer",
+          "en": "Hand it all over"
+        },
+        "bargain": {
+          "fr": "Marchander : en livrer la moitié",
+          "en": "Bargain: hand over half"
+        },
+        "refuse": {
+          "fr": "Refuser",
+          "en": "Refuse"
         }
       },
       "outcomes": {}
@@ -974,6 +1381,10 @@
       "closed": {
         "fr": "refoulés",
         "en": "turned away"
+      },
+      "quarantine": {
+        "fr": "quarantaine pour tous",
+        "en": "quarantine for everyone"
       }
     },
     "drugs": {

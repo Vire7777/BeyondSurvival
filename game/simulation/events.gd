@@ -14,6 +14,8 @@ const Expeditions = preload("res://simulation/expeditions.gd")
 const SOURCE := "res://content/events.json"
 const FOOD := "R05.portion"
 const INSECTS := "R07.insects"
+const WATER := "R06.potable"
+const RAW := "R05.raw"
 const MIN_GAP := 3
 const MAX_GAP := 6
 const FIRST_DAY := 5
@@ -22,7 +24,7 @@ const Region = preload("res://simulation/region_resources.gd")
 const Burners = preload("res://simulation/burners.gd")
 # Service buildings the residents may demand (ultimatum events).
 const DEMANDED := ["B41","B32","B12","B17","B13","B11","B36","B15"]
-const EVENT_IDS := ["rondes_children","mafia_first","mafia_next","assembly_request","food_strain","homeless","wage_petition","refugees","artist_mural","theft","burned_bastion","town_map","rare_object","ignifers","stray_animal","ultimatum","ghosts","voilard_hunt","brothel_question","faith_clash","mafia_racket","origin_demand","drug_trade"]
+const EVENT_IDS := ["rondes_children","mafia_first","mafia_next","assembly_request","food_strain","homeless","wage_petition","refugees","artist_mural","theft","burned_bastion","town_map","rare_object","ignifers","stray_animal","ultimatum","ghosts","voilard_hunt","brothel_question","faith_clash","mafia_racket","origin_demand","drug_trade","white_death","ash_storm","cendriers","racine_sabotage","sealed_warehouse","crocheuse_chant","offerts","bribed_councillor","meat_restaurant","lender","apple_counter","closed_ward","tribute_extra"]
 const ASSEMBLY_DAYS := 20
 const MAFIA_BUILDINGS := ["B31","B30","B43","B28"]
 # Buildings the player cannot build himself: the faiths and the mafia bring them in
@@ -204,6 +206,35 @@ static func weight(sim, id: String, day: int) -> float:
 			return 1.0 if day >= 15 and str(laws(sim).drugs) == "none" else 0.0
 		"artist_mural":
 			return 0.7 if day >= 10 and sim.economy.balance("public") >= 4000 else 0.0
+		"white_death":
+			return 0.8 if day >= 12 and not housing(sim).is_empty() else 0.0
+		"ash_storm":
+			return 0.6 if day >= 10 else 0.0
+		"cendriers":
+			return 0.6 if day >= 15 and sim.ledger.amount(RAW) >= 5000 else 0.0
+		"racine_sabotage":
+			return 0.5 if day >= 25 and not sabotage_targets(sim).is_empty() else 0.0
+		"sealed_warehouse":
+			return 0.5 if day >= 15 and not unknown_cells(sim,[],6).is_empty() else 0.0
+		"crocheuse_chant":
+			return 0.5 if day >= 12 else 0.0
+		"offerts":
+			if day < 30 or believers(sim).filter(func(p): return int(p.faith) == 0).size() < 3: return 0.0
+			return 0.4 if not elders(sim).is_empty() else 0.0
+		"bribed_councillor":
+			return 0.3 if day >= 40 and int(Burners.ensure(s).visits) >= 1 and not ev_has(sim,"bribed_councillor") else 0.0
+		"meat_restaurant":
+			return 0.8 if day >= 20 and has_mafia(sim) and str(laws(sim).mafia) != "fought" else 0.0
+		"lender":
+			return 0.7 if day >= 20 and poorest(sim).size() >= 5 else 0.0
+		"apple_counter":
+			return 0.6 if day >= 8 and not young_women(sim).is_empty() and adults(sim).filter(func(p): return Agents.gender_of(p) == "male" and int(p.age) >= 30).size() > 0 else 0.0
+		"closed_ward":
+			if day < 15 or sim.agents.building_for("B17").is_empty(): return 0.0
+			return 0.5 if not young_children(sim).is_empty() and not workers(sim).is_empty() else 0.0
+		"tribute_extra":
+			var bt: Dictionary = Burners.ensure(s)
+			return 0.5 if int(bt.visits) >= 1 and bt.demand.is_empty() and int(bt.relation) >= Burners.CHAOTIC and day+8 < int(bt.next_visit) else 0.0
 		"theft":
 			return 0.8 if day >= 6 else 0.0
 	return 0.0
@@ -270,6 +301,50 @@ static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 			return {"cell":cells[rng.randi_range(0,cells.size()-1)]}
 		"refugees":
 			return {"adults":rng.randi_range(1,3),"children":rng.randi_range(0,3)}
+		"white_death":
+			var homes: Array = housing(sim)
+			if homes.is_empty(): return {"cancel":true}
+			var home: Dictionary = homes[rng.randi_range(0,homes.size()-1)]
+			return {"home":home.id,"families":sim.state.residents.filter(func(p): return p.alive and p.home_id == home.id).size()}
+		"cendriers":
+			return {}
+		"racine_sabotage":
+			# The sabotage has already happened: the workplace is damaged.
+			var targets: Array = sabotage_targets(sim)
+			if targets.is_empty(): return {"cancel":true}
+			var hit: Dictionary = targets[rng.randi_range(0,targets.size()-1)]
+			hit.condition = maxf(0.0,float(hit.get("condition",100.0))-35.0)
+			return {"target":hit.id,"place":str(hit.definition_id)}
+		"sealed_warehouse":
+			var cells: Array = unknown_cells(sim,[],6)
+			if cells.is_empty(): return {"cancel":true}
+			return {"cell":cells[rng.randi_range(0,cells.size()-1)]}
+		"offerts":
+			var old: Array = elders(sim)
+			if old.is_empty(): return {"cancel":true}
+			var elder: Dictionary = old[rng.randi_range(0,old.size()-1)]
+			return {"elder":elder.id,"elder_name":elder.name,"elder_age":int(elder.age),"gender":Agents.gender_of(elder)}
+		"bribed_councillor":
+			var list: Array = advisors(sim)
+			var a: Dictionary = list[rng.randi_range(0,list.size()-1)]
+			return {"advisor":a.id,"advisor_name":a.name,"gender":str(a.get("gender","male"))}
+		"apple_counter":
+			var women: Array = young_women(sim)
+			var men: Array = adults(sim).filter(func(p): return Agents.gender_of(p) == "male" and int(p.age) >= 30)
+			var w: Dictionary = women[rng.randi_range(0,women.size()-1)]
+			if women.is_empty() or men.is_empty(): return {"cancel":true}
+			var m: Dictionary = men[rng.randi_range(0,men.size()-1)]
+			return {"woman":w.id,"woman_name":w.name,"merchant":m.id,"merchant_name":m.name}
+		"closed_ward":
+			var kids: Array = young_children(sim)
+			var staff: Array = workers(sim)
+			if kids.is_empty() or staff.is_empty(): return {"cancel":true}
+			var child: Dictionary = kids[rng.randi_range(0,kids.size()-1)]
+			var worker: Dictionary = staff[rng.randi_range(0,staff.size()-1)]
+			return {"child":child.id,"child_name":child.name,"child_age":int(child.age),"worker":worker.id,"worker_name":worker.name}
+		"tribute_extra":
+			var people: int = Burners.living(sim).size()
+			return {"raw":rng.randi_range(4,8)*maxi(10,people)*100,"fuel_wanted":rng.randi_range(5,15)*1000}
 		"theft":
 			var poor: Array = adults(sim).filter(func(p): return p.presence == "resident")
 			if poor.is_empty(): return {"cancel":true}
@@ -292,8 +367,8 @@ static func options(sim) -> Array:
 		"rondes_children":
 			var age: int = int(d.age)
 			var list: Array = [{"id":"keep","tags":{"food":2,"children":-3,"safety":-2}}]
-			for limit in [10,13,16]:
-				if limit > age: list.append({"id":"age%d" % limit,"tags":{"food":-1-int((limit-10)/3),"children":1+int((limit-10)/3),"safety":1+int((limit-10)/3)}})
+			for limit in [13,16]:
+				if limit > age: list.append({"id":"age%d" % limit,"tags":{"food":-int((limit-10)/3),"children":int((limit-10)/3),"safety":int((limit-10)/3)}})
 			return list
 		"mafia_first","mafia_next":
 			return [{"id":"accept","tags":{"mafia":3,"money":1,"morale":2,"freedom":1,"order":-2}},{"id":"share","tags":{"mafia":1,"money":3,"order":0}},{"id":"refuse","tags":{"mafia":-3,"order":2,"morale":-1}}]
@@ -332,7 +407,7 @@ static func options(sim) -> Array:
 		"mafia_racket":
 			return [{"id":"fight","tags":{"order":3,"mafia":-4,"safety":-1}},{"id":"negotiate","tags":{"money":3,"mafia":1}},{"id":"tolerate","tags":{"mafia":3,"order":-2,"money":1}}]
 		"origin_demand":
-			var list: Array = [{"id":"ban","tags":{"order":1,"safety":1,"freedom":-3,"children":-2,"morale":-1}},{"id":"reject","tags":{"freedom":2,"children":1,"morale":1}}]
+			var list: Array = [{"id":"ban","tags":{"order":1,"safety":1,"freedom":-3,"children":-2,"morale":-1}},{"id":"reject","tags":{"freedom":2,"children":1,"morale":1}},{"id":"quarantine","tags":{"safety":3,"order":1,"freedom":-1,"money":-1}}]
 			if not sim.agents.building_for("B17").is_empty(): list.append({"id":"investigate","tags":{"safety":2,"order":1,"money":-1}})
 			return list
 		"drug_trade":
@@ -346,6 +421,45 @@ static func options(sim) -> Array:
 			return list
 		"artist_mural":
 			return [{"id":"fund","tags":{"morale":2,"money":-1,"freedom":1}},{"id":"refuse","tags":{"money":1}}]
+		"white_death":
+			return [{"id":"scrape","tags":{"safety":3,"money":-1}},{"id":"grease","tags":{"safety":1,"money":1}},{"id":"hide","tags":{"order":2,"safety":-3}}]
+		"ash_storm":
+			return [{"id":"cover","tags":{"safety":2,"food":-1}},{"id":"keep","tags":{"food":2,"safety":-2}},{"id":"scarves","tags":{"safety":1,"money":-1,"morale":1}}]
+		"cendriers":
+			var list: Array = [{"id":"burn","tags":{"safety":3,"food":-2}},{"id":"sort","tags":{"food":2,"safety":-2,"morale":-1}}]
+			if sim.ledger.amount("R04") >= 10000: list.append({"id":"smoke","tags":{"safety":1,"food":1,"money":-1}})
+			return list
+		"racine_sabotage":
+			return [{"id":"investigate","tags":{"order":2,"safety":2,"money":-1}},{"id":"blame","tags":{"order":2,"faith":-3,"freedom":-1}},{"id":"silence","tags":{"order":1,"safety":-2,"money":1}}]
+		"sealed_warehouse":
+			var list: Array = [{"id":"salvage","tags":{"money":2,"safety":-2}}]
+			if has_mafia(sim): list.append({"id":"sell","tags":{"money":2,"mafia":2}})
+			list.append({"id":"leave","tags":{"safety":2}})
+			return list
+		"crocheuse_chant":
+			var list: Array = [{"id":"chant","tags":{"faith":2,"children":1,"safety":1}}]
+			if sim.ledger.amount("R04") >= 15000: list.append({"id":"burn","tags":{"safety":3,"money":-1}})
+			list.append({"id":"hush","tags":{"order":2,"safety":-2,"money":1}})
+			return list
+		"offerts":
+			return [{"id":"allow","tags":{"faith":3,"freedom":2,"order":-1,"children":-1}},{"id":"forbid","tags":{"order":2,"faith":-2,"safety":1}},{"id":"talk","tags":{"morale":1,"freedom":1}}]
+		"bribed_councillor":
+			return [{"id":"expose","tags":{"order":3,"safety":-1}},{"id":"use","tags":{"safety":2,"order":-2}},{"id":"ransom","tags":{"children":2,"morale":1,"money":-2}}]
+		"meat_restaurant":
+			var list: Array = [{"id":"close","tags":{"order":2,"mafia":-2,"food":-1}}]
+			if not sim.agents.building_for("B17").is_empty(): list.append({"id":"inspect","tags":{"safety":2,"food":1,"mafia":1}})
+			list.append({"id":"tolerate","tags":{"food":2,"safety":-1,"mafia":2}})
+			return list
+		"lender":
+			return [{"id":"cap","tags":{"order":1,"freedom":-1,"mafia":-2,"children":1}},{"id":"advance","tags":{"money":-2,"morale":2,"children":1}},{"id":"ignore","tags":{"money":1,"mafia":1,"freedom":1}}]
+		"apple_counter":
+			return [{"id":"merchant","tags":{"order":2,"money":1,"morale":-1}},{"id":"woman","tags":{"freedom":1,"morale":1,"order":-1}},{"id":"investigate","tags":{"order":1,"safety":1,"money":-1}}]
+		"closed_ward":
+			var list: Array = [{"id":"child","tags":{"children":3,"food":-1}},{"id":"worker","tags":{"food":2,"money":1,"children":-3}}]
+			if has_mafia(sim): list.append({"id":"smugglers","tags":{"money":-2,"mafia":2,"children":2}})
+			return list
+		"tribute_extra":
+			return [{"id":"give","tags":{"safety":2,"food":-2}},{"id":"bargain","tags":{"money":1,"safety":1,"food":-1}},{"id":"refuse","tags":{"order":1,"food":1,"safety":-3}}]
 		"theft":
 			return [{"id":"punish","tags":{"order":3,"freedom":-1}},{"id":"repay","tags":{"money":2,"order":1}},{"id":"clemency","tags":{"children":1,"morale":1,"order":-2}}]
 	return []
@@ -452,7 +566,7 @@ static func resolve(sim, option_id: String, by_council: bool = false) -> bool:
 	return true
 
 static func cooldown(id: String) -> int:
-	return {"rondes_children":25,"mafia_first":20,"mafia_next":15,"assembly_request":9999,"food_strain":12,"homeless":15,"wage_petition":20,"refugees":15,"artist_mural":30,"theft":20,"burned_bastion":40,"town_map":20,"rare_object":35,"ignifers":30,"stray_animal":99999,"ultimatum":25,"ghosts":30,"voilard_hunt":15,"brothel_question":30,"faith_clash":30,"mafia_racket":30,"origin_demand":99999,"drug_trade":40}.get(id,15)
+	return {"rondes_children":25,"mafia_first":20,"mafia_next":15,"assembly_request":9999,"food_strain":12,"homeless":15,"wage_petition":20,"refugees":15,"artist_mural":30,"theft":20,"burned_bastion":40,"town_map":20,"rare_object":35,"ignifers":30,"stray_animal":99999,"ultimatum":25,"ghosts":30,"voilard_hunt":15,"brothel_question":30,"faith_clash":30,"mafia_racket":30,"origin_demand":99999,"drug_trade":40,"white_death":20,"ash_storm":20,"cendriers":25,"racine_sabotage":40,"sealed_warehouse":30,"crocheuse_chant":40,"offerts":40,"bribed_councillor":99999,"meat_restaurant":40,"lender":30,"apple_counter":30,"closed_ward":35,"tribute_extra":30}.get(id,15)
 
 # --- Effects -------------------------------------------------------------------------
 
@@ -460,13 +574,13 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 	var s: Dictionary = sim.state
 	match id:
 		"rondes_children":
-			var young_parents: Array = parents_of(sim,7,15)
+			var young_parents: Array = parents_of(sim,10,15)
 			if option == "keep":
 				shift(young_parents,-4)
 			else:
 				var limit: int = int(option.substr(3))
 				s.rondes_min_age = limit
-				shift(parents_of(sim,7,limit-1),3)
+				shift(parents_of(sim,10,limit-1),3)
 				sim.log_fact("policy",{"rondes_min_age":limit})
 		"mafia_first","mafia_next":
 			var e: Dictionary = s.economy
@@ -593,6 +707,11 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 				s.economy.relations["faith1"] = maxf(0.0,float(s.economy.relations["faith1"])-15.0)
 			elif option == "reject":
 				shift(afraid,-3)
+			elif option == "quarantine":
+				# The Bastion's canon: everyone is brushed and washed at the gate.
+				l.origin = "quarantine"
+				shift(afraid,1)
+				outcome(sim,"quarantine_set",{})
 			else:
 				shift(adults(sim),1)
 				outcome(sim,"rumour_false",{})
@@ -602,6 +721,7 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 			if option == "forbid":
 				l.drugs = "forbidden"
 				shift(users,-3)
+				for p in users: p.health = maxi(1,int(p.health)-5) # withdrawal
 				if has_mafia(sim):
 					sim.economy.ensure_organizations()
 					s.economy.relations["mafia"] = maxf(0.0,float(s.economy.relations["mafia"])-5.0)
@@ -668,6 +788,197 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 				shift(s.residents.filter(func(p): return p.alive),2)
 		"ultimatum":
 			ensure(sim).promises.append({"kind":"building","building":str(d.building),"deadline":day+ASSEMBLY_DAYS,"promised":option == "promise"})
+		"white_death":
+			var home: Dictionary = sim.agents.building_by_id(str(d.home))
+			var tenants: Array = sim.state.residents.filter(func(p): return p.alive and p.home_id == str(d.home))
+			if option == "scrape":
+				sim.economy.transfer("public","external",300,"white_death")
+				if not home.is_empty(): home.condition = maxf(0.0,float(home.get("condition",100.0))-5.0)
+				shift(tenants,-1)
+			elif option == "grease":
+				sim.economy.transfer("public","external",100,"white_death")
+				# Brushed and greased, it comes back: the joints must be redone in a few weeks.
+				ensure(sim).followups.append({"kind":"white_death_back","day":day+15,"home":str(d.home)})
+			else:
+				ensure(sim).followups.append({"kind":"white_death_hidden","day":day+5,"home":str(d.home)})
+		"ash_storm":
+			if option == "cover":
+				for b in sim.state.map.buildings:
+					if str(b.definition_id) == "B06" and not b.has("site"): b.closed_until = maxi(int(b.get("closed_until",0)),day+2)
+			elif option == "keep":
+				var lost: int = int(sim.ledger.amount(WATER)*3/10)
+				if lost > 0: sim.ledger.apply({WATER:-lost},"ash_storm","public")
+				for p in workers(sim): p.health = maxi(1,int(p.health)-5)
+				outcome(sim,"ash_water",{"liters":int(lost/1000)})
+			else:
+				var cloth: int = mini(sim.ledger.amount("R09"),maxi(1,int(adults(sim).size()/4))*1000)
+				if cloth > 0: sim.ledger.apply({"R09":-cloth},"ash_scarves","public")
+				var lost: int = int(sim.ledger.amount(WATER)/10)
+				if lost > 0: sim.ledger.apply({WATER:-lost},"ash_storm","public")
+				shift(adults(sim),1)
+		"cendriers":
+			var stock: int = sim.ledger.amount(RAW)
+			var share: int = 25 if option == "burn" else (8 if option == "sort" else 5)
+			var lost: int = int(stock*share/100)
+			if lost > 0: sim.ledger.apply({RAW:-lost},"cendriers","public")
+			if option == "sort":
+				var rng := rng_for(sim,"cendriers%d" % day)
+				var pool: Array = workers(sim)
+				for i in range(mini(pool.size(),rng.randi_range(1,3))):
+					var bitten: Dictionary = pool.pop_at(rng.randi_range(0,pool.size()-1))
+					bitten.health = maxi(1,int(bitten.health)-20)
+				outcome(sim,"bitten",{})
+			elif option == "smoke":
+				sim.ledger.apply({"R04":-10000},"cendriers","public")
+		"racine_sabotage":
+			if option == "investigate":
+				sim.economy.transfer("public","external",500,"investigation")
+				s.racine_traces = int(s.get("racine_traces",0))+1
+				shift(adults(sim),1)
+				outcome(sim,"racine_traces",{})
+			elif option == "blame":
+				var f: int = dominant_faith(sim)
+				sim.economy.ensure_organizations()
+				s.economy.relations["faith%d" % f] = maxf(0.0,float(s.economy.relations["faith%d" % f])-20.0)
+				shift(believers(sim).filter(func(p): return int(p.faith) == f),-5)
+				shift(adults(sim).filter(func(p): return int(p.get("faith",-1)) != f),1)
+			else:
+				ensure(sim).followups.append({"kind":"racine_again","day":day+rng_for(sim,"racine%d" % day).randi_range(8,12)})
+		"sealed_warehouse":
+			var cell: Dictionary = sim.state.region.get(str(d.cell),{})
+			if option == "salvage":
+				sim.economy.transfer("public","external",500,"salvage")
+				if not cell.is_empty():
+					cell.visited = day
+					cell.report = cell.stock.duplicate(true)
+					cell.reported_danger = cell.danger
+				var rng := rng_for(sim,"warehouse%d" % day)
+				var found: Dictionary = {"R02":rng.randi_range(10,30)*1000,"R11":rng.randi_range(2,5)*1000}
+				for key in found:
+					var qty: int = mini(int(found[key]),sim.ledger.room(key))
+					if qty > 0: sim.ledger.apply({key:qty},"salvage","public")
+				if rng.randf() < 0.25:
+					var pool: Array = workers(sim)
+					if not pool.is_empty():
+						var victim: Dictionary = pool[rng.randi_range(0,pool.size()-1)]
+						sim.agents.die(victim,"salvage_collapse",sim.economy)
+						outcome(sim,"collapse",{"name":victim.name})
+						return
+				outcome(sim,"salvaged",{})
+			elif option == "sell":
+				sim.economy.transfer("mafia","public",1500,"warehouse_location")
+		"crocheuse_chant":
+			if option == "chant":
+				sim.economy.ensure_organizations()
+				s.economy.relations["faith2"] = minf(100.0,float(s.economy.relations["faith2"])+15.0)
+				shift(believers(sim).filter(func(p): return int(p.faith) == 2),4)
+				shift(parents_of(sim,1,15),1)
+			elif option == "burn":
+				sim.ledger.apply({"R04":-15000},"crocheuse_fire","public")
+				shift(adults(sim),1)
+			else:
+				shift(adults(sim),-1)
+		"offerts":
+			var elder: Dictionary = person(sim,str(d.elder))
+			var circle: Array = believers(sim).filter(func(p): return int(p.faith) == 0)
+			sim.economy.ensure_organizations()
+			var offered: bool = option == "allow"
+			if option == "talk":
+				offered = rng_for(sim,"offert%d" % day).randf() < 0.5
+				outcome(sim,"offered" if offered else "renounced",{"name":str(d.elder_name)})
+			if offered and not elder.is_empty() and elder.alive:
+				sim.agents.die(elder,"offered",sim.economy)
+				s.economy.relations["faith0"] = minf(100.0,float(s.economy.relations["faith0"])+15.0)
+				shift(circle,4)
+				shift(adults(sim).filter(func(p): return int(p.get("faith",-1)) != 0),-2)
+			elif option == "forbid":
+				s.economy.relations["faith0"] = maxf(0.0,float(s.economy.relations["faith0"])-15.0)
+				shift(circle,-5)
+			elif option == "talk":
+				s.economy.relations["faith0"] = maxf(0.0,float(s.economy.relations["faith0"])-5.0)
+		"bribed_councillor":
+			var b: Dictionary = Burners.ensure(s)
+			var list: Array = advisors(sim)
+			for i in range(list.size()):
+				if str(list[i].id) != str(d.advisor): continue
+				if option == "expose":
+					list[i] = new_advisor(sim,str(d.advisor),day)
+					b.relation = maxi(0,int(b.relation)-10)
+					shift(adults(sim),2)
+					outcome(sim,"exposed",{"name":str(d.advisor_name)})
+				elif option == "use":
+					b.relation = mini(100,int(b.relation)+10)
+					for a in list:
+						if str(a.id) != str(d.advisor): a.trust = maxi(0,int(a.trust)-10)
+				else:
+					sim.economy.transfer("public","external",2000,"ransom")
+					list[i].trust = 100
+					b.relation = mini(100,int(b.relation)+5)
+					outcome(sim,"ransomed",{"name":str(d.advisor_name)})
+		"meat_restaurant":
+			sim.economy.ensure_organizations()
+			if option == "close":
+				s.economy.relations["mafia"] = maxf(0.0,float(s.economy.relations["mafia"])-10.0)
+				shift(adults(sim).filter(func(p): return bool(p.get("mafia_support",false))),-2)
+			elif option == "inspect":
+				s.economy.relations["mafia"] = minf(100.0,float(s.economy.relations["mafia"])+5.0)
+				shift(adults(sim),2)
+				outcome(sim,"rats",{})
+			else:
+				shift(adults(sim),1)
+				if rng_for(sim,"meat%d" % day).randf() < 0.2: ensure(sim).followups.append({"kind":"bad_meat","day":day+4})
+		"lender":
+			var poor: Array = poorest(sim)
+			sim.economy.ensure_organizations()
+			if option == "cap":
+				if has_mafia(sim): s.economy.relations["mafia"] = maxf(0.0,float(s.economy.relations["mafia"])-10.0)
+				shift(poor,2)
+			elif option == "advance":
+				for p in poor.slice(0,10): sim.economy.transfer("public",p.id,300,"council_advance")
+				shift(poor,3)
+			else:
+				shift(poor,-3)
+				if has_mafia(sim): s.economy.relations["mafia"] = minf(100.0,float(s.economy.relations["mafia"])+5.0)
+		"apple_counter":
+			var woman: Dictionary = person(sim,str(d.woman))
+			var merchant: Dictionary = person(sim,str(d.merchant))
+			if option == "merchant":
+				if not woman.is_empty() and not merchant.is_empty(): sim.economy.transfer(woman.id,merchant.id,mini(300,sim.economy.balance(woman.id)),"fine")
+				shift(young_women(sim),-2)
+			elif option == "woman":
+				if not merchant.is_empty(): sim.economy.transfer(merchant.id,"public",mini(300,sim.economy.balance(merchant.id)),"fine")
+				shift(young_women(sim),1)
+			else:
+				sim.economy.transfer("public","external",200,"investigation")
+				if not merchant.is_empty(): sim.economy.transfer(merchant.id,"public",mini(500,sim.economy.balance(merchant.id)),"fine")
+				shift(adults(sim),2)
+				outcome(sim,"merchant_lied",{"merchant":str(d.merchant_name),"woman":str(d.woman_name)})
+		"closed_ward":
+			var child: Dictionary = person(sim,str(d.child))
+			var worker: Dictionary = person(sim,str(d.worker))
+			if option == "smugglers":
+				sim.economy.transfer("public","mafia",1500,"smuggled_medicine")
+				outcome(sim,"both_saved",{})
+			else:
+				var lost: Dictionary = worker if option == "child" else child
+				if not lost.is_empty() and lost.alive:
+					sim.agents.die(lost,"untreated",sim.economy)
+					shift(adults(sim).filter(func(p): return p.household_id == lost.household_id),-6)
+				outcome(sim,"one_lost",{"name":str(d.worker_name if option == "child" else d.child_name)})
+		"tribute_extra":
+			var b: Dictionary = Burners.ensure(s)
+			if option == "refuse":
+				b.relation = maxi(0,int(b.relation)-10)
+			else:
+				var share: int = 1 if option == "give" else 2
+				var full: bool = true
+				for key in [RAW,"R04"]:
+					var wanted: int = int((d.raw if key == RAW else d.fuel_wanted)/share)
+					var qty: int = mini(wanted,sim.ledger.amount(key))
+					if qty < wanted: full = false
+					if qty > 0: sim.ledger.apply({key:-qty},"burner_tribute","public")
+				if option == "give" and full: b.relation = mini(100,int(b.relation)+5)
+				elif not full: b.relation = maxi(0,int(b.relation)-5)
 		"ghosts":
 			var cell: Dictionary = sim.state.region.get(str(d.cell),{})
 			if option == "investigate":
@@ -762,6 +1073,28 @@ static func follow_ups(sim, day: int) -> void:
 			shift(adults(sim),-1)
 			sim.log_fact("event_outcome",{"event":"rare_object","outcome":"scam_revealed"})
 			ev.notice = {"event":"rare_object","key":"scam_revealed","values":{},"day":day}
+		elif str(f.kind) == "white_death_hidden":
+			for p in sim.state.residents:
+				if p.alive and p.home_id == str(f.home): p.health = maxi(1,int(p.health)-25)
+			shift(adults(sim),-2)
+			ev.notice = {"event":"white_death","key":"hidden_found","values":{},"day":day}
+		elif str(f.kind) == "white_death_back":
+			var home: Dictionary = sim.agents.building_by_id(str(f.home))
+			if not home.is_empty(): home.condition = maxf(0.0,float(home.get("condition",100.0))-10.0)
+			ev.notice = {"event":"white_death","key":"came_back","values":{},"day":day}
+		elif str(f.kind) == "racine_again":
+			var targets: Array = sabotage_targets(sim)
+			if targets.is_empty(): continue
+			var hit: Dictionary = targets[rng_for(sim,"racine_again%d" % day).randi_range(0,targets.size()-1)]
+			hit.condition = maxf(0.0,float(hit.get("condition",100.0))-35.0)
+			ev.notice = {"event":"racine_sabotage","key":"again","values":{},"day":day}
+		elif str(f.kind) == "bad_meat":
+			var pool: Array = adults(sim)
+			var rng := rng_for(sim,"badmeat%d" % day)
+			for i in range(mini(pool.size(),rng.randi_range(2,4))):
+				var sick: Dictionary = pool.pop_at(rng.randi_range(0,pool.size()-1))
+				sick.health = maxi(1,int(sick.health)-20)
+			ev.notice = {"event":"meat_restaurant","key":"bad_meat","values":{},"day":day}
 
 # Ignifers left in the forge: each day, an accident may hurt or kill a smith.
 static func ignifer_risk(sim, day: int) -> void:
@@ -851,6 +1184,49 @@ static func parents_of(sim, lo: int, hi: int) -> Array:
 		if p.alive and int(p.age) >= lo and int(p.age) <= hi: homes[p.household_id] = true
 	return adults(sim).filter(func(p): return homes.has(p.household_id))
 
+static func person(sim, id: String) -> Dictionary:
+	for p in sim.state.residents:
+		if str(p.id) == id: return p
+	return {}
+
+static func housing(sim) -> Array:
+	return sim.state.map.buildings.filter(func(b): return str(b.definition_id) in ["B02","B03"] and not b.has("site"))
+
+# Workplaces the Racine patiente goes for: water, presses, forges, food (as in The Bastion).
+static func sabotage_targets(sim) -> Array:
+	return sim.state.map.buildings.filter(func(b): return str(b.definition_id) in ["B06","B07","B09","B10","B12","B14"] and not b.has("site"))
+
+static func elders(sim) -> Array:
+	return adults(sim).filter(func(p): return int(p.age) >= 65 and p.presence == "resident")
+
+static func young_women(sim) -> Array:
+	return adults(sim).filter(func(p): return int(p.age) <= 25 and Agents.gender_of(p) == "female" and p.presence == "resident")
+
+static func young_children(sim) -> Array:
+	return sim.state.residents.filter(func(p): return p.alive and p.presence == "resident" and int(p.age) >= 3 and int(p.age) <= 12)
+
+# Adults with almost nothing left (under 1 token), poorest first.
+static func poorest(sim) -> Array:
+	var list: Array = workers(sim).filter(func(p): return sim.economy.balance(p.id) < 100)
+	list.sort_custom(func(a,b): return str(a.id) < str(b.id))
+	return list
+
+# A new advisor replacing a dismissed one, drawn from the saved seed and the day.
+static func new_advisor(sim, id: String, day: int) -> Dictionary:
+	var rng := rng_for(sim,"advisor%s%d" % [id,day])
+	var leanings: Array = LEANINGS.keys()
+	leanings.sort()
+	var traits: Array = TRAITS.keys()
+	traits.sort()
+	var female: bool = rng.randf() < 0.5
+	var first: String = Agents.FEMALE_NAMES[rng.randi_range(0,Agents.FEMALE_NAMES.size()-1)] if female else Agents.FIRST_NAMES[rng.randi_range(0,Agents.FIRST_NAMES.size()-1)]
+	var leaning: String = leanings[rng.randi_range(0,leanings.size()-1)]
+	var a: Dictionary = {"id":id,"name":first+" "+Agents.FAMILY_NAMES[rng.randi_range(0,Agents.FAMILY_NAMES.size()-1)],"gender":"female" if female else "male","age":rng.randi_range(30,68),"leaning":leaning,"faith":rng.randi_range(0,3) if leaning == "faith" else -1,"traits":[],"trust":50}
+	while a.traits.size() < 2:
+		var t: String = traits[rng.randi_range(0,traits.size()-1)]
+		if not t in a.traits: a.traits.append(t)
+	return a
+
 static func has_mafia(sim) -> bool:
 	for bid in MAFIA_BUILDINGS+["B45"]:
 		if not sim.agents.building_for(bid).is_empty(): return true
@@ -922,6 +1298,12 @@ static func describe(sim, lang: String) -> Dictionary:
 		if d.has(k): values[k] = say(all.faiths.get(str(int(d[k])),{}),lang)
 	if d.has("animal"): values.animal = say(all.animals.get(str(d.animal),{}),lang)
 	if d.has("item"): values.item = say(all.items.get(str(d.item),{}),lang)
+	if d.has("gender"):
+		var f: bool = str(d.gender) == "female"
+		values.merge({"Il":"Elle" if f else "Il","il":"elle" if f else "il","e":"e" if f else "","He":"She" if f else "He","he":"she" if f else "he","his":"her" if f else "his"},true)
+	if d.has("place"): values.place = say(sim.catalog.data.buildings.get(str(d.place),{}),lang)
+	for k in ["raw","fuel_wanted"]:
+		if d.has(k): values[k] = int(d[k]/1000)
 	var choices: Array = []
 	for option in options(sim):
 		choices.append({"id":option.id,"label":fill(say(t.options.get(str(option.id),option.id),lang),values)})

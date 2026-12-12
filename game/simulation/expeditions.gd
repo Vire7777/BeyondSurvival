@@ -21,11 +21,11 @@ const Mastery = preload("res://simulation/mastery.gd")
 # fatal accident grows with age. Adult harvests no longer bring Rondes back.
 const RONDES := "R17"
 const RONDES_MAX_AGE := 19
-const RONDES_MIN_AGES := [7,10,13,16]
-const RONDES_DEATH_PER_YEAR := 0.004 # per trip: 0.4 % at 7, 1.6 % at 10, 2.8 % at 13, 5.2 % at 19
+const RONDES_MIN_AGES := [10,13,16]
+const RONDES_DEATH_PER_YEAR := 0.004 # per trip: 1.6 % at 10, 2.8 % at 13, 5.2 % at 19
 
 static func rondes_min_age(s: Dictionary) -> int:
-	return int(s.get("rondes_min_age",7))
+	return maxi(10,int(s.get("rondes_min_age",10))) # cutting starts at 10 (SOUPIR I)
 
 static func rondes_risk(age: int) -> float:
 	return RONDES_DEATH_PER_YEAR*maxi(1,age-6)

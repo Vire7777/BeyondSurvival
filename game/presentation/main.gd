@@ -1946,7 +1946,10 @@ func refresh_burners() -> void:
 	else:
 		var goods: Array[String] = []
 		for key in d.goods: goods.append(trade_amount(str(key),int(d.goods[key])))
-		lines.append(tr2("They brought gifts and demand: %d children, %d adults, %s. Answer before day %d; no answer is a refusal.","Ils ont apporté des dons et exigent : %d enfants, %d adultes, %s. Réponse avant le jour %d ; sans réponse, c'est un refus.") % [int(d.children),int(d.adults),", ".join(goods),int(d.deadline)+1])
+		var people: Array[String] = [tr2("%d children for the Ronde harvest","%d enfants pour la coupe des Rondes") % int(d.children),tr2("%d young women","%d jeunes femmes") % int(d.get("women",d.get("adults",0)))]
+		if int(d.get("men",0)) > 0: people.append(tr2("%d young men","%d jeunes hommes") % int(d.men))
+		if int(d.get("escort",0)) > 0: people.append(tr2("%d older adult to escort the children","%d adulte âgé pour accompagner les enfants") % int(d.escort))
+		lines.append(tr2("They brought gifts and demand: %s, %s. Answer before day %d; no answer is a refusal.","Ils ont apporté des dons et exigent : %s, %s. Réponse avant le jour %d ; sans réponse, c'est un refus.") % [", ".join(people),", ".join(goods),int(d.deadline)+1])
 	for a in b.assaults.slice(maxi(0,b.assaults.size()-2)):
 		var outcomes: Dictionary = {"repelled":tr2("repelled","repoussé"),"held":tr2("held at great cost","tenu au prix fort"),"overrun":tr2("overrun","submergé")}
 		lines.append(tr2("Assault on day %d: %s (%d dead).","Assaut du jour %d : %s (%d morts).") % [int(a.day)+1,outcomes[a.outcome],int(a.dead)])

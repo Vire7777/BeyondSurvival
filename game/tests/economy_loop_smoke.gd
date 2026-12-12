@@ -374,11 +374,18 @@ func run_test() -> void:
 	bstate.next_visit = today
 	Burners.daily(burn_sim,today)
 	check(not bstate.demand.is_empty() and not bstate.demand.gifts.is_empty(),"they bring gifts (as far as storage allows) and make a demand")
-	var children_before: int = Burners.living(burn_sim).filter(func(x): return int(x.age) < 12).size()
+	var children_before: int = Burners.living(burn_sim).filter(func(x): return int(x.age) >= 8 and int(x.age) <= 15).size()
+	var women_before: int = Burners.living(burn_sim).filter(func(x): return int(x.age) >= 16 and int(x.age) <= 25 and Simulation.Agents.gender_of(x) == "female").size()
+	var asked_women: int = int(bstate.demand.women)
+	check(int(bstate.demand.escort) == 1 and int(bstate.demand.men) <= 1,"one escort goes with the children; sometimes a young man")
 	var asked: int = int(bstate.demand.children)
 	burn_sim.ledger.apply({"R05.raw":100000,"R02":40000},"fixture")
 	check(burn_sim.command_burner_tribute(true),"the Council hands over the tribute")
-	check(Burners.living(burn_sim).filter(func(x): return int(x.age) < 12).size() == children_before-asked and int(bstate.relation) == 65,"children taken, relation up (%d)" % int(bstate.relation))
+	var full_tribute: bool = children_before >= asked and women_before >= asked_women
+	check(Burners.living(burn_sim).filter(func(x): return int(x.age) >= 8 and int(x.age) <= 15).size() == children_before-mini(asked,children_before),"children of 8 to 15 taken for the Ronde harvest")
+	check(Burners.living(burn_sim).filter(func(x): return int(x.age) >= 16 and int(x.age) <= 25 and Simulation.Agents.gender_of(x) == "female").size() == women_before-mini(asked_women,women_before),"young women taken")
+	check(int(bstate.relation) == (65 if full_tribute else 35),"relation follows the tribute (%d)" % int(bstate.relation))
+	bstate.relation = 65
 	bstate.next_visit = today+1
 	Burners.daily(burn_sim,today+1)
 	check(burn_sim.command_burner_tribute(false) and int(bstate.relation) == 35,"a refusal costs 30 points of relation")
@@ -761,7 +768,7 @@ func run_test() -> void:
 	var mf_building: Dictionary = mf_sim.agents.building_for(mf_bid)
 	check(not mf_building.is_empty() and str(mf_building.get("owner","")) == "mafia","the notable's establishment opens (%s)" % mf_bid)
 	check(not mf_sim.player_may_build("B28"),"the player still cannot build mafia premises")
-	# Ronde harvest: the young of 7 to 19; the policy raises the minimum age.
+	# Ronde harvest: the young of 10 to 19; the policy raises the minimum age.
 	var rd_sim = Simulation.new()
 	rd_sim.new_game(714,{"mode":"sandbox","population":50,"difficulty":"normal"})
 	var rd_yard: String = ""
@@ -770,14 +777,14 @@ func run_test() -> void:
 	var rd_pool: Array = Simulation.Expeditions.candidates(rd_sim,0,"rondes")
 	var rd_ok: bool = not rd_pool.is_empty()
 	for p in rd_pool:
-		if int(p.age) < 7 or int(p.age) > 19: rd_ok = false
-	check(rd_ok,"Ronde cutters are aged 7 to 19 (%d available)" % rd_pool.size())
+		if int(p.age) < 10 or int(p.age) > 19: rd_ok = false
+	check(rd_ok,"Ronde cutters are aged 10 to 19 (%d available)" % rd_pool.size())
 	rd_sim.state.rondes_min_age = 13
 	var rd_old: bool = true
 	for p in Simulation.Expeditions.candidates(rd_sim,0,"rondes"):
 		if int(p.age) < 13: rd_old = false
 	check(rd_old,"the policy keeps children under 13 at home")
-	check(Simulation.Expeditions.rondes_risk(7) < Simulation.Expeditions.rondes_risk(13) and Simulation.Expeditions.rondes_risk(13) < Simulation.Expeditions.rondes_risk(19),"the heavier the cutter, the higher the risk")
+	check(Simulation.Expeditions.rondes_risk(10) < Simulation.Expeditions.rondes_risk(13) and Simulation.Expeditions.rondes_risk(13) < Simulation.Expeditions.rondes_risk(19),"the heavier the cutter, the higher the risk")
 	# Refugees and an unanswered event.
 	var rf_sim = Simulation.new()
 	rf_sim.new_game(715,{"mode":"sandbox","population":50,"difficulty":"normal"})
@@ -805,6 +812,31 @@ func run_test() -> void:
 		check(rf_sim.command_event_choice(str(rf_opts[0].id)),"event choice applies: "+rf_id)
 	check(rf_sim.state.has("mascot") and Events.weight(rf_sim,"stray_animal",rf_sim.day()) == 0.0,"only one animal per game")
 	check(rf_sim.errors().is_empty(),"invariants after refugees: "+"; ".join(rf_sim.errors()))
+	# Events from the SOUPIR canon (decision 2026-12-12): every choice of every new event applies.
+	var cn_ids: Array = ["white_death","ash_storm","cendriers","racine_sabotage","sealed_warehouse","crocheuse_chant","offerts","bribed_councillor","meat_restaurant","lender","apple_counter","closed_ward","tribute_extra"]
+	var cn_sim = Simulation.new()
+	cn_sim.new_game(717,{"mode":"sandbox","population":100,"difficulty":"normal"})
+	for cn_h in range(24*2): cn_sim.step()
+	Events.ensure(cn_sim).next_day = 9999
+	cn_sim.ledger.apply({"R04":60000,"R05.raw":50000},"fixture")
+	for cn_id in cn_ids:
+		for cn_round in range(3):
+			Events.open(cn_sim,cn_id,cn_sim.day(),Events.rng_for(cn_sim,cn_id+str(cn_round)))
+			if Events.pending(cn_sim).is_empty(): continue
+			var cn_opts: Array = Events.options(cn_sim)
+			if cn_round >= cn_opts.size():
+				cn_sim.command_event_choice(str(cn_opts[0].id))
+				continue
+			var cn_text: Dictionary = Events.describe(cn_sim,"fr")
+			var cn_full: bool = cn_text.title != "" and cn_text.body.find("{") < 0
+			for c in cn_text.options: cn_full = cn_full and str(c.label).find("{") < 0 and str(c.label) != str(c.id)
+			check(cn_full,"canon event text is complete: %s/%s" % [cn_id,cn_opts[cn_round].id])
+			check(cn_sim.command_event_choice(str(cn_opts[cn_round].id)),"canon event choice applies: %s/%s" % [cn_id,cn_opts[cn_round].id])
+			var cn_out: String = Events.outcome_text(cn_sim,"fr")
+			check(cn_out.find("{") < 0,"canon event outcome is complete: "+cn_id)
+			Events.clear_outcome(cn_sim)
+	for cn_h in range(24*16): cn_sim.step()
+	check(cn_sim.errors().is_empty(),"invariants after canon events: "+"; ".join(cn_sim.errors()))
 	# Laws of society set by events (decision 2026-12-12).
 	var lw_sim = Simulation.new()
 	lw_sim.new_game(716,{"mode":"sandbox","population":50,"difficulty":"normal"})

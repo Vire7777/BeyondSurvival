@@ -575,3 +575,11 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Rumeur de « la peur de l'autre » : plus de « Terres Basses » ni de « Mort Blanche dans le sang » ; la crainte porte sur la contamination ramenée dans les habits, croyance fausse dans les romans.
 - Ignifères (s'agrippent aux vêtements et aux chairs, avancent par à-coups) et Verriers (hybrides collés aux parois) décrits comme dans SOUPIR III ; noms anglais conformes au registre de The Bastion (Ignifères, Verriers).
 
+---
+
+# Version 0.0.90 : tribut, coupe des Rondes et événements du canon
+
+- Coupe des Rondes : à partir de 10 ans (SOUPIR I) ; l'option « moins de 10 ans » disparaît, les anciennes parties passent à 10 ans.
+- Tribut des Brûleurs : enfants de 8 à 15 ans pour leurs Rondes, jeunes femmes de 16 à 25 ans, parfois un jeune homme, et un adulte de 40 ans ou plus pour accompagner les enfants (The Bastion, SOUPIR III).
+- Canon : les « fantômes » sont des lueurs au fond d'une grotte ; l'eau de mycélium est la version des bastions (plaques des caves, remède officiel, dépendance et docilité, manque à l'interdiction) ; « la peur de l'autre » propose une quarantaine pour tous à la porte.
+- 13 nouveaux événements tirés des romans et de The Bastion (36 au total).
