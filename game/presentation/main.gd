@@ -2047,7 +2047,9 @@ func refresh_council() -> void:
 			lines.append(tr2("The residents expect %s by day %d (%s).","Les habitants attendent %s avant le jour %d (%s).") % [Simulation.Events.say(Simulation.Events.texts().services.get(str(promise.building),{}),language),int(promise.deadline)+1,tr2("promised","promis") if bool(promise.promised) else tr2("not promised","sans promesse")])
 		if str(promise.kind) == "assembly":
 			lines.append(tr2("Assembly house expected by day %d (%s).","Maison des assemblées attendue avant le jour %d (%s).") % [int(promise.deadline)+1,tr2("promised","promis") if bool(promise.promised) else tr2("not promised","sans promesse")])
+	lines.append(tr2("LAWS","LOIS"))
 	lines.append(tr2("Ronde harvest: from age %d to 19.","Coupe des Rondes : de %d à 19 ans.") % Simulation.Expeditions.rondes_min_age(sim.state))
+	for law in Simulation.Events.law_lines(sim,language): lines.append(str(law))
 	council_label.text = "\n".join(lines)
 
 func answer_burners(accept: bool) -> void:

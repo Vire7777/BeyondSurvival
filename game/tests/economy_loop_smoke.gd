@@ -795,7 +795,7 @@ func run_test() -> void:
 	# New events: the stray animal comes once; the hunt and the ghosts have results.
 	for parcel in rf_sim.state.map.parcels:
 		if rf_sim.can_construct_at("B12",str(parcel.id)): rf_sim.construct("B12",str(parcel.id),1); break
-	for rf_id in ["stray_animal","voilard_hunt","ignifers","burned_bastion","town_map","rare_object","ghosts","ultimatum"]:
+	for rf_id in ["stray_animal","voilard_hunt","ignifers","burned_bastion","town_map","rare_object","ghosts","ultimatum","faith_clash","mafia_racket"]:
 		if Events.weight(rf_sim,rf_id,rf_sim.day()) <= 0.0 and rf_id in ["stray_animal","burned_bastion","rare_object"]: pass
 		Events.open(rf_sim,rf_id,rf_sim.day(),Events.rng_for(rf_sim,rf_id))
 		if Events.pending(rf_sim).is_empty(): continue
@@ -805,4 +805,29 @@ func run_test() -> void:
 		check(rf_sim.command_event_choice(str(rf_opts[0].id)),"event choice applies: "+rf_id)
 	check(rf_sim.state.has("mascot") and Events.weight(rf_sim,"stray_animal",rf_sim.day()) == 0.0,"only one animal per game")
 	check(rf_sim.errors().is_empty(),"invariants after refugees: "+"; ".join(rf_sim.errors()))
+	# Laws of society set by events (decision 2026-12-12).
+	var lw_sim = Simulation.new()
+	lw_sim.new_game(716,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	for lw_h in range(24*2): lw_sim.step()
+	Events.ensure(lw_sim).next_day = 9999
+	var lw_plot: String = ""
+	for parcel in lw_sim.state.map.parcels:
+		if lw_sim.can_construct_at("B43",str(parcel.id)): lw_plot = str(parcel.id); break
+	var lw_house: String = lw_sim.construct("B43",lw_plot,1)
+	Events.open(lw_sim,"brothel_question",lw_sim.day(),Events.rng_for(lw_sim,"b"))
+	check(lw_sim.command_event_choice("forbid") and str(Events.laws(lw_sim).prostitution) == "forbidden","prostitution can be forbidden")
+	check(int(lw_sim.agents.building_by_id(lw_house).closed_until) > lw_sim.day(),"a forbidden house of pleasure is closed")
+	Events.open(lw_sim,"origin_demand",lw_sim.day(),Events.rng_for(lw_sim,"o"))
+	check(Events.describe(lw_sim,"fr").body.find("{") < 0 and lw_sim.command_event_choice("ban") and str(Events.laws(lw_sim).origin) == "closed","newcomers of another origin can be turned away")
+	Events.open(lw_sim,"drug_trade",lw_sim.day(),Events.rng_for(lw_sim,"d"))
+	check(lw_sim.command_event_choice("tolerate") and str(Events.laws(lw_sim).drugs) == "tolerated","cinderleaf can be tolerated")
+	var lw_users: Array = Events.drug_users(lw_sim)
+	var lw_money: int = 0
+	for p in lw_users: lw_money += lw_sim.economy.balance(p.id)
+	for lw_h in range(24*3): lw_sim.step()
+	var lw_after: int = 0
+	for p in lw_users: lw_after += lw_sim.economy.balance(p.id)
+	check(lw_users.is_empty() or lw_after < lw_money+lw_users.size()*3000,"users spend on cinderleaf")
+	check(Events.law_lines(lw_sim,"fr").size() == 5,"the Politics tab lists the laws")
+	check(lw_sim.errors().is_empty(),"invariants after laws: "+"; ".join(lw_sim.errors()))
 	finish()

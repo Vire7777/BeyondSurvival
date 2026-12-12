@@ -22,7 +22,7 @@ const Region = preload("res://simulation/region_resources.gd")
 const Burners = preload("res://simulation/burners.gd")
 # Service buildings the residents may demand (ultimatum events).
 const DEMANDED := ["B41","B32","B12","B17","B13","B11","B36","B15"]
-const EVENT_IDS := ["rondes_children","mafia_first","mafia_next","assembly_request","food_strain","homeless","wage_petition","refugees","artist_mural","theft","burned_bastion","town_map","rare_object","ignifers","stray_animal","ultimatum","ghosts","voilard_hunt"]
+const EVENT_IDS := ["rondes_children","mafia_first","mafia_next","assembly_request","food_strain","homeless","wage_petition","refugees","artist_mural","theft","burned_bastion","town_map","rare_object","ignifers","stray_animal","ultimatum","ghosts","voilard_hunt","brothel_question","faith_clash","mafia_racket","origin_demand","drug_trade"]
 const ASSEMBLY_DAYS := 20
 const MAFIA_BUILDINGS := ["B31","B30","B43","B28"]
 # Buildings the player cannot build himself: the faiths and the mafia bring them in
@@ -107,6 +107,7 @@ static func daily(sim, day: int) -> void:
 	follow_promises(sim,day)
 	follow_ups(sim,day)
 	ignifer_risk(sim,day)
+	laws_daily(sim,day)
 	# An open event waits for the leader: no other event is drawn meanwhile.
 	if not ev.pending.is_empty(): return
 	if day < int(ev.next_day): return
@@ -188,6 +189,19 @@ static func weight(sim, id: String, day: int) -> float:
 			return 0.8 if day >= 8 and not forest_cells(sim).is_empty() else 0.0
 		"refugees":
 			return 1.0 if day >= 8 else 0.0
+		"brothel_question":
+			return 1.5 if not sim.agents.building_for("B43").is_empty() and str(laws(sim).prostitution) == "tolerated" else 0.0
+		"faith_clash":
+			if sim.agents.building_for("B23").is_empty() or str(laws(sim).worship) != "free": return 0.0
+			var faiths: Dictionary = {}
+			for p in believers(sim): faiths[int(p.faith)] = true
+			return 1.5 if faiths.size() >= 2 else 0.0
+		"mafia_racket":
+			return 1.5 if has_mafia(sim) and str(laws(sim).mafia) == "tolerated" and day >= 25 else 0.0
+		"origin_demand":
+			return 1.0 if day >= 18 and str(laws(sim).origin) == "open" and not ev_has(sim,"origin_demand") else 0.0
+		"drug_trade":
+			return 1.0 if day >= 15 and str(laws(sim).drugs) == "none" else 0.0
 		"artist_mural":
 			return 0.7 if day >= 10 and sim.economy.balance("public") >= 4000 else 0.0
 		"theft":
@@ -217,6 +231,16 @@ static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 			return {"building":bid,"notable":str(notable.get("id","")),"notable_name":str(notable.get("name","")),"first":first}
 		"homeless":
 			return {"count":homeless(sim).size()}
+		"faith_clash":
+			var faiths: Array = []
+			for p in believers(sim):
+				if not int(p.faith) in faiths: faiths.append(int(p.faith))
+			faiths.sort()
+			if faiths.size() < 2: return {"cancel":true}
+			var a: int = faiths[rng.randi_range(0,faiths.size()-1)]
+			var b: int = a
+			while b == a: b = faiths[rng.randi_range(0,faiths.size()-1)]
+			return {"faith_a":a,"faith_b":b,"dominant":dominant_faith(sim)}
 		"burned_bastion":
 			var names: Array = ["Brisemont","Hautes-Cendres","Val-Tarn","Roche-Grise","Pierrelune"]
 			return {"town":names[rng.randi_range(0,names.size()-1)],"families":rng.randi_range(3,5),"lost":rng.randi_range(4,12)}
@@ -301,6 +325,20 @@ static func options(sim) -> Array:
 			return [{"id":"investigate","tags":{"safety":2,"morale":1,"money":-1}},{"id":"superstition","tags":{"order":2,"morale":-1,"faith":-1}},{"id":"forbid","tags":{"safety":1,"freedom":-2,"faith":1}}]
 		"voilard_hunt":
 			return [{"id":"hunt","tags":{"food":3,"safety":-1,"money":-1}},{"id":"refuse","tags":{"money":1,"safety":1,"food":-1}},{"id":"protect","tags":{"morale":1,"faith":1,"food":-2}}]
+		"brothel_question":
+			return [{"id":"legalize","tags":{"money":2,"freedom":2,"faith":-2,"order":1}},{"id":"forbid","tags":{"faith":2,"order":2,"freedom":-2,"mafia":-2}},{"id":"tolerate","tags":{"mafia":1,"freedom":1}}]
+		"faith_clash":
+			return [{"id":"free","tags":{"freedom":3,"faith":1,"order":-1}},{"id":"one","tags":{"faith":2,"order":2,"freedom":-3}},{"id":"forbid","tags":{"order":3,"faith":-4,"freedom":-3}},{"id":"arbitrate","tags":{"money":-1,"morale":1,"order":1}}]
+		"mafia_racket":
+			return [{"id":"fight","tags":{"order":3,"mafia":-4,"safety":-1}},{"id":"negotiate","tags":{"money":3,"mafia":1}},{"id":"tolerate","tags":{"mafia":3,"order":-2,"money":1}}]
+		"origin_demand":
+			var list: Array = [{"id":"ban","tags":{"order":1,"safety":1,"freedom":-3,"children":-2,"morale":-1}},{"id":"reject","tags":{"freedom":2,"children":1,"morale":1}}]
+			if not sim.agents.building_for("B17").is_empty(): list.append({"id":"investigate","tags":{"safety":2,"order":1,"money":-1}})
+			return list
+		"drug_trade":
+			var list: Array = [{"id":"forbid","tags":{"order":2,"safety":2,"freedom":-2,"mafia":-2}},{"id":"tolerate","tags":{"freedom":3,"mafia":2,"safety":-2}}]
+			if not sim.agents.building_for("B17").is_empty(): list.append({"id":"public","tags":{"money":2,"safety":1,"faith":-1,"order":1}})
+			return list
 		"refugees":
 			var list: Array = [{"id":"accept_all","tags":{"children":3,"morale":1,"food":-2}}]
 			if int(d.children) > 0: list.append({"id":"adults_only","tags":{"food":-1,"money":1,"children":-2}})
@@ -414,7 +452,7 @@ static func resolve(sim, option_id: String, by_council: bool = false) -> bool:
 	return true
 
 static func cooldown(id: String) -> int:
-	return {"rondes_children":25,"mafia_first":20,"mafia_next":15,"assembly_request":9999,"food_strain":12,"homeless":15,"wage_petition":20,"refugees":15,"artist_mural":30,"theft":20,"burned_bastion":40,"town_map":20,"rare_object":35,"ignifers":30,"stray_animal":99999,"ultimatum":25,"ghosts":30,"voilard_hunt":15}.get(id,15)
+	return {"rondes_children":25,"mafia_first":20,"mafia_next":15,"assembly_request":9999,"food_strain":12,"homeless":15,"wage_petition":20,"refugees":15,"artist_mural":30,"theft":20,"burned_bastion":40,"town_map":20,"rare_object":35,"ignifers":30,"stray_animal":99999,"ultimatum":25,"ghosts":30,"voilard_hunt":15,"brothel_question":30,"faith_clash":30,"mafia_racket":30,"origin_demand":99999,"drug_trade":40}.get(id,15)
 
 # --- Effects -------------------------------------------------------------------------
 
@@ -486,6 +524,94 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 				shift(people,2)
 			else:
 				shift(people,-4)
+		"brothel_question":
+			var l: Dictionary = laws(sim)
+			sim.economy.ensure_organizations()
+			var e: Dictionary = s.economy
+			if option == "legalize":
+				l.prostitution = "legal"
+				var pol: Dictionary = e.policies.get("mafia",{"control":2,"levy":0})
+				sim.economy.policy("mafia",int(pol.control),mini(50,int(pol.levy)+10))
+				shift(believers(sim),-2)
+				shift(brothel_clients(sim),2)
+			elif option == "forbid":
+				l.prostitution = "forbidden"
+				e.relations["mafia"] = maxf(0.0,float(e.relations["mafia"])-10.0)
+				shift(brothel_clients(sim),-3)
+				shift(believers(sim),2)
+			else:
+				shift(believers(sim),-1)
+			laws_daily(sim,day)
+		"faith_clash":
+			var l: Dictionary = laws(sim)
+			if option == "free":
+				shift(believers(sim).filter(func(p): return int(p.faith) in [int(d.faith_a),int(d.faith_b)]),-1)
+			elif option == "one":
+				l.worship = "one"
+				l.worship_faith = int(d.dominant)
+				shift(believers(sim).filter(func(p): return int(p.faith) == int(d.dominant)),4)
+				shift(believers(sim).filter(func(p): return int(p.faith) != int(d.dominant)),-6)
+				sim.economy.ensure_organizations()
+				for i in range(4):
+					if i != int(d.dominant): s.economy.relations["faith%d" % i] = maxf(0.0,float(s.economy.relations["faith%d" % i])-25.0)
+			elif option == "forbid":
+				l.worship = "forbidden"
+				shift(believers(sim),-8)
+				faith_relations(sim,-30.0)
+			else:
+				sim.economy.transfer("public","external",1000,"repairs")
+				shift(believers(sim),1)
+			laws_daily(sim,day)
+		"mafia_racket":
+			var l: Dictionary = laws(sim)
+			sim.economy.ensure_organizations()
+			var e: Dictionary = s.economy
+			var pol: Dictionary = e.policies.get("mafia",{"control":2,"levy":0})
+			if option == "fight":
+				l.mafia = "fought"
+				sim.economy.policy("mafia",0,int(pol.levy))
+				e.relations["mafia"] = maxf(0.0,float(e.relations["mafia"])-20.0)
+				shift(adults(sim).filter(func(p): return bool(p.get("mafia_support",false))),-5)
+			elif option == "negotiate":
+				sim.economy.policy("mafia",int(pol.control),mini(50,int(pol.levy)+15))
+				e.relations["mafia"] = maxf(0.0,float(e.relations["mafia"])-5.0)
+			else:
+				l.mafia = "accepted"
+				sim.economy.policy("mafia",3,int(pol.levy))
+				e.relations["mafia"] = minf(100.0,float(e.relations["mafia"])+10.0)
+				shift(adults(sim).filter(func(p): return not bool(p.get("mafia_support",false))),-2)
+		"origin_demand":
+			var l: Dictionary = laws(sim)
+			var afraid: Array = fearful(sim)
+			if option == "ban":
+				l.origin = "closed"
+				shift(afraid,2)
+				var afraid_ids: Dictionary = {}
+				for p in afraid: afraid_ids[p.id] = true
+				shift(adults(sim).filter(func(p): return not afraid_ids.has(p.id)),-3)
+				sim.economy.ensure_organizations()
+				s.economy.relations["faith1"] = maxf(0.0,float(s.economy.relations["faith1"])-15.0)
+			elif option == "reject":
+				shift(afraid,-3)
+			else:
+				shift(adults(sim),1)
+				outcome(sim,"rumour_false",{})
+		"drug_trade":
+			var l: Dictionary = laws(sim)
+			var users: Array = drug_users(sim)
+			if option == "forbid":
+				l.drugs = "forbidden"
+				shift(users,-3)
+				if has_mafia(sim):
+					sim.economy.ensure_organizations()
+					s.economy.relations["mafia"] = maxf(0.0,float(s.economy.relations["mafia"])-5.0)
+			elif option == "tolerate":
+				l.drugs = "tolerated"
+				shift(users,2)
+			else:
+				l.drugs = "public"
+				shift(users,1)
+				shift(believers(sim),-2)
 		"burned_bastion":
 			var rng := rng_for(sim,"burned%d" % day)
 			if option == "refuse": return
@@ -792,6 +918,8 @@ static func describe(sim, lang: String) -> Dictionary:
 	if d.has("stolen"): values.stolen = int(d.stolen)
 	var body: String = say(t.variants.get(str(d.get("building","")),{}),lang) if t.has("variants") else say(t.get("text",""),lang)
 	if d.has("building") and str(p.id) == "ultimatum": values.building = say(all.services.get(str(d.building),{}),lang)
+	for k in ["faith_a","faith_b","dominant"]:
+		if d.has(k): values[k] = say(all.faiths.get(str(int(d[k])),{}),lang)
 	if d.has("animal"): values.animal = say(all.animals.get(str(d.animal),{}),lang)
 	if d.has("item"): values.item = say(all.items.get(str(d.item),{}),lang)
 	var choices: Array = []
@@ -835,3 +963,66 @@ static func clear_outcome(sim) -> void:
 	var ev: Dictionary = ensure(sim)
 	ev.outcome = {}
 	ev.erase("notice")
+
+# --- Laws of society (decision 2026-12-12) -------------------------------------------
+# Some events end in a lasting law. Laws close buildings, change the flow of newcomers
+# or start a trade, every day, until another event changes them.
+const LAW_DEFAULTS := {"prostitution":"tolerated","worship":"free","worship_faith":-1,"mafia":"tolerated","origin":"open","drugs":"none"}
+
+static func laws(sim) -> Dictionary:
+	var s: Dictionary = sim.state
+	if not s.has("laws"): s.laws = LAW_DEFAULTS.duplicate()
+	for k in LAW_DEFAULTS:
+		if not s.laws.has(k): s.laws[k] = LAW_DEFAULTS[k]
+	return s.laws
+
+# Buildings a law keeps shut (closed for the next two days, renewed while the law holds).
+static func law_closed(sim, b: Dictionary) -> bool:
+	var l: Dictionary = laws(sim)
+	var bid: String = str(b.definition_id)
+	if bid == "B43" and str(l.prostitution) == "forbidden": return true
+	if bid in ["B23","B24","B25","B26","B27"]:
+		if str(l.worship) == "forbidden": return true
+		if str(l.worship) == "one" and bid != "B23" and int(bid.substr(1))-24 != int(l.worship_faith): return true
+	return false
+
+static func laws_daily(sim, day: int) -> void:
+	var l: Dictionary = laws(sim)
+	for b in sim.state.map.buildings:
+		if law_closed(sim,b): b.closed_until = maxi(int(b.get("closed_until",0)),day+2)
+	if str(l.drugs) in ["tolerated","public"]:
+		var seller: String = "public" if str(l.drugs) == "public" else ("mafia" if has_mafia(sim) else "external")
+		for p in drug_users(sim):
+			if sim.economy.balance(p.id) >= 100: sim.economy.transfer(p.id,seller,100,"drugs")
+			if day % 5 == 0:
+				p.support = clampi(int(p.support)+1,0,100)
+				p.health = maxi(1,int(p.health)-(1 if str(l.drugs) == "public" else 2))
+
+static func drug_users(sim) -> Array:
+	return adults(sim).filter(func(p): return float(p.get("economic_traits",{}).get("alcohol",0.0)) >= 0.7)
+
+# Residents who fear newcomers (stable per person, about a third).
+static func fearful(sim) -> Array:
+	return adults(sim).filter(func(p): return abs(str(p.id).hash()) % 3 == 1)
+
+static func brothel_clients(sim) -> Array:
+	return adults(sim).filter(func(p): return float(p.get("economic_traits",{}).get("brothel",0.0)) >= 0.6)
+
+static func dominant_faith(sim) -> int:
+	var counts: Array = [0,0,0,0]
+	for p in believers(sim): counts[int(p.faith)] += 1
+	var best: int = 0
+	for i in range(4):
+		if counts[i] > counts[best]: best = i
+	return best
+
+# Current laws, one line each, for the Politics tab.
+static func law_lines(sim, lang: String) -> Array:
+	var l: Dictionary = laws(sim)
+	var t: Dictionary = texts().laws
+	var lines: Array = []
+	for k in ["prostitution","worship","mafia","origin","drugs"]:
+		var value: String = say(t[k].get(str(l[k]),{}),lang)
+		if k == "worship" and str(l.worship) == "one": value += " "+say(texts().faiths.get(str(int(l.worship_faith)),{}),lang)
+		lines.append(say(t[k].label,lang)+" : "+value)
+	return lines

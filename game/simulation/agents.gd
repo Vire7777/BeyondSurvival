@@ -631,6 +631,8 @@ func immigrate(economy, day_index: int) -> int:
 	if not "official" in domains: domains.append("official")
 	domains.sort()
 	var count: int = mini(rng.randi_range(0,3),immigration_quota())
+	# A law turning away newcomers of another origin cuts arrivals by about 40 %.
+	if str(state.get("laws",{}).get("origin","open")) == "closed": count = int(count*0.6)
 	for i in range(count):
 		var index: int = state.households.size()+1
 		var hh: Dictionary = {"id":"household_%02d" % index,"name":FAMILY_NAMES[rng.randi_range(0,FAMILY_NAMES.size()-1)],"home_id":"","class":"popular","members":[]}

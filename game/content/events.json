@@ -713,6 +713,140 @@
           "en": "The hunters come back empty-handed."
         }
       }
+    },
+    "brothel_question": {
+      "title": {
+        "fr": "La maison de passe",
+        "en": "The house of pleasure"
+      },
+      "text": {
+        "fr": "Des fidèles et des mères de famille se sont réunis devant la maison de passe. Ils parlent de honte, de maladies, de pères qui y laissent la paie du foyer. D'autres répondent qu'elle évite bien pire, et que les femmes qui y travaillent au moins mangent à leur faim. Le Conseil doit dire ce qu'il en fait.",
+        "en": "Believers and mothers have gathered before the house of pleasure. They speak of shame, of disease, of fathers who leave the household's pay there. Others answer that it prevents far worse, and that the women working there at least eat their fill. The Council must decide."
+      },
+      "options": {
+        "legalize": {
+          "fr": "La rendre légale et l'encadrer (le Conseil prélève 10 % de plus)",
+          "en": "Make it legal and regulate it (the Council levies 10% more)"
+        },
+        "forbid": {
+          "fr": "L'interdire et la fermer",
+          "en": "Forbid it and close it"
+        },
+        "tolerate": {
+          "fr": "Ne rien changer : on ferme les yeux",
+          "en": "Change nothing: we look away"
+        }
+      },
+      "outcomes": {}
+    },
+    "faith_clash": {
+      "title": {
+        "fr": "Querelle de croyants",
+        "en": "A quarrel of believers"
+      },
+      "text": {
+        "fr": "Des fidèles {faith_a} et {faith_b} en sont venus aux mains devant la maison des assemblées : chacun accuse l'autre d'attirer le malheur sur le bastion. Il y a des blessés, et chacun exige que le Conseil tranche.",
+        "en": "Followers {faith_a} and {faith_b} came to blows before the assembly house: each accuses the other of bringing misfortune on the bastion. People are hurt, and each side demands that the Council decide."
+      },
+      "options": {
+        "free": {
+          "fr": "Réaffirmer la liberté de tous les cultes",
+          "en": "Reaffirm the freedom of all faiths"
+        },
+        "one": {
+          "fr": "Un seul culte officiel : celui {dominant} (les autres lieux ferment)",
+          "en": "One official faith: that {dominant} (other places close)"
+        },
+        "forbid": {
+          "fr": "Interdire tout culte public",
+          "en": "Forbid all public worship"
+        },
+        "arbitrate": {
+          "fr": "Payer les réparations et réconcilier (10 jetons)",
+          "en": "Pay for repairs and reconcile (10 tokens)"
+        }
+      },
+      "outcomes": {}
+    },
+    "mafia_racket": {
+      "title": {
+        "fr": "Protection",
+        "en": "Protection"
+      },
+      "text": {
+        "fr": "Plusieurs commerçants avouent à demi-mot qu'ils paient chaque semaine une « protection » aux hommes du notable. Ceux qui ont refusé ont vu leur échoppe brûler. Que fait le Conseil ?",
+        "en": "Several shopkeepers half-admit that they pay a weekly \"protection\" to the notable's men. Those who refused saw their stall burn. What does the Council do?"
+      },
+      "options": {
+        "fight": {
+          "fr": "Lutter contre la pègre (contrôle maximal)",
+          "en": "Fight the underworld (maximum control)"
+        },
+        "negotiate": {
+          "fr": "Négocier : le Conseil prend sa part (+15 % de ponction)",
+          "en": "Negotiate: the Council takes its share (+15% levy)"
+        },
+        "tolerate": {
+          "fr": "Laisser faire : la pègre maintient l'ordre à sa manière",
+          "en": "Let it be: the underworld keeps order its own way"
+        }
+      },
+      "outcomes": {}
+    },
+    "origin_demand": {
+      "title": {
+        "fr": "La peur de l'autre",
+        "en": "Fear of the other"
+      },
+      "text": {
+        "fr": "Une rumeur court : les arrivants des Terres Basses, à la peau sombre, porteraient la Mort Blanche dans leur sang. Rien ne le prouve, mais la peur gagne. Une partie des habitants exige qu'on refuse désormais à la porte tous les arrivants de cette origine. D'autres en ont honte.",
+        "en": "A rumour spreads: newcomers from the Lowlands, dark-skinned, would carry the White Death in their blood. Nothing proves it, but fear is spreading. Part of the residents demand that all newcomers of that origin be turned away at the gate from now on. Others are ashamed of it."
+      },
+      "options": {
+        "ban": {
+          "fr": "Les refouler à la porte (environ 40 % d'arrivants en moins)",
+          "en": "Turn them away at the gate (about 40% fewer newcomers)"
+        },
+        "reject": {
+          "fr": "Refuser : on n'accueille pas selon la couleur de peau",
+          "en": "Refuse: we do not welcome people by skin colour"
+        },
+        "investigate": {
+          "fr": "Faire examiner la rumeur par le dispensaire",
+          "en": "Have the dispensary examine the rumour"
+        }
+      },
+      "outcomes": {
+        "rumour_false": {
+          "fr": "Les soignants sont formels : la rumeur est fausse. La peur retombe, un peu.",
+          "en": "The healers are clear: the rumour is false. Fear subsides, a little."
+        }
+      }
+    },
+    "drug_trade": {
+      "title": {
+        "fr": "La cendrine",
+        "en": "Cinderleaf"
+      },
+      "text": {
+        "fr": "La cendrine circule dans le bastion : une herbe sèche venue de l'extérieur, que l'on fume pour oublier la faim et la peur. Ceux qui en prennent travaillent mieux, disent-ils, et dorment enfin. D'autres dépérissent. Que décide le Conseil ?",
+        "en": "Cinderleaf circulates in the bastion: a dried herb from outside, smoked to forget hunger and fear. Those who take it say they work better and finally sleep. Others waste away. What does the Council decide?"
+      },
+      "options": {
+        "forbid": {
+          "fr": "L'interdire",
+          "en": "Forbid it"
+        },
+        "tolerate": {
+          "fr": "La tolérer : chacun est libre",
+          "en": "Tolerate it: everyone is free"
+        },
+        "public": {
+          "fr": "La faire distribuer, dosée, par le dispensaire",
+          "en": "Have the dispensary distribute it, in measured doses"
+        }
+      },
+      "outcomes": {}
     }
   },
   "services": {
@@ -771,6 +905,104 @@
     "seed_box": {
       "fr": "une boîte de graines « d'avant »",
       "en": "a box of seeds \"from before\""
+    }
+  },
+  "laws": {
+    "prostitution": {
+      "label": {
+        "fr": "Prostitution",
+        "en": "Prostitution"
+      },
+      "tolerated": {
+        "fr": "tolérée",
+        "en": "tolerated"
+      },
+      "legal": {
+        "fr": "légale et encadrée",
+        "en": "legal and regulated"
+      },
+      "forbidden": {
+        "fr": "interdite (maison de passe fermée)",
+        "en": "forbidden (house closed)"
+      }
+    },
+    "worship": {
+      "label": {
+        "fr": "Cultes",
+        "en": "Worship"
+      },
+      "free": {
+        "fr": "libres",
+        "en": "free"
+      },
+      "one": {
+        "fr": "un seul culte officiel",
+        "en": "one official faith"
+      },
+      "forbidden": {
+        "fr": "interdits (lieux de culte fermés)",
+        "en": "forbidden (places of worship closed)"
+      }
+    },
+    "mafia": {
+      "label": {
+        "fr": "Pègre",
+        "en": "Underworld"
+      },
+      "tolerated": {
+        "fr": "tolérée",
+        "en": "tolerated"
+      },
+      "fought": {
+        "fr": "combattue",
+        "en": "fought"
+      },
+      "accepted": {
+        "fr": "acceptée",
+        "en": "accepted"
+      }
+    },
+    "origin": {
+      "label": {
+        "fr": "Arrivants d'autres origines",
+        "en": "Newcomers of other origins"
+      },
+      "open": {
+        "fr": "accueillis",
+        "en": "welcomed"
+      },
+      "closed": {
+        "fr": "refoulés",
+        "en": "turned away"
+      }
+    },
+    "drugs": {
+      "label": {
+        "fr": "Cendrine",
+        "en": "Cinderleaf"
+      },
+      "none": {
+        "fr": "aucune règle",
+        "en": "no rule"
+      },
+      "forbidden": {
+        "fr": "interdite",
+        "en": "forbidden"
+      },
+      "tolerated": {
+        "fr": "tolérée (vendue par la pègre ou des passeurs)",
+        "en": "tolerated (sold by the underworld or smugglers)"
+      },
+      "public": {
+        "fr": "distribuée par le dispensaire",
+        "en": "distributed by the dispensary"
+      }
+    },
+    "children": {
+      "label": {
+        "fr": "Coupe des Rondes",
+        "en": "Ronde harvest"
+      }
     }
   }
 }

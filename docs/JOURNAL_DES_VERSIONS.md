@@ -558,3 +558,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - 8 nouveaux événements : rescapés d'un bastion détruit, carte d'une ville abandonnée, escroquerie, Ignifères dans la forge (et joueur de flûte), petite bête (une par partie), ultimatum des habitants, fantômes (Verriers), chasse aux Voilards.
 - Résultat de certains choix affiché après la décision ; notice différée pour l'escroquerie.
 
+---
+
+# Version 0.0.88 : lois de société
+
+- État `laws` : prostitution, cultes, pègre, arrivants d'autres origines, cendrine (plus l'âge de la coupe des Rondes).
+- 5 événements qui fixent ces lois : la maison de passe, querelle de croyants, protection, la peur de l'autre, la cendrine.
+- Effets quotidiens : lieux fermés par la loi, commerce de la cendrine (argent, soutien, santé), arrivants réduits de 40 % si refoulés.
+- Lois listées dans l'onglet Politiques.
+
