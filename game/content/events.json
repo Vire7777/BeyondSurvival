@@ -12,9 +12,13 @@
       "fr": "Avis du Conseil",
       "en": "The Council's advice"
     },
-    "deadline": {
-      "fr": "Sans réponse d'ici le jour {day}, le Conseil tranchera.",
-      "en": "Without an answer by day {day}, the Council will decide."
+    "wait": {
+      "fr": "Le temps est suspendu jusqu'à ta décision.",
+      "en": "Time stands still until you decide."
+    },
+    "ok": {
+      "fr": "Compris",
+      "en": "Understood"
     }
   },
   "leanings": {
@@ -400,30 +404,6 @@
         }
       }
     },
-    "sick_insects": {
-      "title": {
-        "fr": "Insectes malades",
-        "en": "Sick insects"
-      },
-      "text": {
-        "fr": "Les éleveurs ont trouvé des insectes morts et d'autres qui ne mangent plus. Une maladie couve peut-être dans l'élevage.",
-        "en": "The breeders found dead insects and others that no longer eat. A disease may be brewing in the farm."
-      },
-      "options": {
-        "cull": {
-          "fr": "Détruire les lots suspects (un tiers du stock d'insectes)",
-          "en": "Destroy the suspect lots (a third of the insect stock)"
-        },
-        "treat": {
-          "fr": "Traiter l'élevage (1 médicament)",
-          "en": "Treat the farm (1 medicine)"
-        },
-        "ignore": {
-          "fr": "Ce n'est sans doute rien",
-          "en": "It is probably nothing"
-        }
-      }
-    },
     "refugees": {
       "title": {
         "fr": "Une famille à la porte",
@@ -491,6 +471,306 @@
           "en": "Clemency: hunger is not a crime"
         }
       }
+    },
+    "burned_bastion": {
+      "title": {
+        "fr": "Les rescapés de {town}",
+        "en": "The survivors of {town}"
+      },
+      "text": {
+        "fr": "Une longue file attend devant la porte. Le bastion de {town} a été détruit par les Brûleurs : beaucoup ont perdu leur maison, et {lost} d'entre eux n'ont pas survécu au voyage. Ils sont {families} familles et demandent que vous les acceptiez. Les accueillir, c'est aussi désavouer ceux qui les ont chassés.",
+        "en": "A long line waits at the gate. The bastion of {town} was destroyed by the Burners: many lost their homes, and {lost} of them did not survive the journey. They are {families} families and ask you to take them in. Welcoming them also means defying those who drove them out."
+      },
+      "options": {
+        "accept": {
+          "fr": "Oui, qu'ils entrent tous (les Brûleurs nous aimeront un peu moins)",
+          "en": "Yes, let them all in (the Burners will like us a little less)"
+        },
+        "refuse": {
+          "fr": "Non, nous ne pouvons pas",
+          "en": "No, we cannot"
+        },
+        "select": {
+          "fr": "Seulement les plus utiles : les adultes en état de travailler",
+          "en": "Only the most useful: adults fit to work"
+        }
+      },
+      "outcomes": {
+        "arrived": {
+          "fr": "{count} rescapés franchissent la porte.",
+          "en": "{count} survivors come through the gate."
+        }
+      }
+    },
+    "town_map": {
+      "title": {
+        "fr": "Une carte à vendre",
+        "en": "A map for sale"
+      },
+      "text": {
+        "fr": "Un voyageur aux mains abîmées déplie une carte tracée au charbon. Il jure qu'elle mène à une ville abandonnée que personne n'a encore fouillée. Il en demande {price} jetons.",
+        "en": "A traveller with ruined hands unfolds a charcoal map. He swears it leads to an abandoned town nobody has searched yet. He asks {price} tokens."
+      },
+      "options": {
+        "buy": {
+          "fr": "Acheter la carte ({price} jetons)",
+          "en": "Buy the map ({price} tokens)"
+        },
+        "haggle": {
+          "fr": "Marchander",
+          "en": "Haggle"
+        },
+        "refuse": {
+          "fr": "Encore un charlatan",
+          "en": "Another charlatan"
+        }
+      },
+      "outcomes": {
+        "map_revealed": {
+          "fr": "La carte était sincère : une ville en ruine apparaît sur la carte de la région.",
+          "en": "The map was genuine: a ruined town appears on the regional map."
+        },
+        "haggle_failed": {
+          "fr": "Vexé, le voyageur replie sa carte et repart sur la route.",
+          "en": "Offended, the traveller folds his map and leaves."
+        }
+      }
+    },
+    "rare_object": {
+      "title": {
+        "fr": "Une merveille d'avant",
+        "en": "A wonder from before"
+      },
+      "text": {
+        "fr": "Un marchand très éloquent présente {item}. L'objet, assure-t-il, changerait la vie du bastion. Il n'en demande que {price} jetons, « un prix d'ami ».",
+        "en": "A very eloquent merchant presents {item}. The object, he assures, would change the bastion's life. He asks only {price} tokens, \"a friend's price\"."
+      },
+      "options": {
+        "buy": {
+          "fr": "L'acheter ({price} jetons)",
+          "en": "Buy it ({price} tokens)"
+        },
+        "examine": {
+          "fr": "Le faire examiner par nos artisans d'abord",
+          "en": "Have our craftsmen examine it first"
+        },
+        "refuse": {
+          "fr": "Trop beau pour être vrai",
+          "en": "Too good to be true"
+        }
+      },
+      "outcomes": {
+        "scam_exposed": {
+          "fr": "Les artisans démontent l'objet en riant : de la ferraille repeinte. Le marchand a filé.",
+          "en": "The craftsmen take it apart laughing: repainted scrap. The merchant has fled."
+        },
+        "scam_revealed": {
+          "fr": "La merveille d'avant ne fait rien du tout. Le marchand est loin, et tout le bastion en parle.",
+          "en": "The wonder from before does nothing at all. The merchant is far away, and the whole bastion talks about it."
+        }
+      }
+    },
+    "ignifers": {
+      "title": {
+        "fr": "Des Ignifères dans la forge",
+        "en": "Ignifers in the forge"
+      },
+      "text": {
+        "fr": "Attirés par la chaleur, des Ignifères se sont installés dans la forge : de petites bêtes proches des lézards, aux accélérations fulgurantes, qui brûlent au contact. Les forgerons refusent d'approcher du foyer. Un étrange joueur de flûte, de passage, prétend pouvoir les emmener avec lui contre {price} jetons.",
+        "en": "Drawn by the heat, Ignifers have settled in the forge: small lizard-like creatures with lightning bursts of speed that burn on contact. The smiths refuse to go near the hearth. A strange flute player passing through claims he can lead them away for {price} tokens."
+      },
+      "options": {
+        "kill": {
+          "fr": "Les tuer : les forgerons s'en chargent",
+          "en": "Kill them: the smiths will handle it"
+        },
+        "leave": {
+          "fr": "Les laisser : on travaillera avec",
+          "en": "Leave them: we will work around them"
+        },
+        "piper": {
+          "fr": "Faire confiance au joueur de flûte ({price} jetons)",
+          "en": "Trust the flute player ({price} tokens)"
+        }
+      },
+      "outcomes": {
+        "ignifers_killed": {
+          "fr": "La forge est nettoyée. {dead} forgeron(s) n'ont pas survécu à leurs brûlures.",
+          "en": "The forge is cleared. {dead} smith(s) did not survive their burns."
+        },
+        "piper": {
+          "fr": "Au petit matin, l'air de flûte s'éloigne vers les bois, et les Ignifères avec lui. Personne ne sait comment.",
+          "en": "At dawn, the flute tune fades towards the woods, and the Ignifers with it. Nobody knows how."
+        }
+      }
+    },
+    "stray_animal": {
+      "title": {
+        "fr": "Une petite bête",
+        "en": "A little creature"
+      },
+      "text": {
+        "fr": "Un colporteur traîne derrière lui {animal}, maigre mais vif. Les enfants se sont déjà attroupés. Il le céderait pour {price} jetons.",
+        "en": "A peddler drags along {animal}, thin but lively. The children have already gathered round. He would part with it for {price} tokens."
+      },
+      "options": {
+        "adopt": {
+          "fr": "Le bastion l'adopte ({price} jetons)",
+          "en": "The bastion adopts it ({price} tokens)"
+        },
+        "refuse": {
+          "fr": "Une bouche de plus à nourrir ? Non.",
+          "en": "Another mouth to feed? No."
+        }
+      },
+      "outcomes": {}
+    },
+    "ultimatum": {
+      "title": {
+        "fr": "Un ultimatum",
+        "en": "An ultimatum"
+      },
+      "text": {
+        "fr": "Les habitants se sont rassemblés devant la Maison du Conseil. Ils exigent {building}, et ne comptent pas attendre éternellement : ils vous donnent {days} jours.",
+        "en": "The residents have gathered before the Council House. They demand {building}, and will not wait forever: they give you {days} days."
+      },
+      "options": {
+        "promise": {
+          "fr": "Je vais le faire.",
+          "en": "I will do it."
+        },
+        "think": {
+          "fr": "Je vais y penser.",
+          "en": "I will think about it."
+        }
+      },
+      "outcomes": {}
+    },
+    "ghosts": {
+      "title": {
+        "fr": "Des fantômes",
+        "en": "Ghosts"
+      },
+      "text": {
+        "fr": "Un éclaireur jure avoir vu des fantômes : des formes pâles et luisantes qui flottaient entre les arbres, dans une zone que personne n'a encore explorée. La peur se répand, et la population demande une enquête.",
+        "en": "A scout swears he saw ghosts: pale, glowing shapes floating among the trees, in an area nobody has explored yet. Fear spreads, and the people ask for an investigation."
+      },
+      "options": {
+        "investigate": {
+          "fr": "Envoyer une enquête (5 jetons)",
+          "en": "Send an investigation (5 tokens)"
+        },
+        "superstition": {
+          "fr": "Ce ne sont que des superstitions",
+          "en": "These are only superstitions"
+        },
+        "forbid": {
+          "fr": "Interdire l'accès à cette zone",
+          "en": "Forbid access to that area"
+        }
+      },
+      "outcomes": {
+        "verriers": {
+          "fr": "Pas de fantômes : des Verriers, créatures translucides et gélatineuses, mi-plantes mi-bêtes, qui luisent dans l'ombre et capturent les petits insectes. La zone est désormais connue.",
+          "en": "No ghosts: Glassers, translucent gelatinous creatures, half plant half beast, glowing in the dark and catching small insects. The area is now known."
+        }
+      }
+    },
+    "voilard_hunt": {
+      "title": {
+        "fr": "Une chasse aux Voilards",
+        "en": "A Voilard hunt"
+      },
+      "text": {
+        "fr": "Des chasseurs ont repéré une colonie de Voilards dans la forêt : de petits mammifères gris qui planent d'arbre en arbre. Ils demandent l'autorisation de monter une chasse. Leur viande et leurs peaux seraient précieuses, mais rien ne garantit le succès.",
+        "en": "Hunters have spotted a colony of Voilards in the forest: small grey mammals gliding from tree to tree. They ask permission to organise a hunt. Their meat and hides would be precious, but success is not guaranteed."
+      },
+      "options": {
+        "hunt": {
+          "fr": "Qu'ils chassent",
+          "en": "Let them hunt"
+        },
+        "refuse": {
+          "fr": "Trop risqué",
+          "en": "Too risky"
+        },
+        "protect": {
+          "fr": "Laisser les Voilards en paix",
+          "en": "Leave the Voilards in peace"
+        }
+      },
+      "outcomes": {
+        "hunt_rich": {
+          "fr": "La chasse est abondante : {meat} de viande et {hides} peaux.",
+          "en": "A rich hunt: {meat} of meat and {hides} hides."
+        },
+        "hunt_modest": {
+          "fr": "Une chasse modeste : {meat} de viande et {hides} peaux.",
+          "en": "A modest hunt: {meat} of meat and {hides} hides."
+        },
+        "hunt_empty": {
+          "fr": "Les chasseurs rentrent bredouilles.",
+          "en": "The hunters come back empty-handed."
+        }
+      }
+    }
+  },
+  "services": {
+    "B41": {
+      "fr": "un relais des Passeurs",
+      "en": "a Passeur relay"
+    },
+    "B32": {
+      "fr": "un atelier d'artistes",
+      "en": "an artists' workshop"
+    },
+    "B12": {
+      "fr": "une forge",
+      "en": "a forge"
+    },
+    "B17": {
+      "fr": "un dispensaire",
+      "en": "a dispensary"
+    },
+    "B13": {
+      "fr": "un atelier du bois",
+      "en": "a woodworking shop"
+    },
+    "B11": {
+      "fr": "un séchoir",
+      "en": "a drying house"
+    },
+    "B36": {
+      "fr": "un comptoir d'échange",
+      "en": "a trading post"
+    },
+    "B15": {
+      "fr": "un atelier polyvalent",
+      "en": "a general workshop"
+    }
+  },
+  "animals": {
+    "dog": {
+      "fr": "un petit chien bâtard",
+      "en": "a small mongrel dog"
+    },
+    "marmot": {
+      "fr": "une petite marmotte",
+      "en": "a little marmot"
+    }
+  },
+  "items": {
+    "compass": {
+      "fr": "une boussole de l'ancien monde qui « sent l'eau »",
+      "en": "an old-world compass that \"smells water\""
+    },
+    "regulator": {
+      "fr": "un régulateur qui doublerait le rendement des filtres",
+      "en": "a regulator said to double the filters' output"
+    },
+    "seed_box": {
+      "fr": "une boîte de graines « d'avant »",
+      "en": "a box of seeds \"from before\""
     }
   }
 }

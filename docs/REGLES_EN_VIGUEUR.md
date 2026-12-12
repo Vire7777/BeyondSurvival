@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.86** (11 décembre 2026).
+Version du jeu : **0.0.87** (11 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -173,9 +173,9 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 
 ## 12 bis. Événements et Conseil
 
-- **Fréquence** : un événement tous les 3 à 6 jours (premier vers le jour 5 à 8), tiré parmi ceux dont les conditions sont réunies ; jamais plus d'un en attente. Le jeu se met en pause à son arrivée. Sans réponse sous 5 jours, le Conseil tranche.
+- **Fréquence** : un événement tous les 3 à 6 jours (premier vers le jour 5 à 8), tiré parmi ceux dont les conditions sont réunies ; jamais plus d'un en attente. Le jeu se met en pause à son arrivée et le temps ne peut pas reprendre avant la décision. Le résultat de certains choix (chasse, enquête, carte…) s'affiche ensuite.
 - **Le Conseil** : 6 conseillers tirés au hasard en début de partie, chacun avec une orientation (humaniste, pragmatique, militariste, marchand, traditionaliste, proche de la pègre, fervent d'un culte) et deux traits. Ce ne sont pas des habitants. Plusieurs peuvent partager la même orientation.
-- **Choix offerts** : les choix propres à l'événement, plus « Demander l'avis des conseillers » (une fois : chaque conseiller indique son choix et sa raison, puis le joueur choisit) et « Laisser les conseillers choisir » (le choix majoritaire est appliqué ; égalité départagée par la confiance). La demande de maison des assemblées n'offre que les deux réponses du dirigeant.
+- **Choix offerts** : les choix propres à l'événement, plus « Demander l'avis des conseillers » (une fois : chaque conseiller indique son choix et sa raison, puis le joueur choisit) et « Laisser les conseillers choisir » (le choix majoritaire est appliqué ; égalité départagée par la confiance). La demande de maison des assemblées et l'ultimatum des habitants n'offrent que les deux réponses du dirigeant.
 - **Confiance** : quand le dirigeant tranche lui-même, chaque conseiller dont l'avis est suivi gagne 2 points de confiance, les autres en perdent 2 (0 à 100, 50 au départ). Elle n'a pas encore d'autre effet.
 - **Effets** : ils passent par les systèmes du jeu (soutien des habitants, argent, stocks, politiques, bâtiments). Événements actuels :
   - **Les enfants de la coupe** (après une collecte de Rondes) : garder l'âge minimum (parents d'enfants de 7 à 15 ans −4) ou le relever à 10, 13 ou 16 ans (parents concernés +3).
@@ -184,10 +184,17 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - **Réserves sous tension** (moins de 3 jours de vivres) : rations aux trois quarts (adultes −2), maintien, ou le Conseil se rationne d'abord (adultes +1).
   - **Des familles à la rue** (8 sans-logis ou plus) : aide de 3 j par famille (+4), porte fermée aux arrivants 10 jours (−1), ou rien (−4).
   - **Une pétition des travailleurs** (soutien moyen des travailleurs sous 40) : prime de 3 j (+4), impôt −5 points (+2), refus (−4).
-  - **Insectes malades** : détruire un tiers du stock d'insectes, traiter (1 médicament), ou ignorer (une chance sur deux que l'élevage ferme 3 jours).
   - **Une famille à la porte** : accueillir tous, seulement les adultes, ou refuser.
   - **Une fresque pour le bastion** : la financer (20 j à un artiste, adultes +2) ou refuser.
   - **Vol à l'entrepôt** (12 à 30 quarts de portion volés) : sanction publique (voleur −12, sa famille −3), remboursement jusqu'à 5 j (voleur −4) ou clémence (voleur +5).
+  - **Les rescapés d'un bastion détruit par les Brûleurs** (à partir du jour 25) : 3 à 5 familles. Tous (1-2 adultes et 0-3 enfants par famille, relation avec les Brûleurs −5), refus, ou seulement les plus utiles (moitié des familles, 2-3 adultes sans enfants ; Brûleurs −2 ; les habitants les plus altruistes −3).
+  - **Une carte à vendre** : révèle une ville en ruine inconnue de la région (15 à 25 j, payés à l'extérieur) ; marchander : une chance sur deux d'obtenir 40 % de rabais, sinon le voyageur part.
+  - **Une merveille d'avant** (une escroquerie) : l'acheter (25 à 40 j perdus ; trois jours plus tard, la supercherie éclate, adultes −1), la faire examiner par la forge ou l'atelier (adultes +1), ou refuser.
+  - **Des Ignifères dans la forge** : les tuer (chaque forgeron a une chance sur quatre d'y laisser la vie, deux morts au plus), les laisser (pendant 20 jours, chaque forgeron a chaque jour 3,5 % de risque d'être brûlé et 0,5 % d'en mourir), ou payer le joueur de flûte (15 à 25 j).
+  - **Une petite bête** (une seule fois par partie) : un petit chien bâtard ou une petite marmotte ; l'adopter (3 à 6 j) donne +2 de soutien à tous et devient la mascotte du bastion.
+  - **Un ultimatum** (à partir du jour 20) : les habitants exigent un bâtiment de service absent (relais, atelier d'artistes, forge, dispensaire, atelier du bois, séchoir, comptoir, atelier polyvalent) sous 20 jours. Construit à temps : adultes +3 (+2 sans promesse) ; délai dépassé : −6 si promis, −3 sinon.
+  - **Des fantômes** : enquêter (5 j : ce sont des Verriers, la case inconnue est révélée, adultes +2), parler de superstition (adultes −1) ou interdire la zone (croyants +1, les autres −1).
+  - **Une chasse aux Voilards** (forêt connue) : chasser (40 % abondante : 30 à 60 de nourriture brute et 4 à 8 peaux ; 35 % modeste ; 25 % bredouille), refuser, ou les laisser en paix (croyants +1).
 
 ## 13. Pas encore implémenté (prévu)
 

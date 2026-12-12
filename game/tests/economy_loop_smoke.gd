@@ -788,7 +788,21 @@ func run_test() -> void:
 	var rf_data: Dictionary = Events.pending(rf_sim).data
 	check(rf_sim.command_event_choice("accept_all") and rf_sim.state.residents.size() == rf_before+int(rf_data.adults)+int(rf_data.children),"the refugee family is admitted")
 	Events.open(rf_sim,"theft",rf_sim.day(),Events.rng_for(rf_sim,"x"))
-	for rf_h in range(24*6): rf_sim.step()
-	check(Events.pending(rf_sim).is_empty() and Events.ensure(rf_sim).log.back().by_council,"unanswered for 5 days, the Council decides")
+	var rf_drawn: int = int(Events.ensure(rf_sim).drawn)
+	for rf_h in range(24*12): rf_sim.step()
+	check(str(Events.pending(rf_sim).get("id","")) == "theft" and int(Events.ensure(rf_sim).drawn) == rf_drawn,"an event waits for the leader's answer; no other event is drawn")
+	check(rf_sim.command_event_council() and Events.pending(rf_sim).is_empty(),"the advisors can decide when asked")
+	# New events: the stray animal comes once; the hunt and the ghosts have results.
+	for parcel in rf_sim.state.map.parcels:
+		if rf_sim.can_construct_at("B12",str(parcel.id)): rf_sim.construct("B12",str(parcel.id),1); break
+	for rf_id in ["stray_animal","voilard_hunt","ignifers","burned_bastion","town_map","rare_object","ghosts","ultimatum"]:
+		if Events.weight(rf_sim,rf_id,rf_sim.day()) <= 0.0 and rf_id in ["stray_animal","burned_bastion","rare_object"]: pass
+		Events.open(rf_sim,rf_id,rf_sim.day(),Events.rng_for(rf_sim,rf_id))
+		if Events.pending(rf_sim).is_empty(): continue
+		var rf_opts: Array = Events.options(rf_sim)
+		var rf_text: Dictionary = Events.describe(rf_sim,"fr")
+		check(rf_text.title != "" and rf_text.body.find("{") < 0,"event text is complete: "+rf_id)
+		check(rf_sim.command_event_choice(str(rf_opts[0].id)),"event choice applies: "+rf_id)
+	check(rf_sim.state.has("mascot") and Events.weight(rf_sim,"stray_animal",rf_sim.day()) == 0.0,"only one animal per game")
 	check(rf_sim.errors().is_empty(),"invariants after refugees: "+"; ".join(rf_sim.errors()))
 	finish()

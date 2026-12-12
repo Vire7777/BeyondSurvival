@@ -1,9 +1,10 @@
 extends RefCounted
 # Political events (decision 2026-12-12). Every 3 to 6 days, the game draws one event
 # among those whose conditions hold, and the leader decides. At most one event waits
-# at a time. Most events offer two extra choices: ask the six advisors (once; their
-# opinions are shown and the leader then picks) or let the advisors decide (their
-# majority choice is applied). Left unanswered for 5 days, the Council decides.
+# at a time, and it must be answered when it arrives: the game stays paused and no
+# time passes until the leader decides. Most events offer two extra choices: ask the
+# six advisors (once; their opinions are shown and the leader then picks) or let the
+# advisors decide (their majority choice is applied).
 # All effects go through the normal systems: policies, money transfers, stocks,
 # residents' support (0-100), organisations and buildings.
 # Texts live in content/events.json; conditions and effects are below.
@@ -16,8 +17,12 @@ const INSECTS := "R07.insects"
 const MIN_GAP := 3
 const MAX_GAP := 6
 const FIRST_DAY := 5
-const ANSWER_DAYS := 5
 const ADVISORS := 6
+const Region = preload("res://simulation/region_resources.gd")
+const Burners = preload("res://simulation/burners.gd")
+# Service buildings the residents may demand (ultimatum events).
+const DEMANDED := ["B41","B32","B12","B17","B13","B11","B36","B15"]
+const EVENT_IDS := ["rondes_children","mafia_first","mafia_next","assembly_request","food_strain","homeless","wage_petition","refugees","artist_mural","theft","burned_bastion","town_map","rare_object","ignifers","stray_animal","ultimatum","ghosts","voilard_hunt"]
 const ASSEMBLY_DAYS := 20
 const MAFIA_BUILDINGS := ["B31","B30","B43","B28"]
 # Buildings the player cannot build himself: the faiths and the mafia bring them in
@@ -57,7 +62,9 @@ static func ensure(sim) -> Dictionary:
 	var s: Dictionary = sim.state
 	if not s.has("events"):
 		var rng := rng_for(sim,"start")
-		s.events = {"next_day":FIRST_DAY+rng.randi_range(0,MAX_GAP-MIN_GAP),"pending":{},"history":{},"log":[],"promises":[],"unlocked":{},"drawn":0}
+		s.events = {"next_day":FIRST_DAY+rng.randi_range(0,MAX_GAP-MIN_GAP),"pending":{},"history":{},"log":[],"promises":[],"unlocked":{},"drawn":0,"followups":[],"outcome":{}}
+	for k in ["followups","outcome"]:
+		if not s.events.has(k): s.events[k] = [] if k == "followups" else {}
 	if not s.has("council"):
 		s.council = {"advisors":draw_advisors(sim)}
 	return s.events
@@ -98,16 +105,16 @@ static func player_may_build(sim, definition_id: String) -> bool:
 static func daily(sim, day: int) -> void:
 	var ev: Dictionary = ensure(sim)
 	follow_promises(sim,day)
-	var p: Dictionary = ev.pending
-	if not p.is_empty():
-		if day >= int(p.day)+ANSWER_DAYS: let_council_decide(sim,true)
-		return
+	follow_ups(sim,day)
+	ignifer_risk(sim,day)
+	# An open event waits for the leader: no other event is drawn meanwhile.
+	if not ev.pending.is_empty(): return
 	if day < int(ev.next_day): return
 	var rng := rng_for(sim,"draw%d" % day)
 	ev.next_day = day+rng.randi_range(MIN_GAP,MAX_GAP)
 	var pool: Array = []
 	var weights: Array = []
-	for id in ["rondes_children","mafia_first","mafia_next","assembly_request","food_strain","homeless","wage_petition","sick_insects","refugees","artist_mural","theft"]:
+	for id in EVENT_IDS:
 		var h: Dictionary = ev.history.get(id,{})
 		if not h.is_empty() and day < int(h.get("again",0)): continue
 		var w: float = weight(sim,id,day)
@@ -162,8 +169,23 @@ static func weight(sim, id: String, day: int) -> float:
 			var total: int = 0
 			for p in workers: total += int(p.support)
 			return 2.0 if float(total)/workers.size() < 40.0 else 0.0
-		"sick_insects":
-			return 1.0 if not sim.agents.building_for("B09").is_empty() and day >= 8 else 0.0
+		"burned_bastion":
+			return 1.0 if day >= 25 else 0.0
+		"town_map":
+			return 0.8 if day >= 10 and not unknown_cells(sim,["old_world_ruins","ruined_building"]).is_empty() else 0.0
+		"rare_object":
+			return 0.6 if day >= 12 and sim.economy.balance("public") >= 5000 else 0.0
+		"ignifers":
+			return 1.0 if not sim.agents.building_for("B12").is_empty() and int(s.get("ignifers_until",-1)) < day else 0.0
+		"stray_animal":
+			return 0.7 if day >= 10 and not ev_has(sim,"stray_animal") else 0.0
+		"ultimatum":
+			if day < 20 or has_promise(sim,"building"): return 0.0
+			return 1.2 if not missing_services(sim).is_empty() else 0.0
+		"ghosts":
+			return 0.8 if day >= 14 and not unknown_cells(sim,[],4).is_empty() else 0.0
+		"voilard_hunt":
+			return 0.8 if day >= 8 and not forest_cells(sim).is_empty() else 0.0
 		"refugees":
 			return 1.0 if day >= 8 else 0.0
 		"artist_mural":
@@ -195,6 +217,33 @@ static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 			return {"building":bid,"notable":str(notable.get("id","")),"notable_name":str(notable.get("name","")),"first":first}
 		"homeless":
 			return {"count":homeless(sim).size()}
+		"burned_bastion":
+			var names: Array = ["Brisemont","Hautes-Cendres","Val-Tarn","Roche-Grise","Pierrelune"]
+			return {"town":names[rng.randi_range(0,names.size()-1)],"families":rng.randi_range(3,5),"lost":rng.randi_range(4,12)}
+		"town_map":
+			var cells: Array = unknown_cells(sim,["old_world_ruins","ruined_building"])
+			if cells.is_empty(): return {"cancel":true}
+			return {"cell":cells[rng.randi_range(0,cells.size()-1)],"price":rng.randi_range(15,25)}
+		"rare_object":
+			var items: Array = ["compass","regulator","seed_box"]
+			return {"item":items[rng.randi_range(0,items.size()-1)],"price":rng.randi_range(25,40)}
+		"ignifers":
+			if sim.agents.building_for("B12").is_empty(): return {"cancel":true}
+			return {"price":rng.randi_range(15,25)}
+		"stray_animal":
+			return {"animal":"dog" if rng.randf() < 0.5 else "marmot","price":rng.randi_range(3,6)}
+		"ultimatum":
+			var wanted: Array = missing_services(sim)
+			if wanted.is_empty(): return {"cancel":true}
+			return {"building":wanted[rng.randi_range(0,wanted.size()-1)]}
+		"ghosts":
+			var cells: Array = unknown_cells(sim,[],4)
+			if cells.is_empty(): return {"cancel":true}
+			return {"cell":cells[rng.randi_range(0,cells.size()-1)]}
+		"voilard_hunt":
+			var cells: Array = forest_cells(sim)
+			if cells.is_empty(): return {"cancel":true}
+			return {"cell":cells[rng.randi_range(0,cells.size()-1)]}
 		"refugees":
 			return {"adults":rng.randi_range(1,3),"children":rng.randi_range(0,3)}
 		"theft":
@@ -233,11 +282,25 @@ static func options(sim) -> Array:
 			return list
 		"wage_petition":
 			return [{"id":"bonus","tags":{"money":-2,"morale":3}},{"id":"tax_cut","tags":{"money":-1,"morale":2,"freedom":1}},{"id":"refuse","tags":{"money":2,"order":1,"morale":-3}}]
-		"sick_insects":
-			var list: Array = [{"id":"cull","tags":{"food":-1,"safety":2}}]
-			if sim.ledger.amount("R10") >= 1000: list.append({"id":"treat","tags":{"money":-1,"food":1,"safety":1}})
-			list.append({"id":"ignore","tags":{"food":1,"safety":-2}})
+		"burned_bastion":
+			return [{"id":"accept","tags":{"children":3,"morale":1,"food":-2,"safety":-1}},{"id":"refuse","tags":{"food":1,"safety":1,"children":-3}},{"id":"select","tags":{"money":2,"food":-1,"children":-2,"order":1}}]
+		"town_map":
+			return [{"id":"buy","tags":{"money":-1,"food":1,"freedom":1}},{"id":"haggle","tags":{"money":1}},{"id":"refuse","tags":{"money":2,"safety":1}}]
+		"rare_object":
+			var list: Array = [{"id":"buy","tags":{"money":-2,"food":1}}]
+			if not sim.agents.building_for("B12").is_empty() or not sim.agents.building_for("B15").is_empty(): list.append({"id":"examine","tags":{"money":1,"order":1}})
+			list.append({"id":"refuse","tags":{"money":2}})
 			return list
+		"ignifers":
+			return [{"id":"kill","tags":{"order":2,"safety":-2,"money":1}},{"id":"leave","tags":{"money":1,"safety":-3,"freedom":1}},{"id":"piper","tags":{"money":-2,"safety":2,"morale":1}}]
+		"stray_animal":
+			return [{"id":"adopt","tags":{"morale":3,"money":-1,"children":1}},{"id":"refuse","tags":{"money":1}}]
+		"ultimatum":
+			return [{"id":"promise","tags":{"morale":2,"order":-1}},{"id":"think","tags":{"order":1}}]
+		"ghosts":
+			return [{"id":"investigate","tags":{"safety":2,"morale":1,"money":-1}},{"id":"superstition","tags":{"order":2,"morale":-1,"faith":-1}},{"id":"forbid","tags":{"safety":1,"freedom":-2,"faith":1}}]
+		"voilard_hunt":
+			return [{"id":"hunt","tags":{"food":3,"safety":-1,"money":-1}},{"id":"refuse","tags":{"money":1,"safety":1,"food":-1}},{"id":"protect","tags":{"morale":1,"faith":1,"food":-2}}]
 		"refugees":
 			var list: Array = [{"id":"accept_all","tags":{"children":3,"morale":1,"food":-2}}]
 			if int(d.children) > 0: list.append({"id":"adults_only","tags":{"food":-1,"money":1,"children":-2}})
@@ -251,7 +314,7 @@ static func options(sim) -> Array:
 
 # The faithful's request offers no advisor choices: they want the leader's word.
 static func council_allowed(sim) -> bool:
-	return str(pending(sim).get("id","")) != "assembly_request"
+	return not str(pending(sim).get("id","")) in ["assembly_request","ultimatum"]
 
 static func weights_of(advisor: Dictionary) -> Dictionary:
 	var weights: Dictionary = LEANINGS.get(str(advisor.leaning),{}).duplicate()
@@ -317,13 +380,12 @@ static func council_choice(sim) -> String:
 		if int(votes.get(id,0)) > int(votes.get(best,0)) or (int(votes.get(id,0)) == int(votes.get(best,0)) and int(trust.get(id,0)) > int(trust.get(best,0))): best = id
 	return best
 
-static func let_council_decide(sim, timeout: bool = false) -> bool:
-	if pending(sim).is_empty(): return false
-	if not council_allowed(sim): return resolve(sim,"think",true)
-	return resolve(sim,council_choice(sim),true,timeout)
+static func let_council_decide(sim) -> bool:
+	if pending(sim).is_empty() or not council_allowed(sim): return false
+	return resolve(sim,council_choice(sim),true)
 
 # Applies a choice. by_council: the advisors chose (asked or by default).
-static func resolve(sim, option_id: String, by_council: bool = false, timeout: bool = false) -> bool:
+static func resolve(sim, option_id: String, by_council: bool = false) -> bool:
 	var ev: Dictionary = ensure(sim)
 	var p: Dictionary = ev.pending
 	if p.is_empty(): return false
@@ -333,7 +395,9 @@ static func resolve(sim, option_id: String, by_council: bool = false, timeout: b
 		if option.id == option_id: chosen = option
 	if chosen.is_empty(): return false
 	var day: int = sim.day()
+	ev.outcome = {}
 	apply(sim,str(p.id),option_id,p.data,day)
+	sim.economy.sync_public()
 	# Advisors whose advice was followed gain trust in the leader; the others lose some.
 	if not by_council and council_allowed(sim):
 		for a in advisors(sim):
@@ -344,13 +408,13 @@ static func resolve(sim, option_id: String, by_council: bool = false, timeout: b
 	h.last = day
 	h.again = day+cooldown(str(p.id))
 	ev.history[p.id] = h
-	ev.log.append({"id":p.id,"day":int(p.day),"answered":day,"option":option_id,"by_council":by_council,"timeout":timeout})
+	ev.log.append({"id":p.id,"day":int(p.day),"answered":day,"option":option_id,"by_council":by_council})
 	ev.pending = {}
 	sim.log_fact("event_decision",{"event":str(p.id),"option":option_id,"by_council":by_council})
 	return true
 
 static func cooldown(id: String) -> int:
-	return {"rondes_children":25,"mafia_first":20,"mafia_next":15,"assembly_request":9999,"food_strain":12,"homeless":15,"wage_petition":20,"sick_insects":25,"refugees":15,"artist_mural":30,"theft":20}.get(id,15)
+	return {"rondes_children":25,"mafia_first":20,"mafia_next":15,"assembly_request":9999,"food_strain":12,"homeless":15,"wage_petition":20,"refugees":15,"artist_mural":30,"theft":20,"burned_bastion":40,"town_map":20,"rare_object":35,"ignifers":30,"stray_animal":99999,"ultimatum":25,"ghosts":30,"voilard_hunt":15}.get(id,15)
 
 # --- Effects -------------------------------------------------------------------------
 
@@ -422,17 +486,96 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 				shift(people,2)
 			else:
 				shift(people,-4)
-		"sick_insects":
-			var farm: Dictionary = sim.agents.building_for("B09")
-			if option == "cull":
-				var lost: int = int(sim.ledger.amount(INSECTS)*0.3)
-				if lost > 0: sim.ledger.apply({INSECTS:-lost},"insect_cull","public")
-			elif option == "treat":
-				sim.ledger.apply({"R10":-1000},"insect_treatment","public")
+		"burned_bastion":
+			var rng := rng_for(sim,"burned%d" % day)
+			if option == "refuse": return
+			var families: int = int(d.families)
+			var arrived: int = 0
+			for i in range(families if option == "accept" else maxi(1,int(families/2))):
+				# The selection keeps able adults and turns away the children.
+				arrived += sim.agents.admit_family(sim.economy,rng.randi_range(1,2) if option == "accept" else rng.randi_range(2,3),rng.randi_range(0,3) if option == "accept" else 0,rng).size()
+			var burners: Dictionary = Burners.ensure(sim.state)
+			burners.relation = clampi(int(burners.relation)-(5 if option == "accept" else 2),0,100)
+			if option == "select": shift(altruists(sim),-3)
+			outcome(sim,"arrived",{"count":arrived})
+		"town_map":
+			if option == "refuse": return
+			var price: int = int(d.price)
+			if option == "haggle":
+				if rng_for(sim,"map%d" % day).randf() < 0.5:
+					outcome(sim,"haggle_failed",{})
+					return
+				price = int(price*0.6)
+			if sim.economy.transfer("public","external",price*100,"map_purchase") != price*100: return
+			var cell: Dictionary = sim.state.region.get(str(d.cell),{})
+			cell.visited = day
+			cell.report = cell.stock.duplicate(true)
+			cell.reported_danger = cell.danger
+			outcome(sim,"map_revealed",{"price":price})
+		"rare_object":
+			if option == "buy":
+				sim.economy.transfer("public","external",int(d.price)*100,"rare_object")
+				ensure(sim).followups.append({"kind":"scam","day":day+3,"item":d.item})
+			elif option == "examine":
+				shift(adults(sim),1)
+				outcome(sim,"scam_exposed",{})
+		"ignifers":
+			var forge: Dictionary = sim.agents.building_for("B12")
+			if option == "kill":
+				var rng := rng_for(sim,"ignifers%d" % day)
+				var smiths: Array = s.residents.filter(func(p): return p.alive and p.work_id == forge.get("id",""))
+				var dead: int = 0
+				for p in smiths:
+					if dead < 2 and rng.randf() < 0.25:
+						sim.agents.die(p,"ignifers",sim.economy)
+						dead += 1
+				outcome(sim,"ignifers_killed",{"dead":dead})
+			elif option == "leave":
+				s.ignifers_until = day+20
 			else:
-				if rng_for(sim,"insects%d" % day).randf() < 0.5 and not farm.is_empty():
-					farm.closed_until = day+3
-					sim.log_fact("insect_disease",{"building":farm.id,"until":day+3})
+				sim.economy.transfer("public","external",int(d.price)*100,"piper")
+				outcome(sim,"piper",{})
+		"stray_animal":
+			if option == "adopt":
+				sim.economy.transfer("public","external",int(d.price)*100,"animal")
+				s.mascot = str(d.animal)
+				shift(s.residents.filter(func(p): return p.alive),2)
+		"ultimatum":
+			ensure(sim).promises.append({"kind":"building","building":str(d.building),"deadline":day+ASSEMBLY_DAYS,"promised":option == "promise"})
+		"ghosts":
+			var cell: Dictionary = sim.state.region.get(str(d.cell),{})
+			if option == "investigate":
+				sim.economy.transfer("public","external",500,"investigation")
+				cell.visited = day
+				cell.report = cell.stock.duplicate(true)
+				cell.reported_danger = cell.danger
+				s.verriers_seen = true
+				shift(adults(sim),2)
+				outcome(sim,"verriers",{})
+			elif option == "superstition":
+				shift(adults(sim),-1)
+			else:
+				shift(believers(sim),1)
+				shift(adults(sim).filter(func(p): return not int(p.get("faith",-1)) in [0,1,2,3]),-1)
+		"voilard_hunt":
+			if option == "hunt":
+				var rng := rng_for(sim,"hunt%d" % day)
+				var roll: float = rng.randf()
+				var meat: int = 0
+				var hides: int = 0
+				if roll < 0.4:
+					meat = rng.randi_range(30,60)*1000
+					hides = rng.randi_range(4,8)*1000
+				elif roll < 0.75:
+					meat = rng.randi_range(8,20)*1000
+					hides = rng.randi_range(1,3)*1000
+				meat = mini(meat,sim.ledger.room("R05.raw"))
+				hides = mini(hides,sim.ledger.room("R18"))
+				if meat > 0: sim.ledger.apply({"R05.raw":meat},"hunt","public")
+				if hides > 0: sim.ledger.apply({"R18":hides},"hunt","public")
+				outcome(sim,"hunt_rich" if roll < 0.4 else ("hunt_modest" if roll < 0.75 else "hunt_empty"),{"meat":int(meat/1000),"hides":int(hides/1000)})
+			elif option == "protect":
+				shift(believers(sim),1)
 		"refugees":
 			if option != "refuse":
 				sim.agents.admit_family(sim.economy,int(d.adults),0 if option == "adults_only" else int(d.children),rng_for(sim,"refugees%d" % day))
@@ -458,6 +601,17 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 static func follow_promises(sim, day: int) -> void:
 	var ev: Dictionary = ensure(sim)
 	for promise in ev.promises.duplicate():
+		if str(promise.kind) == "building":
+			var wanted: Dictionary = sim.agents.building_for(str(promise.building))
+			if not wanted.is_empty() and not wanted.has("site"):
+				shift(adults(sim),3 if bool(promise.promised) else 2)
+				ev.promises.erase(promise)
+				sim.log_fact("promise_kept",{"kind":"building","building":promise.building})
+			elif day >= int(promise.deadline):
+				shift(adults(sim),-6 if bool(promise.promised) else -3)
+				ev.promises.erase(promise)
+				sim.log_fact("promise_broken",{"kind":"building","building":promise.building,"promised":promise.promised})
+			continue
 		if str(promise.kind) != "assembly": continue
 		var hall: Dictionary = sim.agents.building_for("B23")
 		var built: bool = not hall.is_empty() and not hall.has("site")
@@ -471,6 +625,75 @@ static func follow_promises(sim, day: int) -> void:
 			faith_relations(sim,-20.0 if bool(promise.promised) else -10.0)
 			ev.promises.erase(promise)
 			sim.log_fact("promise_broken",{"kind":"assembly","promised":promise.promised})
+
+# Delayed consequences (the worthless object is found out three days later).
+static func follow_ups(sim, day: int) -> void:
+	var ev: Dictionary = ensure(sim)
+	for f in ev.followups.duplicate():
+		if day < int(f.day): continue
+		ev.followups.erase(f)
+		if str(f.kind) == "scam":
+			shift(adults(sim),-1)
+			sim.log_fact("event_outcome",{"event":"rare_object","outcome":"scam_revealed"})
+			ev.notice = {"event":"rare_object","key":"scam_revealed","values":{},"day":day}
+
+# Ignifers left in the forge: each day, an accident may hurt or kill a smith.
+static func ignifer_risk(sim, day: int) -> void:
+	if int(sim.state.get("ignifers_until",-1)) < day: return
+	var forge: Dictionary = sim.agents.building_for("B12")
+	if forge.is_empty(): return
+	var rng := rng_for(sim,"forge%d" % day)
+	for p in sim.state.residents:
+		if not p.alive or p.work_id != forge.id: continue
+		var roll: float = rng.randf()
+		if roll < 0.005:
+			sim.agents.die(p,"ignifers",sim.economy)
+			sim.log_fact("death",{"id":p.id,"cause":"ignifers"})
+		elif roll < 0.04:
+			p.health = maxi(1,int(p.health)-30)
+
+static func outcome(sim, key: String, values: Dictionary) -> void:
+	var ev: Dictionary = ensure(sim)
+	ev.outcome = {"event":str(ev.pending.get("id","")),"key":key,"values":values}
+	sim.log_fact("event_outcome",{"event":ev.outcome.event,"outcome":key})
+
+static func ev_has(sim, id: String) -> bool:
+	return ensure(sim).history.has(id)
+
+static func has_promise(sim, kind: String) -> bool:
+	for promise in ensure(sim).promises:
+		if str(promise.kind) == kind: return true
+	return false
+
+static func missing_services(sim) -> Array:
+	return DEMANDED.filter(func(bid): return sim.agents.building_for(bid).is_empty() and sim.player_may_build(bid))
+
+# Unknown region cells within reach, optionally of given terrains.
+static func unknown_cells(sim, terrains: Array, reach: int = 6) -> Array:
+	var result: Array = []
+	for k in sim.state.get("region",{}):
+		var cell: Dictionary = sim.state.region[k]
+		if int(cell.get("visited",-1)) >= 0: continue
+		if not terrains.is_empty() and not str(cell.terrain) in terrains: continue
+		if Region.catalog().get(str(cell.terrain),{}).get("kind","") == "settlement": continue
+		var parts: PackedStringArray = str(k).split(",")
+		var c := Vector2i(int(parts[0]),int(parts[1]))
+		if maxi(absi(c.x),maxi(absi(c.y),absi(c.x+c.y))) > reach: continue
+		result.append(str(k))
+	result.sort()
+	return result
+
+static func forest_cells(sim) -> Array:
+	var result: Array = []
+	for k in sim.state.get("region",{}):
+		var cell: Dictionary = sim.state.region[k]
+		if int(cell.get("visited",-1)) >= 0 and str(cell.terrain) in ["forest","dense_forest"]: result.append(str(k))
+	result.sort()
+	return result
+
+# The most altruistic residents (stable per person: about a third of them).
+static func altruists(sim) -> Array:
+	return adults(sim).filter(func(p): return abs(str(p.id).hash()) % 3 == 0 or int(p.get("faith",-1)) == 0)
 
 static func faith_relations(sim, amount: float) -> void:
 	sim.economy.ensure_organizations()
@@ -568,10 +791,13 @@ static func describe(sim, lang: String) -> Dictionary:
 	if d.has("first"): values.first = say(all.buildings.get(str(d.first),{}),lang)
 	if d.has("stolen"): values.stolen = int(d.stolen)
 	var body: String = say(t.variants.get(str(d.get("building","")),{}),lang) if t.has("variants") else say(t.get("text",""),lang)
+	if d.has("building") and str(p.id) == "ultimatum": values.building = say(all.services.get(str(d.building),{}),lang)
+	if d.has("animal"): values.animal = say(all.animals.get(str(d.animal),{}),lang)
+	if d.has("item"): values.item = say(all.items.get(str(d.item),{}),lang)
 	var choices: Array = []
 	for option in options(sim):
 		choices.append({"id":option.id,"label":fill(say(t.options.get(str(option.id),option.id),lang),values)})
-	return {"id":p.id,"title":say(t.get("title",""),lang),"body":fill(body,values),"options":choices,"council":council_allowed(sim),"deadline":fill(say(all.meta.deadline,lang),{"day":int(p.day)+ANSWER_DAYS+1}),"ask":say(all.meta.ask,lang),"let":say(all.meta.council,lang),"advice_title":say(all.meta.advice_title,lang)}
+	return {"id":p.id,"title":say(t.get("title",""),lang),"body":fill(body,values),"options":choices,"council":council_allowed(sim),"deadline":say(all.meta.wait,lang),"ask":say(all.meta.ask,lang),"let":say(all.meta.council,lang),"advice_title":say(all.meta.advice_title,lang)}
 
 # One line per advisor: name, leaning, traits, trust.
 static func advisor_line(advisor: Dictionary, lang: String) -> String:
@@ -596,3 +822,16 @@ static func advice_lines(sim, lang: String) -> Array:
 			if a.id == item.advisor:
 				lines.append("%s (%s) : « %s » — %s" % [a.name,say(all.leanings.get(str(a.leaning),{}),lang),labels.get(item.option,item.option),say(all.reasons.get(str(item.reason),{}),lang)])
 	return lines
+
+# The result of the last choice, or a delayed notice, to show once.
+static func outcome_text(sim, lang: String) -> String:
+	var ev: Dictionary = ensure(sim)
+	var o: Dictionary = ev.outcome if not ev.outcome.is_empty() else ev.get("notice",{})
+	if o.is_empty(): return ""
+	var t: Dictionary = texts().events.get(str(o.event),{})
+	return fill(say(t.get("outcomes",{}).get(str(o.key),""),lang),o.get("values",{}))
+
+static func clear_outcome(sim) -> void:
+	var ev: Dictionary = ensure(sim)
+	ev.outcome = {}
+	ev.erase("notice")

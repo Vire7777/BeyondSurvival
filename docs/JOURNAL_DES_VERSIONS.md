@@ -549,3 +549,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Fenêtre de décision et section « Le Conseil » dans l'onglet Politiques.
 - 19 contrôles de plus dans `economy_loop_smoke`.
 
+---
+
+# Version 0.0.87 : réponse immédiate et nouveaux événements
+
+- Un événement doit être tranché à son arrivée : plus de décision du Conseil au bout de 5 jours ; le temps ne reprend pas tant qu'il attend.
+- Retrait des « insectes malades ».
+- 8 nouveaux événements : rescapés d'un bastion détruit, carte d'une ville abandonnée, escroquerie, Ignifères dans la forge (et joueur de flûte), petite bête (une par partie), ultimatum des habitants, fantômes (Verriers), chasse aux Voilards.
+- Résultat de certains choix affiché après la décision ; notice différée pour l'escroquerie.
+

@@ -1715,6 +1715,9 @@ func toggle_language() -> void:
 func set_speed(value: int) -> void:
 	if sim.state.get("status","") != "active":
 		value = 0
+	# A political event must be answered before time moves again.
+	if sim.state.has("events") and not Simulation.Events.pending(sim).is_empty():
+		value = 0
 	speed = value
 	for key in time_buttons:
 		time_buttons[key].set_pressed_no_signal(int(key) == speed)
@@ -1979,8 +1982,23 @@ func build_event_panel() -> void:
 func refresh_event() -> void:
 	var d: Dictionary = Simulation.Events.describe(sim,language)
 	if d.is_empty() or sim.state.status != "active":
-		event_panel.visible = false
-		event_shown = ""
+		# After a choice, its result (or a later notice) is shown once.
+		var result: String = Simulation.Events.outcome_text(sim,language) if sim.state.status == "active" else ""
+		if result == "":
+			event_panel.visible = false
+			event_shown = ""
+			return
+		if event_shown != "outcome:"+result:
+			event_shown = "outcome:"+result
+			event_title.text = ""
+			event_body.text = result
+			event_advice.text = ""
+			event_deadline.text = ""
+			for child in event_choices.get_children(): child.queue_free()
+			make_button(event_choices,Simulation.Events.say(Simulation.Events.texts().meta.ok,language),close_event_outcome)
+		event_panel.visible = true
+		event_panel.reset_size()
+		event_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 		return
 	var key: String = str(d.id)+"@"+str(Simulation.Events.pending(sim).day)
 	if key != event_shown:
@@ -2004,6 +2022,10 @@ func refresh_event() -> void:
 	event_panel.reset_size()
 	event_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 
+func close_event_outcome() -> void:
+	Simulation.Events.clear_outcome(sim)
+	refresh_event()
+
 func choose_event(option_id: String) -> void:
 	if sim.command_event_choice(option_id): refresh(false)
 
@@ -2018,7 +2040,11 @@ func refresh_council() -> void:
 	var lines: Array[String] = []
 	for a in Simulation.Events.advisors(sim): lines.append("• "+Simulation.Events.advisor_line(a,language))
 	var ev: Dictionary = Simulation.Events.ensure(sim)
+	if sim.state.has("mascot"):
+		lines.append(tr2("Mascot of the bastion: ","Mascotte du bastion : ")+Simulation.Events.say(Simulation.Events.texts().animals.get(str(sim.state.mascot),{}),language))
 	for promise in ev.promises:
+		if str(promise.kind) == "building":
+			lines.append(tr2("The residents expect %s by day %d (%s).","Les habitants attendent %s avant le jour %d (%s).") % [Simulation.Events.say(Simulation.Events.texts().services.get(str(promise.building),{}),language),int(promise.deadline)+1,tr2("promised","promis") if bool(promise.promised) else tr2("not promised","sans promesse")])
 		if str(promise.kind) == "assembly":
 			lines.append(tr2("Assembly house expected by day %d (%s).","Maison des assemblées attendue avant le jour %d (%s).") % [int(promise.deadline)+1,tr2("promised","promis") if bool(promise.promised) else tr2("not promised","sans promesse")])
 	lines.append(tr2("Ronde harvest: from age %d to 19.","Coupe des Rondes : de %d à 19 ans.") % Simulation.Expeditions.rondes_min_age(sim.state))
