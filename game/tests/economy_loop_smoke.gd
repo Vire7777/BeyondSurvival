@@ -682,4 +682,35 @@ func run_test() -> void:
 	check(is_equal_approx(float(sup.water_days),float(sup_sim.ledger.amount("R06.potable"))/float(sup_alive*2)),"water days = potable stock / two drinks a resident")
 	check(int(sup.water_need) == sup_alive*2 and int(sup.food_need) == sup_alive*8,"daily needs: 2 drinks and 8 quarter portions a resident")
 	check(int(sup.water_used) > 0 and int(sup.meals_eaten_quarters) > 0,"yesterday's drinks and meals are counted (%d, %d)" % [int(sup.water_used),int(sup.meals_eaten_quarters)])
+	# cl_Clearing waste ground inside the walls (decision 2026-12-12).
+	var cl_sim = Simulation.new()
+	cl_sim.new_game(711,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	var cl_Clearing = Simulation.Construction.Clearing
+	cl_Clearing.ensure(cl_sim)
+	var cl_wilds: Array = cl_sim.state.map.wilds
+	check(not cl_wilds.is_empty(),"the bastion has waste zones inside the walls (%d)" % cl_wilds.size())
+	var cl_sizes_ok: bool = true
+	for z in cl_wilds:
+		if z.plots.size() > cl_Clearing.MAX_PLOTS or z.plots.size() < 1: cl_sizes_ok = false
+	check(cl_sizes_ok,"each zone opens at most 5 plots")
+	var cl_plots_before: int = cl_sim.state.map.parcels.size()
+	var cl_first: Dictionary = cl_wilds[0]
+	var cl_wood_before: int = cl_sim.ledger.amount("R01")+cl_sim.ledger.amount("R02")+cl_sim.ledger.amount("R03")
+	check(cl_sim.command_clear_land() == str(cl_first.id),"the game picks the cl_first zone")
+	check(cl_sim.command_clear_land() == "","only one clearing at a time")
+	check(cl_sim.command_site_crew(cl_Clearing.CLEARING_ID,6) == 6,"workers can be lent to the clearing")
+	while not cl_Clearing.current(cl_sim).is_empty() and cl_sim.day() < 40: cl_sim.step()
+	check(cl_Clearing.current(cl_sim).is_empty() and cl_first.status == "cleared","the zone is cleared (day %d, %d person-days)" % [cl_sim.day(),int(cl_first.work)])
+	check(cl_sim.state.map.parcels.size() == cl_plots_before+cl_first.plots.size(),"the cleared zone adds its plots (%d)" % cl_first.plots.size())
+	var cl_new_free: int = 0
+	for parcel in cl_sim.state.map.parcels:
+		if str(parcel.get("sector_id","")) == str(cl_first.id) and cl_sim.can_construct_at("B12",str(parcel.id)): cl_new_free += 1
+	check(cl_new_free == cl_first.plots.size() or cl_sim.unique_building_exists("B12"),"the new plots can be built on (%d)" % cl_new_free)
+	var cl_mats_after: int = cl_sim.ledger.amount("R01")+cl_sim.ledger.amount("R02")+cl_sim.ledger.amount("R03")
+	check(cl_mats_after > cl_wood_before - 5000,"the clearing yields materials")
+	var cl_lent_left: int = 0
+	for p in cl_sim.state.residents:
+		if p.alive and str(p.get("site_id","")) == cl_Clearing.CLEARING_ID: cl_lent_left += 1
+	check(cl_lent_left == 0,"lent workers go back to their jobs")
+	check(cl_sim.errors().is_empty(),"invariants after clearing: "+"; ".join(cl_sim.errors()))
 	finish()

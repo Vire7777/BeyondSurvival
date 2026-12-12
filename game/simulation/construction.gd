@@ -10,6 +10,7 @@ extends RefCounted
 # three and a half times (whole site, from bare ground).
 
 const SOURCE = "res://content/construction.json"
+const Clearing = preload("res://simulation/clearing.gd")
 const MAX_BUILDERS := 6
 const LEVEL_FACTOR = {1:1.0,2:2.0,3:3.5}
 const OPEN := 0 # closed_until value of a finished building
@@ -65,6 +66,12 @@ static func daily(sim, day: int) -> void:
 	var state: Dictionary = sim.state
 	var used: Dictionary = {}
 	var released: bool = false
+	# Clearing waste ground works like a site: lent workers first, then paid unemployed.
+	if not Clearing.current(sim).is_empty():
+		staff_site(sim,Clearing.current(sim),Clearing.CLEARING_ID,used)
+		if int(Clearing.current(sim).done) >= int(Clearing.current(sim).work):
+			Clearing.finish(sim,day)
+			released = true
 	for building in state.map.buildings:
 		if works(building).is_empty(): continue
 		# Saves made before v0.0.69 may hold staff hired on a site: they go back to building.
@@ -75,24 +82,7 @@ static func daily(sim, day: int) -> void:
 					p.occupation_id = "unemployed"
 					released = true
 		var site: Dictionary = works(building)
-		var crew: int = 0
-		# Workers the player lent to this site come first: they keep their job and its
-		# wage, so the Council pays them nothing more.
-		for p in state.residents:
-			if crew >= MAX_BUILDERS or int(site.done) + crew >= int(site.work): break
-			if not p.alive or used.has(p.id) or str(p.get("site_id","")) != building.id or p.presence != "resident" or int(p.health) < 60: continue
-			used[p.id] = true
-			crew += 1
-		for p in state.residents:
-			if crew >= MAX_BUILDERS or int(site.done) + crew >= int(site.work): break
-			if not p.alive or used.has(p.id) or int(p.age) < 18 or p.work_id != "" or str(p.get("site_id","")) != "" or p.presence != "resident" or int(p.health) < 60: continue
-			var wage: int = builder_wage(sim.economy)
-			if sim.economy.transfer("public",p.id,wage,"construction_wages",building.id) != wage: break
-			sim.economy.transfer(p.id,"public",sim.economy.whole_round(wage*sim.economy.tax_rate()),"income_tax")
-			used[p.id] = true
-			crew += 1
-		site.done = int(site.done)+crew
-		site.crew = crew
+		staff_site(sim,site,building.id,used)
 		if int(site.done) >= int(site.work):
 			release(state,building.id)
 			if building.has("upgrade"):
@@ -105,6 +95,26 @@ static func daily(sim, day: int) -> void:
 			building.closed_until = OPEN
 			sim.log_fact("construction_done",{"id":building.id,"definition_id":building.definition_id,"level":int(building.level),"day":day})
 	if released or not used.is_empty(): sim.agents.reconcile()
+
+# One day of work on a site: workers the player lent come first (they keep their job and
+# its wage, so the Council pays them nothing more), then paid unemployed builders.
+static func staff_site(sim, site: Dictionary, site_id: String, used: Dictionary) -> void:
+	var crew: int = 0
+	for p in sim.state.residents:
+		if crew >= MAX_BUILDERS or int(site.done) + crew >= int(site.work): break
+		if not p.alive or used.has(p.id) or str(p.get("site_id","")) != site_id or p.presence != "resident" or int(p.health) < 60: continue
+		used[p.id] = true
+		crew += 1
+	for p in sim.state.residents:
+		if crew >= MAX_BUILDERS or int(site.done) + crew >= int(site.work): break
+		if not p.alive or used.has(p.id) or int(p.age) < 18 or p.work_id != "" or str(p.get("site_id","")) != "" or p.presence != "resident" or int(p.health) < 60: continue
+		var wage: int = builder_wage(sim.economy)
+		if sim.economy.transfer("public",p.id,wage,"construction_wages",site_id) != wage: break
+		sim.economy.transfer(p.id,"public",sim.economy.whole_round(wage*sim.economy.tax_rate()),"income_tax")
+		used[p.id] = true
+		crew += 1
+	site.done = int(site.done)+crew
+	site.crew = crew
 
 # Lent workers (decision 2026-12-11): the player takes workers from their workplace to
 # build. They keep their job and wage, spend their working hours on the site (their
@@ -127,8 +137,11 @@ static func lendable(sim, p: Dictionary) -> bool:
 # Sets the number of workers lent to a site (0 to MAX_BUILDERS) and returns it. The
 # workers are taken from non-vital workplaces first, then from the most staffed ones.
 static func lend(sim, site_id: String, count: int) -> int:
-	var building: Dictionary = sim.agents.building_by_id(site_id)
-	if building.is_empty() or works(building).is_empty(): return 0
+	if site_id == Clearing.CLEARING_ID:
+		if Clearing.current(sim).is_empty(): return 0
+	else:
+		var building: Dictionary = sim.agents.building_by_id(site_id)
+		if building.is_empty() or works(building).is_empty(): return 0
 	count = clampi(count,0,MAX_BUILDERS)
 	var current: Array = lent(sim.state,site_id)
 	while current.size() > count:
@@ -155,7 +168,7 @@ static func lend(sim, site_id: String, count: int) -> int:
 	return current.size()
 
 static func errors(state: Dictionary) -> Array[String]:
-	var issues: Array[String] = []
+	var issues: Array[String] = Clearing.errors(state)
 	for building in state.get("map",{}).get("buildings",[]):
 		if not is_site(building): continue
 		if int(building.site.done) < 0 or int(building.site.work) <= 0 or int(building.get("closed_until",0)) <= 0:

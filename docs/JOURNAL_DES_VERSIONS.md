@@ -528,3 +528,13 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Barre du haut : jours de réserve à côté des portions et de l'eau, en rouge sous 5 jours. Panneau de l'économie : bilan détaillé et avertissements quand la production ne couvre pas le besoin.
 - 3 contrôles de plus dans `economy_loop_smoke`.
 
+---
+
+# Version 0.0.85 : défrichage des friches dans les murs
+
+- **Constat** : les 16 parcelles du bastion sont pleines vers le jour 25-30 ; il ne restait qu'à améliorer.
+- Nouveau module `simulation/clearing.gd` : friches tirées au hasard (graine) dans le terrain libre des murs, le long d'une rue reliée à la porte ; 3 à 5 parcelles par friche ; travail, rendement en bois, pierre ou métal.
+- `Simulation.command_clear_land()` ; le défrichage est un chantier (`state.clearing`) traité par `Construction.daily` avec les mêmes règles d'équipe (`Construction.staff_site`), ouvriers prêtés compris (`command_site_crew("clearing", n)`).
+- Interface : section « Agrandir le bastion » dans l'onglet Bâtiments (friches restantes, avancement, ouvriers prêtés).
+- 11 contrôles de plus dans `economy_loop_smoke`.
+

@@ -63,6 +63,9 @@ var transfer_count: SpinBox
 var transfer_button: Button
 var transfer_sources: Array[String] = []
 var vacancy_label: Label
+var clearing_label: Label
+var clearing_button: Button
+var clearing_crew: SpinBox
 var relay_emigration: CheckBox
 var import_toggle: CheckButton
 var ration_label: Label
@@ -1191,6 +1194,19 @@ func build_ui() -> void:
 	buildings.add_child(construction_controls)
 	construction_controls.add_child(make_label(tr2("BUILDING CATALOGUE","CATALOGUE DES BÂTIMENTS"),15,ACCENT))
 	construction_controls.add_child(make_label(tr2("Building costs wood, metal and stone; unemployed adults then work on the site, paid by the Council, plus any workers you lend from their workplace. Free and instant in debug mode.","Construire coûte du bois, du métal et de la pierre ; des chômeurs travaillent ensuite au chantier, payés par le Conseil, ainsi que les ouvriers que tu y prêtes depuis leur poste. Gratuit et immédiat en mode debug."),12,MUTED))
+	construction_controls.add_child(make_label(tr2("ENLARGE THE BASTION","AGRANDIR LE BASTION"),15,ACCENT))
+	construction_controls.add_child(make_label(tr2("Clear waste ground inside the walls: the work takes time and builders (unemployed, paid by the Council, and workers you lend), yields some wood, stone or metal, then opens 3 to 5 new plots. The zone, its size and its yield are decided by the ground, not by you.","Défricher une friche dans les murs : le travail prend du temps et des ouvriers (chômeurs payés par le Conseil et ouvriers que tu prêtes), rapporte un peu de bois, de pierre ou de métal, puis ouvre 3 à 5 nouvelles parcelles. La zone, sa taille et ce qu'elle rapporte dépendent du terrain, pas de toi."),12,MUTED))
+	clearing_label = make_label("",13,TEXT)
+	construction_controls.add_child(clearing_label)
+	clearing_button = Button.new()
+	clearing_button.text = tr2("Clear the next waste zone","Défricher la prochaine friche")
+	construction_controls.add_child(clearing_button)
+	clearing_button.pressed.connect(start_clearing)
+	construction_controls.add_child(make_label(tr2("Workers lent to the clearing","Ouvriers prêtés au défrichage"),12,MUTED))
+	clearing_crew = SpinBox.new()
+	clearing_crew.max_value = Simulation.Construction.MAX_BUILDERS
+	construction_controls.add_child(clearing_crew)
+	clearing_crew.value_changed.connect(change_clearing_crew)
 	lab_catalog = OptionButton.new()
 	lab_catalog.fit_to_longest_item = false
 	lab_catalog.clip_text = true
@@ -2021,7 +2037,32 @@ func change_forge(_value: float, changed_tools: bool) -> void:
 	sim.command_forge(selected_building,tools,weapons,100-tools-weapons)
 	refresh()
 
+func start_clearing() -> void:
+	sim.command_clear_land()
+	update_clearing()
+
+func change_clearing_crew(value: float) -> void:
+	clearing_crew.set_value_no_signal(float(sim.command_site_crew(Simulation.Construction.Clearing.CLEARING_ID,int(value))))
+	update_clearing()
+
+func update_clearing() -> void:
+	var Clearing = Simulation.Construction.Clearing
+	var works: Dictionary = Clearing.current(sim)
+	var left: int = Clearing.remaining(sim)
+	clearing_button.disabled = sim.state.status != "active" or not works.is_empty() or left == 0
+	clearing_crew.editable = sim.state.status == "active" and not works.is_empty()
+	if not works.is_empty():
+		clearing_label.text = tr2("Clearing in progress: %d / %d person-days (%d builders yesterday).","Défrichage en cours : %d / %d journées de travail (%d ouvriers hier).") % [int(works.done),int(works.work),int(works.crew)]
+		clearing_crew.set_value_no_signal(float(Simulation.Construction.lent(sim.state,Clearing.CLEARING_ID).size()))
+	elif left == 0:
+		clearing_label.text = tr2("No waste ground left inside the walls.","Plus aucune friche dans les murs.")
+		clearing_crew.set_value_no_signal(0)
+	else:
+		clearing_label.text = tr2("Waste zones left inside the walls: %d.","Friches restantes dans les murs : %d.") % left
+		clearing_crew.set_value_no_signal(0)
+
 func update_economy() -> void:
+	update_clearing()
 	var vac_total: int = 0
 	var vac_lines: Array[String] = []
 	for b in sim.state.map.buildings:

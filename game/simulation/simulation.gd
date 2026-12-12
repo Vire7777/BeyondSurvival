@@ -236,6 +236,14 @@ func command_site_crew(site_id: String, count: int) -> int:
 	log_fact("site_crew",{"id":site_id,"count":lent})
 	return lent
 
+# Clearing waste ground inside the walls: the next zone, chosen by the game, opens
+# 3 to 5 plots once cleared and yields some wood, stone or metal.
+func command_clear_land() -> String:
+	if state.status != "active": return ""
+	var id: String = Construction.Clearing.start(self)
+	if id != "": log_fact("clearing_started",{"zone":id})
+	return id
+
 func command_build(definition_id: String, parcel_id: String, level: int = 1) -> String:
 	if state.status != "active" or not can_construct_at(definition_id,parcel_id,level): return ""
 	var c: Dictionary = Construction.cost(definition_id,level)
