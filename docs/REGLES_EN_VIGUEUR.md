@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.90** (12 décembre 2026).
+Version du jeu : **0.0.91** (12 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -217,6 +217,26 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
     - **La pomme du comptoir** (à partir du jour 8) : un marchand accuse une jeune femme d'avoir volé une pomme ; elle dit qu'il se venge d'un refus. Croire le marchand (amende de 3 j pour elle, jeunes femmes −2), la croire (amende de 3 j pour lui), ou enquêter (2 j : il a menti, amende de 5 j, adultes +2).
     - **La dernière dose** (dispensaire, à partir du jour 15) : un enfant et un travailleur, une seule dose. Celui qui n'est pas soigné meurt (sa famille −6) ; avec la pègre, on peut acheter une seconde dose aux contrebandiers (15 j).
     - **Une exigence de plus** (entre deux visites des Brûleurs) : vivres et carburant demandés sans explication. Tout livrer (+5 si complet), marchander la moitié (−5 si incomplet), ou refuser (−10).
+
+## 12 ter. Orientation de la société (cachée)
+
+- **Six axes cachés**, de −100 à +100, partent de 0 : pouvoir (république ↔ dictature), armée (civil ↔ militaire), foi (laïc ↔ théocratie), égalité (égalitaire ↔ ségrégation), genre (matriarcal ↔ patriarcal), marché (contrôlé ↔ libre).
+- **Chaque choix d'événement** les pousse de quelques points (3 à 20), selon `game/content/society.json`. Le joueur ne voit ni les axes ni les poussées.
+- **Identités** : un axe à 60 ou plus (dans un sens ou l'autre) donne au bastion l'identité de ce côté, annoncée par un message et listée dans l'onglet Politiques avec ses effets. Elle se perd sous 40. Chaque semaine, chaque axe revient d'un point vers 0 : une identité s'entretient.
+- **Effets chaque semaine** :
+  - dictature : adultes −1, environ 20 % d'arrivants en moins ;
+  - république : adultes +1, confiance des conseillers +1, environ 10 % d'arrivants en plus ;
+  - militaire : un garde compte 4 en défense au lieu de 3, défense +10, gardes +3, autres travailleurs −1 ;
+  - civil : travailleurs +1, défense −5 ;
+  - théocratie : croyants +2, non-croyants −2, relations des cultes +3 ;
+  - laïc : croyants −1, relations des cultes −2 ;
+  - ségrégation : habitants des logements aisés +2, les autres −1, environ 10 % d'arrivants en moins ;
+  - égalitaire : habitants des logements aisés −1, les autres +1 ;
+  - patriarcat : femmes −2, hommes +1 ; matriarcat : hommes −1, femmes +2 ;
+  - marché libre : pègre +2, habitants à 20 j ou plus +1, pauvres −1 ; économie contrôlée : pègre −2, pauvres +1.
+- **Événements propres à chaque identité** (seulement tant qu'elle est tenue) : purge des mécontents (dictature), élection d'un conseiller (république), la garde veut le pouvoir (militaire), les murs oubliés (civil), inquisition (théocratie), les fidèles protestent (laïc), révolte des quartiers bas (ségrégation), les aisés menacent de partir (égalitaire), les femmes s'organisent (patriarcat), les hommes réclament (matriarcat), monopole (marché libre), marché noir (économie contrôlée).
+- **Deuxième série d'événements** (tirés de The Bastion) : rations fantômes, balance truquée, doses manquantes, réserve de tribut cachée, conduites coupées, eau droguée, doux sommeil, garde servi d'abord, bols propres des logements aisés, paie coupée après un accident, nom effacé du registre de la Porte, boîte de viande rose, femmes à la garde, maison de la veuve. Chacun règle l'incident et oriente la société.
+- **Arrivées** : les réductions (lois et identités) s'appliquent en probabilité, pour qu'un petit nombre d'arrivants ne soit pas arrondi à zéro (avant, la quarantaine en coupait bien plus que 10 %).
 
 ## 13. Pas encore implémenté (prévu)
 

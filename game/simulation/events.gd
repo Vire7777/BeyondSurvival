@@ -22,6 +22,8 @@ const FIRST_DAY := 5
 const ADVISORS := 6
 const Region = preload("res://simulation/region_resources.gd")
 const Burners = preload("res://simulation/burners.gd")
+const Politics = preload("res://simulation/events_politics.gd")
+const Society = preload("res://simulation/society.gd")
 # Service buildings the residents may demand (ultimatum events).
 const DEMANDED := ["B41","B32","B12","B17","B13","B11","B36","B15"]
 const EVENT_IDS := ["rondes_children","mafia_first","mafia_next","assembly_request","food_strain","homeless","wage_petition","refugees","artist_mural","theft","burned_bastion","town_map","rare_object","ignifers","stray_animal","ultimatum","ghosts","voilard_hunt","brothel_question","faith_clash","mafia_racket","origin_demand","drug_trade","white_death","ash_storm","cendriers","racine_sabotage","sealed_warehouse","crocheuse_chant","offerts","bribed_councillor","meat_restaurant","lender","apple_counter","closed_ward","tribute_extra"]
@@ -110,6 +112,7 @@ static func daily(sim, day: int) -> void:
 	follow_ups(sim,day)
 	ignifer_risk(sim,day)
 	laws_daily(sim,day)
+	Society.weekly(sim,day)
 	# An open event waits for the leader: no other event is drawn meanwhile.
 	if not ev.pending.is_empty(): return
 	if day < int(ev.next_day): return
@@ -117,7 +120,7 @@ static func daily(sim, day: int) -> void:
 	ev.next_day = day+rng.randi_range(MIN_GAP,MAX_GAP)
 	var pool: Array = []
 	var weights: Array = []
-	for id in EVENT_IDS:
+	for id in all_ids():
 		var h: Dictionary = ev.history.get(id,{})
 		if not h.is_empty() and day < int(h.get("again",0)): continue
 		var w: float = weight(sim,id,day)
@@ -146,6 +149,7 @@ static func open(sim, id: String, day: int, rng: RandomNumberGenerator) -> void:
 
 # Condition and weight of each event (0 = not possible now).
 static func weight(sim, id: String, day: int) -> float:
+	if id in Politics.ids(): return Politics.weight(sim,id,day)
 	var s: Dictionary = sim.state
 	match id:
 		"rondes_children":
@@ -241,6 +245,7 @@ static func weight(sim, id: String, day: int) -> float:
 
 # Facts fixed when the event opens (who, what, which building).
 static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
+	if id in Politics.ids(): return Politics.prepare(sim,id,rng)
 	match id:
 		"rondes_children":
 			return {"age":Expeditions.rondes_min_age(sim.state)}
@@ -363,6 +368,7 @@ static func options(sim) -> Array:
 	var p: Dictionary = pending(sim)
 	if p.is_empty(): return []
 	var d: Dictionary = p.data
+	if str(p.id) in Politics.ids(): return Politics.options(sim,str(p.id),d)
 	match str(p.id):
 		"rondes_children":
 			var age: int = int(d.age)
@@ -549,6 +555,8 @@ static func resolve(sim, option_id: String, by_council: bool = false) -> bool:
 	var day: int = sim.day()
 	ev.outcome = {}
 	apply(sim,str(p.id),option_id,p.data,day)
+	# Every choice also pushes the hidden orientation of the society.
+	Society.push_choice(sim,str(p.id),option_id,day)
 	sim.economy.sync_public()
 	# Advisors whose advice was followed gain trust in the leader; the others lose some.
 	if not by_council and council_allowed(sim):
@@ -566,11 +574,16 @@ static func resolve(sim, option_id: String, by_council: bool = false) -> bool:
 	return true
 
 static func cooldown(id: String) -> int:
+	if id in Politics.ids(): return Politics.cooldown(id)
 	return {"rondes_children":25,"mafia_first":20,"mafia_next":15,"assembly_request":9999,"food_strain":12,"homeless":15,"wage_petition":20,"refugees":15,"artist_mural":30,"theft":20,"burned_bastion":40,"town_map":20,"rare_object":35,"ignifers":30,"stray_animal":99999,"ultimatum":25,"ghosts":30,"voilard_hunt":15,"brothel_question":30,"faith_clash":30,"mafia_racket":30,"origin_demand":99999,"drug_trade":40,"white_death":20,"ash_storm":20,"cendriers":25,"racine_sabotage":40,"sealed_warehouse":30,"crocheuse_chant":40,"offerts":40,"bribed_councillor":99999,"meat_restaurant":40,"lender":30,"apple_counter":30,"closed_ward":35,"tribute_extra":30}.get(id,15)
 
 # --- Effects -------------------------------------------------------------------------
 
 static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> void:
+	if id in Politics.ids():
+		var change: Dictionary = Politics.apply(sim,id,option,d,day)
+		if change.has("replace_advisor") and str(change.replace_advisor) != "": replace_advisor(sim,str(change.replace_advisor),day,str(change.get("leaning","")),str(change.get("gender","")))
+		return
 	var s: Dictionary = sim.state
 	match id:
 		"rondes_children":
@@ -1184,6 +1197,25 @@ static func parents_of(sim, lo: int, hi: int) -> Array:
 		if p.alive and int(p.age) >= lo and int(p.age) <= hi: homes[p.household_id] = true
 	return adults(sim).filter(func(p): return homes.has(p.household_id))
 
+static func all_ids() -> Array:
+	return EVENT_IDS+Politics.ids()
+
+# A dismissed or replaced advisor gives way to a new one (optionally of a leaning or gender).
+static func replace_advisor(sim, id: String, day: int, leaning: String = "", gender: String = "") -> void:
+	var list: Array = advisors(sim)
+	var men: Array = Agents.FIRST_NAMES.filter(func(n): return not n in Agents.FEMALE_NAMES)
+	for i in range(list.size()):
+		if str(list[i].id) != id: continue
+		var a: Dictionary = new_advisor(sim,id,day)
+		if leaning != "":
+			a.leaning = leaning
+			a.faith = -1
+		if gender != "" and str(a.gender) != gender:
+			var names: Array = Agents.FEMALE_NAMES if gender == "female" else men
+			a.gender = gender
+			a.name = str(names[abs(str(a.name).hash()) % names.size()])+" "+str(a.name).get_slice(" ",1)
+		list[i] = a
+
 static func person(sim, id: String) -> Dictionary:
 	for p in sim.state.residents:
 		if str(p.id) == id: return p
@@ -1261,7 +1293,7 @@ static func pick_artist(sim) -> Dictionary:
 	return {} if pool.is_empty() else pool[0]
 
 static func errors(state: Dictionary) -> Array[String]:
-	var issues: Array[String] = []
+	var issues: Array[String] = Society.errors(state)
 	var ev: Dictionary = state.get("events",{})
 	if ev.is_empty(): return issues
 	var p: Dictionary = ev.get("pending",{})
@@ -1342,9 +1374,10 @@ static func outcome_text(sim, lang: String) -> String:
 	return fill(say(t.get("outcomes",{}).get(str(o.key),""),lang),o.get("values",{}))
 
 static func clear_outcome(sim) -> void:
+	# The result of a choice goes first; a notice waiting behind it is shown next.
 	var ev: Dictionary = ensure(sim)
-	ev.outcome = {}
-	ev.erase("notice")
+	if not ev.outcome.is_empty(): ev.outcome = {}
+	else: ev.erase("notice")
 
 # --- Laws of society (decision 2026-12-12) -------------------------------------------
 # Some events end in a lasting law. Laws close buildings, change the flow of newcomers

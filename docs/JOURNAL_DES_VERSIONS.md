@@ -583,3 +583,14 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Tribut des Brûleurs : enfants de 8 à 15 ans pour leurs Rondes, jeunes femmes de 16 à 25 ans, parfois un jeune homme, et un adulte de 40 ans ou plus pour accompagner les enfants (The Bastion, SOUPIR III).
 - Canon : les « fantômes » sont des lueurs au fond d'une grotte ; l'eau de mycélium est la version des bastions (plaques des caves, remède officiel, dépendance et docilité, manque à l'interdiction) ; « la peur de l'autre » propose une quarantaine pour tous à la porte.
 - 13 nouveaux événements tirés des romans et de The Bastion (36 au total).
+
+---
+
+# Version 0.0.91 : orientation de la société
+
+- Six axes cachés (pouvoir, armée, foi, égalité, genre, marché), poussés par chaque choix d'événement (`content/society.json`, `simulation/society.gd`).
+- Douze identités (dictature, république, militaire, civil, théocratie, laïc, ségrégation, égalitaire, patriarcat, matriarcat, marché libre, économie contrôlée) : gagnées à 60, perdues sous 40, effets hebdomadaires, annoncées et listées dans l'onglet Politiques.
+- 14 incidents tirés de The Bastion et 12 événements propres aux identités (`simulation/events_politics.gd`) : 62 événements au total.
+- Les conseillers peuvent être remplacés (élection, coup de la garde, femmes ou hommes au Conseil, dénonciation).
+- Arrivées réduites par les lois et les identités : fraction tirée au hasard au lieu d'être arrondie à zéro.
+- Un message différé passe maintenant après le résultat d'un choix, au lieu d'être effacé avec lui.

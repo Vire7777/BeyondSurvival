@@ -631,9 +631,16 @@ func immigrate(economy, day_index: int) -> int:
 	if not "official" in domains: domains.append("official")
 	domains.sort()
 	var count: int = mini(rng.randi_range(0,3),immigration_quota())
-	# A law turning away newcomers of another origin cuts arrivals by about 40 %.
-	if str(state.get("laws",{}).get("origin","open")) == "closed": count = int(count*0.6)
-	elif str(state.get("laws",{}).get("origin","open")) == "quarantine": count = int(count*0.9)
+	# A law turning away newcomers of another origin cuts arrivals by about 40 %, a
+	# quarantine for everyone by about 10 %; the society's identity also counts
+	# (society.gd: dictatorship 0.8, republic 1.1, segregated 0.9). The fraction left
+	# is drawn, so that a small count is not rounded down to nothing.
+	var origin: String = str(state.get("laws",{}).get("origin","open"))
+	var regimes: Array = state.get("society",{}).get("regimes",[])
+	var factor: float = (0.6 if origin == "closed" else (0.9 if origin == "quarantine" else 1.0))*(0.8 if "dictatorship" in regimes else 1.0)*(1.1 if "republic" in regimes else 1.0)*(0.9 if "segregated" in regimes else 1.0)
+	if factor != 1.0 and count > 0:
+		var scaled: float = count*factor
+		count = int(scaled)+(1 if rng.randf() < scaled-int(scaled) else 0)
 	for i in range(count):
 		var index: int = state.households.size()+1
 		var hh: Dictionary = {"id":"household_%02d" % index,"name":FAMILY_NAMES[rng.randi_range(0,FAMILY_NAMES.size()-1)],"home_id":"","class":"popular","members":[]}

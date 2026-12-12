@@ -1254,6 +1254,805 @@
         }
       },
       "outcomes": {}
+    },
+    "society": {
+      "title": {
+        "fr": "La société",
+        "en": "Society"
+      },
+      "text": {
+        "fr": "",
+        "en": ""
+      },
+      "options": {},
+      "outcomes": {
+        "dictatorship_gained": {
+          "fr": "Le bastion est devenu une dictature. Le Conseil se tait quand le dirigeant parle.",
+          "en": "The bastion has become a dictatorship. The Council falls silent when the leader speaks."
+        },
+        "dictatorship_lost": {
+          "fr": "Le bastion n'est plus une dictature.",
+          "en": "The bastion is no longer a dictatorship."
+        },
+        "republic_gained": {
+          "fr": "Le bastion est devenu une république. Le Conseil débat, et les habitants s'en mêlent.",
+          "en": "The bastion has become a republic. The Council debates, and the residents join in."
+        },
+        "republic_lost": {
+          "fr": "Le bastion n'est plus une république.",
+          "en": "The bastion is no longer a republic."
+        },
+        "military_gained": {
+          "fr": "Le bastion est devenu un bastion militaire. La garde donne le pas dans les rues.",
+          "en": "The bastion has become a military bastion. The guard sets the pace in the streets."
+        },
+        "military_lost": {
+          "fr": "Le bastion n'est plus un bastion militaire.",
+          "en": "The bastion is no longer a military bastion."
+        },
+        "civil_gained": {
+          "fr": "Le bastion est devenu un bastion civil. La garde n'est plus qu'un métier parmi d'autres.",
+          "en": "The bastion has become a civil bastion. The guard is now just one trade among others."
+        },
+        "civil_lost": {
+          "fr": "Le bastion n'est plus un bastion civil.",
+          "en": "The bastion is no longer a civil bastion."
+        },
+        "theocracy_gained": {
+          "fr": "Le bastion est devenu une théocratie. Les cultes parlent au nom de tous.",
+          "en": "The bastion has become a theocracy. The faiths speak for everyone."
+        },
+        "theocracy_lost": {
+          "fr": "Le bastion n'est plus une théocratie.",
+          "en": "The bastion is no longer a theocracy."
+        },
+        "secular_gained": {
+          "fr": "Le bastion est devenu laïc. Les rites restent derrière les portes des temples.",
+          "en": "The bastion has become secular. Rites stay behind the temple doors."
+        },
+        "secular_lost": {
+          "fr": "Le bastion n'est plus un bastion laïc.",
+          "en": "The bastion is no longer a secular bastion."
+        },
+        "segregated_gained": {
+          "fr": "Le bastion vit désormais en deux : les logements aisés d'un côté, les quartiers bas de l'autre.",
+          "en": "The bastion now lives in two: the well-off housing on one side, the lower districts on the other."
+        },
+        "segregated_lost": {
+          "fr": "Le bastion n'est plus divisé en deux quartiers.",
+          "en": "The bastion is no longer split into two districts."
+        },
+        "egalitarian_gained": {
+          "fr": "Le bastion est devenu égalitaire. Personne n'a de bol plus propre que son voisin.",
+          "en": "The bastion has become egalitarian. Nobody has a cleaner bowl than the neighbour."
+        },
+        "egalitarian_lost": {
+          "fr": "Le bastion n'est plus un bastion égalitaire.",
+          "en": "The bastion is no longer an egalitarian bastion."
+        },
+        "patriarchal_gained": {
+          "fr": "Le bastion est devenu patriarcal. Les hommes héritent, décident et tiennent la Porte.",
+          "en": "The bastion has become patriarchal. Men inherit, decide and hold the Gate."
+        },
+        "patriarchal_lost": {
+          "fr": "Le bastion n'est plus patriarcal.",
+          "en": "The bastion is no longer patriarchal."
+        },
+        "matriarchal_gained": {
+          "fr": "Le bastion est devenu matriarcal. Les femmes héritent, décident et tiennent la Porte.",
+          "en": "The bastion has become matriarchal. Women inherit, decide and hold the Gate."
+        },
+        "matriarchal_lost": {
+          "fr": "Le bastion n'est plus matriarcal.",
+          "en": "The bastion is no longer matriarchal."
+        },
+        "free_market_gained": {
+          "fr": "Le marché du bastion est devenu libre. Tout se vend, à qui peut payer.",
+          "en": "The bastion's market has become free. Everything is for sale, to whoever can pay."
+        },
+        "free_market_lost": {
+          "fr": "Le bastion n'est plus un marché libre.",
+          "en": "The bastion is no longer a free market."
+        },
+        "controlled_gained": {
+          "fr": "L'économie du bastion est désormais contrôlée. Le Conseil fixe ce qui se vend, et à quel prix.",
+          "en": "The bastion's economy is now controlled. The Council sets what is sold, and at what price."
+        },
+        "controlled_lost": {
+          "fr": "Le bastion n'est plus une économie contrôlée.",
+          "en": "The bastion is no longer a controlled economy."
+        }
+      }
+    },
+    "phantom_rations": {
+      "title": {
+        "fr": "Les rations fantômes",
+        "en": "Phantom rations"
+      },
+      "text": {
+        "fr": "Des rations sont retirées au nom de familles qui jurent ne jamais les avoir reçues. Les registres de la cuisine tombent juste ; les assiettes, non. {lost} repas ont disparu cette semaine. Que fait le Conseil ?",
+        "en": "Rations are drawn in the name of families who swear they never received them. The kitchen registers add up; the plates do not. {lost} meals have vanished this week. What does the Council do?"
+      },
+      "options": {
+        "punish": {
+          "fr": "Punir publiquement l'équipe des cuisines",
+          "en": "Punish the kitchen crew publicly"
+        },
+        "register": {
+          "fr": "Chaque famille signe ce qu'elle reçoit (3 jetons de registres)",
+          "en": "Every family signs for what it receives (3 tokens of registers)"
+        },
+        "guards": {
+          "fr": "Confier la distribution à la garde",
+          "en": "Hand the distribution over to the guard"
+        }
+      },
+      "outcomes": {}
+    },
+    "weighted_scale": {
+      "title": {
+        "fr": "Le poids de la ficelle",
+        "en": "The weight of the string"
+      },
+      "text": {
+        "fr": "Un acheteur a compté sur ses doigts, puis il a soulevé le plateau : une ficelle attachée dessous, pour que la balance penche du bon côté. Le marchand dit que tout le monde le fait. Que fait le Conseil ?",
+        "en": "A buyer counted on his fingers, then lifted the tray: a string tied underneath, so the scale tips the right way. The merchant says everyone does it. What does the Council do?"
+      },
+      "options": {
+        "fine": {
+          "fr": "Une amende pour ce marchand",
+          "en": "A fine for this merchant"
+        },
+        "stamp": {
+          "fr": "Le Conseil poinçonne toutes les balances (2 jetons)",
+          "en": "The Council stamps every scale (2 tokens)"
+        },
+        "market": {
+          "fr": "Aux acheteurs de vérifier",
+          "en": "Let buyers check for themselves"
+        }
+      },
+      "outcomes": {}
+    },
+    "missing_medicine": {
+      "title": {
+        "fr": "Les doses manquantes",
+        "en": "The missing doses"
+      },
+      "text": {
+        "fr": "Des médicaments disparaissent du dispensaire, et pourtant les registres de soins tombent presque juste. Le porteur est le suspect facile : il avait accès aux caisses, et personne ne l'aime beaucoup. Que fait le Conseil ?",
+        "en": "Medicine is vanishing from the dispensary, and yet the care registers almost add up. The porter is the easy suspect: he had access to the crates, and nobody likes him much. What does the Council do?"
+      },
+      "options": {
+        "porter": {
+          "fr": "Punir le porteur",
+          "en": "Punish the porter"
+        },
+        "investigate": {
+          "fr": "Faire enquêter (5 jetons)",
+          "en": "Have it investigated (5 tokens)"
+        },
+        "lock": {
+          "fr": "Mettre la pharmacie sous garde",
+          "en": "Put the pharmacy under guard"
+        }
+      },
+      "outcomes": {
+        "healer": {
+          "fr": "Ce n'était pas le porteur. Une soignante soignait la nuit ceux qui n'osent pas venir, sans les inscrire. Elle a cessé ; ils ne viendront plus.",
+          "en": "It was not the porter. A healer was treating at night those who dare not come, without recording them. She has stopped; they will not come any more."
+        }
+      }
+    },
+    "tribute_reserve": {
+      "title": {
+        "fr": "La réserve de tribut",
+        "en": "The tribute reserve"
+      },
+      "text": {
+        "fr": "Chaque mois, quelques caisses du tribut manquent à l'appel. Le magasinier signe les chiffres, un membre du Conseil signe les corrections, et les Brûleurs continuent d'attendre leur dû. Les caisses n'ont pas été vendues : elles sont empilées dans une cave, derrière une fausse cloison. Que fait le Conseil ?",
+        "en": "Every month, a few crates of the tribute go missing. The storekeeper signs the figures, a member of the Council signs the corrections, and the Burners keep waiting for their due. The crates were not sold: they are piled in a cellar, behind a false partition. What does the Council do?"
+      },
+      "options": {
+        "expose": {
+          "fr": "Dénoncer le conseiller qui signait",
+          "en": "Expose the councillor who signed"
+        },
+        "replace": {
+          "fr": "Remplacer le magasinier, sans bruit",
+          "en": "Replace the storekeeper, quietly"
+        },
+        "hide": {
+          "fr": "Garder cette réserve cachée contre les Brûleurs",
+          "en": "Keep this reserve hidden from the Burners"
+        }
+      },
+      "outcomes": {
+        "hidden": {
+          "fr": "La réserve cachée rejoint les stocks du bastion. Si les Brûleurs l'apprennent, ils ne l'oublieront pas.",
+          "en": "The hidden reserve joins the bastion's stocks. If the Burners find out, they will not forget it."
+        }
+      }
+    },
+    "cut_pipes": {
+      "title": {
+        "fr": "Les conduites coupées",
+        "en": "The cut pipes"
+      },
+      "text": {
+        "fr": "Quelqu'un a ouvert une conduite maîtresse d'une coupe nette, puis l'a laissée fuir jusqu'au matin. {liters} litres d'eau potable sont perdus. Personne n'a rien vu, et chacun soupçonne son voisin. Que fait le Conseil ?",
+        "en": "Someone opened a main pipe with a clean cut, then let it leak until morning. {liters} litres of drinking water are lost. Nobody saw anything, and everyone suspects a neighbour. What does the Council do?"
+      },
+      "options": {
+        "curfew": {
+          "fr": "Couvre-feu la nuit, rondes de la garde",
+          "en": "Night curfew, guard patrols"
+        },
+        "patrols": {
+          "fr": "Des patrouilles de volontaires dans chaque quartier",
+          "en": "Volunteer patrols in each district"
+        },
+        "reward": {
+          "fr": "Une récompense pour un nom (3 jetons)",
+          "en": "A reward for a name (3 tokens)"
+        }
+      },
+      "outcomes": {}
+    },
+    "drugged_water": {
+      "title": {
+        "fr": "L'eau droguée",
+        "en": "The drugged water"
+      },
+      "text": {
+        "fr": "Après le repas, {sick} convives tombent presque ensemble. Le cuisinier accuse les élevages, l'éleveur accuse la cuisine. La pâtée n'a rien d'anormal. Reste l'eau : quelqu'un y a versé de l'eau de mycélium. Que fait le Conseil ?",
+        "en": "After the meal, {sick} diners collapse almost together. The cook blames the farms, the farmer blames the kitchen. The paste is normal. That leaves the water: someone poured mycelium water into it. What does the Council do?"
+      },
+      "options": {
+        "ban": {
+          "fr": "Interdire l'eau de mycélium dans tout le bastion",
+          "en": "Ban mycelium water from the whole bastion"
+        },
+        "dispensary": {
+          "fr": "Seul le dispensaire la garde et la distribue",
+          "en": "Only the dispensary keeps and hands it out"
+        },
+        "seller": {
+          "fr": "Trouver le vendeur et en faire un exemple",
+          "en": "Find the seller and make an example of him"
+        }
+      },
+      "outcomes": {
+        "seller": {
+          "fr": "Le vendeur est trouvé et exposé sur la place. Les fioles ne disparaissent pas ; elles se cachent mieux.",
+          "en": "The seller is found and shown on the square. The vials do not disappear; they hide better."
+        }
+      }
+    },
+    "sweet_sleep": {
+      "title": {
+        "fr": "Le doux sommeil",
+        "en": "The sweet sleep"
+      },
+      "text": {
+        "fr": "Pendant un sermon de la maison des assemblées, {sick} fidèles s'effondrent après une odeur sucrée. La rumeur accuse aussitôt la Mange-Douce. Mais aucune masse jaune n'est là : c'était une boisson commune, partagée avant le sermon. Que fait le Conseil ?",
+        "en": "During a sermon at the assembly house, {sick} faithful collapse after a sweet smell. Rumour at once blames the Mange-Douce. But no yellow mass is there: it was a shared drink, passed round before the sermon. What does the Council do?"
+      },
+      "options": {
+        "close": {
+          "fr": "Fermer la maison des assemblées une semaine",
+          "en": "Close the assembly house for a week"
+        },
+        "faiths": {
+          "fr": "Laisser les cultes mener leur propre enquête",
+          "en": "Let the faiths run their own investigation"
+        },
+        "council": {
+          "fr": "Le Conseil enquête lui-même (5 jetons)",
+          "en": "The Council investigates itself (5 tokens)"
+        }
+      },
+      "outcomes": {
+        "faiths": {
+          "fr": "Les cultes ont trouvé un coupable parmi eux, et l'ont jugé entre eux. Le Conseil n'a pas été invité.",
+          "en": "The faiths found a culprit among themselves, and judged him among themselves. The Council was not invited."
+        },
+        "council": {
+          "fr": "La boisson venait d'une cuisine de quartier. Une erreur de dosage, pas un complot. Les cultes s'apaisent.",
+          "en": "The drink came from a district kitchen. A dosing mistake, not a plot. The faiths calm down."
+        }
+      }
+    },
+    "guard_first": {
+      "title": {
+        "fr": "Le garde servi d'abord",
+        "en": "The guard served first"
+      },
+      "text": {
+        "fr": "Un cuisinier a été frappé pour avoir refusé de servir un garde avant la file. Le garde a tout de même reçu le premier bol. La garde dit qu'elle protège le bastion jour et nuit ; la file dit qu'elle a faim aussi. Que fait le Conseil ?",
+        "en": "A cook was struck for refusing to serve a guard ahead of the queue. The guard got the first bowl all the same. The guard says it protects the bastion day and night; the queue says it is hungry too. What does the Council do?"
+      },
+      "options": {
+        "privilege": {
+          "fr": "La garde sert le bastion : elle mange d'abord",
+          "en": "The guard serves the bastion: it eats first"
+        },
+        "punish": {
+          "fr": "Punir le garde : la file vaut pour tous",
+          "en": "Punish the guard: the queue is for everyone"
+        },
+        "canteen": {
+          "fr": "Une cantine à part pour la garde (5 jetons)",
+          "en": "A separate canteen for the guard (5 tokens)"
+        }
+      },
+      "outcomes": {}
+    },
+    "upper_bowls": {
+      "title": {
+        "fr": "Les bols propres",
+        "en": "The clean bowls"
+      },
+      "text": {
+        "fr": "Un serveur raconte que les logements aisés reçoivent la même pâtée que tout le monde, seulement filtrée deux fois et servie dans des bols plus propres. Dans les quartiers bas, on ne parle plus que de ça. Que fait le Conseil ?",
+        "en": "A waiter says the well-off housing gets the same paste as everyone, only filtered twice and served in cleaner bowls. In the lower districts, people talk of nothing else. What does the Council do?"
+      },
+      "options": {
+        "same": {
+          "fr": "Le même service pour tous",
+          "en": "The same service for everyone"
+        },
+        "keep": {
+          "fr": "Garder les choses comme elles sont",
+          "en": "Keep things as they are"
+        },
+        "pay": {
+          "fr": "Qui paie davantage est mieux servi",
+          "en": "Those who pay more are served better"
+        }
+      },
+      "outcomes": {}
+    },
+    "workshop_debt": {
+      "title": {
+        "fr": "La paie coupée",
+        "en": "The cut wages"
+      },
+      "text": {
+        "fr": "{worker_name} a eu un accident au travail. Sans paie pendant ces jours-là, il a fallu emprunter, pendant que le contremaître continuait de signer les feuilles de service. Le Conseil aimerait bien classer tout ça en affaire privée. Que fait-il ?",
+        "en": "{worker_name} had an accident at work. With no pay for those days, money had to be borrowed, while the foreman kept signing the duty sheets. The Council would gladly file it all as a private matter. What does it do?"
+      },
+      "options": {
+        "compensate": {
+          "fr": "Indemniser les accidents du travail (5 jetons)",
+          "en": "Compensate work accidents (5 tokens)"
+        },
+        "foreman": {
+          "fr": "Sanctionner le contremaître",
+          "en": "Sanction the foreman"
+        },
+        "private": {
+          "fr": "C'est une affaire privée",
+          "en": "It is a private matter"
+        }
+      },
+      "outcomes": {}
+    },
+    "gate_register": {
+      "title": {
+        "fr": "Un nom effacé",
+        "en": "An erased name"
+      },
+      "text": {
+        "fr": "Quelqu'un affirme qu'un nom a disparu du registre de la Porte entre deux services. Les gardes soutiennent que cette personne n'a jamais été admise. Sa sœur, elle, l'a vue entrer. Que fait le Conseil ?",
+        "en": "Someone claims a name vanished from the Gate register between two shifts. The guards maintain that person was never admitted. The sister saw her come in. What does the Council do?"
+      },
+      "options": {
+        "open": {
+          "fr": "Ouvrir les registres de la Porte aux habitants",
+          "en": "Open the Gate registers to the residents"
+        },
+        "trust": {
+          "fr": "Croire la garde",
+          "en": "Believe the guard"
+        },
+        "quiet": {
+          "fr": "Ne plus en parler",
+          "en": "Speak of it no more"
+        }
+      },
+      "outcomes": {}
+    },
+    "pink_meat": {
+      "title": {
+        "fr": "La boîte scellée",
+        "en": "The sealed box"
+      },
+      "text": {
+        "fr": "Un collecteur a ouvert une boîte scellée de l'Avant-Monde. Dedans, de la viande encore rose, des kilos. Personne ne sait si la manger relève du courage ou de la stupidité. Que fait le Conseil ?",
+        "en": "A collector opened a sealed box from the Before-World. Inside, meat still pink, kilos of it. Nobody knows whether eating it is courage or stupidity. What does the Council do?"
+      },
+      "options": {
+        "eat": {
+          "fr": "La distribuer",
+          "en": "Hand it out"
+        },
+        "burn": {
+          "fr": "La brûler",
+          "en": "Burn it"
+        },
+        "sell": {
+          "fr": "La vendre aux contrebandiers (8 jetons)",
+          "en": "Sell it to the smugglers (8 tokens)"
+        }
+      },
+      "outcomes": {
+        "fine": {
+          "fr": "La viande était bonne. On en parlera longtemps.",
+          "en": "The meat was good. People will talk about it for a long time."
+        },
+        "sick": {
+          "fr": "Ceux qui en ont mangé ont été malades toute la nuit. Certains le sont encore.",
+          "en": "Those who ate it were sick all night. Some still are."
+        }
+      }
+    },
+    "women_guard": {
+      "title": {
+        "fr": "Des femmes à la garde",
+        "en": "Women in the guard"
+      },
+      "text": {
+        "fr": "Des femmes demandent à entrer dans la garde. Elles portent déjà l'eau, coupent les plaques et enterrent les morts ; elles veulent aussi tenir la Porte. Le sergent dit que ce n'est pas leur place. Que fait le Conseil ?",
+        "en": "Women ask to join the guard. They already carry the water, cut the plates and bury the dead; they want to hold the Gate too. The sergeant says it is not their place. What does the Council do?"
+      },
+      "options": {
+        "allow": {
+          "fr": "La garde est ouverte à toutes et à tous",
+          "en": "The guard is open to everyone"
+        },
+        "refuse": {
+          "fr": "La garde reste aux hommes",
+          "en": "The guard stays with the men"
+        },
+        "own": {
+          "fr": "Une garde de femmes pour les quartiers",
+          "en": "A women's guard for the districts"
+        }
+      },
+      "outcomes": {}
+    },
+    "widow_home": {
+      "title": {
+        "fr": "La maison de la veuve",
+        "en": "The widow's home"
+      },
+      "text": {
+        "fr": "{widow_name} a perdu son compagnon. Le frère de celui-ci réclame le logement et ce qu'il contenait : selon lui, c'est aux hommes de la famille d'hériter. {widow_name} refuse de partir. Que fait le Conseil ?",
+        "en": "{widow_name} has lost her partner. His brother claims the home and what was in it: according to him, the men of the family inherit. {widow_name} refuses to leave. What does the Council do?"
+      },
+      "options": {
+        "brother": {
+          "fr": "Le logement va au frère",
+          "en": "The home goes to the brother"
+        },
+        "widow": {
+          "fr": "Le logement reste à la veuve",
+          "en": "The home stays with the widow"
+        },
+        "share": {
+          "fr": "Partager les biens, le logement à la veuve",
+          "en": "Share the goods, the home to the widow"
+        }
+      },
+      "outcomes": {}
+    },
+    "purge": {
+      "title": {
+        "fr": "Les mécontents",
+        "en": "The malcontents"
+      },
+      "text": {
+        "fr": "La garde a dressé une liste : ceux qui parlent trop fort contre le dirigeant, dans les files et aux tables du soir. Elle attend un ordre. Que fait le dirigeant ?",
+        "en": "The guard has drawn up a list: those who speak too loudly against the leader, in the queues and at the evening tables. It awaits an order. What does the leader do?"
+      },
+      "options": {
+        "exile": {
+          "fr": "Bannir les {count} plus hostiles hors des murs",
+          "en": "Banish the {count} most hostile beyond the walls"
+        },
+        "warn": {
+          "fr": "Un avertissement public",
+          "en": "A public warning"
+        },
+        "listen": {
+          "fr": "Les recevoir et les écouter",
+          "en": "Receive them and listen"
+        }
+      },
+      "outcomes": {
+        "exiled": {
+          "fr": "Ils sont partis à l'aube, escortés jusqu'à la lisière : {names}. Personne n'a parlé fort ce soir-là.",
+          "en": "They left at dawn, escorted to the edge of the forest: {names}. Nobody spoke loudly that evening."
+        }
+      }
+    },
+    "election": {
+      "title": {
+        "fr": "Une élection",
+        "en": "An election"
+      },
+      "text": {
+        "fr": "Les habitants réclament le droit de choisir eux-mêmes un membre du Conseil. Ils proposent de remplacer celui en qui le dirigeant a le moins confiance. Que fait le dirigeant ?",
+        "en": "The residents demand the right to choose a member of the Council themselves. They propose to replace the one the leader trusts least. What does the leader do?"
+      },
+      "options": {
+        "hold": {
+          "fr": "Organiser l'élection",
+          "en": "Hold the election"
+        },
+        "postpone": {
+          "fr": "Repousser l'élection",
+          "en": "Postpone the election"
+        }
+      },
+      "outcomes": {}
+    },
+    "military_coup": {
+      "title": {
+        "fr": "La garde veut le pouvoir",
+        "en": "The guard wants power"
+      },
+      "text": {
+        "fr": "Le capitaine de la garde se présente avec ses hommes armés devant le Conseil. Il dit que le bastion ne survit que par eux, et que la garde doit avoir un siège et sa part des décisions. Ce n'est pas une demande. Que fait le dirigeant ?",
+        "en": "The captain of the guard comes before the Council with his armed men. He says the bastion only survives through them, and the guard must have a seat and a share of the decisions. It is not a request. What does the leader do?"
+      },
+      "options": {
+        "grant": {
+          "fr": "Lui donner un siège au Conseil",
+          "en": "Give him a seat on the Council"
+        },
+        "refuse": {
+          "fr": "Refuser",
+          "en": "Refuse"
+        },
+        "pay": {
+          "fr": "Augmenter la solde de la garde (10 jetons)",
+          "en": "Raise the guard's pay (10 tokens)"
+        }
+      },
+      "outcomes": {}
+    },
+    "defence_neglect": {
+      "title": {
+        "fr": "Les murs oubliés",
+        "en": "The forgotten walls"
+      },
+      "text": {
+        "fr": "Le sergent de la Porte vient seul. Les tours prennent l'eau, la porte grince, et plus personne ne veut faire la garde de nuit. Si les Brûleurs venaient, dit-il, ils entreraient en marchant. Que fait le dirigeant ?",
+        "en": "The Gate sergeant comes alone. The towers let in water, the gate creaks, and nobody wants the night watch any more. If the Burners came, he says, they would walk in. What does the leader do?"
+      },
+      "options": {
+        "fund": {
+          "fr": "Réparer les défenses (10 jetons)",
+          "en": "Repair the defences (10 tokens)"
+        },
+        "volunteers": {
+          "fr": "Appeler des volontaires",
+          "en": "Call for volunteers"
+        },
+        "ignore": {
+          "fr": "Le bastion a d'autres priorités",
+          "en": "The bastion has other priorities"
+        }
+      },
+      "outcomes": {}
+    },
+    "inquisition": {
+      "title": {
+        "fr": "L'inquisition",
+        "en": "The inquisition"
+      },
+      "text": {
+        "fr": "Les chefs des cultes demandent le droit de rechercher ceux qui ne croient en rien, et ceux de la Racine patiente qui se cachent parmi eux. Ils veulent des noms, des fouilles, et des départs. Que fait le dirigeant ?",
+        "en": "The faith leaders ask for the right to seek out those who believe in nothing, and those of the Patient Root hiding among them. They want names, searches, and departures. What does the leader do?"
+      },
+      "options": {
+        "allow": {
+          "fr": "Leur donner ce droit",
+          "en": "Give them that right"
+        },
+        "refuse": {
+          "fr": "Refuser",
+          "en": "Refuse"
+        },
+        "root": {
+          "fr": "Seulement contre la Racine patiente",
+          "en": "Only against the Patient Root"
+        }
+      },
+      "outcomes": {
+        "fled": {
+          "fr": "{count} habitants sans culte ont quitté le bastion avant qu'on vienne les chercher.",
+          "en": "{count} residents without a faith left the bastion before anyone came for them."
+        }
+      }
+    },
+    "faith_protest": {
+      "title": {
+        "fr": "Les fidèles protestent",
+        "en": "The faithful protest"
+      },
+      "text": {
+        "fr": "Les fidèles des quatre cultes se rassemblent devant le Conseil. Ils disent que le bastion les a oubliés, et réclament un jour de repos et de rites, où les ateliers fermeront. Que fait le dirigeant ?",
+        "en": "The faithful of all four faiths gather before the Council. They say the bastion has forgotten them, and demand a day of rest and rites, when the workshops will close. What does the leader do?"
+      },
+      "options": {
+        "holiday": {
+          "fr": "Accorder le jour de rites (ateliers fermés un jour)",
+          "en": "Grant the day of rites (workshops closed one day)"
+        },
+        "refuse": {
+          "fr": "Refuser",
+          "en": "Refuse"
+        }
+      },
+      "outcomes": {}
+    },
+    "lower_revolt": {
+      "title": {
+        "fr": "La révolte des quartiers bas",
+        "en": "The lower-district revolt"
+      },
+      "text": {
+        "fr": "Les quartiers bas se sont soulevés. Des barricades de meubles et de plaques ferment les ruelles ; on crie contre les logements aisés et leurs bols propres. La garde attend les ordres. Que fait le dirigeant ?",
+        "en": "The lower districts have risen. Barricades of furniture and plates block the alleys; people shout against the well-off housing and their clean bowls. The guard awaits orders. What does the leader do?"
+      },
+      "options": {
+        "repress": {
+          "fr": "Faire donner la garde",
+          "en": "Send in the guard"
+        },
+        "concede": {
+          "fr": "Céder : mêmes droits pour tous",
+          "en": "Give in: the same rights for all"
+        },
+        "share": {
+          "fr": "Distribuer des vivres",
+          "en": "Hand out food"
+        }
+      },
+      "outcomes": {
+        "repressed": {
+          "fr": "La garde a dégagé les ruelles. {dead} morts. Les barricades sont tombées ; la colère, non.",
+          "en": "The guard cleared the alleys. {dead} dead. The barricades fell; the anger did not."
+        }
+      }
+    },
+    "rich_leave": {
+      "title": {
+        "fr": "Les aisés menacent de partir",
+        "en": "The well-off threaten to leave"
+      },
+      "text": {
+        "fr": "Les familles des logements aisés disent qu'elles n'ont plus rien à gagner ici. On leur prend autant qu'aux autres, et on leur donne autant qu'aux autres. Elles parlent de partir pour un bastion partenaire, avec ce qu'elles possèdent. Que fait le dirigeant ?",
+        "en": "The families of the well-off housing say they have nothing left to gain here. They give as much as the others, and get as much as the others. They talk of leaving for a partner bastion, with all they own. What does the leader do?"
+      },
+      "options": {
+        "privileges": {
+          "fr": "Leur rendre des privilèges",
+          "en": "Give them privileges back"
+        },
+        "let_go": {
+          "fr": "Les laisser partir",
+          "en": "Let them go"
+        },
+        "tax": {
+          "fr": "Taxer leurs biens avant qu'ils partent (5 jetons chacun)",
+          "en": "Tax their goods before they leave (5 tokens each)"
+        }
+      },
+      "outcomes": {}
+    },
+    "women_council": {
+      "title": {
+        "fr": "Les femmes s'organisent",
+        "en": "The women organise"
+      },
+      "text": {
+        "fr": "Des femmes se réunissent le soir, dans les lavoirs et les cuisines. Elles réclament un siège au Conseil, le droit d'hériter et de tenir un logement en leur nom. Que fait le dirigeant ?",
+        "en": "Women meet in the evenings, in the wash-houses and kitchens. They demand a seat on the Council, the right to inherit and to hold a home in their own name. What does the leader do?"
+      },
+      "options": {
+        "grant": {
+          "fr": "Leur donner un siège et ces droits",
+          "en": "Give them a seat and these rights"
+        },
+        "refuse": {
+          "fr": "Refuser",
+          "en": "Refuse"
+        },
+        "partial": {
+          "fr": "Ces droits, mais pas de siège",
+          "en": "These rights, but no seat"
+        }
+      },
+      "outcomes": {}
+    },
+    "men_complaint": {
+      "title": {
+        "fr": "Les hommes réclament",
+        "en": "The men complain"
+      },
+      "text": {
+        "fr": "Des hommes se plaignent : les logements, les héritages et les places au Conseil passent aux femmes, et on ne les écoute plus. Ils réclament un siège au Conseil. Que fait le dirigeant ?",
+        "en": "Men complain: homes, inheritances and Council seats go to the women, and nobody listens to them any more. They demand a seat on the Council. What does the leader do?"
+      },
+      "options": {
+        "grant": {
+          "fr": "Leur donner un siège",
+          "en": "Give them a seat"
+        },
+        "refuse": {
+          "fr": "Refuser",
+          "en": "Refuse"
+        },
+        "partial": {
+          "fr": "Les écouter, sans siège",
+          "en": "Listen to them, without a seat"
+        }
+      },
+      "outcomes": {}
+    },
+    "monopoly": {
+      "title": {
+        "fr": "Le monopole",
+        "en": "The monopoly"
+      },
+      "text": {
+        "fr": "Un marchand a racheté tous les filtres à eau du marché, puis il a doublé leur prix. C'est légal : le marché est libre. Les familles pauvres font bouillir leur eau, quand elles ont de quoi brûler. Que fait le dirigeant ?",
+        "en": "A merchant bought up every water filter on the market, then doubled their price. It is legal: the market is free. Poor families boil their water, when they have something to burn. What does the leader do?"
+      },
+      "options": {
+        "requisition": {
+          "fr": "Réquisitionner les filtres",
+          "en": "Requisition the filters"
+        },
+        "let": {
+          "fr": "Le marché est libre",
+          "en": "The market is free"
+        },
+        "tax": {
+          "fr": "Taxer ses bénéfices (10 jetons)",
+          "en": "Tax his profits (10 tokens)"
+        }
+      },
+      "outcomes": {}
+    },
+    "black_market": {
+      "title": {
+        "fr": "Le marché noir",
+        "en": "The black market"
+      },
+      "text": {
+        "fr": "Plus le Conseil contrôle, plus la pègre vend. Ce qui est interdit ou rationné se trouve chez les contrebandiers, deux fois plus cher, et tout le monde le sait. Que fait le dirigeant ?",
+        "en": "The more the Council controls, the more the underworld sells. Whatever is forbidden or rationed can be found at the smugglers', twice as dear, and everyone knows it. What does the leader do?"
+      },
+      "options": {
+        "crack": {
+          "fr": "Frapper la contrebande",
+          "en": "Strike at the smuggling"
+        },
+        "legalize": {
+          "fr": "Autoriser une partie de ce commerce",
+          "en": "Allow part of this trade"
+        },
+        "ignore": {
+          "fr": "Fermer les yeux",
+          "en": "Look the other way"
+        }
+      },
+      "outcomes": {}
     }
   },
   "services": {

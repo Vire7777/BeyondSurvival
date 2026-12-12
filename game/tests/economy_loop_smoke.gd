@@ -837,6 +837,57 @@ func run_test() -> void:
 			Events.clear_outcome(cn_sim)
 	for cn_h in range(24*16): cn_sim.step()
 	check(cn_sim.errors().is_empty(),"invariants after canon events: "+"; ".join(cn_sim.errors()))
+	# Second series and the events of each identity (decision 2026-12-12).
+	const Society = preload("res://simulation/society.gd")
+	const Politics = preload("res://simulation/events_politics.gd")
+	var po_sim = Simulation.new()
+	po_sim.new_game(718,{"mode":"sandbox","population":100,"difficulty":"normal"})
+	for po_h in range(24*2): po_sim.step()
+	Events.ensure(po_sim).next_day = 9999
+	for po_id in Politics.ids():
+		var po_regime: String = str(Politics.REGIME_EVENTS.get(po_id,""))
+		for po_round in range(3):
+			if po_regime != "": Society.ensure(po_sim.state).regimes = [po_regime]
+			Events.open(po_sim,po_id,po_sim.day(),Events.rng_for(po_sim,po_id+str(po_round)))
+			if Events.pending(po_sim).is_empty(): continue
+			var po_opts: Array = Events.options(po_sim)
+			if po_round >= po_opts.size():
+				po_sim.command_event_choice(str(po_opts[0].id))
+				continue
+			var po_text: Dictionary = Events.describe(po_sim,"fr")
+			var po_full: bool = po_text.title != "" and po_text.body.find("{") < 0
+			for c in po_text.options: po_full = po_full and str(c.label).find("{") < 0 and str(c.label) != str(c.id)
+			check(po_full,"political event text is complete: %s/%s" % [po_id,po_opts[po_round].id])
+			check(po_sim.command_event_choice(str(po_opts[po_round].id)),"political event choice applies: %s/%s" % [po_id,po_opts[po_round].id])
+			check(Events.outcome_text(po_sim,"fr").find("{") < 0,"political event outcome is complete: "+po_id)
+			Events.clear_outcome(po_sim)
+			Events.clear_outcome(po_sim)
+	check(po_sim.errors().is_empty(),"invariants after political events: "+"; ".join(po_sim.errors()))
+	# The hidden axes: choices push them; an identity comes at 60 and goes under 40.
+	var so_sim = Simulation.new()
+	so_sim.new_game(719,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	Events.ensure(so_sim)
+	var so_defence: int = Burners.defence(so_sim)
+	for i in range(5): Society.push_choice(so_sim,"guard_first","privilege",1)
+	check(Society.axis(so_sim.state,"army") == 60 and Society.has(so_sim.state,"military"),"five privileges for the guard make a military bastion")
+	check(Events.outcome_text(so_sim,"fr").contains("militaire"),"the new identity is announced")
+	check(Burners.defence(so_sim) > so_defence,"a military bastion defends better")
+	check(Society.lines(so_sim.state,"fr").size() == 1 and str(Society.lines(so_sim.state,"fr")[0]).begins_with("Bastion militaire"),"the identity is listed with its effects")
+	for i in range(2): Society.push_choice(so_sim,"guard_first","punish",8)
+	check(Society.axis(so_sim.state,"army") == 44 and Society.has(so_sim.state,"military"),"the identity holds down to 40")
+	Society.push_choice(so_sim,"guard_first","punish",9)
+	check(not Society.has(so_sim.state,"military"),"under 40, the identity is lost")
+	Society.weekly(so_sim,14)
+	check(Society.axis(so_sim.state,"army") == 35,"every week the axes drift back towards 0")
+	for i in range(6): Society.push_choice(so_sim,"women_guard","refuse",15)
+	var so_women: Array = so_sim.state.residents.filter(func(p): return p.alive and int(p.age) >= 18 and Simulation.Agents.gender_of(p) == "female")
+	var so_before: int = 0
+	for p in so_women: so_before += int(p.support)
+	Society.weekly(so_sim,21)
+	var so_after: int = 0
+	for p in so_women: so_after += int(p.support)
+	check(Society.has(so_sim.state,"patriarchal") and so_after < so_before,"a patriarchal bastion costs women's support every week")
+	check(Events.weight(so_sim,"women_council",so_sim.day()) > 0.0 and Events.weight(so_sim,"men_complaint",so_sim.day()) == 0.0,"identity events only come with their identity")
 	# Laws of society set by events (decision 2026-12-12).
 	var lw_sim = Simulation.new()
 	lw_sim.new_game(716,{"mode":"sandbox","population":50,"difficulty":"normal"})

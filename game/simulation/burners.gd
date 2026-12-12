@@ -18,6 +18,7 @@ const ANSWER_DAYS := 3
 const FIRST_VISIT = [20,30]
 const VISIT_EVERY = [20,40]
 const Agents = preload("res://simulation/agents.gd")
+const Society = preload("res://simulation/society.gd")
 const CHILD_AGES = [8,15] # light enough to cut Rondes
 const YOUNG_AGES = [16,25]
 const ESCORT_AGE := 40
@@ -132,7 +133,7 @@ static func answer(sim, accept: bool) -> bool:
 static func defence(sim) -> int:
 	var total: int = 0
 	for p in living(sim):
-		if p.occupation_id == "guard" and p.work_id != "": total += 3
+		if p.occupation_id == "guard" and p.work_id != "": total += Society.guard_strength(sim.state)
 	for building in sim.state.map.buildings:
 		if building.has("site"): continue
 		var level: int = int(building.get("level",1))
@@ -141,7 +142,7 @@ static func defence(sim) -> int:
 			"B04": total += 5*level
 			"B21": total += 4*level
 			"B05": total += 4*level
-	return total
+	return maxi(0,total+Society.defence_bonus(sim.state))
 
 static func strength(day: int, visits: int) -> int:
 	return 30+int(day/6)+visits*2

@@ -2053,6 +2053,11 @@ func refresh_council() -> void:
 	lines.append(tr2("LAWS","LOIS"))
 	lines.append(tr2("Ronde harvest: from age %d to 19.","Coupe des Rondes : de %d à 19 ans.") % Simulation.Expeditions.rondes_min_age(sim.state))
 	for law in Simulation.Events.law_lines(sim,language): lines.append(str(law))
+	# The hidden orientation of the society shows only through the identities reached.
+	var identities: Array = Simulation.Events.Society.lines(sim.state,language)
+	if not identities.is_empty():
+		lines.append(tr2("IDENTITY OF THE BASTION","IDENTITÉ DU BASTION"))
+		for line in identities: lines.append("• "+str(line))
 	council_label.text = "\n".join(lines)
 
 func answer_burners(accept: bool) -> void:

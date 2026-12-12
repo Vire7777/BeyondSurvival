@@ -1,0 +1,783 @@
+{
+  "regimes": {
+    "dictatorship": {
+      "name": {
+        "fr": "Dictature",
+        "en": "Dictatorship"
+      },
+      "effects": {
+        "fr": "le dirigeant décide seul ; chaque semaine, les adultes −1 ; environ 20 % d'arrivants en moins ; purges possibles",
+        "en": "the leader rules alone; every week, adults −1; about 20% fewer newcomers; purges possible"
+      }
+    },
+    "republic": {
+      "name": {
+        "fr": "République",
+        "en": "Republic"
+      },
+      "effects": {
+        "fr": "chaque semaine, les adultes +1 et la confiance des conseillers +1 ; environ 10 % d'arrivants en plus ; élections",
+        "en": "every week, adults +1 and advisors' trust +1; about 10% more newcomers; elections"
+      }
+    },
+    "military": {
+      "name": {
+        "fr": "Bastion militaire",
+        "en": "Military bastion"
+      },
+      "effects": {
+        "fr": "chaque garde compte 4 en défense au lieu de 3, défense +10 ; chaque semaine, gardes +3, autres travailleurs −1 ; la garde peut exiger le pouvoir",
+        "en": "each guard counts 4 in defence instead of 3, defence +10; every week, guards +3, other workers −1; the guard may demand power"
+      }
+    },
+    "civil": {
+      "name": {
+        "fr": "Bastion civil",
+        "en": "Civil bastion"
+      },
+      "effects": {
+        "fr": "chaque semaine, travailleurs +1 ; défense −5 ; la défense peut être négligée",
+        "en": "every week, workers +1; defence −5; the defences may be neglected"
+      }
+    },
+    "theocracy": {
+      "name": {
+        "fr": "Théocratie",
+        "en": "Theocracy"
+      },
+      "effects": {
+        "fr": "chaque semaine, croyants +2, non-croyants −2, relations des cultes +3 ; inquisition possible",
+        "en": "every week, believers +2, non-believers −2, faith relations +3; inquisition possible"
+      }
+    },
+    "secular": {
+      "name": {
+        "fr": "Bastion laïc",
+        "en": "Secular bastion"
+      },
+      "effects": {
+        "fr": "chaque semaine, croyants −1 et relations des cultes −2 ; les fidèles peuvent protester",
+        "en": "every week, believers −1 and faith relations −2; the faithful may protest"
+      }
+    },
+    "segregated": {
+      "name": {
+        "fr": "Ségrégation",
+        "en": "Segregation"
+      },
+      "effects": {
+        "fr": "chaque semaine, habitants des logements aisés +2, les autres −1 ; environ 10 % d'arrivants en moins ; révolte des quartiers bas possible",
+        "en": "every week, residents of the well-off housing +2, the others −1; about 10% fewer newcomers; lower-district revolt possible"
+      }
+    },
+    "egalitarian": {
+      "name": {
+        "fr": "Bastion égalitaire",
+        "en": "Egalitarian bastion"
+      },
+      "effects": {
+        "fr": "chaque semaine, habitants des logements aisés −1, les autres +1 ; les aisés peuvent menacer de partir",
+        "en": "every week, residents of the well-off housing −1, the others +1; the well-off may threaten to leave"
+      }
+    },
+    "patriarchal": {
+      "name": {
+        "fr": "Patriarcat",
+        "en": "Patriarchy"
+      },
+      "effects": {
+        "fr": "chaque semaine, femmes −2, hommes +1 ; les femmes peuvent s'organiser",
+        "en": "every week, women −2, men +1; women may organise"
+      }
+    },
+    "matriarchal": {
+      "name": {
+        "fr": "Matriarcat",
+        "en": "Matriarchy"
+      },
+      "effects": {
+        "fr": "chaque semaine, hommes −1, femmes +2 ; les hommes peuvent réclamer",
+        "en": "every week, men −1, women +2; men may protest"
+      }
+    },
+    "free_market": {
+      "name": {
+        "fr": "Marché libre",
+        "en": "Free market"
+      },
+      "effects": {
+        "fr": "chaque semaine, relation de la pègre +2, habitants à 20 j ou plus +1, pauvres −1 ; monopoles possibles",
+        "en": "every week, underworld relation +2, residents with 20 tokens or more +1, the poor −1; monopolies possible"
+      }
+    },
+    "controlled": {
+      "name": {
+        "fr": "Économie contrôlée",
+        "en": "Controlled economy"
+      },
+      "effects": {
+        "fr": "chaque semaine, relation de la pègre −2, pauvres +1 ; le marché noir prospère",
+        "en": "every week, underworld relation −2, the poor +1; the black market thrives"
+      }
+    }
+  },
+  "choices": {
+    "rondes_children": {
+      "keep": {
+        "power": 3,
+        "equality": 3
+      },
+      "age13": {
+        "power": -3
+      },
+      "age16": {
+        "power": -5,
+        "equality": -3
+      }
+    },
+    "mafia_first": {
+      "accept": {
+        "market": 10
+      },
+      "share": {
+        "market": 4,
+        "power": 3
+      },
+      "refuse": {
+        "market": -8,
+        "power": 3
+      }
+    },
+    "mafia_next": {
+      "accept": {
+        "market": 10
+      },
+      "share": {
+        "market": 4,
+        "power": 3
+      },
+      "refuse": {
+        "market": -8,
+        "power": 3
+      }
+    },
+    "assembly_request": {
+      "promise": {
+        "faith": 10
+      },
+      "think": {
+        "faith": -4
+      }
+    },
+    "food_strain": {
+      "reduce": {
+        "equality": -6
+      },
+      "leader_first": {
+        "power": 10,
+        "equality": 10
+      }
+    },
+    "homeless": {
+      "allowance": {
+        "equality": -8,
+        "market": -4
+      },
+      "close": {
+        "power": 6,
+        "equality": 6
+      },
+      "ignore": {
+        "market": 5,
+        "equality": 4
+      }
+    },
+    "wage_petition": {
+      "bonus": {
+        "equality": -4,
+        "market": -3
+      },
+      "tax_cut": {
+        "market": 6
+      },
+      "refuse": {
+        "power": 6
+      }
+    },
+    "burned_bastion": {
+      "accept": {
+        "equality": -5
+      },
+      "refuse": {
+        "power": 4
+      },
+      "select": {
+        "equality": 8,
+        "power": 3
+      }
+    },
+    "town_map": {
+      "buy": {
+        "market": 3
+      },
+      "haggle": {
+        "market": 4
+      }
+    },
+    "rare_object": {
+      "examine": {
+        "power": -2
+      }
+    },
+    "ignifers": {
+      "kill": {
+        "army": 6
+      },
+      "piper": {
+        "faith": 3
+      }
+    },
+    "ultimatum": {
+      "promise": {
+        "power": -5
+      },
+      "think": {
+        "power": 5
+      }
+    },
+    "ghosts": {
+      "investigate": {
+        "faith": -6
+      },
+      "superstition": {
+        "faith": -8,
+        "power": 3
+      },
+      "forbid": {
+        "faith": 6,
+        "power": 4
+      }
+    },
+    "voilard_hunt": {
+      "hunt": {
+        "army": 3
+      },
+      "protect": {
+        "faith": 5
+      }
+    },
+    "brothel_question": {
+      "legalize": {
+        "market": 10,
+        "gender": -3
+      },
+      "forbid": {
+        "market": -8,
+        "faith": 6
+      },
+      "tolerate": {
+        "market": 4
+      }
+    },
+    "faith_clash": {
+      "free": {
+        "faith": -6
+      },
+      "one": {
+        "faith": 15,
+        "power": 6
+      },
+      "forbid": {
+        "faith": -20,
+        "power": 10
+      },
+      "arbitrate": {
+        "power": -3
+      }
+    },
+    "mafia_racket": {
+      "fight": {
+        "army": 6,
+        "power": 6,
+        "market": -6
+      },
+      "negotiate": {
+        "market": 4
+      },
+      "tolerate": {
+        "market": 10,
+        "power": -4
+      }
+    },
+    "origin_demand": {
+      "ban": {
+        "equality": 15,
+        "power": 5
+      },
+      "reject": {
+        "equality": -10
+      },
+      "quarantine": {
+        "power": 4
+      },
+      "investigate": {
+        "equality": -6,
+        "power": -3
+      }
+    },
+    "drug_trade": {
+      "forbid": {
+        "market": -12,
+        "power": 4
+      },
+      "tolerate": {
+        "market": 12
+      },
+      "public": {
+        "market": -6,
+        "power": 3
+      }
+    },
+    "refugees": {
+      "accept_all": {
+        "equality": -5
+      },
+      "adults_only": {
+        "equality": 4
+      },
+      "refuse": {
+        "equality": 5,
+        "power": 3
+      }
+    },
+    "artist_mural": {
+      "fund": {
+        "power": -2
+      }
+    },
+    "theft": {
+      "punish": {
+        "power": 8,
+        "army": 3
+      },
+      "clemency": {
+        "power": -6
+      }
+    },
+    "white_death": {
+      "hide": {
+        "power": 6
+      }
+    },
+    "ash_storm": {
+      "scarves": {
+        "equality": -3
+      }
+    },
+    "racine_sabotage": {
+      "investigate": {
+        "power": 3
+      },
+      "blame": {
+        "faith": -10,
+        "power": 6
+      },
+      "silence": {
+        "power": 4
+      }
+    },
+    "sealed_warehouse": {
+      "sell": {
+        "market": 6
+      }
+    },
+    "crocheuse_chant": {
+      "chant": {
+        "faith": 10
+      },
+      "burn": {
+        "army": 3
+      },
+      "hush": {
+        "power": 5
+      }
+    },
+    "offerts": {
+      "allow": {
+        "faith": 10,
+        "power": -3
+      },
+      "forbid": {
+        "faith": -8,
+        "power": 5
+      },
+      "talk": {
+        "power": -2
+      }
+    },
+    "bribed_councillor": {
+      "expose": {
+        "power": -6
+      },
+      "use": {
+        "power": 8
+      }
+    },
+    "meat_restaurant": {
+      "close": {
+        "market": -8,
+        "power": 3
+      },
+      "inspect": {
+        "market": -3
+      },
+      "tolerate": {
+        "market": 8
+      }
+    },
+    "lender": {
+      "cap": {
+        "market": -10
+      },
+      "advance": {
+        "market": -5,
+        "equality": -5
+      },
+      "ignore": {
+        "market": 10,
+        "equality": 5
+      }
+    },
+    "apple_counter": {
+      "merchant": {
+        "gender": 8,
+        "equality": 4
+      },
+      "woman": {
+        "gender": -6
+      },
+      "investigate": {
+        "gender": -3,
+        "power": -3
+      }
+    },
+    "closed_ward": {
+      "worker": {
+        "equality": 3
+      },
+      "smugglers": {
+        "market": 5
+      }
+    },
+    "tribute_extra": {
+      "give": {
+        "army": -6,
+        "power": 3
+      },
+      "refuse": {
+        "army": 8
+      }
+    },
+    "phantom_rations": {
+      "punish": {
+        "power": 8
+      },
+      "register": {
+        "power": -6,
+        "market": -3
+      },
+      "guards": {
+        "army": 10,
+        "power": 5
+      }
+    },
+    "weighted_scale": {
+      "fine": {
+        "market": -6
+      },
+      "stamp": {
+        "market": -12,
+        "power": 3
+      },
+      "market": {
+        "market": 12
+      }
+    },
+    "missing_medicine": {
+      "porter": {
+        "power": 6,
+        "equality": 5
+      },
+      "investigate": {
+        "power": -6
+      },
+      "lock": {
+        "army": 8
+      }
+    },
+    "tribute_reserve": {
+      "expose": {
+        "power": -8
+      },
+      "replace": {
+        "power": 6
+      },
+      "hide": {
+        "army": 6,
+        "power": 4
+      }
+    },
+    "cut_pipes": {
+      "curfew": {
+        "power": 12,
+        "army": 5
+      },
+      "patrols": {
+        "power": -8,
+        "army": -5
+      },
+      "reward": {
+        "market": 4
+      }
+    },
+    "drugged_water": {
+      "ban": {
+        "market": -12,
+        "power": 4
+      },
+      "dispensary": {
+        "market": -6
+      },
+      "seller": {
+        "power": 5
+      }
+    },
+    "sweet_sleep": {
+      "close": {
+        "faith": -12,
+        "power": 5
+      },
+      "faiths": {
+        "faith": 12
+      },
+      "council": {
+        "faith": -3,
+        "power": -3
+      }
+    },
+    "guard_first": {
+      "privilege": {
+        "army": 12,
+        "equality": 8
+      },
+      "punish": {
+        "army": -8,
+        "equality": -6
+      },
+      "canteen": {
+        "army": 6,
+        "equality": 4
+      }
+    },
+    "upper_bowls": {
+      "same": {
+        "equality": -12
+      },
+      "keep": {
+        "equality": 10
+      },
+      "pay": {
+        "equality": 8,
+        "market": 8
+      }
+    },
+    "workshop_debt": {
+      "compensate": {
+        "market": -8,
+        "equality": -5
+      },
+      "foreman": {
+        "power": 5
+      },
+      "private": {
+        "market": 8,
+        "equality": 3
+      }
+    },
+    "gate_register": {
+      "open": {
+        "power": -10
+      },
+      "trust": {
+        "army": 8,
+        "power": 5
+      },
+      "quiet": {
+        "power": 8
+      }
+    },
+    "pink_meat": {
+      "sell": {
+        "market": 5
+      }
+    },
+    "women_guard": {
+      "allow": {
+        "gender": -10,
+        "army": 3
+      },
+      "refuse": {
+        "gender": 12
+      },
+      "own": {
+        "gender": -15,
+        "army": 4
+      }
+    },
+    "widow_home": {
+      "brother": {
+        "gender": 12
+      },
+      "widow": {
+        "gender": -10
+      },
+      "share": {
+        "gender": -3
+      }
+    },
+    "purge": {
+      "exile": {
+        "power": 12
+      },
+      "warn": {
+        "power": 4
+      },
+      "listen": {
+        "power": -12
+      }
+    },
+    "election": {
+      "hold": {
+        "power": -10
+      },
+      "postpone": {
+        "power": 10
+      }
+    },
+    "military_coup": {
+      "grant": {
+        "army": 15,
+        "power": 10
+      },
+      "refuse": {
+        "army": -12
+      },
+      "pay": {
+        "army": 4
+      }
+    },
+    "defence_neglect": {
+      "fund": {
+        "army": 10
+      },
+      "volunteers": {
+        "army": 3,
+        "power": -3
+      },
+      "ignore": {
+        "army": -5
+      }
+    },
+    "inquisition": {
+      "allow": {
+        "faith": 12,
+        "power": 6
+      },
+      "refuse": {
+        "faith": -15
+      },
+      "root": {
+        "faith": 4,
+        "power": 3
+      }
+    },
+    "faith_protest": {
+      "holiday": {
+        "faith": 12
+      },
+      "refuse": {
+        "faith": -6
+      }
+    },
+    "lower_revolt": {
+      "repress": {
+        "power": 12,
+        "equality": 8
+      },
+      "concede": {
+        "equality": -20
+      },
+      "share": {
+        "equality": -6
+      }
+    },
+    "rich_leave": {
+      "privileges": {
+        "equality": 12
+      },
+      "let_go": {
+        "equality": -8
+      },
+      "tax": {
+        "equality": -6,
+        "market": -6
+      }
+    },
+    "women_council": {
+      "grant": {
+        "gender": -15
+      },
+      "refuse": {
+        "gender": 8
+      },
+      "partial": {
+        "gender": -5
+      }
+    },
+    "men_complaint": {
+      "grant": {
+        "gender": 12
+      },
+      "refuse": {
+        "gender": -8
+      },
+      "partial": {
+        "gender": 4
+      }
+    },
+    "monopoly": {
+      "requisition": {
+        "market": -15,
+        "power": 5
+      },
+      "let": {
+        "market": 6
+      },
+      "tax": {
+        "market": -5
+      }
+    },
+    "black_market": {
+      "crack": {
+        "market": -6,
+        "power": 10
+      },
+      "legalize": {
+        "market": 15
+      },
+      "ignore": {
+        "market": 4
+      }
+    }
+  }
+}
