@@ -993,7 +993,8 @@ static func laws_daily(sim, day: int) -> void:
 	if str(l.drugs) in ["tolerated","public"]:
 		var seller: String = "public" if str(l.drugs) == "public" else ("mafia" if has_mafia(sim) else "external")
 		for p in drug_users(sim):
-			if sim.economy.balance(p.id) >= 100: sim.economy.transfer(p.id,seller,100,"drugs")
+			# A dose of mycelium water costs 2 tokens, taken every other day.
+			if (day+abs(str(p.id).hash()))%2 == 0 and sim.economy.balance(p.id) >= 200: sim.economy.transfer(p.id,seller,200,"mycelium_water")
 			if day % 5 == 0:
 				p.support = clampi(int(p.support)+1,0,100)
 				p.health = maxi(1,int(p.health)-(1 if str(l.drugs) == "public" else 2))

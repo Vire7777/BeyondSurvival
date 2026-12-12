@@ -567,3 +567,11 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Effets quotidiens : lieux fermés par la loi, commerce de la cendrine (argent, soutien, santé), arrivants réduits de 40 % si refoulés.
 - Lois listées dans l'onglet Politiques.
 
+---
+
+# Version 0.0.89 : retour au canon de SOUPIR
+
+- La « cendrine » inventée devient l'**eau de mycélium** des romans : pressée des bandes de mycélium, soin et drogue à la fois ; dose à 2 j tous les deux jours.
+- Rumeur de « la peur de l'autre » : plus de « Terres Basses » ni de « Mort Blanche dans le sang » ; la crainte porte sur la contamination ramenée dans les habits, croyance fausse dans les romans.
+- Ignifères (s'agrippent aux vêtements et aux chairs, avancent par à-coups) et Verriers (hybrides collés aux parois) décrits comme dans SOUPIR III ; noms anglais conformes au registre de The Bastion (Ignifères, Verriers).
+

@@ -573,11 +573,11 @@
     "ignifers": {
       "title": {
         "fr": "Des Ignifères dans la forge",
-        "en": "Ignifers in the forge"
+        "en": "Ignifères in the forge"
       },
       "text": {
-        "fr": "Attirés par la chaleur, des Ignifères se sont installés dans la forge : de petites bêtes proches des lézards, aux accélérations fulgurantes, qui brûlent au contact. Les forgerons refusent d'approcher du foyer. Un étrange joueur de flûte, de passage, prétend pouvoir les emmener avec lui contre {price} jetons.",
-        "en": "Drawn by the heat, Ignifers have settled in the forge: small lizard-like creatures with lightning bursts of speed that burn on contact. The smiths refuse to go near the hearth. A strange flute player passing through claims he can lead them away for {price} tokens."
+        "fr": "Attirés par la chaleur du foyer, des Ignifères se sont installés dans la forge : de petites bêtes au corps de lézard, presque immobiles quand on les regarde, qui avancent par brusques accélérations et s'agrippent aux vêtements et aux chairs. Les forgerons refusent d'approcher du foyer. Un étrange joueur de flûte, de passage, prétend pouvoir les emmener avec lui contre {price} jetons.",
+        "en": "Drawn by the hearth's heat, Ignifères have settled in the forge: small lizard-bodied creatures, almost motionless while watched, that move in sudden bursts and cling to clothes and flesh. The smiths refuse to go near the hearth. A strange flute player passing through claims he can lead them away for {price} tokens."
       },
       "options": {
         "kill": {
@@ -595,12 +595,12 @@
       },
       "outcomes": {
         "ignifers_killed": {
-          "fr": "La forge est nettoyée. {dead} forgeron(s) n'ont pas survécu à leurs brûlures.",
-          "en": "The forge is cleared. {dead} smith(s) did not survive their burns."
+          "fr": "La forge est nettoyée. {dead} forgeron(s) n'ont pas survécu à leurs blessures.",
+          "en": "The forge is cleared. {dead} smith(s) did not survive their wounds."
         },
         "piper": {
           "fr": "Au petit matin, l'air de flûte s'éloigne vers les bois, et les Ignifères avec lui. Personne ne sait comment.",
-          "en": "At dawn, the flute tune fades towards the woods, and the Ignifers with it. Nobody knows how."
+          "en": "At dawn, the flute tune fades towards the woods, and the Ignifères with it. Nobody knows how."
         }
       }
     },
@@ -671,8 +671,8 @@
       },
       "outcomes": {
         "verriers": {
-          "fr": "Pas de fantômes : des Verriers, créatures translucides et gélatineuses, mi-plantes mi-bêtes, qui luisent dans l'ombre et capturent les petits insectes. La zone est désormais connue.",
-          "en": "No ghosts: Glassers, translucent gelatinous creatures, half plant half beast, glowing in the dark and catching small insects. The area is now known."
+          "fr": "Pas de fantômes : des Verriers, collés aux parois, translucides et gélatineux, qui luisent faiblement de l'intérieur. Ni plantes, ni bêtes, ni champignons tout à fait : de petits insectes s'y prennent et s'y fondent lentement. La zone est désormais connue.",
+          "en": "No ghosts: Verriers, clinging to the walls, translucent and gelatinous, faintly glowing from within. Not quite plants, beasts or fungi: small insects get caught in them and slowly dissolve. The area is now known."
         }
       }
     },
@@ -799,8 +799,8 @@
         "en": "Fear of the other"
       },
       "text": {
-        "fr": "Une rumeur court : les arrivants des Terres Basses, à la peau sombre, porteraient la Mort Blanche dans leur sang. Rien ne le prouve, mais la peur gagne. Une partie des habitants exige qu'on refuse désormais à la porte tous les arrivants de cette origine. D'autres en ont honte.",
-        "en": "A rumour spreads: newcomers from the Lowlands, dark-skinned, would carry the White Death in their blood. Nothing proves it, but fear is spreading. Part of the residents demand that all newcomers of that origin be turned away at the gate from now on. Others are ashamed of it."
+        "fr": "Une rumeur court : les arrivants à la peau sombre ramèneraient la Mort Blanche avec eux, dans leurs habits, leurs cheveux, leurs ballots. Personne n'a rien vu. Mais beaucoup disent le sentir. Une partie des habitants exige qu'on refuse désormais à la porte tous ceux qui leur ressemblent. D'autres en ont honte.",
+        "en": "A rumour spreads: dark-skinned newcomers would bring the White Death in with them, in their clothes, their hair, their bundles. Nobody has seen anything. But many say they can feel it. Part of the residents demand that everyone who looks like them be turned away at the gate from now on. Others are ashamed of it."
       },
       "options": {
         "ban": {
@@ -818,32 +818,32 @@
       },
       "outcomes": {
         "rumour_false": {
-          "fr": "Les soignants sont formels : la rumeur est fausse. La peur retombe, un peu.",
-          "en": "The healers are clear: the rumour is false. Fear subsides, a little."
+          "fr": "Les soignants sont formels : les gens ne portent pas la contamination, pas plus que nous. La peur retombe, un peu.",
+          "en": "The healers are clear: people do not carry the contamination, no more than we do. Fear subsides, a little."
         }
       }
     },
     "drug_trade": {
       "title": {
-        "fr": "La cendrine",
-        "en": "Cinderleaf"
+        "fr": "L'eau de mycélium",
+        "en": "Mycelium water"
       },
       "text": {
-        "fr": "La cendrine circule dans le bastion : une herbe sèche venue de l'extérieur, que l'on fume pour oublier la faim et la peur. Ceux qui en prennent travaillent mieux, disent-ils, et dorment enfin. D'autres dépérissent. Que décide le Conseil ?",
-        "en": "Cinderleaf circulates in the bastion: a dried herb from outside, smoked to forget hunger and fear. Those who take it say they work better and finally sleep. Others waste away. What does the Council decide?"
+        "fr": "Des gourdes d'eau de mycélium circulent dans le bastion, loin du dispensaire. Pressée des bandes blanches arrachées au mycélium de la forêt, elle est claire, sucrée, presque tiède. Une gourde tient un homme debout toute une journée, et elle fait tourner les têtes. Les soignants en ont besoin ; d'autres ne peuvent déjà plus s'en passer. Que décide le Conseil ?",
+        "en": "Gourds of mycelium water circulate in the bastion, far from the dispensary. Pressed from white bands torn from the forest mycelium, it is clear, sweet, almost warm. A gourd keeps a man on his feet for a whole day, and it turns heads. The healers need it; others already cannot do without it. What does the Council decide?"
       },
       "options": {
         "forbid": {
-          "fr": "L'interdire",
-          "en": "Forbid it"
+          "fr": "La réserver aux soins : la vente est interdite",
+          "en": "Reserve it for care: selling it is forbidden"
         },
         "tolerate": {
-          "fr": "La tolérer : chacun est libre",
-          "en": "Tolerate it: everyone is free"
+          "fr": "Laisser faire : chacun boit ce qu'il veut",
+          "en": "Let it be: everyone drinks what they want"
         },
         "public": {
-          "fr": "La faire distribuer, dosée, par le dispensaire",
-          "en": "Have the dispensary distribute it, in measured doses"
+          "fr": "Le dispensaire la distribue, dosée",
+          "en": "The dispensary distributes it, in measured doses"
         }
       },
       "outcomes": {}
@@ -978,20 +978,20 @@
     },
     "drugs": {
       "label": {
-        "fr": "Cendrine",
-        "en": "Cinderleaf"
+        "fr": "Eau de mycélium",
+        "en": "Mycelium water"
       },
       "none": {
         "fr": "aucune règle",
         "en": "no rule"
       },
       "forbidden": {
-        "fr": "interdite",
-        "en": "forbidden"
+        "fr": "réservée aux soins (vente interdite)",
+        "en": "reserved for care (sale forbidden)"
       },
       "tolerated": {
-        "fr": "tolérée (vendue par la pègre ou des passeurs)",
-        "en": "tolerated (sold by the underworld or smugglers)"
+        "fr": "vente tolérée (pègre ou passeurs)",
+        "en": "sale tolerated (underworld or smugglers)"
       },
       "public": {
         "fr": "distribuée par le dispensaire",

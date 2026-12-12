@@ -820,14 +820,14 @@ func run_test() -> void:
 	Events.open(lw_sim,"origin_demand",lw_sim.day(),Events.rng_for(lw_sim,"o"))
 	check(Events.describe(lw_sim,"fr").body.find("{") < 0 and lw_sim.command_event_choice("ban") and str(Events.laws(lw_sim).origin) == "closed","newcomers of another origin can be turned away")
 	Events.open(lw_sim,"drug_trade",lw_sim.day(),Events.rng_for(lw_sim,"d"))
-	check(lw_sim.command_event_choice("tolerate") and str(Events.laws(lw_sim).drugs) == "tolerated","cinderleaf can be tolerated")
+	check(lw_sim.command_event_choice("tolerate") and str(Events.laws(lw_sim).drugs) == "tolerated","mycelium water sale can be tolerated")
 	var lw_users: Array = Events.drug_users(lw_sim)
 	var lw_money: int = 0
 	for p in lw_users: lw_money += lw_sim.economy.balance(p.id)
 	for lw_h in range(24*3): lw_sim.step()
 	var lw_after: int = 0
 	for p in lw_users: lw_after += lw_sim.economy.balance(p.id)
-	check(lw_users.is_empty() or lw_after < lw_money+lw_users.size()*3000,"users spend on cinderleaf")
+	check(lw_users.is_empty() or lw_after < lw_money+lw_users.size()*3000,"users spend on mycelium water")
 	check(Events.law_lines(lw_sim,"fr").size() == 5,"the Politics tab lists the laws")
 	check(lw_sim.errors().is_empty(),"invariants after laws: "+"; ".join(lw_sim.errors()))
 	finish()
