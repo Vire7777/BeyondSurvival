@@ -27,6 +27,11 @@ var wind_target: float = 0.0
 var mourning_left: float = 0.0
 var last_deaths: int = -1
 var rng := RandomNumberGenerator.new()
+# What the simulation recorded since the last refresh (state.history keeps the last 200 facts).
+var heard_run: String = ""
+var heard_tick: int = -1
+var heard_at_tick: int = 0
+var heard_pending: String = ""
 
 func _ready() -> void:
 	var file := FileAccess.open(TABLE_PATH,FileAccess.READ)
@@ -41,6 +46,17 @@ func _ready() -> void:
 	ambience = add_player()
 	fx_player = add_player()
 	rng.randomize()
+	get_tree().node_added.connect(_on_node_added)
+
+# Every button of the interface clicks; closing buttons close.
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton and not node.pressed.is_connected(_on_button_pressed.bind(node)):
+		node.pressed.connect(_on_button_pressed.bind(node))
+
+func _on_button_pressed(button: BaseButton) -> void:
+	var text: String = str(button.get("text")) if "text" in button else ""
+	var closing: bool = text == "×" or text.begins_with("←")
+	play_once(str(table.get("ui",{}).get("close" if closing else "click","")),volumes.effects*0.5)
 
 func add_player() -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
@@ -51,8 +67,8 @@ func add_player() -> AudioStreamPlayer:
 func stream(sound: String, loop: bool) -> AudioStream:
 	var key: String = sound+("#loop" if loop else "")
 	if streams.has(key): return streams[key]
-	var path: String = "res://audio/%s.ogg" % sound
-	if not ResourceLoader.exists(path): return null
+	var path: String = sound_path(sound)
+	if path == "": return null
 	var s: AudioStream = load(path)
 	if s == null: return null
 	if loop:
@@ -60,6 +76,13 @@ func stream(sound: String, loop: bool) -> AudioStream:
 		if "loop" in s: s.loop = true
 	streams[key] = s
 	return s
+
+# Sounds are .ogg (The Bastion) or .mp3 (converted from wav and m4a).
+static func sound_path(sound: String) -> String:
+	for ext in ["ogg","mp3"]:
+		var path: String = "res://audio/%s.%s" % [sound,ext]
+		if ResourceLoader.exists(path): return path
+	return ""
 
 func db(linear: float) -> float:
 	return -80.0 if linear <= 0.001 else linear_to_db(linear)
@@ -121,11 +144,65 @@ func update_game(sim, supply: Dictionary, selected_definition: String, ash: bool
 	elif sim.hour() >= 20 or sim.hour() < 6: mood = "night"
 	else: mood = "day"
 	play_music(mood)
+	listen(state)
 	# The Hum stops when the event says it did; it races or slows with it.
 	bed_target = 0.0 if pending == "hum_silence" else 0.55
 	bed_pitch = 1.35 if hum_mode == "fast" else (0.8 if hum_mode == "slow" else 1.0)
 	wind_target = 0.7 if pending == "ash_storm" else (0.2 if ash else 0.0)
 	set_ambience(selected_definition)
+
+# --- What happened ----------------------------------------------------------
+
+# Plays a sound for each kind of fact recorded since the last refresh: the bell
+# for the dead, a cry for a birth, the Burner convoy, the alarm for an assault or
+# a raid, a Ronde bursting. One sound per kind, however many facts.
+func listen(state: Dictionary) -> void:
+	var run: String = str(state.get("run_id",""))+"|"+str(state.get("seed",""))
+	var history: Array = state.get("history",[])
+	var pending: String = str(state.get("events",{}).get("pending",{}).get("id",""))
+	var fresh: Array = []
+	var last_tick: int = heard_tick
+	var at_last: int = 0
+	var seen_at: int = 0
+	for fact in history:
+		var t: int = int(fact.get("tick",0))
+		if t < heard_tick: continue
+		if t == heard_tick:
+			seen_at += 1
+			if seen_at <= heard_at_tick: continue
+		fresh.append(fact)
+	if run != heard_run or (not history.is_empty() and int(history[-1].tick) < heard_tick):
+		fresh = [] # a new or loaded game: start listening from here
+	if not history.is_empty():
+		last_tick = int(history[-1].tick)
+		at_last = 0
+		for fact in history:
+			if int(fact.tick) == last_tick: at_last += 1
+	var opened: String = str(table.get("event_sounds",{}).get(pending,"")) if run == heard_run and pending != heard_pending else ""
+	heard_run = run
+	heard_tick = last_tick
+	heard_at_tick = at_last
+	heard_pending = pending
+	var facts: Dictionary = table.get("facts",{})
+	var kinds: Dictionary = {}
+	for fact in fresh:
+		var kind: String = str(fact.kind)
+		if kind == "event_outcome" and str(fact.get("data",{}).get("outcome","")).begins_with("burst_"): kind = "burst"
+		if facts.has(kind): kinds[kind] = true
+	var delay: float = 0.0
+	for kind in ["burner_assault","crocheuse_raid","burner_visit","burst","death","birth"]:
+		if not kinds.has(kind): continue
+		var sounds = facts[kind]
+		for sound in (sounds if sounds is Array else [sounds]):
+			play_later(str(sound),volumes.effects,delay)
+			delay += 1.6
+	if opened != "": play_later(opened,volumes.effects*0.8,0.4)
+
+func play_later(sound: String, volume: float, delay: float) -> void:
+	if delay <= 0.0:
+		play_once(sound,volume)
+		return
+	get_tree().create_timer(delay).timeout.connect(play_once.bind(sound,volume))
 
 # --- Building ambience ------------------------------------------------------
 

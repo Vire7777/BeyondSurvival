@@ -1,12 +1,18 @@
 # Crédits audio
 
-Sons et musiques repris de *SOUPIR : The Bastion*. Chaque fichier se trouve dans `game/audio/`. Les œuvres sous CC BY doivent rester créditées (auteur, titre, licence, lien) ; elles sont aussi listées dans le jeu (Options → Crédits).
+Sons et musiques du jeu, dans `game/audio/`. La plupart viennent de *SOUPIR : The Bastion* ; les autres ont été ajoutés pour ce jeu (Freesound, Pixabay, Kenney). Les œuvres sous CC BY doivent rester créditées (auteur, titre, licence, lien) ; elles sont aussi listées dans le jeu (Options → Crédits).
 
 | Fichier | Titre | Auteur | Licence | Source | Adaptation |
 |---|---|---|---|---|---|
+| `angry-mob.mp3` | angry mob loop | bevibeldesign (Freesound, via Pixabay) | Pixabay Content License | https://pixabay.com/sound-effects/city-angry-mob-loop-6847/ |  |
 | `ash-storm-wind.ogg` | autumn wind city 151129_0831 | klankbeeld | CC BY 4.0 | https://freesound.org/people/klankbeeld/sounds/330520/ | conversion in OGG and loop processing |
 | `assembly-cathedral.ogg` | Thriller Ambient | unfa | CC0 1.0 | https://freesound.org/people/unfa/sounds/157133/ | OGG conversion |
+| `baby-cry.mp3` | Baby Crying | DRAGON-STUDIO | Pixabay Content License | https://pixabay.com/sound-effects/people-baby-crying-463213/ |  |
+| `bastion-alarm.mp3` | Japanese Railway Level Crossing Electronic Beeping Loop. | JotrainG | CC0 1.0 | https://freesound.org/people/JotrainG/sounds/650317/ | converted to MP3 |
 | `bourdon-vibration.ogg` | Loop_SimulatedHeartbeat_Normal | RavenWolfProds | CC0 1.0 | https://freesound.org/people/RavenWolfProds/sounds/547434/ | remixed/converted for in-game Bourdon |
+| `burner-convoy.mp3` | Volvo rev | aharris4455 | CC0 1.0 | https://freesound.org/people/aharris4455/sounds/714178/ | converted from M4A to MP3 |
+| `circle-breathing.mp3` | Suspenseful Alien Breathing with Echos | CVLTIV8R | CC0 1.0 | https://freesound.org/people/CVLTIV8R/sounds/859841/ | converted to MP3 |
+| `death-bell.mp3` | Death Bell.wav | Detski | CC BY 4.0 | https://freesound.org/people/Detski/sounds/38697/ | converted to MP3 |
 | `field-barracks.ogg` | One of two owner-attested CC0 sounds; attribution ID open | beautifuldaymonster1968 or freefire66 (exact contributor among two CC0 candidates to confirm) | CC0 1.0 | — | User-supplied original renamed and converted to OGG; specific source ID within both CC0 alternatives remains open. |
 | `field-cough.ogg` | Male sick cough | elle-trudgett | CC0 1.0 | https://freesound.org/people/elle-trudgett/sounds/146873/ | converted to OGG |
 | `field-cough-2.ogg` | cough (2).mp3 | mariiao2 | CC0 1.0 | https://freesound.org/people/mariiao2/sounds/240373/ | Conversion to OGG; original supplied with intermediate name |
@@ -19,10 +25,15 @@ Sons et musiques repris de *SOUPIR : The Bastion*. Chaque fichier se trouve dans
 | `field-square.ogg` | One of two owner-attested CC0 sounds; attribution ID open | SpyrosPolitis or SamuelGremaud (exact contributor among two CC0 candidates to confirm) | CC0 1.0 | — | User-supplied original renamed and converted to OGG; specific source ID within both CC0 alternatives remains open. |
 | `field-upper-casino.ogg` | g16-05-casino-ambience_[cut_42sec].mp3 | craigsmith | CC0 1.0 | https://freesound.org/s/438129/ | Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono. |
 | `field-warehouses.ogg` | Ambience From Forklift Operator in Warehouse - voicemessage20260106T2302Z | Malcolm_Wilson_Multimedia | CC0 1.0 | https://freesound.org/people/Malcolm_Wilson_Multimedia/sounds/841261/ | Converted to OGG with edited/crossfaded duration; see identification evidence |
+| `fire-swoosh.mp3` | Designed Fire - Winds - Swoosh - 04 | GregorQuendel | Pixabay Content License | https://pixabay.com/sound-effects/designed-fire-winds-swoosh-04-116788/ |  |
+| `flamethrower.mp3` | Flamethrower Sound Effect | Alex_Jauk | Pixabay Content License | https://pixabay.com/sound-effects/film-special-effects-flamethrower-sound-effect-421402/ |  |
+| `forge-anvil.mp3` | Large Anvil & Steel Hammer 4.wav | Benboncan | CC BY 4.0 | https://freesound.org/people/Benboncan/sounds/103632/ | converted to MP3 |
+| `gallows-trap.ogg` | FlrClose.ogg | egomassive (from recordings by CraigSmith and Werra, CC0) | CC0 1.0 | https://freesound.org/people/egomassive/sounds/536787/ |  |
 | `gramophone-new-orleans-nights.ogg` | New Orleans Nights (old gramophone, adapted) | djovan / Pixabay | Pixabay Content License | https://pixabay.com/music/traditional-jazz-new-orleans-nights-497011/ | old gramophone effect |
 | `industrial-workshop.ogg` | Industrial ambience | Lewente | CC0 1.0 | https://freesound.org/people/Lewente/sounds/393398/ | converted to OGG |
 | `insect-hatchery.ogg` | Pile of Bugs | TravieDoodle | CC0 1.0 | https://freesound.org/people/TravieDoodle/sounds/634746/ | Conversion to OGG; original supplied with intermediate name |
 | `jail-cell.ogg` | Porte cachot+prison.wav | Krinkron | CC BY 3.0 | https://freesound.org/people/Krinkron/sounds/167071/ | converted to OGG |
+| `listeners-radio.mp3` | cw_7mhz1_small.wav | tkzic | CC BY 4.0 | https://freesound.org/people/tkzic/sounds/258097/ | converted to MP3 |
 | `music-bleeding-out.ogg` | Bleeding out | Brandon Morris | CC0 1.0 | https://opengameart.org/content/bleeding-out | original OGG/selected track |
 | `music-cavern.ogg` | Dark Cavern Ambient | Paul Wortmann | CC0 1.0 | https://opengameart.org/content/dark-cavern-ambient | original OGG |
 | `music-empty-city.ogg` | EmptyCity: Background Music | yd | CC0 1.0 | https://opengameart.org/content/emptycity-background-music | original OGG |
@@ -32,6 +43,7 @@ Sons et musiques repris de *SOUPIR : The Bastion*. Chaque fichier se trouve dans
 | `music-shadows.ogg` | When the Shadows Gather | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/when-the-shadows-gather | original OGG |
 | `music-title.ogg` | Tragic ambient main menu | Brandon Morris | CC0 1.0 | https://opengameart.org/content/tragic-ambient-main-menu | original OGG |
 | `music-upper-organ.ogg` | titanic-philharmonie-organ-loin-du-bal | Ohrwurm | CC0 1.0 | https://freesound.org/people/Ohrwurm/sounds/76904/ | Vorbis OGG 44.1 kHz; input trimmed from 0 s to 244.0 s (original 244.0 s). Mechanical 1910s Welte organ plays public-domain Loin du bal by Ernest Gillet; occasional upper district music, non-looping |
+| `ronde-burst.mp3` | Water Explosion | Sheyvan | CC0 1.0 | https://freesound.org/people/Sheyvan/sounds/519008/ | converted to MP3 |
 | `spot-bar-brawl.ogg` | Bar Brawl - next room | JoeDinesSound | CC0 1.0 | https://freesound.org/people/JoeDinesSound/sounds/691587/ | Conversion to mono 32 kHz OGG |
 | `spot-casino-roulette.ogg` | s14-04-casino-roulette-walla-chips-clicking.wav | craigsmith | CC0 1.0 | https://freesound.org/s/675861/ | Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono. |
 | `spot-council-chair.ogg` | move-a-chair | Nita6 | CC0 1.0 | https://freesound.org/people/Nita6/sounds/620180/ | Vorbis OGG 44.1 kHz; input trimmed from 0 s to 4.624 s (original 4.622 s). Chair movement in hearings and offices; third-party CC0 attribution noted |
@@ -62,9 +74,16 @@ Sons et musiques repris de *SOUPIR : The Bastion*. Chaque fichier se trouve dans
 | `spot-shop-drawer-slam.ogg` | drawer-slam | maurelio817 | CC0 1.0 | https://freesound.org/people/maurelio817/sounds/680521/ | Vorbis OGG 44.1 kHz; source recording kept at full duration; Drawer slamming in shop; converted from M4A to OGG, uncut. |
 | `spot-truck-idle.ogg` | ford-ltl-9000_engine-start-and-idle.wav | yellowjacketstudios | CC0 1.0 | https://freesound.org/s/435656/ | Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono. |
 | `spot-writing.ogg` | Pencil writing on paper.WAV | Thomas Radio | CC0 1.0 | https://freesound.org/people/Thomas%20Radio/sounds/370789/ | 9-second extract, OGG conversion |
+| `ui-click.ogg` | Interface Sounds (click_002) | Kenney (www.kenney.nl) | CC0 1.0 | https://kenney.nl/assets/interface-sounds |  |
+| `ui-close.ogg` | Interface Sounds (close_001) | Kenney (www.kenney.nl) | CC0 1.0 | https://kenney.nl/assets/interface-sounds |  |
+| `water-flow.mp3` | Water_Draining.wav | kMoon | CC BY 3.0 | https://freesound.org/people/kMoon/sounds/90795/ | converted to MP3 |
+| `water-pump.mp3` | Hand Pump | Jofae | CC0 1.0 | https://freesound.org/people/Jofae/sounds/361771/ |  |
+| `witnesses-whisper.mp3` | Demonic Whisper | Magnesus | CC0 1.0 | https://freesound.org/people/Magnesus/sounds/438989/ |  |
 
 ## Remarques
 
 - `field-barracks.ogg` et `field-square.ogg` : l'auteur exact reste à confirmer entre deux candidats, tous deux sous CC0 (aucune attribution obligatoire), comme dans The Bastion.
-- `gramophone-new-orleans-nights.ogg` : licence de contenu Pixabay (utilisation libre dans un jeu, pas de revente du fichier seul).
-- Non repris : `gramophone-night-jazz.ogg` (enregistré sur Content ID : risque de réclamations sur les vidéos des joueurs) et quelques sons sans usage ici (pluie, pas dans les rues, combat d'insectes, chuchotements en double).
+- Licence de contenu Pixabay (`gramophone-new-orleans-nights`, `baby-cry`, `flamethrower`, `angry-mob`, `fire-swoosh`) : utilisation libre dans un jeu, mais pas de revente ni de redistribution du fichier seul.
+- Les fichiers WAV et M4A fournis ont été convertis en MP3 avec l'encodeur intégré à Windows, faute d'encodeur Ogg sur la machine.
+- `ui-click` et `ui-close` viennent du pack *Interface Sounds* de Kenney (CC0, crédit apprécié mais non obligatoire).
+- Non repris : `gramophone-night-jazz.ogg` (enregistré sur Content ID : risque de réclamations sur les vidéos des joueurs) et quelques sons de The Bastion sans usage ici (pluie, pas dans les rues, combat d'insectes, chuchotements en double).

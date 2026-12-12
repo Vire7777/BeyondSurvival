@@ -1,5 +1,5 @@
 {
-  "_doc": "Sounds and music, mostly taken from The Bastion. music = mood tracks; bed = the Hum under the colony view; buildings = ambience heard while a building is selected (loop + occasional spots); fx = one-shot effects. Credits must stay complete for every file in res://audio.",
+  "_doc": "Sounds and music, mostly taken from The Bastion. music = mood tracks; bed = the Hum under the colony view; buildings = ambience heard while a building is selected (loop + occasional spots); fx = one-shot effects. Credits must stay complete for every file in res://audio. facts = a sound for what the simulation records (deaths, births, Burner convoy and assault, raids, Ronde bursts); event_sounds = a sound when a given event opens (an angry crowd for unrest, a faith's own sound for its events); ui = button clicks.",
   "music": {
     "menu": "music-title",
     "day": "music-empty-city",
@@ -47,11 +47,13 @@
     },
     "B06": {
       "spots": [
+        "water-pump",
         "spot-home-drips"
       ]
     },
     "B07": {
       "spots": [
+        "water-flow",
         "spot-home-drips"
       ]
     },
@@ -79,8 +81,9 @@
     "B12": {
       "loop": "industrial-workshop",
       "spots": [
-        "spot-junk-tools",
-        "spot-junk-toolbox"
+        "forge-anvil",
+        "forge-anvil",
+        "spot-junk-tools"
       ]
     },
     "B13": {
@@ -149,19 +152,30 @@
       "loop": "assembly-cathedral"
     },
     "B24": {
-      "loop": "music-healer-ritual"
+      "loop": "music-healer-ritual",
+      "spots": [
+        "circle-breathing"
+      ]
     },
     "B25": {
       "loop": "assembly-cathedral",
       "spots": [
+        "witnesses-whisper",
         "spot-writing"
       ]
     },
     "B26": {
-      "loop": "assembly-cathedral"
+      "loop": "assembly-cathedral",
+      "spots": [
+        "listeners-radio",
+        "bourdon-vibration"
+      ]
     },
     "B27": {
-      "loop": "assembly-cathedral"
+      "loop": "assembly-cathedral",
+      "spots": [
+        "fire-swoosh"
+      ]
     },
     "B28": {
       "spots": [
@@ -200,6 +214,11 @@
       "spots": [
         "spot-dealer-door"
       ]
+    },
+    "B44": {
+      "spots": [
+        "gallows-trap"
+      ]
     }
   },
   "fx": {
@@ -211,6 +230,15 @@
     "save": "spot-council-paper"
   },
   "credits": [
+    {
+      "file": "angry-mob",
+      "title": "angry mob loop",
+      "author": "bevibeldesign (Freesound, via Pixabay)",
+      "license": "Pixabay Content License",
+      "url": "https://pixabay.com/sound-effects/city-angry-mob-loop-6847/",
+      "license_url": "https://pixabay.com/service/license-summary/",
+      "adaptation": ""
+    },
     {
       "file": "ash-storm-wind",
       "title": "autumn wind city 151129_0831",
@@ -230,6 +258,24 @@
       "adaptation": "OGG conversion"
     },
     {
+      "file": "baby-cry",
+      "title": "Baby Crying",
+      "author": "DRAGON-STUDIO",
+      "license": "Pixabay Content License",
+      "url": "https://pixabay.com/sound-effects/people-baby-crying-463213/",
+      "license_url": "https://pixabay.com/service/license-summary/",
+      "adaptation": ""
+    },
+    {
+      "file": "bastion-alarm",
+      "title": "Japanese Railway Level Crossing Electronic Beeping Loop.",
+      "author": "JotrainG",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/JotrainG/sounds/650317/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted to MP3"
+    },
+    {
       "file": "bourdon-vibration",
       "title": "Loop_SimulatedHeartbeat_Normal",
       "author": "RavenWolfProds",
@@ -237,6 +283,33 @@
       "url": "https://freesound.org/people/RavenWolfProds/sounds/547434/",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "adaptation": "remixed/converted for in-game Bourdon"
+    },
+    {
+      "file": "burner-convoy",
+      "title": "Volvo rev",
+      "author": "aharris4455",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/aharris4455/sounds/714178/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted from M4A to MP3"
+    },
+    {
+      "file": "circle-breathing",
+      "title": "Suspenseful Alien Breathing with Echos",
+      "author": "CVLTIV8R",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/CVLTIV8R/sounds/859841/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted to MP3"
+    },
+    {
+      "file": "death-bell",
+      "title": "Death Bell.wav",
+      "author": "Detski",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/Detski/sounds/38697/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "converted to MP3"
     },
     {
       "file": "field-barracks",
@@ -347,6 +420,42 @@
       "adaptation": "Converted to OGG with edited/crossfaded duration; see identification evidence"
     },
     {
+      "file": "fire-swoosh",
+      "title": "Designed Fire - Winds - Swoosh - 04",
+      "author": "GregorQuendel",
+      "license": "Pixabay Content License",
+      "url": "https://pixabay.com/sound-effects/designed-fire-winds-swoosh-04-116788/",
+      "license_url": "https://pixabay.com/service/license-summary/",
+      "adaptation": ""
+    },
+    {
+      "file": "flamethrower",
+      "title": "Flamethrower Sound Effect",
+      "author": "Alex_Jauk",
+      "license": "Pixabay Content License",
+      "url": "https://pixabay.com/sound-effects/film-special-effects-flamethrower-sound-effect-421402/",
+      "license_url": "https://pixabay.com/service/license-summary/",
+      "adaptation": ""
+    },
+    {
+      "file": "forge-anvil",
+      "title": "Large Anvil & Steel Hammer 4.wav",
+      "author": "Benboncan",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/Benboncan/sounds/103632/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "converted to MP3"
+    },
+    {
+      "file": "gallows-trap",
+      "title": "FlrClose.ogg",
+      "author": "egomassive (from recordings by CraigSmith and Werra, CC0)",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/egomassive/sounds/536787/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": ""
+    },
+    {
       "file": "gramophone-new-orleans-nights",
       "title": "New Orleans Nights (old gramophone, adapted)",
       "author": "djovan / Pixabay",
@@ -381,6 +490,15 @@
       "url": "https://freesound.org/people/Krinkron/sounds/167071/",
       "license_url": "https://creativecommons.org/licenses/by/3.0/",
       "adaptation": "converted to OGG"
+    },
+    {
+      "file": "listeners-radio",
+      "title": "cw_7mhz1_small.wav",
+      "author": "tkzic",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/tkzic/sounds/258097/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "converted to MP3"
     },
     {
       "file": "music-bleeding-out",
@@ -462,6 +580,15 @@
       "url": "https://freesound.org/people/Ohrwurm/sounds/76904/",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 0 s to 244.0 s (original 244.0 s). Mechanical 1910s Welte organ plays public-domain Loin du bal by Ernest Gillet; occasional upper district music, non-looping"
+    },
+    {
+      "file": "ronde-burst",
+      "title": "Water Explosion",
+      "author": "Sheyvan",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/Sheyvan/sounds/519008/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted to MP3"
     },
     {
       "file": "spot-bar-brawl",
@@ -732,6 +859,87 @@
       "url": "https://freesound.org/people/Thomas%20Radio/sounds/370789/",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "adaptation": "9-second extract, OGG conversion"
+    },
+    {
+      "file": "ui-click",
+      "title": "Interface Sounds (click_002)",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0 1.0",
+      "url": "https://kenney.nl/assets/interface-sounds",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": ""
+    },
+    {
+      "file": "ui-close",
+      "title": "Interface Sounds (close_001)",
+      "author": "Kenney (www.kenney.nl)",
+      "license": "CC0 1.0",
+      "url": "https://kenney.nl/assets/interface-sounds",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": ""
+    },
+    {
+      "file": "water-flow",
+      "title": "Water_Draining.wav",
+      "author": "kMoon",
+      "license": "CC BY 3.0",
+      "url": "https://freesound.org/people/kMoon/sounds/90795/",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "adaptation": "converted to MP3"
+    },
+    {
+      "file": "water-pump",
+      "title": "Hand Pump",
+      "author": "Jofae",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/Jofae/sounds/361771/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": ""
+    },
+    {
+      "file": "witnesses-whisper",
+      "title": "Demonic Whisper",
+      "author": "Magnesus",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/Magnesus/sounds/438989/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": ""
     }
-  ]
+  ],
+  "facts": {
+    "death": "death-bell",
+    "birth": "baby-cry",
+    "burner_visit": "burner-convoy",
+    "burner_assault": [
+      "bastion-alarm",
+      "flamethrower"
+    ],
+    "crocheuse_raid": [
+      "bastion-alarm"
+    ],
+    "burst": "ronde-burst"
+  },
+  "ui": {
+    "click": "ui-click",
+    "close": "ui-close"
+  },
+  "event_sounds": {
+    "strike": "angry-mob",
+    "lower_revolt": "angry-mob",
+    "excess": "angry-mob",
+    "zealots": "angry-mob",
+    "faith_protest": "angry-mob",
+    "inquisition": "angry-mob",
+    "purge": "angry-mob",
+    "rich_leave": "angry-mob",
+    "men_complaint": "angry-mob",
+    "women_council": "angry-mob",
+    "black_market": "angry-mob",
+    "radio_signal": "listeners-radio",
+    "names_reading": "witnesses-whisper",
+    "matrices": "circle-breathing",
+    "fast_preacher": "circle-breathing",
+    "tightening_hum": "listeners-radio",
+    "sacred_fuel": "fire-swoosh"
+  }
 }
