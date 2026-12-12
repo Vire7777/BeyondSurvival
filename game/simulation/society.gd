@@ -150,7 +150,9 @@ static func weekly(sim, day: int) -> void:
 				shift(people.filter(func(p): return sim.economy.balance(p.id) < 200),1)
 				shift(people.filter(func(p): return sim.economy.balance(p.id) >= 2000),-1)
 			"capitalist":
-				shift(people.filter(func(p): return sim.economy.balance(p.id) >= 2000),2)
+				# The upper districts (well-off housing) gain; a fortune changes every day.
+				var upper: Dictionary = tenants(sim,"B03")
+				shift(people.filter(func(p): return upper.has(p.id)),2)
 				shift(people.filter(func(p): return sim.economy.balance(p.id) < 200),-2)
 			"hedonist":
 				shift(people,1)

@@ -176,8 +176,8 @@
         "en": "Capitalism"
       },
       "effects": {
-        "fr": "chaque semaine, habitants à 20 j ou plus +2, pauvres −2 ; les ouvriers peuvent faire grève",
-        "en": "every week, residents with 20 tokens or more +2, the poor −2; workers may strike"
+        "fr": "chaque semaine, habitants des logements aisés +2, pauvres −2 ; les ouvriers peuvent faire grève",
+        "en": "every week, residents of the well-off housing +2, the poor −2; workers may strike"
       }
     }
   },

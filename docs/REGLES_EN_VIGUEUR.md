@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.92** (12 décembre 2026).
+Version du jeu : **0.0.93** (12 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -236,7 +236,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - marché libre : pègre +2, habitants à 20 j ou plus +1, pauvres −1 ; économie contrôlée : pègre −2, pauvres +1 ;
   - culture : moins de 30 ans +1, santé de tous +1, relations des cultes −1 ; obscurantisme : croyants +1, moins de 30 ans −1, relations des cultes +2 ;
   - hédonisme : adultes +1, pègre +1, santé des gros buveurs −1 ; ascétisme : croyants +1, buveurs et clients des maisons de passe −2, pègre −2 ;
-  - communautaire : 5 % de l'argent au-delà de 20 j de chacun (au moins 1 j) revient au Conseil, pauvres +1, riches −1 ; capitalisme : habitants à 20 j ou plus +2, pauvres −2.
+  - communautaire : 5 % de l'argent au-delà de 20 j de chacun (au moins 1 j) revient au Conseil, pauvres +1, riches −1 ; capitalisme : habitants des logements aisés +2, pauvres −2.
 - **Événements propres à chaque identité** (seulement tant qu'elle est tenue) : purge des mécontents (dictature), élection d'un conseiller (république), la garde veut le pouvoir (militaire), les murs oubliés (civil), inquisition (théocratie), les fidèles protestent (laïc), révolte des quartiers bas (ségrégation), les aisés menacent de partir (égalitaire), les femmes s'organisent (patriarcat), les hommes réclament (matriarcat), monopole (marché libre), marché noir (économie contrôlée), salle de lecture (culture), bûcher des livres (obscurantisme), nuits d'excès (hédonisme), zélotes contre les lieux de plaisir (ascétisme), ceux qui ne travaillent plus (communautaire), grève (capitalisme).
 - **Deuxième série d'événements** (tirés de The Bastion) : rations fantômes, balance truquée, doses manquantes, réserve de tribut cachée, conduites coupées, eau droguée, doux sommeil, garde servi d'abord, bols propres des logements aisés, paie coupée après un accident, nom effacé du registre de la Porte, boîte de viande rose, femmes à la garde, maison de la veuve. S'y ajoutent l'école, les livres de l'Avant-Monde, le soir de fête, le prêcheur du jeûne, les cuisines communes et l'atelier à vendre (un atelier vendu rapporte 2 j par semaine à son propriétaire et revient au Conseil à sa mort ou à son départ). Chacun règle l'incident et oriente la société.
 - **Arrivées** : les réductions (lois et identités) s'appliquent en probabilité, pour qu'un petit nombre d'arrivants ne soit pas arrondi à zéro (avant, la quarantaine en coupait bien plus que 10 %).

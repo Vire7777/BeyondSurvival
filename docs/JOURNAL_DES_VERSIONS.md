@@ -603,3 +603,9 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Six nouveaux événements (école, livres de l'Avant-Monde, soir de fête, prêcheur du jeûne, cuisines communes, atelier à vendre) et six événements d'identité (salle de lecture, bûcher, nuits d'excès, zélotes, ceux qui ne travaillent plus, grève) : 74 événements.
 - Les choix existants poussent aussi ces trois axes (enquêter, financer un artiste, tolérer la drogue, plafonner les prêts…).
 - Un atelier vendu à un habitant lui rapporte 2 j par semaine et revient au Conseil à sa mort ou à son départ.
+
+---
+
+# Version 0.0.93 : capitalisme et quartiers hauts
+
+- Le capitalisme profite chaque semaine aux habitants des logements aisés (+2), et non plus aux habitants à 20 j ou plus, dont la liste change sans cesse.
