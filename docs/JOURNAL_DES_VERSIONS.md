@@ -519,3 +519,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - `Simulation.command_transfer(from, to, count)` / `agents.transfer` : mutation d'employés entre bâtiments du Conseil, les moins expérimentés d'abord, dans la limite des postes vacants ; contrôle « Muter des employés ici » dans le panneau du bâtiment.
 - 6 contrôles de plus dans `economy_loop_smoke`.
 
+---
+
+# Version 0.0.84 : réserves d'eau et de vivres en jours
+
+- **Constat** : avec une immigration soutenue, la population doublait en 40 jours et l'eau tombait à 0 sans que rien n'avertisse le joueur.
+- `Simulation.supply_report()` : jours de réserve d'eau et de vivres (brut + cuisiné), production et consommation de la veille, besoin quotidien.
+- Barre du haut : jours de réserve à côté des portions et de l'eau, en rouge sous 5 jours. Panneau de l'économie : bilan détaillé et avertissements quand la production ne couvre pas le besoin.
+- 3 contrôles de plus dans `economy_loop_smoke`.
+

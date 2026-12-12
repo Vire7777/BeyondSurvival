@@ -673,4 +673,13 @@ func run_test() -> void:
 	check(tr_sim.command_transfer(tr_farm.id,tr_shop_id,100) <= tr_sim.agents.total_jobs(tr_shop)-4,"a transfer never exceeds the vacant posts")
 	check(tr_sim.command_transfer(tr_farm.id,tr_farm.id,1) == 0,"no transfer to the same building")
 	check(tr_sim.errors().is_empty(),"invariants after transfers: "+"; ".join(tr_sim.errors()))
+	# Supply report: reserves in days and yesterday's balance.
+	var sup_sim = Simulation.new()
+	sup_sim.new_game(711,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	for k in range(30): sup_sim.step()
+	var sup: Dictionary = sup_sim.supply_report()
+	var sup_alive: int = int(sup_sim.overview().alive)
+	check(is_equal_approx(float(sup.water_days),float(sup_sim.ledger.amount("R06.potable"))/float(sup_alive*2)),"water days = potable stock / two drinks a resident")
+	check(int(sup.water_need) == sup_alive*2 and int(sup.food_need) == sup_alive*8,"daily needs: 2 drinks and 8 quarter portions a resident")
+	check(int(sup.water_used) > 0 and int(sup.meals_eaten_quarters) > 0,"yesterday's drinks and meals are counted (%d, %d)" % [int(sup.water_used),int(sup.meals_eaten_quarters)])
 	finish()

@@ -1828,8 +1828,11 @@ func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	city_label.tooltip_text = ("DEBUG · " if sim.is_debug() else tr2("Sandbox · Seed ","Bac à sable · Graine "))+str(snapshot.seed)
 	date_label.text = "%s %d · %02d:00" % [tr2("DAY","JOUR"),sim.day(),sim.hour()]
 	metrics.people.text = "%d / %d" % [summary.alive,snapshot.residents.size()]
-	metrics.food.text = "%.1f" % (float(snapshot.stocks[Simulation.FOOD])/4.0)
-	metrics.water.text = "%d" % int(snapshot.stocks[Simulation.WATER])
+	var supply: Dictionary = sim.supply_report()
+	metrics.food.text = "%.1f · %.0f %s" % [float(snapshot.stocks[Simulation.FOOD])/4.0,floorf(float(supply.food_days)),tr2("d","j")]
+	metrics.water.text = "%d · %.0f %s" % [int(snapshot.stocks[Simulation.WATER]),floorf(float(supply.water_days)),tr2("d","j")]
+	metrics.food.add_theme_color_override("font_color",Color(1.0,0.45,0.35) if float(supply.food_days) < 5.0 else TEXT)
+	metrics.water.add_theme_color_override("font_color",Color(1.0,0.45,0.35) if float(supply.water_days) < 5.0 else TEXT)
 	metrics.money.text = "%d" % summary.public_money
 	metrics.support.text = "%d%%" % summary.support
 	ration_choice.select(int(snapshot.ration))
@@ -2029,7 +2032,14 @@ func update_economy() -> void:
 	var idle: int = 0
 	for p in sim.state.residents:
 		if p.alive and int(p.age) >= 18 and p.work_id == "" and p.presence == "resident": idle += 1
-	vacancy_label.text = tr2("Vacant posts: %d · unemployed: %d","Postes vacants : %d · chômeurs : %d") % [vac_total,idle]
+	var sup: Dictionary = sim.supply_report()
+	vacancy_label.text = tr2("Potable water: %.0f days of reserve · yesterday %d made / %d drunk (need %d a day)","Eau potable : %.0f jours de réserve · hier %d produits / %d bus (besoin %d par jour)") % [floorf(float(sup.water_days)),int(sup.water_made),int(sup.water_used),int(sup.water_need)]
+	vacancy_label.text += "\n"+tr2("Food: %.0f days of reserve (raw and cooked) · yesterday %d quarter portions of raw food made / %d eaten (need %d a day)","Vivres : %.0f jours de réserve (brut et cuisiné) · hier %d quarts de portion de nourriture brute produits / %d mangés (besoin %d par jour)") % [floorf(float(sup.food_days)),int(sup.raw_made_quarters),int(sup.meals_eaten_quarters),int(sup.food_need)]
+	if float(sup.water_days) < 5.0 or int(sup.water_made) < int(sup.water_need):
+		vacancy_label.text += "\n"+tr2("⚠ Water production below needs: build or upgrade water points and filtration before taking in more residents.","⚠ Production d'eau insuffisante : construis ou améliore points d'eau et filtration avant d'accueillir plus d'habitants.")
+	if float(sup.food_days) < 5.0 or int(sup.raw_made_quarters) < int(sup.food_need):
+		vacancy_label.text += "\n"+tr2("⚠ Food production below needs: build or upgrade insect farms before taking in more residents.","⚠ Production de vivres insuffisante : construis ou améliore les fermes à insectes avant d'accueillir plus d'habitants.")
+	vacancy_label.text += "\n"+tr2("Vacant posts: %d · unemployed: %d","Postes vacants : %d · chômeurs : %d") % [vac_total,idle]
 	if not vac_lines.is_empty(): vacancy_label.text += "\n"+", ".join(vac_lines)
 	var offer: int = sim.economy.loan_offer(sim)
 	var debt: Dictionary = sim.state.economy.loan

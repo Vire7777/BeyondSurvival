@@ -112,6 +112,23 @@ func log_fact(kind: String, data: Dictionary) -> void:
 	if state.history.size() > 200:
 		state.history.pop_front()
 
+# Reserves in days and yesterday's balance, for the player (decision 2026-12-12).
+# Food counts raw food (125 milli-units a quarter portion) plus cooked quarters;
+# a resident needs 8 quarters and 2 drinks a day.
+const RAW_PER_QUARTER := 125
+func supply_report() -> Dictionary:
+	var alive: int = maxi(1,int(overview().alive))
+	var flows: Dictionary = state.get("last_daily_flows",{})
+	var raw: int = ledger.amount("R05.raw")
+	var quarters: int = raw/RAW_PER_QUARTER+ledger.amount(FOOD)
+	var water: int = ledger.amount(WATER)
+	var w: Dictionary = flows.get(WATER,{"in":0,"out":0})
+	var f: Dictionary = flows.get(FOOD,{"in":0,"out":0})
+	var r: Dictionary = flows.get("R05.raw",{"in":0,"out":0})
+	return {"water_days":float(water)/float(alive*2),"food_days":float(quarters)/float(alive*8),
+		"water_made":int(w["in"]),"water_used":int(w["out"]),"water_need":alive*2,
+		"raw_made_quarters":int(r["in"])/RAW_PER_QUARTER,"meals_eaten_quarters":int(f["out"]),"food_need":alive*8}
+
 func dismiss_worker(id: String) -> bool:
 	if state.status != "active" or not agents.dismiss(id): return false
 	log_fact("dismissal",{"id":id})
