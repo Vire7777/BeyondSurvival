@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.107** (13 décembre 2026).
+Version du jeu : **0.0.108** (13 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -14,7 +14,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Défaite** : la partie se termine si le joueur perd le pouvoir : un assaut des Brûleurs qui submerge le bastion, une révolution ou un coup que la garde fidèle ne peut pas tenir, ou une abdication (§ 12 quinquies).
 - **Départ normal** : 50 habitants. Les départs à 75 et 100 habitants existent mais ne sont pas viables *(provisoire)*.
 - **Temps** : la simulation avance heure par heure ; une année dure 30 jours.
-- **Pas de tutoriel** : le joueur apprend par l'expérience. Une nouvelle partie s'ouvre sur la lettre de bienvenue du doyen du Conseil (le conseiller le plus âgé). Elle propose de lire les rapports (écran Gestion), de rencontrer les conseillers (Politiques → Conseil) ou d'aller voir le bastion. Elle n'a aucun effet, ne passe pas par le vote du Conseil et retarde le premier événement tiré au sort tant qu'elle n'est pas lue. Pas de lettre en mode débogage.
+- **Pas de tutoriel** : le joueur apprend par l'expérience. Une nouvelle partie s'ouvre sur la lettre de bienvenue : un jeune homme du Conseil, sans nom, s'adresse directement au joueur. Elle propose de lire les rapports (écran Gestion), de rencontrer les conseillers (Politiques → Conseil) ou d'aller voir le bastion. Elle n'a aucun effet, ne passe pas par le vote du Conseil et retarde le premier événement tiré au sort tant qu'elle n'est pas lue. Pas de lettre en mode débogage.
 
 ### Interfaces en partie
 

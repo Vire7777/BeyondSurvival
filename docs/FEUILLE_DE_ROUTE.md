@@ -1,6 +1,6 @@
 # Feuille de route
 
-Mise à jour : 13 décembre 2026, version 0.0.107. Le détail de chaque version est dans `JOURNAL_DES_VERSIONS.md`. L'ancienne feuille de route (v0.0.39 à v0.0.53) est dans `archive/FEUILLE_DE_ROUTE_ACTIVE.md`.
+Mise à jour : 13 décembre 2026, version 0.0.108. Le détail de chaque version est dans `JOURNAL_DES_VERSIONS.md`. L'ancienne feuille de route (v0.0.39 à v0.0.53) est dans `archive/FEUILLE_DE_ROUTE_ACTIVE.md`.
 
 ## Fait
 
@@ -28,7 +28,7 @@ Mise à jour : 13 décembre 2026, version 0.0.107. Le détail de chaque version 
 - Lois de société : travail des enfants, prostitution, liberté des cultes, pègre, origine des arrivants, eau de mycélium.
 - Orientation cachée de la société sur 9 axes, 18 identités possibles (dictature, théocratie, bastion militaire, matriarcat…), avec leurs effets et leurs événements.
 - Révolution : colère par paliers, complots de factions, combat où seuls les soldats fidèles défendent le pouvoir, fin de partie.
-- Lettre de bienvenue du doyen du Conseil au premier matin, à la place d'un tutoriel (0.0.107).
+- Lettre de bienvenue au premier matin, à la place d'un tutoriel (0.0.107, 0.0.108).
 
 **Interface, son, diffusion (0.0.96 à 0.0.101)**
 - Musique et sons (crédits dans `CREDITS_AUDIO.md`).

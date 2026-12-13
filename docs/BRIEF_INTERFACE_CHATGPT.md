@@ -7,7 +7,7 @@ Ce document est à donner à ChatGPT (ou à tout graphiste). Il décrit les écr
 - **SOUPIR : Beyond Survival** est un jeu de gestion et de politique en 2D. Le joueur est le **dirigeant** d'un bastion fortifié après l'effondrement du monde.
 - L'univers est sombre, post-apocalyptique : forêts brûlées, cendre, champignons (la Mort Blanche, les Rondes), ruines de l'« Avant-Monde ». Des pillards, les **Brûleurs**, exigent des tributs. Quatre cultes (le Cercle, les Témoins de la Cendre, les Auditeurs du Bourdon, la Dernière Flamme) et une pègre peuvent apparaître.
 - Le cœur du jeu, ce sont les **décisions** : des événements arrivent tous les 3 à 6 jours, souvent des dilemmes moraux durs, et chaque choix oriente la société (dictature, théocratie, bastion militaire, etc.).
-- **Pas de tutoriel** : le joueur apprend par l'expérience. Le premier matin, le doyen du Conseil lui écrit une lettre de bienvenue.
+- **Pas de tutoriel** : le joueur apprend par l'expérience. Le premier matin, un jeune homme du Conseil s'adresse directement à lui, comme un conseiller qui parle au joueur.
 - Langues : anglais, français, hongrois et espagnol. Le français et le hongrois sont souvent 20 à 30 % plus longs que l'anglais : prévoir la place, ne jamais écrire de texte dans les images.
 
 ## 2. Contraintes techniques

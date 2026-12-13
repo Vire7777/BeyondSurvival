@@ -256,11 +256,8 @@ static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 	if id in Politics.ids(): return Politics.prepare(sim,id,rng)
 	match id:
 		"welcome":
-			# The eldest advisor greets the new leader on the first morning.
-			var eldest: Dictionary = {}
-			for a in advisors(sim):
-				if eldest.is_empty() or int(a.age) > int(eldest.age): eldest = a
-			return {"speaker":str(eldest.get("name","")),"gender":str(eldest.get("gender","male"))}
+			# An unnamed young man of the Council speaks to the leader directly.
+			return {}
 		"rondes_children":
 			return {"age":Expeditions.rondes_min_age(sim.state)}
 		"mafia_first":
@@ -1228,7 +1225,7 @@ static func parents_of(sim, lo: int, hi: int) -> Array:
 		if p.alive and int(p.age) >= lo and int(p.age) <= hi: homes[p.household_id] = true
 	return adults(sim).filter(func(p): return homes.has(p.household_id))
 
-# The first morning of a new game: the eldest advisor greets the leader. It is never
+# The first morning of a new game: a young man of the Council greets the leader. It is never
 # drawn at random and has no effect; the interface opens the chosen screen.
 static func welcome(sim) -> void:
 	open(sim,"welcome",sim.day(),rng_for(sim,"welcome"))

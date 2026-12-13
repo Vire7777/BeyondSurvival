@@ -33,18 +33,12 @@ func run() -> void:
 	var restored = Simulation.new()
 	check(restored.restore(sim.snapshot()),"restore")
 	check(restored.state.player.leader_traits==p.leader_traits,"restore traits")
-	# A new game opens on the eldest advisor's welcome: three choices, no council vote.
+	# A new game opens on the welcome letter: three choices, no council vote.
 	var Ev = Simulation.Events
 	check(str(Ev.pending(sim).get("id",""))=="welcome","welcome opens a new game")
 	var welcome: Dictionary = Ev.describe(sim,"fr")
-	var eldest: int = 0
-	for a in Ev.advisors(sim): eldest = maxi(eldest,int(a.age))
-	var speaker_age: int = -1
-	for a in Ev.advisors(sim):
-		if str(a.name)==str(Ev.pending(sim).data.speaker): speaker_age = int(a.age)
-	check(speaker_age==eldest,"the eldest advisor speaks")
 	check(welcome.options.size()==3 and not bool(welcome.council),"welcome choices without council")
-	check(not "{" in str(welcome.body) and str(welcome.body).contains(str(Ev.pending(sim).data.speaker)),"welcome text filled")
+	check(not "{" in str(welcome.body) and str(welcome.body).begins_with("Cher dirigeant") and not "—" in str(welcome.body),"welcome spoken directly, unsigned")
 	check(str(Ev.pending(restored).get("id",""))=="welcome","welcome survives a save")
 	check(sim.command_event_choice("walk") and Ev.pending(sim).is_empty(),"welcome answered")
 	check(Ev.outcome_text(sim,"fr")=="","welcome has no report")

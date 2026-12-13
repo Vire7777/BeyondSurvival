@@ -721,3 +721,9 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - La lettre n'a aucun effet, ne passe pas par le vote du Conseil et ne pousse aucun axe de la société. Elle survit à une sauvegarde. Pas de lettre en mode débogage.
 - **Documentation** : feuille de route remise à jour (elle s'arrêtait à la 0.0.66) ; nouveau `BRIEF_INTERFACE_CHATGPT.md`, qui décrit les écrans et la direction artistique pour la refonte graphique.
 - Tests : le test du profil du dirigeant vérifie la lettre (doyen, trois choix, texte complet, sauvegarde, absence en débogage) ; le test de l'interface vérifie qu'elle s'affiche et mène aux rapports. Suite complète verte.
+
+---
+
+# Version 0.0.108 — la lettre parle directement au joueur
+
+- La lettre de bienvenue n'est plus signée : un jeune homme du Conseil, sans nom, s'adresse directement au dirigeant, comme un conseiller qui parle au joueur. Elle n'est plus attribuée au doyen, et les accords sont au masculin.
