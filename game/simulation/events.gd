@@ -25,6 +25,7 @@ const Region = preload("res://simulation/region_resources.gd")
 const Burners = preload("res://simulation/burners.gd")
 const Politics = preload("res://simulation/events_politics.gd")
 const Society = preload("res://simulation/society.gd")
+const Revolution = preload("res://simulation/revolution.gd")
 # Service buildings the residents may demand (ultimatum events).
 const DEMANDED := ["B41","B32","B12","B17","B13","B11","B36","B15"]
 const EVENT_IDS := ["rondes_children","mafia_first","mafia_next","assembly_request","food_strain","homeless","wage_petition","refugees","artist_mural","theft","burned_bastion","town_map","rare_object","ignifers","stray_animal","ultimatum","ghosts","voilard_hunt","brothel_question","faith_clash","mafia_racket","origin_demand","drug_trade","white_death","ash_storm","cendriers","racine_sabotage","sealed_warehouse","crocheuse_chant","offerts","bribed_councillor","meat_restaurant","lender","apple_counter","closed_ward","tribute_extra"]
@@ -116,6 +117,11 @@ static func daily(sim, day: int) -> void:
 	Society.weekly(sim,day)
 	# An open event waits for the leader: no other event is drawn meanwhile.
 	if not ev.pending.is_empty(): return
+	# A step of unrest or a discovered plot comes before any drawn event.
+	var forced: String = Revolution.next_event(sim)
+	if forced != "":
+		open(sim,forced,day,rng_for(sim,"revolution%d" % day))
+		if not ev.pending.is_empty(): return
 	if day < int(ev.next_day): return
 	var rng := rng_for(sim,"draw%d" % day)
 	ev.next_day = day+rng.randi_range(MIN_GAP,MAX_GAP)
@@ -246,6 +252,7 @@ static func weight(sim, id: String, day: int) -> float:
 
 # Facts fixed when the event opens (who, what, which building).
 static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
+	if id in Revolution.ids(): return Revolution.prepare(sim,id)
 	if id in Politics.ids(): return Politics.prepare(sim,id,rng)
 	match id:
 		"rondes_children":
@@ -369,6 +376,7 @@ static func options(sim) -> Array:
 	var p: Dictionary = pending(sim)
 	if p.is_empty(): return []
 	var d: Dictionary = p.data
+	if str(p.id) in Revolution.ids(): return Revolution.options(sim,str(p.id))
 	if str(p.id) in Politics.ids(): return Politics.options(sim,str(p.id),d)
 	match str(p.id):
 		"rondes_children":
@@ -473,7 +481,8 @@ static func options(sim) -> Array:
 
 # The faithful's request offers no advisor choices: they want the leader's word.
 static func council_allowed(sim) -> bool:
-	return not str(pending(sim).get("id","")) in ["assembly_request","ultimatum"]
+	# An uprising is faced by the leader alone: the advisors cannot answer it.
+	return not str(pending(sim).get("id","")) in ["assembly_request","ultimatum","insurrection"]
 
 static func weights_of(advisor: Dictionary) -> Dictionary:
 	var weights: Dictionary = LEANINGS.get(str(advisor.leaning),{}).duplicate()
@@ -575,12 +584,19 @@ static func resolve(sim, option_id: String, by_council: bool = false) -> bool:
 	return true
 
 static func cooldown(id: String) -> int:
+	if id in Revolution.ids(): return 0
 	if id in Politics.ids(): return Politics.cooldown(id)
 	return {"rondes_children":25,"mafia_first":20,"mafia_next":15,"assembly_request":9999,"food_strain":12,"homeless":15,"wage_petition":20,"refugees":15,"artist_mural":30,"theft":20,"burned_bastion":40,"town_map":20,"rare_object":35,"ignifers":30,"stray_animal":99999,"ultimatum":25,"ghosts":30,"voilard_hunt":15,"brothel_question":30,"faith_clash":30,"mafia_racket":30,"origin_demand":99999,"drug_trade":40,"white_death":20,"ash_storm":20,"cendriers":25,"racine_sabotage":40,"sealed_warehouse":30,"crocheuse_chant":40,"offerts":40,"bribed_councillor":99999,"meat_restaurant":40,"lender":30,"apple_counter":30,"closed_ward":35,"tribute_extra":30}.get(id,15)
 
 # --- Effects -------------------------------------------------------------------------
 
 static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> void:
+	if id in Revolution.ids():
+		var result: Dictionary = Revolution.apply(sim,id,option,day)
+		if result.has("key"):
+			ensure(sim).outcome = {"event":id,"key":str(result.key),"values":result.get("values",{})}
+			sim.log_fact("event_outcome",{"event":id,"outcome":str(result.key)})
+		return
 	if id in Politics.ids():
 		var change: Dictionary = Politics.apply(sim,id,option,d,day)
 		if change.has("replace_advisor") and str(change.replace_advisor) != "": replace_advisor(sim,str(change.replace_advisor),day,str(change.get("leaning","")),str(change.get("gender","")))
@@ -1341,6 +1357,7 @@ static func describe(sim, lang: String) -> Dictionary:
 		var f: bool = str(d.gender) == "female"
 		values.merge({"Il":"Elle" if f else "Il","il":"elle" if f else "il","e":"e" if f else "","He":"She" if f else "He","he":"she" if f else "he","his":"her" if f else "his"},true)
 	if d.has("place"): values.place = say(sim.catalog.data.buildings.get(str(d.place),{}),lang)
+	if d.has("faction"): values.faction = say(all.get("factions",{}).get(str(d.faction),{}),lang)
 	for k in ["raw","fuel_wanted"]:
 		if d.has(k): values[k] = int(d[k]/1000)
 	var choices: Array = []

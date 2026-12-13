@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.101** (13 décembre 2026).
+Version du jeu : **0.0.102** (13 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -11,7 +11,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 ## 1. Le joueur et la partie
 
 - **Le dirigeant est le joueur.** C'est un profil à part (nom, âge, genre, passé, traits), pas un habitant : il ne mange pas, ne meurt pas, n'a ni logement, ni emploi, ni argent personnel.
-- **Défaite** : la partie se termine si le joueur perd le pouvoir. Aujourd'hui, une seule cause est en place : un assaut des Brûleurs qui submerge le bastion. La révolution est prévue, mais pas encore implémentée.
+- **Défaite** : la partie se termine si le joueur perd le pouvoir : un assaut des Brûleurs qui submerge le bastion, une révolution ou un coup que la garde fidèle ne peut pas tenir, ou une abdication (§ 12 quinquies).
 - **Départ normal** : 50 habitants. Les départs à 75 et 100 habitants existent mais ne sont pas viables *(provisoire)*.
 - **Temps** : la simulation avance heure par heure ; une année dure 30 jours.
 
@@ -271,9 +271,48 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Effets** : maillet à l'arrivée d'un événement (chuchotements pour un sabotage de la Racine), plume à la décision, outils à la construction, chaîne au départ d'une expédition, papiers à la sauvegarde.
 - **Volumes** (musique, ambiances, effets) réglables dans les options et gardés d'une session à l'autre.
 
+## 12 quinquies. Révolution
+
+La seule façon de perdre le bastion de l'intérieur est d'être renversé. Deux chemins y mènent, et ils peuvent se rejoindre.
+
+**1. La colère.** Chaque jour, la colère du peuple (0 à 100) évolue :
+- elle monte avec la part d'adultes mécontents (soutien de 30 ou moins), la faim, les promesses rompues des dix derniers jours et la répression passée ;
+- elle baisse avec la part d'adultes fidèles (soutien de 60 ou plus) ; si moins de 10 % des adultes sont mécontents, elle baisse d'au moins 3 par jour ;
+- la répression s'efface de 5 points par semaine.
+
+Elle franchit quatre paliers, et chaque palier ouvre une décision (avant tout événement tiré au sort) :
+
+| Palier | Colère | Effet | Réponses |
+|---|---|---|---|
+| Murmures | 25 | aucun | écouter (colère −8) ; promettre (colère −12, mais si la colère remonte aux grèves dans les 20 jours, la promesse est rompue : colère +10) ; ignorer |
+| Grèves | 45 | les travailleurs mécontents (hors garde) cessent le travail | céder (1 j par gréviste, 10 jours sans grève, colère −15) ; briser avec la garde fidèle (10 jours sans grève, colère +5, répression) ; attendre |
+| Émeutes | 65 | une nuit sur deux (une sur quatre sous couvre-feu) : un bâtiment abîmé de 10 à 20 points, 2 à 8 rations volées, 1 à 3 émeutiers blessés | couvre-feu 7 jours ; distribuer des vivres (colère −15) ; faire charger la garde (1 à 3 morts, colère −20, forte répression) |
+| Insurrection | 85 | le peuple marche sur le Conseil | tenir (combat) ; céder (impôt −10 points, retour aux grèves) ; abdiquer (fin de partie) |
+
+Un palier se perd quand la colère redescend 10 points sous son seuil. Sans garde fidèle, briser une grève, charger ou arrêter échoue et la colère monte.
+
+**2. Les complots.** Une faction qui réunit assez de partisans pendant 5 jours prépare un coup, qui éclate 5 à 10 jours plus tard :
+- **la garde** : au moins 3 gardes, soutien moyen sous 40 ;
+- **la pègre** ou **un culte** : influence de 50 ou plus et au moins 20 % des adultes parmi ses partisans mécontents ;
+- **les quartiers bas** : seulement dans un bastion ségrégué, si la moitié des habitants modestes sont en colère.
+
+Le dirigeant n'en est averti que s'il lui reste au moins un garde fidèle. Il peut alors arrêter les meneurs (influence de la faction −20), négocier (influence +10) ou ignorer la rumeur. Un complot ignoré ou secret éclate en combat.
+
+**Le combat.** Seuls les soldats fidèles (soutien de 45 ou plus) défendent le pouvoir ; les autres rejoignent les insurgés. Les habitants fidèles (soutien de 60 ou plus) aident, beaucoup plus faiblement.
+
+| Combattant | Force |
+|---|---|
+| Soldat (fidèle ou rebelle) | 9 (12 dans un bastion militaire) |
+| Habitant fidèle | 1 |
+| Insurgé | 1,5 |
+
+Chaque camp est tiré entre 80 % et 120 % de sa force. Si la défense tient : 10 à 25 % des insurgés meurent, les soldats rebelles sont chassés de la garde, la colère retombe aux murmures et le bastion glisse vers la dictature. Sinon, la partie se termine, avec le nom de ceux qui ont pris le pouvoir. Le dirigeant affronte l'insurrection seul : le Conseil ne peut pas trancher à sa place.
+
+L'onglet Politiques affiche le climat social (calme, murmures, grèves, émeutes, insurrection) et le dernier soulèvement.
+
 ## 13. Pas encore implémenté (prévu)
 
-- **Politique** : révolution et perte du pouvoir par le peuple ; lois et boucle du Conseil ; effets de la confiance des conseillers ; davantage d'événements.
+- **Politique** : lois et boucle du Conseil ; effets de la confiance des conseillers ; davantage d'événements.
 - **Combat** : armée et combat détaillé (pour les Brûleurs et au-delà).
 - **Commerce** : écran de commande manuelle auprès des partenaires.
 - **Expéditions** : expéditions vers les autres bastions (caravanes du joueur).

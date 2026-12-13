@@ -603,6 +603,7 @@ func update_politics() -> void:
 	var sim = main.sim
 	var lines: Array = Sim.Events.law_lines(sim,main.language)
 	lines.push_front(t("Ronde cutters: ages %d to 19.","Coupe des Rondes : de %d à 19 ans.") % Sim.Expeditions.rondes_min_age(sim.state))
+	lines.push_front("\n".join(Sim.Revolution.lines(sim.state,"en" if main.language != "fr" else "fr")))
 	summary("laws","\n\n".join(lines))
 	var identities: Array = Sim.Events.Society.lines(sim.state,main.language)
 	summary("identities",t("No distinct identity has emerged yet.","Aucune identité distincte n’a encore émergé.") if identities.is_empty() else "\n\n".join(identities))

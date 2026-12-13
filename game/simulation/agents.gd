@@ -480,7 +480,7 @@ func plan(p: Dictionary, hour: int, day: int) -> Dictionary:
 	# Stable individual timetable, no random draws during hourly simulation.
 	var idx: int = int(str(p.id).get_slice("_",1))
 	var schedule: Dictionary = schedule_for(p)
-	var employed: bool = p.work_id != "" and int(p.age) >= 18
+	var employed: bool = p.work_id != "" and int(p.age) >= 18 and not bool(p.get("striking",false))
 	if int(p.health) <= 25 or int(p.energy) <= 8:
 		return {"activity":"rest","target":home,"meal":""}
 	if employed and int(p.health) >= 60 and work_hour(schedule,hour):

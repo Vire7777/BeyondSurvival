@@ -1152,6 +1152,59 @@
       "refuse": {
         "power": 3
       }
+    },
+    "unrest_murmurs": {
+      "listen": {
+        "power": -4
+      },
+      "promise": {
+        "power": -2
+      },
+      "ignore": {
+        "power": 3
+      }
+    },
+    "unrest_strikes": {
+      "concede": {
+        "property": -4,
+        "power": -3
+      },
+      "break": {
+        "power": 6,
+        "army": 2
+      },
+      "wait": {
+        "property": 3
+      }
+    },
+    "unrest_riots": {
+      "curfew": {
+        "power": 5
+      },
+      "share": {
+        "property": -4,
+        "power": -2
+      },
+      "repress": {
+        "power": 8,
+        "army": 4
+      }
+    },
+    "insurrection": {
+      "concede": {
+        "power": -10
+      }
+    },
+    "coup_plot": {
+      "arrest": {
+        "power": 6
+      },
+      "negotiate": {
+        "power": -3
+      },
+      "ignore": {
+        "power": -1
+      }
     }
   }
 }

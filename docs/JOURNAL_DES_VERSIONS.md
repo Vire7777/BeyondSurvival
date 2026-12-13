@@ -668,3 +668,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 
 - Sélecteur de langue dans les options du menu principal et de la partie. Le choix est mémorisé sur l’appareil.
 - Catalogues hongrois et espagnol pour les interfaces, les événements et les données de jeu, avec reprise des traductions existantes dans les archives.
+
+---
+
+# Version 0.0.102 — la révolution
+
+- **La colère du peuple** (0 à 100) monte avec les mécontents, la faim, les promesses rompues et la répression, et baisse avec les fidèles. Elle franchit quatre paliers, chacun avec sa décision : murmures, grèves (les mécontents cessent le travail), émeutes (bâtiments abîmés, vivres volées, blessés), insurrection.
+- **Les complots** : la garde, la pègre, un culte ou les quartiers bas d’un bastion ségrégué peuvent préparer un coup. Le dirigeant n’en est averti que s’il lui reste un garde fidèle.
+- **Le combat** : seuls les soldats fidèles défendent le pouvoir ; les soldats déloyaux rejoignent les insurgés ; les habitants fidèles aident, beaucoup plus faiblement. Si la défense cède, la partie est perdue et le récit nomme ceux qui ont pris le pouvoir. L’abdication met aussi fin à la partie.
+- Le climat social s’affiche dans l’onglet Politiques.

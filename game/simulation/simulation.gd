@@ -15,6 +15,7 @@ const IndustrialSupply = preload("res://simulation/industrial_supply.gd")
 const Construction = preload("res://simulation/construction.gd")
 const Burners = preload("res://simulation/burners.gd")
 const Events = preload("res://simulation/events.gd")
+const Revolution = preload("res://simulation/revolution.gd")
 var maintenance
 var industrial_supply
 const Expeditions = preload("res://simulation/expeditions.gd")
@@ -563,6 +564,7 @@ func step() -> bool:
 			visual_paths.erase(departed_id)
 		economy.close_daily_accounts()
 		Burners.daily(self,d)
+		Revolution.daily(self,d)
 		Events.daily(self,d)
 		state.last_daily_meals = state.daily_meals
 		state.last_daily_shortage = state.daily_shortage
@@ -572,12 +574,12 @@ func step() -> bool:
 		var summary: Dictionary = overview()
 		log_fact("day",{"alive":summary.alive,"support":summary.support,"food":ledger.amount(FOOD),"water":ledger.amount(WATER)})
 	economy.sync_public()
-	# The leader cannot die. Defeat will come from losing power (revolution, not yet
-	# implemented): call lose_power() from that system.
+	# The leader cannot die. Defeat comes from losing power (revolution.gd).
 	last_tick_ms = float(Time.get_ticks_usec()-started)/1000.0
 	return true
 
-# Ends the run when the player loses power (future revolution system).
+# Ends the run when the player loses power (revolution.gd: an uprising or a coup that
+# the loyal guard could not hold, or an abdication).
 func lose_power(reason: String) -> void:
 	if state.status != "active": return
 	state.status = "defeat"
@@ -734,6 +736,7 @@ func errors() -> Array[String]:
 	issues.append_array(Construction.errors(state))
 	issues.append_array(Burners.errors(state))
 	issues.append_array(Events.errors(state))
+	issues.append_array(Revolution.errors(state))
 	for b in state.map.buildings:
 		if float(b.get("condition",100)) < 0 or float(b.get("condition",100)) > 100: issues.append("Building condition "+str(b.id))
 	issues.append_array(town.errors(state.map))

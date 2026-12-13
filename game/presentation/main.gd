@@ -2637,7 +2637,17 @@ func update_defeat_panel() -> void:
 		settings_panel.hide()
 		var base := tr2("You have lost power. Day %d · %d living residents.","Vous avez perdu le pouvoir. Jour %d · %d habitants vivants.") % [sim.day(),int(sim.overview().alive)]
 		var attacks: Array = Simulation.Burners.ensure(sim.state).assaults
-		if str(sim.state.get("defeat_reason","")) == "burners" and not attacks.is_empty():
+		var reason := str(sim.state.get("defeat_reason",""))
+		if reason == "abdication":
+			base += "\n"+tr2("You abdicated. The Council will choose who governs now.","Vous avez abdiqué. Le Conseil choisira qui gouverne désormais.")
+		elif reason.begins_with("revolution_"):
+			var faction := reason.substr(11)
+			var who := Simulation.Events.say(Simulation.Events.texts().get("factions",{}).get(faction,{}),language)
+			var fights: Array = Simulation.Revolution.ensure(sim.state).fights
+			base += "\n"+tr2("Overthrown by %s.","Renversé par %s.") % who
+			if not fights.is_empty():
+				base += "\n"+tr2("Loyal defence %d · Insurgents %d.","Défense loyaliste %d · Insurgés %d.") % [int(fights.back().defence),int(fights.back().attack)]
+		if reason == "burners" and not attacks.is_empty():
 			var attack: Dictionary = attacks.back()
 			base += "\n"+tr2("Burner assault · Defence %d · Attacking strength %d.","Assaut des Brûleurs · Défense %d · Force adverse %d.") % [int(attack.defence),int(attack.attack)]
 		defeat_report.text = base

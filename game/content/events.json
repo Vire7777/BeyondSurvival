@@ -2682,6 +2682,179 @@
           "en": "Nobody ever heard of the distant bastion again. The Listeners still listen, some evenings."
         }
       }
+    },
+    "unrest_murmurs": {
+      "title": {
+        "fr": "Les murmures",
+        "en": "The murmurs"
+      },
+      "text": {
+        "fr": "Aux files d'eau, dans les dortoirs, on parle bas quand passe un garde. {discontent} adultes ne croient plus en vous. Ce n'est encore que de la rancœur, mais la rancœur s'organise vite derrière des murs aussi serrés. Que fait le dirigeant ?",
+        "en": "At the water queues and in the dormitories, people lower their voices when a guard passes. {discontent} adults no longer believe in you. It is only resentment for now, but resentment organises quickly behind walls this tight. What does the leader do?"
+      },
+      "options": {
+        "listen": {
+          "fr": "Tenir audience et écouter les plaintes",
+          "en": "Hold an audience and hear the complaints"
+        },
+        "promise": {
+          "fr": "Promettre que les choses vont changer",
+          "en": "Promise that things will change"
+        },
+        "ignore": {
+          "fr": "Laisser parler, ça passera",
+          "en": "Let them talk, it will pass"
+        }
+      },
+      "outcomes": {}
+    },
+    "unrest_strikes": {
+      "title": {
+        "fr": "Les ateliers s'arrêtent",
+        "en": "The workshops stop"
+      },
+      "text": {
+        "fr": "Ce matin, {strikers} travailleurs ne se sont pas présentés à leur poste. Ils restent assis devant les ateliers, les bras croisés. Tant qu'ils ne reprendront pas, la production baisse. Que fait le dirigeant ?",
+        "en": "This morning, {strikers} workers did not come to their posts. They sit in front of the workshops with their arms folded. Until they go back, production falls. What does the leader do?"
+      },
+      "options": {
+        "concede": {
+          "fr": "Céder : 1 jeton à chaque gréviste et dix jours de paix",
+          "en": "Give in: 1 token to each striker and ten days of peace"
+        },
+        "break": {
+          "fr": "Envoyer la garde rouvrir les ateliers",
+          "en": "Send the guard to reopen the workshops"
+        },
+        "wait": {
+          "fr": "Attendre qu'ils aient faim",
+          "en": "Wait until they are hungry"
+        }
+      },
+      "outcomes": {
+        "settled": {
+          "fr": "{count} grévistes ont touché leur jeton. Les ateliers rouvrent, pour dix jours au moins.",
+          "en": "{count} strikers received their token. The workshops reopen, for ten days at least."
+        },
+        "broken": {
+          "fr": "La garde a fait rouvrir les ateliers. Les ouvriers sont revenus, en silence. Personne n'oubliera.",
+          "en": "The guard reopened the workshops. The workers came back in silence. No one will forget."
+        },
+        "no_guard": {
+          "fr": "Aucun garde n'a voulu marcher contre les grévistes. L'ordre est resté sans effet, et tout le bastion l'a vu.",
+          "en": "No guard would march against the strikers. The order came to nothing, and the whole bastion saw it."
+        }
+      }
+    },
+    "unrest_riots": {
+      "title": {
+        "fr": "L'émeute",
+        "en": "The riot"
+      },
+      "text": {
+        "fr": "La nuit dernière, une foule a forcé une réserve et brisé ce qu'elle trouvait sur son passage. Les émeutiers sont {discontent}. La garde compte {guards} hommes et femmes, dont {loyal_guards} vous sont encore fidèles. Que fait le dirigeant ?",
+        "en": "Last night, a crowd forced a store and broke whatever stood in its way. The rioters number {discontent}. The guard counts {guards} men and women, {loyal_guards} of whom are still loyal to you. What does the leader do?"
+      },
+      "options": {
+        "curfew": {
+          "fr": "Couvre-feu pour sept jours",
+          "en": "A curfew for seven days"
+        },
+        "share": {
+          "fr": "Ouvrir les réserves et distribuer des vivres",
+          "en": "Open the stores and hand out food"
+        },
+        "repress": {
+          "fr": "Faire charger la garde",
+          "en": "Order the guard to charge"
+        }
+      },
+      "outcomes": {
+        "shared": {
+          "fr": "{portions} rations ont été distribuées. La colère retombe, pour l'instant.",
+          "en": "{portions} rations were handed out. The anger subsides, for now."
+        },
+        "repressed": {
+          "fr": "La garde a chargé. {dead} émeutiers ne se sont pas relevés. Les rues sont calmes, et les regards ont changé.",
+          "en": "The guard charged. {dead} rioters did not get up. The streets are quiet, and the looks have changed."
+        },
+        "no_guard": {
+          "fr": "Aucun garde n'a voulu charger. L'émeute a continué jusqu'au matin.",
+          "en": "No guard would charge. The riot went on until morning."
+        }
+      }
+    },
+    "insurrection": {
+      "title": {
+        "fr": "L'insurrection",
+        "en": "The uprising"
+      },
+      "text": {
+        "fr": "Le bastion se soulève. {rebels} adultes ont pris les rues, et ils marchent sur le Conseil. Seuls les soldats fidèles se battront pour vous : {loyal_guards} sur {guards}. Les autres pourraient bien rejoindre la foule. Le peuple qui vous soutient encore aidera, mais ce ne sont pas des soldats. Que fait le dirigeant ?",
+        "en": "The bastion rises. {rebels} adults have taken the streets and are marching on the Council. Only loyal soldiers will fight for you: {loyal_guards} out of {guards}. The others may well join the crowd. The people who still support you will help, but they are not soldiers. What does the leader do?"
+      },
+      "options": {
+        "resist": {
+          "fr": "Tenir : la garde fidèle défend le Conseil",
+          "en": "Hold: the loyal guard defends the Council"
+        },
+        "concede": {
+          "fr": "Céder : baisser l'impôt de 10 points et ouvrir le Conseil",
+          "en": "Give in: lower the tax by 10 points and open the Council"
+        },
+        "abdicate": {
+          "fr": "Abdiquer et quitter le pouvoir",
+          "en": "Abdicate and leave power"
+        }
+      },
+      "outcomes": {
+        "held": {
+          "fr": "La garde a tenu. {dead} insurgés sont morts dans les rues. Le pouvoir reste entre vos mains, mais il ne repose plus que sur les armes.",
+          "en": "The guard held. {dead} insurgents died in the streets. Power stays in your hands, but now it rests on weapons alone."
+        },
+        "conceded": {
+          "fr": "Vous avez cédé. L'impôt descend à {tax} %. La foule se disperse, mais elle sait désormais qu'elle peut faire plier le Conseil.",
+          "en": "You gave in. The tax falls to {tax} %. The crowd disperses, but it now knows it can make the Council bend."
+        }
+      }
+    },
+    "coup_plot": {
+      "title": {
+        "fr": "Le complot",
+        "en": "The plot"
+      },
+      "text": {
+        "fr": "Un garde fidèle vous l'a dit à voix basse : {faction} prépare un coup contre le Conseil. Ils seraient {partisans} à être prêts à agir. Que fait le dirigeant ?",
+        "en": "A loyal guard told you in a low voice: {faction} is preparing a coup against the Council. {partisans} of them are said to be ready to act. What does the leader do?"
+      },
+      "options": {
+        "arrest": {
+          "fr": "Arrêter les meneurs",
+          "en": "Arrest the ringleaders"
+        },
+        "negotiate": {
+          "fr": "Les recevoir et négocier",
+          "en": "Receive them and negotiate"
+        },
+        "ignore": {
+          "fr": "Ce ne sont que des rumeurs",
+          "en": "These are only rumours"
+        }
+      },
+      "outcomes": {
+        "arrested": {
+          "fr": "Les meneurs ont été arrêtés. Leurs {count} partisans se taisent, pour l'instant.",
+          "en": "The ringleaders were arrested. Their {count} supporters keep quiet, for now."
+        },
+        "negotiated": {
+          "fr": "Vous avez reçu les meneurs. Ils repartent avec des promesses et plus d'influence qu'avant.",
+          "en": "You received the ringleaders. They leave with promises and more influence than before."
+        },
+        "no_guard": {
+          "fr": "Plus aucun garde ne vous obéit assez pour arrêter qui que ce soit.",
+          "en": "No guard obeys you enough any more to arrest anyone."
+        }
+      }
     }
   },
   "services": {
@@ -2842,6 +3015,40 @@
         "fr": "Coupe des Rondes",
         "en": "Ronde harvest"
       }
+    }
+  },
+  "factions": {
+    "guard": {
+      "fr": "la garde",
+      "en": "the guard"
+    },
+    "mafia": {
+      "fr": "la pègre",
+      "en": "the underworld"
+    },
+    "faith0": {
+      "fr": "le Cercle",
+      "en": "the Circle"
+    },
+    "faith1": {
+      "fr": "les Témoins de la Cendre",
+      "en": "the Witnesses of the Ash"
+    },
+    "faith2": {
+      "fr": "les Auditeurs du Bourdon",
+      "en": "the Listeners of the Hum"
+    },
+    "faith3": {
+      "fr": "la Dernière Flamme",
+      "en": "the Last Flame"
+    },
+    "lower": {
+      "fr": "les quartiers bas",
+      "en": "the lower districts"
+    },
+    "people": {
+      "fr": "le peuple",
+      "en": "the people"
     }
   }
 }
