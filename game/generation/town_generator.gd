@@ -83,6 +83,28 @@ func generate_classic(rng: RandomNumberGenerator) -> Dictionary:
 	rebuild(map)
 	return map
 
+# Surrounds the generated town with a ring of burned forest (outside tiles) where the
+# bastion can later grow beyond its walls (decision 2026-12-13). Shifts every cell.
+func pad(map: Dictionary, ring: int) -> void:
+	var n: int = int(map.size)
+	var size: int = n+2*ring
+	var tiles: Array = []
+	for y in range(size):
+		var row: Array = []
+		for x in range(size):
+			var inside: bool = x >= ring and y >= ring and x < n+ring and y < n+ring
+			row.append(map.tiles[y-ring][x-ring] if inside else "outside")
+		tiles.append(row)
+	map.tiles = tiles
+	map.size = size
+	map.gate = [int(map.gate[0])+ring,int(map.gate[1])+ring]
+	for b in map.buildings:
+		b.pos = [int(b.pos[0])+ring,int(b.pos[1])+ring]
+		if b.has("entry"): b.entry = [int(b.entry[0])+ring,int(b.entry[1])+ring]
+	for parcel in map.parcels:
+		parcel.pos = [int(parcel.pos[0])+ring,int(parcel.pos[1])+ring]
+	rebuild(map)
+
 func place_opening(map: Dictionary, opening: Array) -> void:
 	# Keep the template's accessible parcels and perimeter. Its occupied
 	# footprints are starting positions, not mandatory services.
@@ -164,7 +186,7 @@ func errors(map: Dictionary) -> Array[String]:
 		for dy in range(2):
 			for dx in range(2):
 				var p: Vector2i = pos + Vector2i(dx,dy)
-				if occupied.has(p) or p.x <= 0 or p.y <= 0 or p.x >= SIZE-1 or p.y >= SIZE-1 or roads.has(p):
+				if occupied.has(p) or p.x <= 0 or p.y <= 0 or p.x >= int(map.size)-1 or p.y >= int(map.size)-1 or roads.has(p):
 					issues.append("Invalid footprint " + str(b.id))
 				occupied[p] = b.id
 	return issues

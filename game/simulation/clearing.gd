@@ -5,7 +5,10 @@ extends RefCounted
 # or metal from the felled trees, broken rocks and scrap. Once cleared, the zone adds
 # 3 to 5 building plots. The player cannot pick the zone, its size or its yield: the
 # zones are drawn at random (seeded) and taken in a fixed order.
-# Expansion beyond the walls will come with the interface rework.
+# Once no waste ground is left inside, the next zone is a strip of burned forest
+# beyond the walls (expansion.gd): first cleared, then enclosed by a new wall.
+
+const Expansion = preload("res://simulation/expansion.gd")
 
 const CLEARING_ID := "clearing"
 const MIN_PLOTS := 3
@@ -63,30 +66,54 @@ static func next_zone(sim) -> Dictionary:
 	ensure(sim)
 	for zone in sim.state.map.wilds:
 		if zone.status == "wild": return zone
-	return {}
+	return outer_zone(sim)
+
+# The strip beyond the walls being worked, or the next one planned from the map.
+static func outer_zone(sim) -> Dictionary:
+	var map: Dictionary = sim.state.map
+	var zone: Dictionary = map.get("outer",{})
+	if not zone.is_empty() and zone.status != "cleared": return zone
+	if map.get("outer_none_at",-1) == int(map.get("expansions",0)): return {}
+	zone = Expansion.plan(sim)
+	if zone.is_empty():
+		map.outer_none_at = int(map.get("expansions",0))
+		return {}
+	map.outer = zone
+	return zone
+
+static func inner_left(sim) -> int:
+	ensure(sim)
+	var k: int = 0
+	for zone in sim.state.map.wilds:
+		if zone.status != "cleared": k += 1
+	return k
 
 static func current(sim) -> Dictionary:
 	return sim.state.get("clearing",{})
 
 static func remaining(sim) -> int:
-	ensure(sim)
-	var n: int = 0
-	for zone in sim.state.map.wilds:
-		if zone.status != "cleared": n += 1
-	return n
+	return inner_left(sim)+(0 if outer_zone(sim).is_empty() else 1)
 
 # Opens the next waste zone to clearing; returns its id, or "" when impossible.
 static func start(sim) -> String:
 	if not current(sim).is_empty(): return ""
 	var zone: Dictionary = next_zone(sim)
 	if zone.is_empty(): return ""
+	if str(zone.get("kind","")) == "outer" and zone.status == "cleared_outer":
+		if not Expansion.pay_wall(sim,zone): return ""
+		zone.status = "walling"
+		sim.state.clearing = {"zone":zone.id,"work":int(zone.wall_work),"done":0,"crew":0,"phase":"wall"}
+		return str(zone.id)
+	if zone.status != "wild": return ""
 	zone.status = "clearing"
-	sim.state.clearing = {"zone":zone.id,"work":int(zone.work),"done":0,"crew":0}
+	sim.state.clearing = {"zone":zone.id,"work":int(zone.work),"done":0,"crew":0,"phase":"clear"}
 	return str(zone.id)
 
 static func zone_by_id(sim, id: String) -> Dictionary:
 	for zone in sim.state.map.get("wilds",[]):
 		if zone.id == id: return zone
+	var outer: Dictionary = sim.state.map.get("outer",{})
+	if not outer.is_empty() and outer.id == id: return outer
 	return {}
 
 # Called by Construction.daily once the day's crew has worked.
@@ -94,6 +121,17 @@ static func finish(sim, day: int) -> void:
 	var works: Dictionary = current(sim)
 	if works.is_empty() or int(works.done) < int(works.work): return
 	var zone: Dictionary = zone_by_id(sim,str(works.zone))
+	if str(zone.get("kind","")) == "outer":
+		sim.state.erase("clearing")
+		for p in sim.state.residents:
+			if p.alive and str(p.get("site_id","")) == CLEARING_ID: p.site_id = ""
+		if str(works.get("phase","")) == "wall":
+			var opened: Array = Expansion.enclose(sim,zone)
+			sim.log_fact("outer_enclosed",{"zone":zone.id,"plots":opened,"day":day})
+		else:
+			var got: Dictionary = Expansion.cleared(sim,zone)
+			sim.log_fact("outer_cleared",{"zone":zone.id,"yields":got,"day":day})
+		return
 	var gathered: Dictionary = {}
 	for key in zone.get("yields",{}):
 		var amount: int = mini(int(zone.yields[key]),sim.ledger.room(key))
@@ -124,5 +162,7 @@ static func errors(state: Dictionary) -> Array[String]:
 	var found: bool = false
 	for zone in state.get("map",{}).get("wilds",[]):
 		if zone.id == works.get("zone","") and zone.status == "clearing": found = true
+	var outer: Dictionary = state.get("map",{}).get("outer",{})
+	if not outer.is_empty() and outer.id == works.get("zone","") and outer.status in ["clearing","walling"]: found = true
 	if not found: issues.append("Clearing works without their zone")
 	return issues

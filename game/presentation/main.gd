@@ -2373,18 +2373,28 @@ func change_clearing_crew(value: float) -> void:
 func update_clearing() -> void:
 	var Clearing = Simulation.Construction.Clearing
 	var works: Dictionary = Clearing.current(sim)
-	var left: int = Clearing.remaining(sim)
-	clearing_button.disabled = sim.state.status != "active" or not works.is_empty() or left == 0
+	var inner: int = Clearing.inner_left(sim)
+	var zone: Dictionary = Clearing.next_zone(sim) if works.is_empty() else Clearing.zone_by_id(sim,str(works.zone))
+	var outer: bool = str(zone.get("kind","")) == "outer"
+	var walling: bool = outer and str(zone.get("status","")) in ["cleared_outer","walling"]
 	clearing_crew.editable = sim.state.status == "active" and not works.is_empty()
+	clearing_button.text = tr2("Clear the next waste zone","Défricher la prochaine friche") if not outer else (tr2("Build the new wall","Bâtir la nouvelle enceinte") if walling else tr2("Clear a strip beyond the walls","Défricher une bande hors les murs"))
+	clearing_button.disabled = sim.state.status != "active" or not works.is_empty() or zone.is_empty() or (walling and not Clearing.Expansion.can_wall(sim,zone))
 	if not works.is_empty():
-		clearing_label.text = tr2("Clearing in progress: %d / %d person-days (%d builders yesterday).","Défrichage en cours : %d / %d journées de travail (%d ouvriers hier).") % [int(works.done),int(works.work),int(works.crew)]
+		var what: String = tr2("Building the new wall","Construction de la nouvelle enceinte") if str(works.get("phase","")) == "wall" else (tr2("Clearing beyond the walls","Défrichage hors les murs") if outer else tr2("Clearing in progress","Défrichage en cours"))
+		clearing_label.text = what+tr2(": %d / %d person-days (%d builders yesterday)."," : %d / %d journées de travail (%d ouvriers hier).") % [int(works.done),int(works.work),int(works.crew)]
 		clearing_crew.set_value_no_signal(float(Simulation.Construction.lent(sim.state,Clearing.CLEARING_ID).size()))
-	elif left == 0:
-		clearing_label.text = tr2("No waste ground left inside the walls.","Plus aucune friche dans les murs.")
-		clearing_crew.set_value_no_signal(0)
+		return
+	clearing_crew.set_value_no_signal(0)
+	if zone.is_empty():
+		clearing_label.text = tr2("No room left to grow: the bastion fills its land.","Plus de place pour s’agrandir : le bastion occupe toutes ses terres.")
+	elif walling:
+		var c: Dictionary = zone.wall_cost
+		clearing_label.text = tr2("The strip is cleared. The new wall costs %d stone, %d wood and %d metal, then %d person-days; it opens %d plots.","La bande est défrichée. La nouvelle enceinte coûte %d pierre, %d bois et %d métal, puis %d journées de travail ; elle ouvre %d parcelles.") % [int(c.get("R03",0)/1000),int(c.get("R01",0)/1000),int(c.get("R02",0)/1000),int(zone.wall_work),zone.plots.size()]
+	elif outer:
+		clearing_label.text = tr2("No waste ground left inside the walls. Next: a strip of burned forest against the wall (%d person-days, mostly wood), then a new wall around it.","Plus de friche dans les murs. Ensuite : une bande de forêt brûlée contre le mur (%d journées de travail, surtout du bois), puis une nouvelle enceinte autour.") % int(zone.work)
 	else:
-		clearing_label.text = tr2("Waste zones left inside the walls: %d.","Friches restantes dans les murs : %d.") % left
-		clearing_crew.set_value_no_signal(0)
+		clearing_label.text = tr2("Waste zones left inside the walls: %d.","Friches restantes dans les murs : %d.") % inner
 
 func update_economy() -> void:
 	update_clearing()

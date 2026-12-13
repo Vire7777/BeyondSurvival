@@ -19,6 +19,8 @@ const Revolution = preload("res://simulation/revolution.gd")
 const ExternalMarket = preload("res://simulation/external_market.gd")
 const Army = preload("res://simulation/army.gd")
 const START_GUARDS := 4
+# Ring of burned forest around a new town, room for growing beyond the walls.
+const MAP_RING := 4
 var maintenance
 var industrial_supply
 const Expeditions = preload("res://simulation/expeditions.gd")
@@ -64,6 +66,7 @@ func new_game(seed_value: int, options: Dictionary = {}) -> bool:
 	region_model.initialize(state)
 	Expeditions.initialize(state)
 	state.map = town.generate(gen)
+	town.pad(state.map,MAP_RING)
 	if configured_start:
 		town.place_opening(state.map,BastionSetup.opening_buildings(population,gen))
 		state.map.configured_opening = true
@@ -681,7 +684,7 @@ func restore(candidate: Dictionary) -> bool:
 	if not candidate.map is Dictionary or not candidate.residents is Array or not candidate.money is Dictionary or not candidate.households is Array or not candidate.stocks is Dictionary:
 		last_error = "Invalid save structure"
 		return false
-	if not candidate.map.has("tiles") or not candidate.map.has("buildings") or not candidate.map.has("gate") or not candidate.map.has("name") or not candidate.map.has("parcels") or int(candidate.map.get("size",0)) != 21:
+	if not candidate.map.has("tiles") or not candidate.map.has("buildings") or not candidate.map.has("gate") or not candidate.map.has("name") or not candidate.map.has("parcels") or not int(candidate.map.get("size",0)) in [21,21+2*MAP_RING]:
 		last_error = "Invalid map structure"
 		return false
 	if not candidate.map.tiles is Array or not candidate.map.buildings is Array or not candidate.map.parcels is Array or not candidate.map.gate is Array or candidate.map.gate.size() != 2:
@@ -701,11 +704,13 @@ func restore(candidate: Dictionary) -> bool:
 		if not candidate.daily_flows.has(key) or not candidate.daily_flows[key] is Dictionary or not candidate.daily_flows[key].has("in") or not candidate.daily_flows[key].has("out"):
 			last_error = "Invalid daily resource flow: "+key
 			return false
-	if candidate.map.tiles.size() != 21:
+	# 21 x 21 before v0.0.106; 29 x 29 since, with the forest ring.
+	var side: int = int(candidate.map.get("size",21))
+	if not side in [21,21+2*MAP_RING] or candidate.map.tiles.size() != side:
 		last_error = "Invalid map height"
 		return false
 	for row in candidate.map.tiles:
-		if not row is Array or row.size() != 21:
+		if not row is Array or row.size() != side:
 			last_error = "Invalid map width"
 			return false
 	for p in candidate.residents:

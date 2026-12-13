@@ -703,3 +703,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 # Version 0.0.105 — plus de parcelle réservée pour les factions
 
 - Une proposition ou une demande de faction n’arrive que s’il existe une parcelle libre. À la fin du chantier, l’établissement prend n’importe quelle parcelle encore libre ; s’il n’y en a plus, il attend qu’une se libère. Avant, la parcelle était choisie dès la proposition, et le projet échouait si elle était prise entre-temps.
+
+---
+
+# Version 0.0.106 — l’agrandissement au-delà des murs
+
+- **Carte** : une nouvelle partie se joue sur 29 × 29 cases, la ville au centre, entourée d’une couronne de forêt brûlée.
+- **Agrandir** : quand il ne reste plus de friche dans les murs, on défriche une bande de forêt contre le mur (surtout du bois), puis on bâtit une nouvelle enceinte (pierre, bois, métal et journées de travail). L’ancien mur devient une rue, et la bande ouvre 3 à 5 parcelles. Deux à trois agrandissements possibles selon la carte.
+- Les anciennes parties gardent leur carte de 21 × 21.
+- **Essai de la version web** : `tester_web.bat` lance le jeu exporté dans le navigateur (ouvrir `index.html` directement affiche « Failed to fetch »).
