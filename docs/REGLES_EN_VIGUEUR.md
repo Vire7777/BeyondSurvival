@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.106** (13 décembre 2026).
+Version du jeu : **0.0.107** (13 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -14,6 +14,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Défaite** : la partie se termine si le joueur perd le pouvoir : un assaut des Brûleurs qui submerge le bastion, une révolution ou un coup que la garde fidèle ne peut pas tenir, ou une abdication (§ 12 quinquies).
 - **Départ normal** : 50 habitants. Les départs à 75 et 100 habitants existent mais ne sont pas viables *(provisoire)*.
 - **Temps** : la simulation avance heure par heure ; une année dure 30 jours.
+- **Pas de tutoriel** : le joueur apprend par l'expérience. Une nouvelle partie s'ouvre sur la lettre de bienvenue du doyen du Conseil (le conseiller le plus âgé). Elle propose de lire les rapports (écran Gestion), de rencontrer les conseillers (Politiques → Conseil) ou d'aller voir le bastion. Elle n'a aucun effet, ne passe pas par le vote du Conseil et retarde le premier événement tiré au sort tant qu'elle n'est pas lue. Pas de lettre en mode débogage.
 
 ### Interfaces en partie
 
@@ -337,6 +338,8 @@ L'onglet Politiques affiche le climat social (calme, murmures, grèves, émeutes
 
 ## 13. Pas encore implémenté (prévu)
 
-- **Politique** : lois et boucle du Conseil ; effets de la confiance des conseillers ; davantage d'événements.
-- **Expéditions** : expéditions vers les autres bastions (caravanes du joueur).
-- **Équilibrage** : départs à 75 et 100 habitants.
+- **Politique** : effets de la confiance des conseillers au-delà des votes.
+- **Expéditions** : caravanes envoyées par le joueur vers les autres bastions.
+- **Fins de partie** : un écran de fin propre à chaque vainqueur.
+- **Équilibrage** : départs à 75 et 100 habitants ; identités, révolution, Brûleurs et armée mesurés sur de longues parties.
+- **Agrandissement** : les anciennes sauvegardes (carte de 21 × 21) ne peuvent presque pas s'agrandir.

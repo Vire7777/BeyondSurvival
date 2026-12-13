@@ -255,6 +255,12 @@ static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 	if id in Revolution.ids(): return Revolution.prepare(sim,id)
 	if id in Politics.ids(): return Politics.prepare(sim,id,rng)
 	match id:
+		"welcome":
+			# The eldest advisor greets the new leader on the first morning.
+			var eldest: Dictionary = {}
+			for a in advisors(sim):
+				if eldest.is_empty() or int(a.age) > int(eldest.age): eldest = a
+			return {"speaker":str(eldest.get("name","")),"gender":str(eldest.get("gender","male"))}
 		"rondes_children":
 			return {"age":Expeditions.rondes_min_age(sim.state)}
 		"mafia_first":
@@ -477,12 +483,14 @@ static func options(sim) -> Array:
 			return [{"id":"give","tags":{"safety":2,"food":-2}},{"id":"bargain","tags":{"money":1,"safety":1,"food":-1}},{"id":"refuse","tags":{"order":1,"food":1,"safety":-3}}]
 		"theft":
 			return [{"id":"punish","tags":{"order":3,"freedom":-1}},{"id":"repay","tags":{"money":2,"order":1}},{"id":"clemency","tags":{"children":1,"morale":1,"order":-2}}]
+		"welcome":
+			return [{"id":"reports","tags":{}},{"id":"council","tags":{}},{"id":"walk","tags":{}}]
 	return []
 
 # The faithful's request offers no advisor choices: they want the leader's word.
 static func council_allowed(sim) -> bool:
 	# An uprising is faced by the leader alone: the advisors cannot answer it.
-	return not str(pending(sim).get("id","")) in ["assembly_request","ultimatum","insurrection"]
+	return not str(pending(sim).get("id","")) in ["welcome","assembly_request","ultimatum","insurrection"]
 
 static func weights_of(advisor: Dictionary) -> Dictionary:
 	var weights: Dictionary = LEANINGS.get(str(advisor.leaning),{}).duplicate()
@@ -1219,6 +1227,11 @@ static func parents_of(sim, lo: int, hi: int) -> Array:
 	for p in sim.state.residents:
 		if p.alive and int(p.age) >= lo and int(p.age) <= hi: homes[p.household_id] = true
 	return adults(sim).filter(func(p): return homes.has(p.household_id))
+
+# The first morning of a new game: the eldest advisor greets the leader. It is never
+# drawn at random and has no effect; the interface opens the chosen screen.
+static func welcome(sim) -> void:
+	open(sim,"welcome",sim.day(),rng_for(sim,"welcome"))
 
 static func all_ids() -> Array:
 	return EVENT_IDS+Politics.ids()

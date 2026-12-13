@@ -14,6 +14,7 @@ func run() -> void:
 	await process_frame
 	var sim := Sim.new()
 	var started := sim.new_game(2026,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	sim.command_event_choice("walk") # the first morning's welcome letter is read
 	check(started,"new sandbox")
 	if not started:
 		finish()
@@ -127,6 +128,13 @@ func run() -> void:
 	check(not main.side_panel.visible and not main.settings_panel.visible and not main.action_panel.visible,"a new game opens with every panel closed")
 	check(main.view_mode == 2 and main.tabs.current_tab == 0 and main.selected_building == "","a new game opens on the town view")
 	check(int(main.management.building_pages.get_meta("page")) == 0 and int(main.management.politics_pages.get_meta("page")) == 0,"management screens return to their first section")
+	# The first morning: the welcome letter is shown, and "the reports" opens the overview.
+	main.refresh(false)
+	await process_frame
+	check(main.event_panel.visible and str(Sim.Events.pending(next).get("id","")) == "welcome","a new game opens on the welcome letter")
+	main.choose_event("reports")
+	await process_frame
+	check(not main.event_panel.visible and main.side_panel.visible and main.tabs.current_tab == 0,"the welcome leads to the reports")
 	main.queue_free()
 	await process_frame
 	finish()

@@ -102,6 +102,9 @@ func new_game(seed_value: int, options: Dictionary = {}) -> bool:
 	visual_paths.clear()
 	Aspirations.start(state,economy,ledger,agents) # every adult starts with an aspiration
 	log_fact("start",{"population":state.residents.size()})
+	# A new game from the menu opens on the eldest advisor's welcome (no tutorial).
+	if state.has("game_setup") and str(options.get("mode","")) != "debug":
+		Events.welcome(self)
 	return true
 
 func new_player_profile(seed_value: int, options: Dictionary) -> Dictionary:

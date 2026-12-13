@@ -10,6 +10,7 @@ func fresh(seed: int):
 	var sim = Simulation.new()
 	sim.new_game(seed,{"mode":"sandbox","population":50,"difficulty":"normal"})
 	Events.ensure(sim)
+	sim.command_event_choice("walk") # the first morning's welcome letter is read
 	# The starting gate guards are sent home: each check sets its own soldiers.
 	for p in sim.state.residents:
 		if p.occupation_id == "guard":

@@ -712,3 +712,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - **Agrandir** : quand il ne reste plus de friche dans les murs, on défriche une bande de forêt contre le mur (surtout du bois), puis on bâtit une nouvelle enceinte (pierre, bois, métal et journées de travail). L’ancien mur devient une rue, et la bande ouvre 3 à 5 parcelles. Deux à trois agrandissements possibles selon la carte.
 - Les anciennes parties gardent leur carte de 21 × 21.
 - **Essai de la version web** : `tester_web.bat` lance le jeu exporté dans le navigateur (ouvrir `index.html` directement affiche « Failed to fetch »).
+
+---
+
+# Version 0.0.107 — la lettre de bienvenue
+
+- **Pas de tutoriel** : une nouvelle partie s'ouvre sur une lettre du doyen du Conseil, le conseiller le plus âgé. Il accueille le dirigeant au lendemain de la fête, évoque l'organisation du bastion et les Brûleurs, et propose trois réponses : lire les rapports (ouvre Gestion), faire entrer les conseillers (ouvre Politiques → Conseil) ou aller d'abord voir le bastion.
+- La lettre n'a aucun effet, ne passe pas par le vote du Conseil et ne pousse aucun axe de la société. Elle survit à une sauvegarde. Pas de lettre en mode débogage.
+- **Documentation** : feuille de route remise à jour (elle s'arrêtait à la 0.0.66) ; nouveau `BRIEF_INTERFACE_CHATGPT.md`, qui décrit les écrans et la direction artistique pour la refonte graphique.
+- Tests : le test du profil du dirigeant vérifie la lettre (doyen, trois choix, texte complet, sauvegarde, absence en débogage) ; le test de l'interface vérifie qu'elle s'affiche et mène aux rapports. Suite complète verte.

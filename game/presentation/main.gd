@@ -2247,9 +2247,14 @@ func close_event_outcome() -> void:
 	update_defeat_panel()
 
 func choose_event(option_id: String) -> void:
+	var event_id: String = str(Simulation.Events.pending(sim).get("id",""))
 	if sim.command_event_choice(option_id):
 		audio.fx("choice")
 		refresh(false)
+		# The first morning's welcome leads to the screen the leader asked for.
+		if event_id == "welcome":
+			if option_id == "reports": open_tab(0)
+			elif option_id == "council": management.open_politics(2)
 
 func ask_event_advice() -> void:
 	sim.command_event_advice()
