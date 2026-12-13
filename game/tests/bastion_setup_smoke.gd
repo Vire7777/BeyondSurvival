@@ -26,7 +26,7 @@ func check_layout(sim, population: int, expected_homes: Array) -> void:
 			vital[id] = building.level
 		else:
 			check(building.level == 1,prefix+id+" starts at level 1")
-		if id not in ["B01","B02","B03","B20"]:
+		if id not in ["B01","B02","B03","B04","B20"]:
 			check(id in Setup.VITAL_IDS,prefix+id+" is mandatory vital infrastructure")
 	for id in ["B01","B03","B20"]:
 		check(counts.get(id,0) == 1,prefix+"exactly one "+id)
@@ -74,7 +74,7 @@ func run() -> void:
 			previous_map = sim.state.map.duplicate(true)
 			check(sim.state.game_setup.difficulty == difficulty,"difficulty persisted")
 			sim.register_towers({"tower_test":{"type":"tower","pos":Vector2(0,160)}})
-			check(sim.state.map.buildings.size() == expected[population].size()+7,"tower slot adds no starting building")
+			check(sim.state.map.buildings.size() == expected[population].size()+8,"tower slot adds no starting building")
 			check(sim.can_construct_at("B22","tower_test"),"tower slot remains buildable")
 			for hour in range(24*7):
 				sim.step()

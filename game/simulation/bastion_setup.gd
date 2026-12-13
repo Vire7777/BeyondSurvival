@@ -22,6 +22,8 @@ static func opening_buildings(population: int, _rng: RandomNumberGenerator) -> A
 		opening.append({"id":"B02","level":level})
 	opening.append({"id":"B03","level":1})
 	opening.append({"id":"B20","level":1})
+	# The gate and its guards (decision 2026-12-13): the bastion is not defenceless.
+	opening.append({"id":"B04","level":1})
 	for i in range(VITAL_IDS.size()):
 		opening.append({"id":VITAL_IDS[i],"level":VITAL_LEVELS[population][i]})
 	return opening

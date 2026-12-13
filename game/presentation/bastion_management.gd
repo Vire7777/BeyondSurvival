@@ -3,6 +3,7 @@ extends RefCounted
 const UI = preload("res://presentation/bastion_ui.gd")
 const Sim = preload("res://simulation/simulation.gd")
 const Market = preload("res://simulation/external_market.gd")
+const Mastery = preload("res://simulation/mastery.gd")
 const Menu = preload("res://presentation/menu_style.gd")
 const STOCKS := ["R06.potable","R05.portion","R05.raw","R06.raw","R07.insects","R01","R02","R03","R04","R15"]
 const MATERIALS := ["R01","R02","R03","R04","R15"]
@@ -241,7 +242,7 @@ func build_economy(parent: VBoxContainer) -> Array:
 	return [stocks,loan,trade_policy]
 
 func build_politics(parent: VBoxContainer) -> Array:
-	politics_pages = UI.pages(parent,[t("Rations and tax","Rations et impôt"),t("Laws","Lois"),t("Council","Conseil"),t("Organizations","Organisations"),t("Burners","Brûleurs")])
+	politics_pages = UI.pages(parent,[t("Rations and tax","Rations et impôt"),t("Laws","Lois"),t("Council","Conseil"),t("Organizations","Organisations"),t("Burners","Brûleurs"),t("Army","Armée")])
 	var policies := UI.row(UI.view(politics_pages,0))
 	var ration := UI.card(UI.column(policies),t("Public rations","Rations publiques"))
 	var tax := UI.card(UI.column(policies),t("Income tax","Impôt sur le revenu"))
@@ -262,6 +263,7 @@ func build_politics(parent: VBoxContainer) -> Array:
 	var tribute := UI.row(UI.view(politics_pages,4))
 	var demands := UI.card(UI.column(tribute,1.45),t("Tribute and defence","Tribut et défense"))
 	var reply := summaries_for(UI.column(tribute),"tribute",t("Reply to the tribute","Répondre au tribut"))
+	build_army(UI.view(politics_pages,5))
 	return [ration,tax,org_controls,projects,demands,reply]
 
 func build_journal(parent: VBoxContainer) -> void:
@@ -740,7 +742,83 @@ func update_politics() -> void:
 	var relation := int(b.relation)
 	var refusal := maxi(0,relation-30)
 	var refusal_text := t("Refusal: %d / 100. The next visit will be an assault.","Refus : %d / 100. La prochaine visite sera un assaut.") if refusal < Sim.Burners.CHAOTIC else t("Refusal: %d / 100.","Refus : %d / 100.")
+	update_army()
 	summary("tribute",t("No tribute awaiting a response.","Aucun tribut en attente.") if b.demand.is_empty() else t("Complete tribute: %d / 100.\nPartial tribute: %d / 100.\n","Tribut complet : %d / 100.\nTribut incomplet : %d / 100.\n") % [mini(100,relation+15),maxi(0,relation-15)]+(refusal_text % refusal))
+
+# --- Army ---------------------------------------------------------------------------------
+
+func build_army(page: VBoxContainer) -> void:
+	var columns := UI.row(page)
+	var left := UI.column(columns,1.6)
+	table_for(UI.card(left,t("Soldiers","Soldats")),"soldiers",[t("Soldier","Soldat"),t("Post","Poste"),t("Training","Entraînement"),t("Equipment","Équipement"),t("Force","Force")],250)
+	var recruit := UI.card(left,t("Recruit","Recruter"))
+	summaries["recruit"] = UI.label(recruit,"")
+	var row := UI.row(recruit)
+	trade_inputs["recruit"] = spin(row)
+	actions["recruit"] = UI.button(row,t("Recruit now","Recruter tout de suite"),recruit_now,true)
+	var right := UI.column(columns)
+	summaries_for(right,"army",t("Strength of the bastion","Forces du bastion"))
+	var militia := UI.card(right,t("Militia","Milice"))
+	UI.label(militia,t("When the bastion is attacked, every able adult goes to the walls (force 0.5 each, far weaker than a soldier). The workshops stand still that day.","Quand le bastion est attaqué, tous les adultes valides montent aux murs (force 0,5 chacun, bien moins qu’un soldat). Les ateliers s’arrêtent ce jour-là."))
+	var check := CheckButton.new()
+	check.text = t("Raise the militia in an attack","Lever la milice en cas d’attaque")
+	check.toggled.connect(func(on: bool): main.sim.command_militia(on))
+	militia.add_child(check)
+	trade_inputs["militia"] = check
+	summaries_for(right,"battle",t("Last battle","Dernière bataille"),true)
+
+func recruit_now() -> void:
+	main.sim.command_recruit(int(trade_inputs.recruit.value))
+	main.refresh(false)
+	update_army()
+
+func update_army() -> void:
+	var sim = main.sim
+	if sim == null or not tables.has("soldiers"): return
+	var Army = Sim.Army
+	var kit: Dictionary = Army.equipment(sim)
+	var rows: Array = []
+	var ranks := [t("Recruit","Recrue"),t("Trained","Formé"),t("Seasoned","Aguerri"),t("Veteran","Vétéran"),t("Elite","Élite")]
+	for p in Army.soldiers(sim):
+		var gear: Array = []
+		if bool(kit.get(p.id,{}).get("weapon",false)): gear.append(t("weapon","arme"))
+		if bool(kit.get(p.id,{}).get("armour",false)): gear.append(t("armour","armure"))
+		var post: String = sim.catalog.label("buildings",str(sim.agents.building_by_id(p.work_id).get("definition_id","")),main.language)
+		rows.append([p.id,p.name,post,ranks[Mastery.rank_for(p,"guard")],", ".join(gear) if not gear.is_empty() else "—",number(snappedf(Army.soldier_force(sim,p,kit.get(p.id,{})),0.1))])
+	UI.fill(tables.soldiers,rows)
+	var posts: int = Army.open_posts(sim)
+	summaries.recruit.text = t("%d guard posts open. Recruits come from the unemployed, then from non-vital public jobs.","%d postes de garde libres. Les recrues viennent des chômeurs, puis des emplois publics non vitaux.") % posts if posts > 0 else t("No guard post open: build or upgrade a tower, a barracks or the gate.","Aucun poste de garde libre : construisez ou améliorez une tour, une caserne ou la porte.")
+	actions.recruit.disabled = posts <= 0 or sim.state.status != "active"
+	var weapons: int = int(sim.ledger.amount(Army.WEAPONS)/1000)
+	var armour: int = int(sim.ledger.amount(Army.ARMOUR)/1000)
+	var soldiers: int = Army.soldiers(sim).size()
+	var a: Dictionary = Army.ensure(sim.state)
+	summary("army",t("Soldiers: %d
+Armoury: %d weapons, %d armours
+Fortifications: %d
+Army force: %d
+Defence: %d
+Militia available: %d adults (force %d)","Soldats : %d
+Armurerie : %d armes, %d armures
+Fortifications : %d
+Force de l’armée : %d
+Défense : %d
+Milice disponible : %d adultes (force %d)") % [soldiers,weapons,armour,Army.fortifications(sim),int(round(Army.army_force(sim))),Army.defence(sim),Army.militia_pool(sim).size(),int(round(Army.MILITIA*Army.militia_pool(sim).size()))])
+	trade_inputs.militia.set_pressed_no_signal(bool(a.militia))
+	trade_inputs.militia.disabled = sim.state.status != "active"
+	if a.reports.is_empty():
+		summary("battle",t("No battle yet.","Aucune bataille pour l’instant."))
+	else:
+		var r: Dictionary = a.reports.back()
+		var enemy: String = t("Burners","Brûleurs") if str(r.enemy) == "burners" else t("Crocheuses","Crocheuses")
+		var result: String = {"repelled":t("repelled","repoussés"),"held":t("held at great cost","contenus au prix fort"),"overrun":t("the walls fell","les murs sont tombés")}.get(str(r.outcome),"")
+		summary("battle",t("Day %d · %s: %s
+1. The walls: attack %d, fortifications %d, %d reach the walls.
+2. The melee: %d soldiers (force %d), militia %d (force %d), defence %d.
+3. The toll: %d soldiers and %d militia dead, gate and wall −%d.","Jour %d · %s : %s
+1. Les murs : attaque %d, fortifications %d, %d atteignent les murs.
+2. La mêlée : %d soldats (force %d), milice %d (force %d), défense %d.
+3. Le bilan : %d soldats et %d miliciens morts, porte et enceinte −%d.") % [int(r.day)+1,enemy,result,int(r.attack),int(r.fortifications),int(r.reaching),int(r.soldiers),int(r.army),int(r.militia),int(r.militia_force),int(r.defence),int(r.dead_soldiers),int(r.dead_militia),int(r.damage)])
 
 func refresh_councillor_detail() -> void:
 	var id := UI.selection(tables.council)

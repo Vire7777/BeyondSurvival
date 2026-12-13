@@ -130,6 +130,7 @@ static func release(state: Dictionary, site_id: String) -> void:
 
 static func lendable(sim, p: Dictionary) -> bool:
 	if not p.alive or int(p.age) < 18 or p.presence != "resident" or p.work_id == "" or int(p.health) < 60: return false
+	if p.occupation_id == "guard": return false # soldiers stay at their post
 	if str(p.get("site_id","")) != "" or int(p.get("religious_employer",-1)) >= 0: return false
 	var job: Dictionary = sim.agents.building_by_id(p.work_id)
 	return not job.is_empty() and not is_site(job) and str(job.get("owner","public")) == "public"

@@ -19,6 +19,7 @@ const FIRST_VISIT = [20,30]
 const VISIT_EVERY = [20,40]
 const Agents = preload("res://simulation/agents.gd")
 const Society = preload("res://simulation/society.gd")
+const Army = preload("res://simulation/army.gd")
 const CHILD_AGES = [8,15] # light enough to cut Rondes
 const YOUNG_AGES = [16,25]
 const ESCORT_AGE := 40
@@ -129,20 +130,9 @@ static func answer(sim, accept: bool) -> bool:
 	sim.log_fact("burner_tribute",{"taken":taken.map(func(p): return p.id),"full":full,"relation":int(b.relation)})
 	return true
 
-# Defence of the bastion: guards on duty, towers, the gate and barracks.
+# Defence of the bastion: walls, towers and soldiers (army.gd).
 static func defence(sim) -> int:
-	var total: int = 0
-	for p in living(sim):
-		if p.occupation_id == "guard" and p.work_id != "": total += Society.guard_strength(sim.state)
-	for building in sim.state.map.buildings:
-		if building.has("site"): continue
-		var level: int = int(building.get("level",1))
-		match str(building.definition_id):
-			"B22": total += 6*level
-			"B04": total += 5*level
-			"B21": total += 4*level
-			"B05": total += 4*level
-	return maxi(0,total+Society.defence_bonus(sim.state))
+	return Army.defence(sim)
 
 static func strength(day: int, visits: int) -> int:
 	return 30+int(day/6)+visits*2
@@ -153,26 +143,16 @@ static func strength(day: int, visits: int) -> int:
 static func assault(sim, day: int, rng: RandomNumberGenerator) -> void:
 	var b: Dictionary = sim.state.burners
 	var attack: int = strength(day,int(b.visits))
-	var guard: int = defence(sim)
-	var ratio: float = float(guard)/maxf(1.0,float(attack))
-	var outcome: String = "repelled" if ratio >= 1.2 else ("held" if ratio >= 0.8 else "overrun")
-	var dead: Array = []
-	if outcome != "overrun":
-		var guards: Array = living(sim).filter(func(p): return p.occupation_id == "guard" and p.work_id != "")
-		var losses: int = rng.randi_range(0,2) if outcome == "repelled" else rng.randi_range(2,5)
-		var pool: Array = guards if outcome == "repelled" else guards+living(sim).filter(func(p): return int(p.age) >= 18 and p.occupation_id != "guard")
-		for i in range(mini(losses,pool.size())):
-			var victim: Dictionary = pool.pop_at(rng.randi_range(0,pool.size()-1))
-			sim.agents.die(victim,"burner_assault",sim.economy)
-			dead.append(victim.id)
-		if outcome == "held":
-			for key in ["R05.raw","R05.portion","R04","R02"]:
-				var lost: int = int(sim.ledger.amount(key)/3)
-				if lost > 0: sim.ledger.apply({key:-lost},"burner_looting","public")
-		b.relation = 30 if outcome == "repelled" else 20
-		sim.agents.reconcile()
-	b.assaults.append({"day":day,"attack":attack,"defence":guard,"outcome":outcome,"dead":dead.size()})
-	sim.log_fact("burner_assault",{"attack":attack,"defence":guard,"outcome":outcome,"dead":dead})
+	var report: Dictionary = Army.battle(sim,day,"burners",attack,rng)
+	var outcome: String = str(report.outcome)
+	if outcome == "held":
+		for key in ["R05.raw","R05.portion","R04","R02"]:
+			var lost: int = int(sim.ledger.amount(key)/3)
+			if lost > 0: sim.ledger.apply({key:-lost},"burner_looting","public")
+	if outcome != "overrun": b.relation = 30 if outcome == "repelled" else 20
+	var dead: int = int(report.dead_soldiers)+int(report.dead_militia)
+	b.assaults.append({"day":day,"attack":attack,"defence":int(report.defence),"outcome":outcome,"dead":dead})
+	sim.log_fact("burner_assault",{"attack":attack,"defence":int(report.defence),"outcome":outcome,"dead":dead})
 	if outcome == "overrun": sim.lose_power("burners")
 
 static func errors(state: Dictionary) -> Array[String]:

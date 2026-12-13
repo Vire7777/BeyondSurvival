@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.103** (13 décembre 2026).
+Version du jeu : **0.0.104** (13 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -179,13 +179,22 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - **Refuser** : −30 de relation.
 - **Relation** (0 à 100, 50 au départ) : cordiale à partir de 60, tendue de 35 à 59, hostile de 15 à 34, chaotique en dessous de 15.
 - **Assaut** : quand la relation est chaotique, la visite suivante est un assaut.
-  - **Défense** : 3 par garde en poste, 6 par niveau de tour (B22), 5 par niveau de porte (B04), 4 par niveau de caserne (B21) et 4 par niveau d'enceinte (B05).
   - **Attaque** : 30, plus 1 par tranche de 6 jours écoulés, plus 2 par visite.
-  - **Issue** :
-    - au moins 1,2 fois l'attaque : assaut **repoussé**, 0 à 2 gardes tués ;
-    - de 0,8 à 1,2 fois : assaut **tenu au prix fort**, 2 à 5 morts et un tiers des stocks pillé ;
-    - en dessous de 0,8 : le bastion est **submergé** et la partie est perdue.
-- *(provisoire)* Il n'y a pas encore de vrai système de combat (armes, armures, armée).
+  - Le combat se règle comme toute bataille (§ 11 bis). Assaut **repoussé** : relation remise à 30. **Tenu au prix fort** : relation à 20 et un tiers des stocks de vivres, de carburant et de métal pillé. **Submergé** : la partie est perdue.
+
+## 11 bis. Armée et combat
+
+- **Soldats** : les habitants en poste de garde, dans la porte et caserne (B04), la caserne (B21) et la tour de guet (B22), 5 à 12 postes selon le niveau. Le Conseil les paie. Les postes vides se remplissent avec les chômeurs ; on peut aussi **recruter tout de suite** (Politiques → Armée), en prenant d'abord les chômeurs, puis les employés des bâtiments publics non vitaux (jamais l'eau, les vivres, l'entretien ni le dispensaire).
+- **Force d'un soldat** : 3 (4 dans un bastion militaire), multipliée par son entraînement (maîtrise de garde : 0,6 pour une recrue, jusqu'à 1,5 pour l'élite ; elle s'acquiert en service et à la caserne), puis ×1,5 avec une arme et ×1,25 avec une armure. Les armes (R12) et les armures (R13) de la forge sont réparties dans l'ordre entre les soldats. Une armure réduit de moitié le risque de mourir au combat.
+- **Milice** : un ordre donné à l'avance. Quand le bastion est attaqué, tous les adultes valides (18 à 59 ans, santé d'au moins 50) montent aux murs, avec une force de **0,5** chacun, bien moins qu'un soldat. Les ateliers s'arrêtent ce jour-là.
+- **Fortifications** : 6 par niveau de tour (B22), 5 par niveau de porte (B04), 4 par niveau de caserne (B21) et 4 par niveau d'enceinte (B05).
+- **La bataille**, en trois phases, avec un rapport (Politiques → Armée) :
+  1. **Les murs** : les fortifications émoussent l'attaque de fortifications ÷ (fortifications + attaque), au plus 60 %.
+  2. **La mêlée** : force des soldats + milice + bonus d'identité, tirée entre 85 % et 115 %, contre l'attaque qui atteint les murs. Au moins 1,2 fois : **repoussée** ; de 0,8 à 1,2 : **tenue au prix fort** ; en dessous : les murs **tombent**.
+  3. **Le bilan** : repoussée, 0 à 2 morts parmi soldats et miliciens ; tenue, 2 à 5 morts, porte et enceinte abîmées de 5 à 15 points ; murs tombés, porte et enceinte abîmées de 15 à 30 points. Un soldat armé qui meurt perd son arme.
+- **Ennemis** : les Brûleurs (§ 11) ; les Crocheuses (attaque 20, plus 1 par tranche de 5 jours, plus 0 à 30), qui, si les murs tombent, tuent un cinquième à un tiers du bastion sans mettre fin à la partie.
+- **Révolution** : dans un soulèvement, un soldat compte pour trois fois sa force d'armée (§ 12 quinquies).
+- **Au départ**, le bastion a sa porte (B04, niveau 1) et au moins 4 gardes, pris si besoin sur les emplois non vitaux : une défense d'environ 13 à 17. C'est assez contre une petite incursion, pas contre un assaut des Brûleurs (environ 34 au jour 25) : il faut construire des tours ou une caserne, s'équiper et entraîner ses soldats.
 
 ## 12. Factions
 
@@ -314,7 +323,7 @@ Le dirigeant n'en est averti que s'il lui reste au moins un garde fidèle. Il pe
 
 | Combattant | Force |
 |---|---|
-| Soldat (fidèle ou rebelle) | 9 (12 dans un bastion militaire) |
+| Soldat (fidèle ou rebelle) | 3 fois sa force d'armée (§ 11 bis) : de 5,4 pour une recrue sans équipement à 25 pour un soldat d'élite armé et cuirassé |
 | Habitant fidèle | 1 |
 | Insurgé | 1,5 |
 
@@ -325,6 +334,5 @@ L'onglet Politiques affiche le climat social (calme, murmures, grèves, émeutes
 ## 13. Pas encore implémenté (prévu)
 
 - **Politique** : lois et boucle du Conseil ; effets de la confiance des conseillers ; davantage d'événements.
-- **Combat** : armée et combat détaillé (pour les Brûleurs et au-delà).
 - **Expéditions** : expéditions vers les autres bastions (caravanes du joueur).
 - **Équilibrage** : départs à 75 et 100 habitants.

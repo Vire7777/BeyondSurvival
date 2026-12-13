@@ -17,6 +17,7 @@ extends RefCounted
 # fails, the run ends and the defeat names who took power.
 
 const Society = preload("res://simulation/society.gd")
+const Army = preload("res://simulation/army.gd")
 
 const STAGES := ["calm","murmurs","strikes","riots","insurrection"]
 const THRESHOLDS := [0,25,45,65,85]
@@ -216,7 +217,8 @@ static func coup(sim, day: int) -> void:
 static func fight(sim, day: int, rebels: Array, faction: String) -> Dictionary:
 	var r: Dictionary = ensure(sim.state)
 	var g := rng(sim,"fight%d%s" % [day,faction])
-	var soldier: float = float(Society.guard_strength(sim.state))*3.0
+	# A soldier is worth three times their army force (training, weapon, armour).
+	var kit: Dictionary = Army.equipment(sim)
 	var rebel_ids: Dictionary = {}
 	for p in rebels: rebel_ids[p.id] = true
 	# Disloyal soldiers always side with the rebels.
@@ -225,9 +227,9 @@ static func fight(sim, day: int, rebels: Array, faction: String) -> Dictionary:
 	var defenders: Array = adults(sim).filter(func(p): return not rebel_ids.has(p.id) and (int(p.support) >= LOYAL or (p.occupation_id == "guard" and p.work_id != "")))
 	var attackers: Array = adults(sim).filter(func(p): return rebel_ids.has(p.id))
 	var defence: float = 0.0
-	for p in defenders: defence += soldier if p.occupation_id == "guard" and p.work_id != "" else CIVILIAN
+	for p in defenders: defence += 3.0*Army.soldier_force(sim,p,kit.get(p.id,{})) if p.occupation_id == "guard" and p.work_id != "" else CIVILIAN
 	var attack: float = 0.0
-	for p in attackers: attack += soldier if p.occupation_id == "guard" else INSURGENT
+	for p in attackers: attack += 3.0*Army.soldier_force(sim,p,kit.get(p.id,{})) if p.occupation_id == "guard" else INSURGENT
 	defence *= g.randf_range(0.8,1.2)
 	attack *= g.randf_range(0.8,1.2)
 	var held: bool = defence >= attack

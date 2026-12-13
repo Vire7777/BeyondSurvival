@@ -17,6 +17,8 @@ const Burners = preload("res://simulation/burners.gd")
 const Events = preload("res://simulation/events.gd")
 const Revolution = preload("res://simulation/revolution.gd")
 const ExternalMarket = preload("res://simulation/external_market.gd")
+const Army = preload("res://simulation/army.gd")
+const START_GUARDS := 4
 var maintenance
 var industrial_supply
 const Expeditions = preload("res://simulation/expeditions.gd")
@@ -75,6 +77,9 @@ func new_game(seed_value: int, options: Dictionary = {}) -> bool:
 	production = Production.new(state)
 	maintenance = Maintenance.new(state)
 	industrial_supply = IndustrialSupply.new(state)
+	# At least four guards man the gate from the first day (decision 2026-12-13),
+	# taken from non-vital jobs when the adults are too few.
+	Army.recruit(self,maxi(0,START_GUARDS-Army.soldiers(self).size()))
 	if not options.is_empty():
 		state.game_setup = options.duplicate(true)
 		if configured_start:
@@ -199,6 +204,20 @@ func command_smuggler_buy(key: String, lots: int) -> int:
 		economy.sync_public()
 	return bought
 
+# --- Army (decision 2026-12-13) ----------------------------------------------------------
+
+func command_recruit(count: int) -> int:
+	if state.status != "active" or count <= 0: return 0
+	var moved: int = Army.recruit(self,count)
+	if moved > 0: log_fact("recruit",{"count":moved})
+	return moved
+
+func command_militia(on: bool) -> bool:
+	if state.status != "active": return false
+	Army.ensure(state).militia = on
+	log_fact("militia",{"on":on})
+	return true
+
 func command_trade_auto(kind: String, on: bool) -> bool:
 	if state.status != "active" or not kind in ExternalMarket.AUTO: return false
 	ExternalMarket.set_auto(state,kind,on)
@@ -277,6 +296,10 @@ func can_construct_at(definition_id: String, parcel_id: String, level: int = 1, 
 	if definition_id == "B22":
 		return not state.map.get("tower_slots",{}).get(parcel_id,{}).is_empty() and agents.building_by_id(parcel_id).is_empty()
 	if not catalog.data.buildings.has(definition_id):
+		return false
+	# A parcel promised to a faction's project is kept for it.
+	var reserved: Dictionary = state.get("economy",{}).get("project",{})
+	if not reserved.is_empty() and str(reserved.get("parcel","")) == parcel_id and str(reserved.get("bid","")) != definition_id:
 		return false
 	if not bool(catalog.data.buildings[definition_id].get("placeable",false)) and not (debug_override and is_debug() and definition_id not in ["B04","B05"]):
 		return false
@@ -780,6 +803,7 @@ func errors() -> Array[String]:
 	issues.append_array(Burners.errors(state))
 	issues.append_array(Events.errors(state))
 	issues.append_array(Revolution.errors(state))
+	issues.append_array(Army.errors(state))
 	for b in state.map.buildings:
 		if float(b.get("condition",100)) < 0 or float(b.get("condition",100)) > 100: issues.append("Building condition "+str(b.id))
 	issues.append_array(town.errors(state.map))

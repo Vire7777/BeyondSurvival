@@ -9,6 +9,7 @@ extends RefCounted
 const Agents = preload("res://simulation/agents.gd")
 const Society = preload("res://simulation/society.gd")
 const Burners = preload("res://simulation/burners.gd")
+const Army = preload("res://simulation/army.gd")
 const FOOD := "R05.portion"
 const RAW := "R05.raw"
 const WATER := "R06.potable"
@@ -740,19 +741,20 @@ static func crocheuse_raid(sim, day: int, seed_value: int, bonus: int) -> Dictio
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var attack: int = 20+int(day/5)+rng.randi_range(0,30)
-	var guard: int = Burners.defence(sim)+bonus
-	var ratio: float = float(guard)/maxf(1.0,float(attack))
-	var outcome: String = "repelled" if ratio >= 1.2 else ("held" if ratio >= 0.8 else "overrun")
-	var living: Array = sim.state.residents.filter(func(p): return p.alive and p.presence == "resident")
-	living.sort_custom(func(a,b): return str(a.id) < str(b.id))
-	var pool: Array = living.filter(func(p): return p.occupation_id == "guard") if outcome == "repelled" else living
-	var losses: int = rng.randi_range(0,2) if outcome == "repelled" else (rng.randi_range(2,6) if outcome == "held" else int(living.size()*rng.randi_range(20,35)/100))
-	var dead: int = 0
-	for i in range(mini(losses,pool.size())):
-		var victim: Dictionary = pool.pop_at(rng.randi_range(0,pool.size()-1))
-		sim.agents.die(victim,"crocheuses",sim.economy)
-		dead += 1
-	if dead > 0: sim.agents.reconcile()
+	var report: Dictionary = Army.battle(sim,day,"crocheuses",attack,rng,bonus)
+	var outcome: String = str(report.outcome)
+	var guard: int = int(report.defence)
+	var dead: int = int(report.dead_soldiers)+int(report.dead_militia)
+	if outcome == "overrun":
+		# The Crocheuses get over the walls: a fifth to a third of the bastion dies.
+		var living: Array = sim.state.residents.filter(func(p): return p.alive and p.presence == "resident")
+		living.sort_custom(func(a,b): return str(a.id) < str(b.id))
+		var losses: int = int(living.size()*rng.randi_range(20,35)/100)
+		for i in range(mini(losses,living.size())):
+			var victim: Dictionary = living.pop_at(rng.randi_range(0,living.size()-1))
+			sim.agents.die(victim,"crocheuses",sim.economy)
+			dead += 1
+		if dead > 0: sim.agents.reconcile()
 	sim.log_fact("crocheuse_raid",{"attack":attack,"defence":guard,"outcome":outcome,"dead":dead})
 	return {"outcome":outcome,"dead":dead}
 

@@ -686,3 +686,14 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - **Vendre aux partenaires** : vivres brutes, matériaux, outils, vêtements, meubles et reliques, au partenaire choisi ; l’argent arrive avec la caravane.
 - **Acheter aux contrebandiers** : n’importe quel bien, livré tout de suite, 1,5 à 2 fois plus cher, si leur comptoir existe.
 - **Commerce automatique réglable** : vivres et eau d’urgence, biens d’atelier, fournitures industrielles et exportation des surplus peuvent chacun être coupés.
+
+---
+
+# Version 0.0.104 — l’armée et le combat
+
+- **Soldats** : la force de chaque soldat dépend de son entraînement, de son arme et de son armure, tirées de l’armurerie de la forge. Recrutement immédiat depuis les chômeurs et les emplois publics non vitaux.
+- **Milice** : ordre donné à l’avance ; en cas d’attaque, tous les adultes valides montent aux murs, avec une force bien moindre que les soldats, et les ateliers s’arrêtent ce jour-là.
+- **Bataille en trois phases**, avec un rapport : les murs émoussent l’attaque, puis la mêlée, puis le bilan (morts, dégâts à la porte et à l’enceinte, armes perdues). Elle sert contre les Brûleurs et les Crocheuses ; dans une révolution, les soldats pèsent selon leur force.
+- Nouvelle page Politiques → Armée.
+- **Départ** : le bastion commence avec sa porte (B04) et au moins 4 gardes.
+- **Corrigé** : la construction automatique du comptoir pouvait prendre la parcelle réservée au projet d’une faction, qui échouait alors. Les gardes ne sont plus prêtés aux chantiers.
