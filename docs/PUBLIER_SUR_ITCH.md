@@ -71,3 +71,11 @@ Compress-Archive -Path "C:\SOUPIR\Beyond_Survival_2d\exports\windows\SOUPIR_Beyo
 - **Option avancée** : l'outil **butler** d'itch.io envoie les mises à jour en ligne de commande et ne transfère que les différences. Utile si les mises à jour deviennent fréquentes.
 - **Plein écran** : touche F11, ou case « Plein écran (F11) » dans les options (gardée d’une session à l’autre). Sur itch.io, le bouton plein écran de la page fait la même chose pour la version web.
 - **Icône** : `game/art/icon/` (PNG pour le jeu et le web, ICO pour l’exécutable Windows).
+
+## Essayer la version web sur son PC
+
+Ouvrir `exports/web/index.html` en double-cliquant ne marche pas : le navigateur affiche « Failed to fetch ». Pour des raisons de sécurité, il refuse de charger les fichiers du jeu depuis une adresse `file://` ; il lui faut une adresse `http://`, comme sur itch.io.
+
+Double-cliquez plutôt sur **`tester_web.bat`**, à la racine du dépôt : il lance un petit serveur local et ouvre le jeu dans le navigateur. Fermez sa fenêtre noire pour l'arrêter.
+
+Sur itch.io, ce problème n'existe pas.
