@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/wall_b0_1_ext.png-0a67c78932278e4f76d09a1f2e7
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

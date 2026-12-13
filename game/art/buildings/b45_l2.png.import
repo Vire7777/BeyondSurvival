@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/b45_l2.png-aa8870b7d8fcea2f621279d0b0e90f6f.c
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

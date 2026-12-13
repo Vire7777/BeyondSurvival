@@ -964,6 +964,12 @@ func add_volume_sliders(parent: Control) -> void:
 		slider.custom_minimum_size.x = 160
 		slider.value_changed.connect(func(v: float): audio.set_volume(str(row[0]),v))
 		line.add_child(slider)
+	var full := CheckButton.new()
+	full.name = "Fullscreen"
+	full.text = tr2("Full screen (F11)","Plein écran (F11)")
+	full.button_pressed = WindowMode.is_fullscreen()
+	full.toggled.connect(func(on: bool): WindowMode.set_fullscreen(on))
+	parent.add_child(full)
 
 func show_credits() -> void:
 	menu_page(tr2("Credits","Crédits"))

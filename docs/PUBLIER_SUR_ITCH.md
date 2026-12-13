@@ -63,9 +63,11 @@ Compress-Archive -Path "C:\SOUPIR\Beyond_Survival_2d\exports\windows\SOUPIR_Beyo
 
 ## 4. Bon à savoir
 
-- **Taille** : la version web télécharge environ 170 Mo au premier lancement (128 Mo de données + 38 Mo de moteur). itch.io accepte jusqu'à 200 Mo par fichier et 1 000 fichiers ; nous en sommes à 128 Mo et 9 fichiers. Réduire les images et les sons accélérerait le chargement.
+- **Taille** : la version web télécharge environ 115 Mo au premier lancement (77 Mo de données, dont 41 Mo de sons, et 38 Mo de moteur). itch.io accepte jusqu’à 200 Mo par fichier et 1 000 fichiers. Les grandes illustrations sont stockées en WebP avec perte (qualité 85 %) ; l’interface reste sans perte.
 - **Son** : les navigateurs bloquent le son jusqu'au premier clic du joueur. La musique démarre donc au premier clic dans le menu.
 - **Sauvegardes web** : elles sont gardées dans le navigateur du joueur (IndexedDB). Elles disparaissent s'il vide les données du site ou change de navigateur.
 - **Windows** : l'exécutable n'est pas signé. Au premier lancement, Windows affiche un avertissement SmartScreen (« Informations complémentaires → Exécuter quand même »). C'est normal pour un jeu indépendant non signé.
 - **Mettre à jour** : réexporter, rezipper, puis sur la page itch.io remplacer le fichier (bouton **Replace** à côté de l'upload). Penser à changer le numéro de version du jeu.
 - **Option avancée** : l'outil **butler** d'itch.io envoie les mises à jour en ligne de commande et ne transfère que les différences. Utile si les mises à jour deviennent fréquentes.
+- **Plein écran** : touche F11, ou case « Plein écran (F11) » dans les options (gardée d’une session à l’autre). Sur itch.io, le bouton plein écran de la page fait la même chose pour la version web.
+- **Icône** : `game/art/icon/` (PNG pour le jeu et le web, ICO pour l’exécutable Windows).
