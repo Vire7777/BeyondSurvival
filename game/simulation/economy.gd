@@ -321,6 +321,7 @@ const ExternalMarket = preload("res://simulation/external_market.gd")
 # from the cheapest partner offering it, only while its price does not exceed the
 # bastion price (making the good at home stays the better deal).
 func import_retail(agents, ledger) -> void:
+	if not ExternalMarket.auto_enabled(state,"retail"): return
 	var post: Dictionary = agents.building_for("B36")
 	if post.is_empty() or int(state.tick/24)%7 != 0: return
 	if int(post.get("closed_until",0)) > int(state.tick/24): return
@@ -358,6 +359,7 @@ func buy_black_retail(p: Dictionary, key: String, _price: int, reserve: int, age
 
 # Weekly caravan demand, matching the integrated Lab raw-food export rule.
 func export_food_surplus(agents, ledger) -> void:
+	if not ExternalMarket.auto_enabled(state,"exports"): return
 	var post: Dictionary = agents.building_for("B36")
 	var today: int = int(state.tick/24)
 	if post.is_empty() or today % 7 != 0 or int(post.get("closed_until",0)) > today: return
@@ -369,6 +371,7 @@ func export_food_surplus(agents, ledger) -> void:
 
 # Weekly material exports through partner caravans: keep 80% of each storage quota.
 func export_material_surplus(agents, ledger) -> void:
+	if not ExternalMarket.auto_enabled(state,"exports"): return
 	var post: Dictionary = agents.building_for("B36")
 	var today: int = int(state.tick/24)
 	if post.is_empty() or today % 7 != 0 or int(post.get("closed_until",0)) > today: return
@@ -382,7 +385,7 @@ func export_material_surplus(agents, ledger) -> void:
 # Emergency food and water: ordered from the partners to keep three days of needs,
 # counting what is already on its way.
 func import_essentials(agents, ledger) -> void:
-	if agents.building_for("B36").is_empty(): return
+	if agents.building_for("B36").is_empty() or not ExternalMarket.auto_enabled(state,"essentials"): return
 	var budget: int = maxi(0,balance("public")-essential_reserve(agents,SURVIVAL_RESERVE_DAYS))
 	# Emergency only (decision 2026-12-11): every import is money gone for good, so the
 	# Council only tops the stock up to one day of consumption. Feeding a growing town

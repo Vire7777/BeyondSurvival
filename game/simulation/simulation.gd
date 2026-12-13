@@ -16,6 +16,7 @@ const Construction = preload("res://simulation/construction.gd")
 const Burners = preload("res://simulation/burners.gd")
 const Events = preload("res://simulation/events.gd")
 const Revolution = preload("res://simulation/revolution.gd")
+const ExternalMarket = preload("res://simulation/external_market.gd")
 var maintenance
 var industrial_supply
 const Expeditions = preload("res://simulation/expeditions.gd")
@@ -161,6 +162,48 @@ func command_industrial_import(enabled: bool) -> void:
 	if state.status != "active": return
 	state.industrial_supply.enabled = enabled
 	log_fact("industrial_import_policy",{"enabled":enabled})
+
+# --- Trade screen (decision 2026-12-13) --------------------------------------------------
+# Buying from and selling to partners goes through the trading post (B36), which must
+# stand and be open; buying from the smugglers needs their den (B28).
+
+func trading_post_open() -> bool:
+	var post: Dictionary = agents.building_for("B36")
+	return not post.is_empty() and int(post.get("closed_until",0)) <= day()
+
+func smugglers_open() -> bool:
+	var den: Dictionary = agents.building_for("B28")
+	return not den.is_empty() and int(den.get("closed_until",0)) <= day()
+
+func command_trade_buy(partner: int, key: String, lots: int) -> int:
+	if state.status != "active" or not trading_post_open(): return 0
+	var bought: int = ExternalMarket.order_from(state,economy,partner,key,lots)
+	if bought > 0:
+		log_fact("trade",{"kind":"buy","partner":partner,"good":key,"lots":bought})
+		economy.sync_public()
+	return bought
+
+func command_trade_sell(partner: int, key: String, units: int) -> int:
+	if state.status != "active" or not trading_post_open(): return 0
+	var sent: int = ExternalMarket.export_to(state,ledger,partner,key,units)
+	if sent > 0:
+		log_fact("trade",{"kind":"sell","partner":partner,"good":key,"units":sent})
+		economy.sync_public()
+	return sent
+
+func command_smuggler_buy(key: String, lots: int) -> int:
+	if state.status != "active" or not smugglers_open(): return 0
+	var bought: int = ExternalMarket.smuggler_buy(state,economy,ledger,key,lots)
+	if bought > 0:
+		log_fact("trade",{"kind":"smugglers","good":key,"lots":bought})
+		economy.sync_public()
+	return bought
+
+func command_trade_auto(kind: String, on: bool) -> bool:
+	if state.status != "active" or not kind in ExternalMarket.AUTO: return false
+	ExternalMarket.set_auto(state,kind,on)
+	log_fact("trade_auto",{"kind":kind,"on":on})
+	return true
 
 # Political events (decision 2026-12-12): the leader picks a choice, asks the
 # advisors once, or lets them decide.

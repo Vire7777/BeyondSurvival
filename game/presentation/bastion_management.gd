@@ -33,6 +33,7 @@ var journal_facts: Dictionary = {}
 var commitments: Dictionary = {}
 var expedition_reports: Dictionary = {}
 var expedition_destinations: Dictionary = {}
+var trade_inputs: Dictionary = {}
 
 func _init(host) -> void:
 	main = host
@@ -205,13 +206,38 @@ func build_economy(parent: VBoxContainer) -> Array:
 	var loan := UI.card(account_side,t("Underworld loan","Prêt de la pègre"))
 	var trade := UI.view(economy_pages,2)
 	var trade_columns := UI.row(trade)
-	var partners := UI.card(UI.column(trade_columns,1.65),t("Trade partners","Bastions partenaires"))
-	table_for(partners,"trade",[t("Bastion","Bastion"),t("Trust","Confiance"),t("Journey","Trajet"),t("Risk","Risque"),t("Next offer","Nouvelle offre")],176)
-	actions["partner"] = UI.button(partners,t("Show the selected offers","Voir les offres sélectionnées"),main.open_partner,true)
-	tables.trade.item_selected.connect(func(): actions.partner.disabled = false)
-	var trade_policy := UI.card(UI.column(trade_columns),t("Trading post policy","Politique du comptoir"))
-	UI.label(trade_policy,t("The Council orders through the trading post. Food and water are imported in emergencies.","Le Conseil commande par le comptoir. Les vivres et l’eau sont importés en urgence."))
-	table_for(UI.card(trade,t("Caravans on the road","Caravanes en route")),"caravans",[t("Partner","Partenaire"),t("Cargo","Cargaison"),t("Arrival","Arrivée")],205)
+	var trade_left := UI.column(trade_columns,1.65)
+	var partners := UI.card(trade_left,t("Trade partners","Bastions partenaires"))
+	table_for(partners,"trade",[t("Bastion","Bastion"),t("Trust","Confiance"),t("Journey","Trajet"),t("Risk","Risque"),t("Next offer","Nouvelle offre")],150)
+	actions["partner"] = UI.button(partners,t("Show on the map","Voir sur la carte"),main.open_partner)
+	tables.trade.item_selected.connect(refresh_trade)
+	var offer_card := UI.card(trade_left,t("Offer of the selected bastion","Offre du bastion sélectionné"))
+	table_for(offer_card,"offer",[t("Good","Bien"),t("Lots left","Lots restants"),t("Lot","Lot"),t("Price per lot","Prix du lot")],150).item_selected.connect(refresh_trade)
+	var buy_row := UI.row(offer_card)
+	trade_inputs["buy"] = spin(buy_row)
+	actions["buy"] = UI.button(buy_row,t("Order","Commander"),buy_selected,true)
+	summaries["buy"] = UI.label(offer_card,"")
+	var trade_right := UI.column(trade_columns)
+	var sell := UI.card(trade_right,t("Sell to the selected bastion","Vendre au bastion sélectionné"))
+	trade_inputs["sell_good"] = choice(sell,Market.EXPORTS.keys())
+	var sell_row := UI.row(sell)
+	trade_inputs["sell"] = spin(sell_row)
+	actions["sell"] = UI.button(sell_row,t("Send","Envoyer"),sell_selected,true)
+	summaries["sell"] = UI.label(sell,"")
+	var smugglers := UI.card(trade_right,t("Smugglers","Contrebandiers"))
+	trade_inputs["smuggle_good"] = choice(smugglers,Market.GOODS.keys())
+	var smuggle_row := UI.row(smugglers)
+	trade_inputs["smuggle"] = spin(smuggle_row)
+	actions["smuggle"] = UI.button(smuggle_row,t("Buy now","Acheter tout de suite"),smuggle_selected,true)
+	summaries["smuggle"] = UI.label(smugglers,"")
+	var trade_policy := UI.card(trade_right,t("Automatic trade","Commerce automatique"))
+	for pair in [["essentials",t("Emergency food and water","Vivres et eau d’urgence")],["retail",t("Workshop goods for the shops","Biens d’atelier pour les boutiques")],["exports",t("Surplus exports","Exportation des surplus")]]:
+		var check := CheckButton.new()
+		check.text = pair[1]
+		check.toggled.connect(func(on: bool): main.sim.command_trade_auto(pair[0],on))
+		trade_policy.add_child(check)
+		trade_inputs["auto_"+pair[0]] = check
+	table_for(UI.card(trade,t("Caravans on the road","Caravanes en route")),"caravans",[t("Partner","Partenaire"),t("Cargo","Cargaison"),t("Arrival","Arrivée")],170)
 	return [stocks,loan,trade_policy]
 
 func build_politics(parent: VBoxContainer) -> Array:
@@ -574,7 +600,7 @@ func update_economy() -> void:
 		var partner: Dictionary = market.partners[i]
 		partners.append([i,partner.name,"%d / 100" % int(partner.trust),t("%d days","%d jours") % Market.travel_days(partner),"%d %%" % Market.risk(partner),t("Day %d","Jour %d") % (int(partner.next)+1)])
 	UI.fill(tables.trade,partners)
-	actions.partner.disabled = UI.selection(tables.trade) == ""
+	refresh_trade()
 	var caravans: Array = []
 	for caravan in market.caravans:
 		var cargo: Array[String] = []
@@ -584,6 +610,101 @@ func update_economy() -> void:
 	for shipment in sim.state.industrial_supply.pending:
 		caravans.append([str(shipment.resource)+str(shipment.arrival),t("External supply","Fourniture extérieure"),quantity(str(shipment.resource),int(shipment.quantity)),t("Day %d","Jour %d") % (int(shipment.arrival)+1)])
 	UI.fill(tables.caravans,caravans)
+
+# --- Trade screen ------------------------------------------------------------------------
+
+func spin(parent: Node) -> SpinBox:
+	var box := SpinBox.new()
+	box.min_value = 1
+	box.max_value = 99
+	box.value = 1
+	box.custom_minimum_size.x = 96
+	box.value_changed.connect(func(_v): refresh_trade())
+	parent.add_child(box)
+	return box
+
+func choice(parent: Node, keys: Array) -> OptionButton:
+	var box := OptionButton.new()
+	for key in keys:
+		box.add_item(str(key))
+		box.set_item_metadata(box.item_count-1,str(key))
+	box.item_selected.connect(func(_i): refresh_trade())
+	parent.add_child(box)
+	return box
+
+func chosen(box: OptionButton) -> String:
+	return str(box.get_item_metadata(box.selected)) if box.selected >= 0 else ""
+
+func selected_partner() -> int:
+	var id := UI.selection(tables.trade)
+	return int(id) if id != "" else -1
+
+func buy_selected() -> void:
+	var key := UI.selection(tables.offer)
+	if key == "" or selected_partner() < 0: return
+	main.sim.command_trade_buy(selected_partner(),key,int(trade_inputs.buy.value))
+	main.update_economy()
+
+func sell_selected() -> void:
+	if selected_partner() < 0: return
+	main.sim.command_trade_sell(selected_partner(),chosen(trade_inputs.sell_good),int(trade_inputs.sell.value))
+	main.update_economy()
+
+func smuggle_selected() -> void:
+	main.sim.command_smuggler_buy(chosen(trade_inputs.smuggle_good),int(trade_inputs.smuggle.value))
+	main.update_economy()
+
+func refresh_trade() -> void:
+	var sim = main.sim
+	if sim == null or trade_inputs.is_empty(): return
+	var market: Dictionary = Market.ensure(sim.state)
+	for box in [trade_inputs.sell_good,trade_inputs.smuggle_good]:
+		for i in box.item_count:
+			box.set_item_text(i,resource_name(str(box.get_item_metadata(i))))
+	var active: bool = sim.state.status == "active"
+	var post: bool = sim.trading_post_open()
+	var index := selected_partner()
+	var partner: Dictionary = market.partners[index] if index >= 0 and index < market.partners.size() else {}
+	actions.partner.disabled = partner.is_empty()
+	var offers: Array = []
+	if not partner.is_empty():
+		for key in partner.offer:
+			var o: Dictionary = partner.offer[key]
+			offers.append([key,resource_name(str(key)),str(int(o.lots)),quantity(str(key),int(Market.GOODS[key].unit)),money(int(o.price))])
+	UI.fill(tables.offer,offers)
+	var good := UI.selection(tables.offer)
+	var lots: int = int(trade_inputs.buy.value)
+	var treasury: int = sim.economy.balance("public")
+	if partner.is_empty():
+		summaries.buy.text = t("Select a bastion, then a good.","Choisissez un bastion, puis un bien.")
+	elif not post:
+		summaries.buy.text = t("Trading with the partners needs an open trading post (B36).","Commercer avec les partenaires demande un comptoir (B36) ouvert.")
+	elif good == "" or not partner.offer.has(good):
+		summaries.buy.text = t("Select a good in the offer.","Choisissez un bien dans l’offre.")
+	else:
+		var price: int = int(partner.offer[good].price)
+		summaries.buy.text = t("Total %s, paid now. Arrival in %d days; %d %% risk of trouble on the way.","Total %s, payé tout de suite. Arrivée dans %d jours ; %d %% de risque d’incident en route.") % [money(price*lots),Market.travel_days(partner),Market.risk(partner)]
+	actions.buy.disabled = not active or not post or partner.is_empty() or good == "" or not partner.offer.has(good) or int(partner.offer.get(good,{}).get("lots",0)) <= 0 or treasury < int(partner.offer.get(good,{}).get("price",1 << 30))
+	var sell_good := chosen(trade_inputs.sell_good)
+	var units: int = int(trade_inputs.sell.value)
+	var in_stock: int = int(sim.ledger.amount(sell_good)/1000)
+	if partner.is_empty():
+		summaries.sell.text = t("Select a bastion first.","Choisissez d’abord un bastion.")
+	else:
+		summaries.sell.text = t("%s in stock. %s per unit, paid when the caravan arrives (%d days).","%s en réserve. %s l’unité, payé à l’arrivée de la caravane (%d jours).") % [quantity(sell_good,sim.ledger.amount(sell_good)),money(Market.export_price(partner,sell_good)),Market.travel_days(partner)]
+	actions.sell.disabled = not active or not post or partner.is_empty() or in_stock < units
+	var smuggle_good := chosen(trade_inputs.smuggle_good)
+	var den: bool = sim.smugglers_open()
+	var smuggle_price: int = Market.smuggler_lot_price(sim.state,smuggle_good)
+	if not den:
+		summaries.smuggle.text = t("No smugglers' den (B28) in the bastion.","Pas de comptoir des contrebandiers (B28) dans le bastion.")
+	else:
+		summaries.smuggle.text = t("Lot of %s: %s. Delivered at once. Total %s.","Lot de %s : %s. Livré tout de suite. Total %s.") % [quantity(smuggle_good,int(Market.GOODS[smuggle_good].unit)),money(smuggle_price),money(smuggle_price*int(trade_inputs.smuggle.value))]
+	actions.smuggle.disabled = not active or not den or treasury < smuggle_price*int(trade_inputs.smuggle.value)
+	for kind in ["essentials","retail","exports"]:
+		var check: CheckButton = trade_inputs["auto_"+kind]
+		check.set_pressed_no_signal(Market.auto_enabled(sim.state,kind))
+		check.disabled = not active
 
 func transaction_name(key: String) -> String:
 	match key:

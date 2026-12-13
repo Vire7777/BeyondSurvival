@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.102** (13 décembre 2026).
+Version du jeu : **0.0.103** (13 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -115,14 +115,26 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - le trajet dure la distance moins 2 jours, soit 2 à 5 jours ;
   - le risque d'incident en chemin vaut 2 % par case : la moitié de la cargaison est perdue, ou toute la cargaison une fois sur trois ;
   - si l'entrepôt est plein, la caravane attend à la porte.
-- **Exportations** : les biens partent tout de suite vers le partenaire qui a la plus grande confiance, et l'argent arrive avec la caravane.
+- **Exportations automatiques** : les surplus partent tout de suite vers le partenaire qui a la plus grande confiance, et l'argent arrive avec la caravane.
 - **Commandes automatiques du Conseil** (il faut le comptoir B36) :
   - vivres et eau, seulement en urgence (stock remonté à 1 jour) ;
   - biens d'aspiration jusqu'à 8 unités, seulement si le prix ne dépasse pas celui du bastion ;
-  - fournitures industrielles selon les besoins des ateliers (désactivables).
+  - fournitures industrielles selon les besoins des ateliers ;
+  - exportation des surplus de vivres brutes et de matériaux.
+
+  Chacune des quatre peut être coupée dans l'écran de commerce.
 - **Réserve du Conseil** : pour les achats vitaux (vivres, eau, pièces d'entretien), le Conseil garde de côté un jour de salaires essentiels ; pour les autres fournitures, trois jours.
 - **Importations de vivres d'urgence** : le Conseil ne remonte le stock qu'à **1 jour** de consommation (8 quarts et 3 L d'eau par habitant). Chaque importation est de l'argent qui sort du bastion pour de bon.
-- **Pas encore d'écran de commande manuelle** : le joueur voit les offres sur la carte, mais c'est le Conseil qui commande.
+- **Écran de commerce** (Économie → Commerce extérieur) :
+  - **acheter** : choisir un partenaire et un bien de son offre, puis un nombre de lots. Le prix est payé tout de suite et une caravane les apporte (trajet et risque affichés). Il faut un comptoir (B36) ouvert ;
+  - **vendre** à un partenaire choisi : vivres brutes, bois, métal, pierre, carburant, outils, vêtements, meubles et reliques. Prix par unité, payé à l'arrivée de la caravane :
+
+    | Bien | Vivres brutes | Bois | Métal | Pierre | Carburant | Outils | Vêtements | Meubles | Relique |
+    |---|---|---|---|---|---|---|---|---|---|
+    | Prix de base | 2 j | 2 j | 3 j | 1 j | 3 j | 6 j | 5 j | 10 j | 20 j |
+
+    multiplié par 0,8 + confiance × 0,002 (0,8 à 1) ;
+  - **contrebandiers** : si leur comptoir (B28) existe, le Conseil peut leur acheter n'importe quel bien, livré tout de suite, au prix du lot dans le bastion multiplié par leur facteur du moment (1,5 à 2). Tout l'argent va à la pègre, qui paie 0,75 fois le prix du bastion à l'extérieur. Ces achats du Conseil n'entrent pas dans le bénéfice ponctionné.
 
 ## 8. Expéditions
 
@@ -314,6 +326,5 @@ L'onglet Politiques affiche le climat social (calme, murmures, grèves, émeutes
 
 - **Politique** : lois et boucle du Conseil ; effets de la confiance des conseillers ; davantage d'événements.
 - **Combat** : armée et combat détaillé (pour les Brûleurs et au-delà).
-- **Commerce** : écran de commande manuelle auprès des partenaires.
 - **Expéditions** : expéditions vers les autres bastions (caravanes du joueur).
 - **Équilibrage** : départs à 75 et 100 habitants.

@@ -15,6 +15,12 @@ extends RefCounted
 # Purchases are paid when ordered; exports are paid when the caravan arrives. Every
 # amount of money is a whole number of tokens.
 #
+# The trade screen (decision 2026-12-13) lets the leader order lots from a chosen
+# partner, sell surpluses to a chosen partner (materials, raw food, crafted goods and
+# relics), buy any good from the smugglers at once (dearer), and switch each kind of
+# automatic trade off: emergency food and water, workshop goods, industrial supplies
+# and surplus exports.
+#
 # The smugglers sell every good at 1.5 to 2 times the bastion price (drifting over
 # time) and buy their stock outside at 0.75 times; their margin is the mafia's, which
 # the council levies through its weekly levy on the mafia's net profit.
@@ -40,7 +46,9 @@ const GOODS = {
 # Crafted goods sold in the bastion (aspirations): bastion price of one unit.
 const BASE = {"R11":1000,"R09":800,"R20":1600,"R21":3000}
 # What partners pay for one exported unit, before trust (cents).
-const EXPORTS = {"R05.raw":200,"R01":200,"R02":300,"R03":100,"R04":300}
+const EXPORTS = {"R05.raw":200,"R01":200,"R02":300,"R03":100,"R04":300,"R11":600,"R09":500,"R20":1000,"R21":2000}
+# Kinds of automatic trade the leader can switch off (all on by default).
+const AUTO := ["essentials","retail","industrial","exports"]
 const FACTOR_MIN := 0.90
 const FACTOR_MAX := 1.35
 const TRUST_START := 10
@@ -212,6 +220,79 @@ static func export(state: Dictionary, ledger, key: String, qty: int) -> int:
 	m.seq = int(m.seq)+1
 	m.caravans.append({"id":int(m.seq),"partner":best,"kind":"sell","items":{key:units*1000},"value":value,"arrival":int(state.tick)/24+travel_days(partner),"reason":"exports"})
 	return units*1000
+
+# --- Trade screen ----------------------------------------------------------------------
+
+static func auto_enabled(state: Dictionary, kind: String) -> bool:
+	if kind == "industrial": return bool(state.get("industrial_supply",{}).get("enabled",true))
+	return bool(state.get("economy",{}).get("trade_auto",{}).get(kind,true))
+
+static func set_auto(state: Dictionary, kind: String, on: bool) -> void:
+	if kind == "industrial":
+		state.industrial_supply.enabled = on
+		return
+	if not state.economy.has("trade_auto"): state.economy.trade_auto = {}
+	state.economy.trade_auto[kind] = on
+
+# Orders lots of one good from one partner. Pays now; a caravan brings them.
+# Returns the number of lots ordered.
+static func order_from(state: Dictionary, economy, index: int, key: String, lots: int, reason: String = "player_import") -> int:
+	var m: Dictionary = ensure(state)
+	if index < 0 or index >= m.partners.size() or not GOODS.has(key): return 0
+	var partner: Dictionary = m.partners[index]
+	var offer: Dictionary = partner.offer.get(key,{})
+	if offer.is_empty(): return 0
+	var price: int = int(offer.price)
+	lots = mini(lots,mini(int(offer.lots),int(economy.balance("public")/price)))
+	if lots <= 0: return 0
+	var cost: int = lots*price
+	if economy.transfer("public","external",cost,reason) != cost: return 0
+	offer.lots = int(offer.lots)-lots
+	m.seq = int(m.seq)+1
+	m.caravans.append({"id":int(m.seq),"partner":index,"kind":"buy","items":{key:lots*int(GOODS[key].unit)},"value":cost,"arrival":int(state.tick)/24+travel_days(partner),"reason":reason})
+	return lots
+
+# What one partner pays for one unit of a good (cents, before the caravan risk).
+static func export_price(partner: Dictionary, key: String) -> int:
+	return int(round(float(EXPORTS.get(key,0))*(0.8+float(int(partner.trust))*0.002)/100.0))*100
+
+# Sells units of a good to one partner. The goods leave now; the money comes when
+# the caravan arrives. Returns the number of units sent.
+static func export_to(state: Dictionary, ledger, index: int, key: String, units: int) -> int:
+	var m: Dictionary = ensure(state)
+	if index < 0 or index >= m.partners.size() or not EXPORTS.has(key): return 0
+	units = mini(units,int(ledger.amount(key)/1000))
+	if units <= 0: return 0
+	var partner: Dictionary = m.partners[index]
+	var value: int = export_price(partner,key)*units
+	if value <= 0 or not ledger.apply({key:-units*1000},"player_exports","public"): return 0
+	m.seq = int(m.seq)+1
+	m.caravans.append({"id":int(m.seq),"partner":index,"kind":"sell","items":{key:units*1000},"value":value,"arrival":int(state.tick)/24+travel_days(partner),"reason":"exports"})
+	return units
+
+# Price of one lot of any good at the smugglers: the bastion price of the lot times
+# their current factor (1.5 to 2, drifting).
+static func smuggler_lot_price(state: Dictionary, key: String) -> int:
+	var m: Dictionary = ensure(state)
+	var factor: float = float(m.smuggler.get(key,0.0))
+	if factor <= 0.0:
+		for k in m.smuggler: factor += float(m.smuggler[k])
+		factor = factor/maxf(1.0,float(m.smuggler.size()))
+	return whole(float(GOODS[key].price)*factor)
+
+# The Council buys from the smugglers: delivered at once, paid to the mafia, which
+# buys outside at 0.75 times the bastion price. Returns the number of lots bought.
+static func smuggler_buy(state: Dictionary, economy, ledger, key: String, lots: int) -> int:
+	if not GOODS.has(key): return 0
+	var unit: int = int(GOODS[key].unit)
+	var price: int = smuggler_lot_price(state,key)
+	var cost: int = whole(float(GOODS[key].price)*SMUGGLER_COST)
+	lots = mini(lots,mini(int(economy.balance("public")/price),int(ledger.room(key)/unit)))
+	if lots <= 0: return 0
+	if economy.transfer("public","mafia",lots*price,"smuggler_purchase") != lots*price: return 0
+	economy.transfer("mafia","external",lots*cost,"smuggling_goods")
+	ledger.apply({key:lots*unit},"smuggler_purchase","external")
+	return lots
 
 static func smuggler_price(state: Dictionary, key: String) -> int:
 	return whole(float(BASE[key])*float(ensure(state).smuggler[key]))

@@ -677,3 +677,12 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - **Les complots** : la garde, la pègre, un culte ou les quartiers bas d’un bastion ségrégué peuvent préparer un coup. Le dirigeant n’en est averti que s’il lui reste un garde fidèle.
 - **Le combat** : seuls les soldats fidèles défendent le pouvoir ; les soldats déloyaux rejoignent les insurgés ; les habitants fidèles aident, beaucoup plus faiblement. Si la défense cède, la partie est perdue et le récit nomme ceux qui ont pris le pouvoir. L’abdication met aussi fin à la partie.
 - Le climat social s’affiche dans l’onglet Politiques.
+
+---
+
+# Version 0.0.103 — l’écran de commerce
+
+- **Acheter aux partenaires** : choisir un bastion, un bien de son offre et un nombre de lots ; le prix, le trajet et le risque s’affichent avant de commander.
+- **Vendre aux partenaires** : vivres brutes, matériaux, outils, vêtements, meubles et reliques, au partenaire choisi ; l’argent arrive avec la caravane.
+- **Acheter aux contrebandiers** : n’importe quel bien, livré tout de suite, 1,5 à 2 fois plus cher, si leur comptoir existe.
+- **Commerce automatique réglable** : vivres et eau d’urgence, biens d’atelier, fournitures industrielles et exportation des surplus peuvent chacun être coupés.
