@@ -112,6 +112,21 @@ func run() -> void:
 	sim.lose_power("burners")
 	main.refresh(false)
 	check(main.defeat_panel.visible and main.speed == 0,"defeat report pauses the game")
+	# A new bastion opens on the town with every screen closed.
+	main.defeat_dismissed = true
+	main.defeat_panel.hide()
+	main.show_tab(4)
+	UI.activate(main.management.building_pages,2)
+	main.management.open_politics(4)
+	main.set_view_mode(1)
+	check(main.side_panel.visible,"a management screen is open before the new game")
+	var next := Sim.new()
+	next.new_game(2027,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	main.enter_game(next)
+	await process_frame
+	check(not main.side_panel.visible and not main.settings_panel.visible and not main.action_panel.visible,"a new game opens with every panel closed")
+	check(main.view_mode == 2 and main.tabs.current_tab == 0 and main.selected_building == "","a new game opens on the town view")
+	check(int(main.management.building_pages.get_meta("page")) == 0 and int(main.management.politics_pages.get_meta("page")) == 0,"management screens return to their first section")
 	main.queue_free()
 	await process_frame
 	finish()

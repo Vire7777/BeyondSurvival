@@ -649,3 +649,9 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - Les engagements rassemblent les échéances et les chantiers actifs. Les liens depuis les engagements et le Journal ouvrent la fiche ou l’écran concerné.
 - Le registre du Conseil affiche les orientations et la confiance. La consultation présente le décompte des voix, le choix qui sera appliqué si le joueur délègue et le motif complet du conseiller sélectionné.
 - Les diagnostics disposent de vues pour la simulation, les stocks, les transactions et le rendu. Le contrôle des invariants affiche son résultat dans le même panneau.
+
+---
+
+# Version 0.0.99 : écrans réinitialisés à chaque partie
+
+- Une nouvelle partie ou une partie chargée s’ouvre sur la vue du bastion, tous les panneaux fermés (gestion, paramètres, confirmations) et chaque écran de gestion revenu à sa première section.

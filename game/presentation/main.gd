@@ -1901,7 +1901,20 @@ func install_sim(candidate) -> void:
 	selected_building = ""
 	seed_input.text = str(sim.state.seed)
 	people_filter.text = ""
+	reset_screens()
 	refresh(true)
+
+# A new or loaded bastion opens on the town, with every panel closed and every
+# management page back on its first section.
+func reset_screens() -> void:
+	settings_panel.hide()
+	action_panel.hide()
+	defeat_panel.hide()
+	if view_mode != 2: set_view_mode(2)
+	tabs.current_tab = 0
+	for group in [management.overview_pages,management.people_pages,management.building_pages,management.economy_pages,management.politics_pages,management.expedition_pages]:
+		if is_instance_valid(group) and group.has_meta("views"): BastionUI.activate(group,0)
+	close_details()
 
 func job_label(id: String) -> String:
 	return sim.catalog.label("occupations",id,language)
