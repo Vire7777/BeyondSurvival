@@ -628,7 +628,7 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 				if not notable.is_empty(): notable.mafia_support = true
 				# His outside connections bring the capital: wages and supplies are his.
 				sim.economy.transfer("external","mafia",15000,"mafia_capital")
-			e.project = {"org":"mafia","bid":bid,"level":1,"cost":0,"parcel":str(parcel.get("id","")),"approved":true,"requested":day,"finish":day+10,"deadline":-1}
+			e.project = {"org":"mafia","bid":bid,"level":1,"cost":0,"approved":true,"requested":day,"finish":day+10,"deadline":-1}
 			if option == "share":
 				var pol: Dictionary = e.policies.get("mafia",{"control":2,"levy":0})
 				sim.economy.policy("mafia",int(pol.control),maxi(25,int(pol.levy)))

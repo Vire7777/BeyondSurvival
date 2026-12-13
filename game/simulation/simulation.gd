@@ -297,10 +297,6 @@ func can_construct_at(definition_id: String, parcel_id: String, level: int = 1, 
 		return not state.map.get("tower_slots",{}).get(parcel_id,{}).is_empty() and agents.building_by_id(parcel_id).is_empty()
 	if not catalog.data.buildings.has(definition_id):
 		return false
-	# A parcel promised to a faction's project is kept for it.
-	var reserved: Dictionary = state.get("economy",{}).get("project",{})
-	if not reserved.is_empty() and str(reserved.get("parcel","")) == parcel_id and str(reserved.get("bid","")) != definition_id:
-		return false
 	if not bool(catalog.data.buildings[definition_id].get("placeable",false)) and not (debug_override and is_debug() and definition_id not in ["B04","B05"]):
 		return false
 	for parcel in state.map.parcels:

@@ -696,4 +696,10 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - **Bataille en trois phases**, avec un rapport : les murs émoussent l’attaque, puis la mêlée, puis le bilan (morts, dégâts à la porte et à l’enceinte, armes perdues). Elle sert contre les Brûleurs et les Crocheuses ; dans une révolution, les soldats pèsent selon leur force.
 - Nouvelle page Politiques → Armée.
 - **Départ** : le bastion commence avec sa porte (B04) et au moins 4 gardes.
-- **Corrigé** : la construction automatique du comptoir pouvait prendre la parcelle réservée au projet d’une faction, qui échouait alors. Les gardes ne sont plus prêtés aux chantiers.
+- **Corrigé** : les gardes ne sont plus prêtés aux chantiers.
+
+---
+
+# Version 0.0.105 — plus de parcelle réservée pour les factions
+
+- Une proposition ou une demande de faction n’arrive que s’il existe une parcelle libre. À la fin du chantier, l’établissement prend n’importe quelle parcelle encore libre ; s’il n’y en a plus, il attend qu’une se libère. Avant, la parcelle était choisie dès la proposition, et le projet échouait si elle était prise entre-temps.

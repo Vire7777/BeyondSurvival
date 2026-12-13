@@ -642,8 +642,15 @@ func organization_day(sim) -> void:
 		if request.get("approved",false) and today >= int(request.finish):
 			var existing: Dictionary = sim.agents.building_for(request.bid)
 			var success: bool = false
+			# No plot is reserved: the faction builds on any free plot when the work
+			# is done, and waits for one if the bastion has none left.
+			var plot: String = free_plot(sim,str(request.bid))
+			if int(request.level) == 1 and existing.is_empty() and plot == "":
+				if not request.get("waiting",false): sim.log_fact("organization_project_waiting",{"building":request.bid})
+				request.waiting = true
+				return
 			if int(request.level) == 1 and existing.is_empty():
-				var created: String = sim.construct(request.bid,request.parcel,1)
+				var created: String = sim.construct(request.bid,plot,1)
 				success = not created.is_empty()
 				if success: sim.agents.building_by_id(created).owner = request.org
 			elif not existing.is_empty() and int(existing.level)+1 == int(request.level):
@@ -673,16 +680,16 @@ func organization_day(sim) -> void:
 			if believers < living_count()*0.15: continue
 		var cost: int = 6000*level
 		if balance(org) < cost + living_count()*100: continue
-		var parcel_id: String = ""
-		if level == 1:
-			for parcel in state.map.parcels:
-				if sim.can_construct_at(bid,str(parcel.id)):
-					parcel_id = str(parcel.id)
-					break
-			if parcel_id.is_empty(): continue
-		e.project = {"org":org,"bid":bid,"level":level,"cost":cost,"parcel":parcel_id,"approved":false,"requested":today,"deadline":today+20 if float(e.influence[org]) >= 45.0 else -1}
+		if level == 1 and free_plot(sim,bid) == "": continue
+		e.project = {"org":org,"bid":bid,"level":level,"cost":cost,"approved":false,"requested":today,"deadline":today+20 if float(e.influence[org]) >= 45.0 else -1}
 		sim.log_fact("organization_request",{"building":bid,"organization":org})
 		break
+
+# The first free plot where a building can stand, or "" if there is none.
+func free_plot(sim, bid: String) -> String:
+	for parcel in state.map.parcels:
+		if sim.can_construct_at(bid,str(parcel.id)): return str(parcel.id)
+	return ""
 
 func resolve_project(sim, approved: bool) -> bool:
 	var e: Dictionary = state.economy
@@ -694,7 +701,7 @@ func resolve_project(sim, approved: bool) -> bool:
 		e.project_retry = int(state.tick/24)+7
 		return true
 	if balance(request.org) < int(request.cost): return false
-	if int(request.level) == 1 and not sim.can_construct_at(request.bid,request.parcel): return false
+	if int(request.level) == 1 and free_plot(sim,str(request.bid)) == "": return false
 	transfer(request.org,"public",int(request.cost),"project_investment")
 	request.approved = true
 	request.finish = int(state.tick/24)+14

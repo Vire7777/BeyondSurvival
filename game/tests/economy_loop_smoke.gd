@@ -767,6 +767,26 @@ func run_test() -> void:
 	for mf_h in range(24*12): mf_sim.step()
 	var mf_building: Dictionary = mf_sim.agents.building_for(mf_bid)
 	check(not mf_building.is_empty() and str(mf_building.get("owner","")) == "mafia","the notable's establishment opens (%s)" % mf_bid)
+	# No plot is reserved: with every plot taken, an approved project waits, then builds
+	# on the first plot that frees.
+	var wt_sim = Simulation.new()
+	wt_sim.new_game(713,{"mode":"sandbox","population":50,"difficulty":"normal"})
+	Events.ensure(wt_sim).next_day = 999
+	Events.open(wt_sim,"mafia_first",wt_sim.day(),Events.rng_for(wt_sim,"m"))
+	var wt_bid: String = str(Events.pending(wt_sim).data.building)
+	check(wt_sim.command_event_choice("accept") and not wt_sim.state.economy.project.has("parcel"),"an accepted proposal reserves no plot")
+	var wt_fillers: Array = []
+	for parcel in wt_sim.state.map.parcels:
+		if wt_sim.can_construct_at("B11",str(parcel.id)): wt_fillers.append(wt_sim.construct("B11",str(parcel.id),1,true))
+	check(wt_sim.economy.free_plot(wt_sim,wt_bid) == "","every plot taken")
+	for wt_h in range(24*12): wt_sim.step()
+	check(wt_sim.agents.building_for(wt_bid).is_empty() and bool(wt_sim.state.economy.project.get("waiting",false)),"the finished project waits for a free plot")
+	var wt_free: Dictionary = wt_sim.agents.building_by_id(str(wt_fillers.back()))
+	for parcel in wt_sim.state.map.parcels:
+		if parcel.building_id == wt_free.id: parcel.building_id = ""
+	wt_sim.state.map.buildings.erase(wt_free)
+	for wt_h in range(24*2): wt_sim.step()
+	check(str(wt_sim.agents.building_for(wt_bid).get("owner","")) == "mafia","it builds as soon as a plot frees")
 	check(not mf_sim.player_may_build("B28"),"the player still cannot build mafia premises")
 	# Ronde harvest: the young of 10 to 19; the policy raises the minimum age.
 	var rd_sim = Simulation.new()

@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.104** (13 décembre 2026).
+Version du jeu : **0.0.105** (13 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -200,7 +200,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 
 - **Au départ** : ni mafia ni culte.
 - **Bâtiments réservés aux événements** : le joueur ne peut pas construire lui-même la maison des assemblées (B23), les temples (B24 à B27), le marché de contrebande (B28), le tripot (B30), le bar (B31), la maison de passe (B43) ni la maison du parrain (B45).
-- **Arrivée de la mafia** : à partir du jour 12, un notable local (un homme de 30 ans ou plus, parmi les plus aisés) propose d'ouvrir à ses frais un premier établissement (bar, tripot, maison de passe ou marché de contrebande, au hasard selon les parcelles libres). Accepter : ses relations à l'extérieur lui apportent 150 j de capital, l'établissement ouvre 10 jours plus tard et appartient à la mafia, qui paie ses employés. « Seulement s'il partage ses marges » : même chose, avec une ponction d'au moins 25 % sur ses bénéfices. Refuser : relation avec la mafia −10 ; il pourra revenir. Ensuite, le même notable propose les autres établissements, puis sa maison du parrain quand trois des quatre existent. Les agrandissements continuent par les demandes de la mafia.
+- **Arrivée de la mafia** : à partir du jour 12, un notable local (un homme de 30 ans ou plus, parmi les plus aisés) propose d'ouvrir à ses frais un premier établissement (bar, tripot, maison de passe ou marché de contrebande, au hasard selon les parcelles libres). Accepter : ses relations à l'extérieur lui apportent 150 j de capital, l'établissement ouvre 10 jours plus tard et appartient à la mafia, qui paie ses employés. « Seulement s'il partage ses marges » : même chose, avec une ponction d'au moins 25 % sur ses bénéfices. Refuser : relation avec la mafia −10 ; il pourra revenir. Ensuite, le même notable propose les autres établissements, puis sa maison du parrain quand trois des quatre existent. Les agrandissements continuent par les demandes de la mafia. Aucune parcelle n'est réservée : une proposition ou une demande de faction n'arrive que s'il existe une parcelle libre, et l'établissement se bâtit à la fin du chantier sur n'importe quelle parcelle encore libre. S'il n'en reste aucune, il attend qu'une se libère.
 - **Arrivée des cultes** : à partir du jour 15, si au moins 15 % des adultes ont une foi, un collectif demande une maison des assemblées. La demande débloque sa construction par le joueur (à ses frais) et fixe un délai de 20 jours. « Je vais le faire » (promesse) ou « Je vais y penser ». Construite à temps : soutien des croyants +4 (+3 sans promesse), relations des quatre cultes +10. Délai dépassé : soutien −8 et relations −20 si promis, −4 et −10 sinon. Les cultes ne demandent leurs propres temples qu'une fois la maison des assemblées construite.
 
 ## 12 bis. Événements et Conseil
