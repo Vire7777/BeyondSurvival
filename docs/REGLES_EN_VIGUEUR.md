@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.98** (13 décembre 2026).
+Version du jeu : **0.0.101** (13 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -17,6 +17,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 
 ### Interfaces en partie
 
+- Le sélecteur de langue des options propose l’anglais, le français, le hongrois et l’espagnol. Le jeu mémorise le choix sur cet appareil.
 - Le **bandeau permanent** présente l’eau potable et les vivres en jours de réserve, le trésor, les habitants, le soutien estimé, le bois, le métal, la pierre, le combustible et les pièces mécaniques. Une alerte de réserve ouvre les stocks. Une alerte de tribut ouvre les Brûleurs dans Politiques.
 - Les **écrans de gestion** s’ouvrent depuis le bandeau inférieur. Bastion, Plan et Région ont leurs propres commandes de vue. Une parcelle sélectionnée sur le Plan ouvre une fiche qui mène au catalogue ou aux chantiers.
 - Les **registres** permettent de sélectionner un habitant, un établissement, un stock, une expédition, un partenaire ou un fait du journal. Les filtres et sous-sections donnent accès aux détails et aux commandes correspondantes.

@@ -1,5 +1,6 @@
 extends Control
 ## Regional map: deterministic biomes and selection routed to the expedition sidebar.
+const Locale = preload("res://presentation/localization.gd")
 signal bastion_requested
 signal contract_requested(coord: Vector2i)
 const REGION_SPEC = preload("res://simulation/region_resources.gd")
@@ -53,7 +54,10 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 
 func tr2(en: String,fr: String) -> String:
-	return fr if language == "fr" else en
+	return Locale.text(language,en,fr)
+
+static func terrain_name(id: String, locale: String) -> String:
+	return Locale.text(locale,str(EN.get(id,id)),str(FR.get(id,id)))
 
 func prepare_art() -> void:
 	if art_attempted:

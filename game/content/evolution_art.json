@@ -261,16 +261,16 @@
           "ground_width_px": 502.0
         }
       ],
-      "width": 116,
+      "width": 84,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.18: intact source silhouettes checked by family, calibrated affine projection from two measured ground-parallel architectural lines, progressive width, footprint-centered anchor. See docs/art/GEOMETRY_AUDIT_v0.0.18.json.",
+      "provenance": "v0.0.18: intact source silhouettes checked by family, calibrated affine projection from two measured ground-parallel architectural lines, progressive width, footprint-centered anchor. See docs/art/GEOMETRY_AUDIT_v0.0.18.json. v0.0.100: render scale matched to B02 level 3 height above the ground anchor.",
       "footprint": [
         2,
         2
       ],
       "orientation": "parcel_2_to_1",
-      "max_display_width": 116
+      "max_display_width": 84
     },
     "B07": {
       "fr": "Filtration",

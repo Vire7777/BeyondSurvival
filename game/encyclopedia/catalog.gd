@@ -1,5 +1,6 @@
 extends RefCounted
 ## Offline reference catalogue, extracted from The Bastion v0.3.66.
+const Locale = preload("res://presentation/localization.gd")
 const CREATURES = [
   {
     "id": "white_death",
@@ -1184,7 +1185,7 @@ const UI = {
 }
 
 static func local(value: Dictionary, language: String) -> String:
-    return str(value.get(language, value.get("fr", "")))
+    return Locale.localized(value,language)
 
 static func book_copy(key: String, language: String) -> String:
     return str(BOOK_COPY.get(language, BOOK_COPY["en"]).get(key, key))

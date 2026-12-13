@@ -1,5 +1,6 @@
 extends Control
 ## Lightweight custom 2D painter. No runtime 3D assets, physics or per-agent nodes.
+const Locale = preload("res://presentation/localization.gd")
 signal resident_selected(id: String)
 signal building_selected(id: String)
 const HW: float = 32.0
@@ -139,7 +140,7 @@ func _draw() -> void:
 	if zoom_factor >= 1.2:
 		for b in world.buildings:
 			var def: Dictionary = definitions.get(b.definition_id,{})
-			var label_text: String = str(def.get(language,b.definition_id))
+			var label_text: String = Locale.localized(def,language,str(b.definition_id))
 			var center: Vector2 = cell_pos(b.pos)+iso(0.5,0.5)-Vector2(0,building_height(b.definition_id)+34)
 			var font: Font = ThemeDB.fallback_font
 			var tw: float = font.get_string_size(label_text,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x

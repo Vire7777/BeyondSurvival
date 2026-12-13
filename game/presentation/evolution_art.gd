@@ -1,5 +1,6 @@
 extends RefCounted
 ## Art-only catalogue. Never writes to simulation or economy definitions.
+const Locale = preload("res://presentation/localization.gd")
 const PATH := "res://art/buildings/"
 var entries: Dictionary = {}
 var textures: Dictionary = {}
@@ -21,7 +22,7 @@ func name_for(id: String,level: int,language: String) -> String:
 	var levels: Array = entries.get(id,{}).get("levels",[])
 	if levels.is_empty():
 		return id
-	return str(levels[clampi(level,1,levels.size())-1].get(language,id))
+	return Locale.localized(levels[clampi(level,1,levels.size())-1],language,id)
 
 func texture_for(id: String,level: int) -> Texture2D:
 	var key: String = "%s_l%d" % [id.to_lower(),clampi(level,1,3)]

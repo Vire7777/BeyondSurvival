@@ -655,3 +655,16 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 # Version 0.0.99 : écrans réinitialisés à chaque partie
 
 - Une nouvelle partie ou une partie chargée s’ouvre sur la vue du bastion, tous les panneaux fermés (gestion, paramètres, confirmations) et chaque écran de gestion revenu à sa première section.
+
+---
+
+# Version 0.0.100 — échelle du point d’eau
+
+- Les trois niveaux du point d’eau (B06) sont réduits à la même échelle. Le niveau 3 atteint la hauteur des logements populaires (B02) de niveau 3, mesurée depuis l’ancrage au sol.
+
+---
+
+# Version 0.0.101 — hongrois et espagnol
+
+- Sélecteur de langue dans les options du menu principal et de la partie. Le choix est mémorisé sur l’appareil.
+- Catalogues hongrois et espagnol pour les interfaces, les événements et les données de jeu, avec reprise des traductions existantes dans les archives.

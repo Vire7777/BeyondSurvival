@@ -1,6 +1,7 @@
 extends RefCounted
 ## Graphic Lab 0.0.4. Presentation only: derive the environment from the real map.
 ## Build a single painted ground texture once per map, not on every frame/tick.
+const Locale = preload("res://presentation/localization.gd")
 const Perimeter = preload("res://presentation/perimeter.gd")
 const EVO_ART: String = "res://art/defenses/evolutions/"
 const ART: String = "res://art/environment/ash/"
@@ -194,7 +195,7 @@ func defense_name(id: String,language: String,level: int = 1) -> String:
 	var levels: Array = def.get("levels",[])
 	if level < 1 or level > levels.size():
 		return id
-	return str(levels[level-1].get(language,id))
+	return Locale.localized(levels[level-1],language,id)
 
 func place_towers(result: Array,candidates: Array,gate: Vector2i,n: int,corridor: Dictionary) -> void:
 	var chosen: Array = []

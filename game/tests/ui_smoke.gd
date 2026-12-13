@@ -11,6 +11,7 @@ func run() -> void:
 		quit(1)
 		return
 	var main = scene.instantiate()
+	main.language = "en"
 	root.add_child(main)
 	await process_frame
 	# The game now opens on the start menu: enter a seeded game as the menu would.
@@ -456,8 +457,17 @@ func run() -> void:
 	main.select_building(str(main.sim.state.map.buildings[0].id))
 	main.ration_choice.select(2)
 	main.change_ration(2)
-	main.toggle_language()
-	await process_frame
+	for locale in ["hu","es","fr","en"]:
+		main.set_game_language(locale)
+		await process_frame
+		if main.language != locale or main.map_view.language != locale or main.region_view.language != locale:
+			printerr("FAIL language switch ",locale)
+			quit(1)
+			return
+		if locale in ["hu","es"] and (main.menu_buttons[2].text == "Journal" or main.sim.catalog.label("buildings","B06",locale) == "Water collection"):
+			printerr("FAIL localized interface or catalogue ",locale)
+			quit(1)
+			return
 	if int(main.sim.state.tick)!=30 or int(main.sim.state.ration)!=2 or not main.sim.errors().is_empty():
 		printerr("FAIL UI action smoke")
 		quit(1)

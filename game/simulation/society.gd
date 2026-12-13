@@ -15,6 +15,7 @@ extends RefCounted
 # loses the identity when the axis falls back under 40. Every week each axis drifts
 # 1 point back towards 0: an identity has to be kept up by the leader's choices.
 # Deltas per choice live in content/society.json (event -> option -> axis -> delta).
+const Locale = preload("res://presentation/localization.gd")
 
 const SOURCE := "res://content/society.json"
 const AXES := ["power","army","faith","equality","gender","market","knowledge","pleasure","property"]
@@ -221,7 +222,7 @@ static func hum_factor(state: Dictionary, day: int) -> float:
 	return 1.0
 
 static func say(entry, lang: String) -> String:
-	if entry is Dictionary: return str(entry.get(lang,entry.get("fr","")))
+	if entry is Dictionary: return Locale.localized(entry,lang)
 	return str(entry)
 
 static func adults(sim) -> Array:

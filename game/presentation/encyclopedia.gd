@@ -1,4 +1,5 @@
 extends PanelContainer
+const Locale = preload("res://presentation/localization.gd")
 signal closed
 const MenuStyle = preload("res://presentation/menu_style.gd")
 var category_buttons: Array[Button] = []
@@ -23,7 +24,7 @@ var detail: VBoxContainer
 var scroll: ScrollContainer
 var shown: Array = []
 func tr2(en: String, fr: String) -> String:
-	return fr if lang == "fr" else en
+	return Locale.text(lang,en,fr)
 func local(d: Dictionary) -> String:
 	return ENC.local(d,lang)
 func add_entry(cat: int, title: String, body: String, image_path: String = "", chapters: Array = []) -> void:
@@ -47,11 +48,10 @@ func setup(language: String, data: Dictionary, shared_art: EvolutionArt = null) 
 	for faction in FACTIONS.ENTRIES:
 		add_entry(4,local(faction.names),local(faction.description))
 	for id in WORLD.TERRAIN_IDS:
-		var names: Dictionary = WORLD.FR if lang == "fr" else WORLD.EN
-		add_entry(2,str(names.get(id,id)),describe("terrain",id)+"\n\n"+tr2("Terrain from the regional map. Expedition yields and hazards are not yet implemented.","Terrain de la carte régionale. Rendements et dangers des expéditions non encore implémentés."),WORLD.ART+id+".png")
+		add_entry(2,WORLD.terrain_name(id,lang),describe("terrain",id)+"\n\n"+tr2("Terrain from the regional map. Expedition yields and hazards are not yet implemented.","Terrain de la carte régionale. Rendements et dangers des expéditions non encore implémentés."),WORLD.ART+id+".png")
 	for id in data.get("resources",{}):
 		var r: Dictionary = data.resources[id]
-		add_entry(3,str(r.get(lang,id)),describe("resources",id)+"\n\n"+tr2("Storage capacity: ","Capacité de stockage : ")+str(r.get("capacity","—")))
+		add_entry(3,Locale.localized(r,lang,id),describe("resources",id)+"\n\n"+tr2("Storage capacity: ","Capacité de stockage : ")+str(r.get("capacity","—")))
 		entries.back()["group"] = "resources"
 	var need_names: Dictionary = {"meal":["Food","Alimentation"],"water":["Drinking water","Eau potable"],"wash":["Hygiene","Hygiène"],"rent_low":["Lower district housing","Logement populaire"],"rent_high":["Upper district housing","Logement aisé"],"clothing":["Clothing","Vêtements"],"furniture":["Furniture","Mobilier"],"care":["Health","Santé"],"leisure":["Leisure","Loisirs"],"culture":["Culture","Culture"],"donation":["Spirituality","Spiritualité"],"tool":["Work equipment","Équipement professionnel"]}
 	for id in need_names:
@@ -63,12 +63,12 @@ func setup(language: String, data: Dictionary, shared_art: EvolutionArt = null) 
 		var d: Dictionary = data.occupations[id]
 		var wages: Array = economy.get("wages",{}).get(id,[])
 		var body: String = describe("jobs",id)+"\n\n"+str(words.get("occupation."+id+".description",""))
-		add_entry(5,str(d.get(lang,id)),body)
+		add_entry(5,Locale.localized(d,lang,id),body)
 		entries.back()["group"] = "jobs"
 		entries.back()["wages"] = wages
 		entries.back()["job_reference"] = job_reference.jobs.get(id,"")
 	for id in data.get("skills",{}):
-		add_entry(5,str(data.skills[id].get(lang,id)),str(words.get("skill."+id+".description",tr2("Skill","Compétence"))))
+		add_entry(5,Locale.localized(data.skills[id],lang,id),str(words.get("skill."+id+".description",tr2("Skill","Compétence"))))
 		entries.back()["group"] = "skills"
 		entries.back()["skill_domain"] = job_reference.skills.get(id,"")
 	for id in building_reference:
@@ -76,8 +76,8 @@ func setup(language: String, data: Dictionary, shared_art: EvolutionArt = null) 
 		var body: String = describe("buildings",id)
 		var refs: Array = building_reference.get(id,[])
 		if not refs.is_empty():
-			body += "\n\n"+str(refs[0].function)
-		add_entry(6,str(id)+" — "+str(d.get(lang,id)),body)
+			body += "\n\n"+Locale.text(lang,str(refs[0].function))
+		add_entry(6,str(id)+" — "+Locale.localized(d,lang,id),body)
 		entries.back()["building_id"] = id
 		entries.back()["group"] = building_group(id)
 	for book in ENC.BOOKS:
@@ -295,7 +295,7 @@ func show_levels(id: String) -> void:
 			column.add_child(pic)
 		else:
 			column.add_child(cell_label(tr2("Illustration unavailable","Illustration indisponible")))
-		column.add_child(cell_label(str(stage.get(lang,""))))
+		column.add_child(cell_label(Locale.localized(stage,lang)))
 	if levels.is_empty():
 		label(tr2("Illustrations not yet available.","Illustrations non encore disponibles."),14)
 	label(tr2("Design reference • Source values may differ from the current simulation. Original French source text is retained.","Référentiel de conception • Les valeurs peuvent différer de la simulation actuelle."),14)

@@ -1,4 +1,5 @@
 extends RefCounted
+const Locale = preload("res://presentation/localization.gd")
 const SOURCE = "res://content/regional_resources.json"
 static var cached_catalog: Dictionary = {}
 # Read once; callers only read the specification.
@@ -10,7 +11,7 @@ static func catalog() -> Dictionary:
 static func resource_name(key: String, language: String) -> String:
 	var fr = {"R01":"Bois","R02":"Métal","R03":"Pierre","R04":"Carburant","R05.raw":"Nourriture","R06.raw":"Eau brute","R09":"Vêtements","R10":"Médicaments","R11":"Outils","R15":"Pièces mécaniques","R16":"Jetons","R17":"Rondes","R18":"Cuir","R20":"Meubles","R21":"Reliques"}
 	var en = {"R01":"Wood","R02":"Metal","R03":"Stone","R04":"Fuel","R05.raw":"Food","R06.raw":"Raw water","R09":"Clothing","R10":"Medicine","R11":"Tools","R15":"Mechanical parts","R16":"Tokens","R17":"Rondes","R18":"Leather","R20":"Furniture","R21":"Relics"}
-	return str((fr if language == "fr" else en).get(key,key))
+	return Locale.text(language,str(en.get(key,key)),str(fr.get(key,key)))
 
 const RADIUS = 8
 const SPECIAL_CHANCE: float = 0.12
@@ -202,7 +203,11 @@ func regenerate(state: Dictionary) -> void:
 			cell.stock[k] = minf(cap,float(cell.stock[k])+cap*float(REGEN.get(k,0))*float(spec.get("regen_multiplier",1)))
 static func abundance(amount: float, cap: float, language: String) -> String:
 	var rank: int = 0 if amount <= 0 else clampi(ceili(amount/maxf(cap,0.001)*5),1,5)
-	var labels: Array = ["Épuisée","Très peu","Peu","Quantité moyenne","Beaucoup","Énormément"] if language == "fr" else ["Depleted","Very little","Little","Moderate","Much","Abundant"]
+	var labels_en := ["Depleted","Very little","Little","Moderate","Much","Abundant"]
+	var labels_fr := ["Épuisée","Très peu","Peu","Quantité moyenne","Beaucoup","Énormément"]
+	var labels := []
+	for i in labels_en.size():
+		labels.append(Locale.text(language,labels_en[i],labels_fr[i]))
 	return labels[rank]
 static func exhausted(cell: Dictionary, day: int) -> bool:
 	if int(cell.get("visited",-1)) < 0 or cell.get("report",{}).is_empty(): return false

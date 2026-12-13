@@ -3,6 +3,7 @@ const LeaderProfiles = preload("res://simulation/leader_profiles.gd")
 const MenuStyle = preload("res://presentation/menu_style.gd")
 const FrontStyle = preload("res://presentation/front_menu_style.gd")
 const BastionUI = preload("res://presentation/bastion_ui.gd")
+const Locale = preload("res://presentation/localization.gd")
 const Management = preload("res://presentation/bastion_management.gd")
 const ProfessionalMastery = preload("res://simulation/production.gd")
 const FRONT_VERSION: String = "v"+preload("res://version.gd").GAME
@@ -28,7 +29,7 @@ var saves = SaveSystem.new()
 var speed: int = 0
 var accumulator: float = 0.0
 var hour_seconds: float = 3.75
-var language: String = "en"
+var language: String = ""
 var selected_resident: String = ""
 var selected_building: String = ""
 var snapshot: Dictionary = {}
@@ -190,7 +191,7 @@ var lab_render_key: String = ""
 
 
 func tr2(en: String,fr: String) -> String:
-	return fr if language == "fr" else en
+	return Locale.text(language,en,fr)
 
 var startup_menu: Control
 var menu_column: VBoxContainer
@@ -219,6 +220,8 @@ var dossier_right: VBoxContainer
 var menu_footer: VBoxContainer
 
 func _ready() -> void:
+	if language not in Locale.LANGUAGES:
+		language = Locale.saved("en")
 	audio = AudioDirector.new()
 	audio.name = "Audio"
 	add_child(audio)
@@ -471,7 +474,7 @@ func show_modes() -> void:
 func begin_debug() -> void:
 	var candidate = Simulation.new()
 	if not candidate.new_game(2026,{"mode":"debug","population":60,"difficulty":"normal","bastion_name":"DEBUG","leader_name":"Debug","age":35,"gender":"male","background":"gatherer"}):
-		menu_error.text = candidate.last_error
+		menu_error.text = Locale.text(language,candidate.last_error)
 		return
 	enter_game(candidate)
 	set_view_mode(2)
@@ -668,7 +671,7 @@ func advance_setup() -> void:
 	show_leader_setup()
 
 func profile_text(row: Dictionary, key: String = "") -> String:
-	return str(row.get(key+language,row.get(key+"en","")))
+	return Locale.text(language,str(row.get(key+"en","")),str(row.get(key+"fr","")))
 
 func show_leader_setup() -> void:
 	menu_page(tr2("Create the leader","Créer le dirigeant"),false,2)
@@ -908,14 +911,14 @@ func start_configured_game() -> void:
 	var options: Dictionary = setup_draft.duplicate(true)
 	options.erase("seed")
 	if not candidate.new_game(value,options):
-		menu_error.text = candidate.last_error
+		menu_error.text = Locale.text(language,candidate.last_error)
 		return
 	enter_game(candidate)
 
 func menu_load() -> void:
 	var candidate = saves.load_game()
 	if candidate == null:
-		menu_error.text = saves.error
+		menu_error.text = Locale.text(language,saves.error)
 		return
 	enter_game(candidate)
 
@@ -938,12 +941,27 @@ func enter_game(candidate) -> void:
 
 func show_start_settings() -> void:
 	menu_page(tr2("Settings","Paramètres"))
-	menu_action(tr2("Language: English","Langue : français"),func():
-		language = "fr" if language == "en" else "en"
+	add_language_picker(menu_column,func(locale: String):
+		language = locale
 		show_start_settings())
 	add_volume_sliders(menu_column)
 	menu_action(tr2("Credits","Crédits"),show_credits)
 	menu_action(tr2("← Back","← Retour"),show_start_menu)
+
+func add_language_picker(parent: Control, on_selected: Callable) -> void:
+	var line := BastionUI.row(parent)
+	line.add_child(make_label(tr2("Language","Langue"),15,TEXT))
+	var picker := OptionButton.new()
+	picker.name = "LanguagePicker"
+	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for label in Locale.LABELS:
+		picker.add_item(label)
+	picker.select(Locale.LANGUAGES.find(language))
+	picker.item_selected.connect(func(index: int):
+		var locale: String = Locale.LANGUAGES[index]
+		Locale.save(locale)
+		on_selected.call(locale))
+	line.add_child(picker)
 
 # Music, ambiences and effects, saved between sessions.
 func add_volume_sliders(parent: Control) -> void:
@@ -1477,7 +1495,7 @@ func build_ui() -> void:
 	session.add_child(seed_input)
 	BastionUI.button(session,tr2("New bastion","Nouveau bastion"),ask_new)
 	var display := BastionUI.card(BastionUI.column(controls),tr2("Display and sound","Affichage et son"))
-	BastionUI.button(display,tr2("Language: English","Langue : français"),toggle_language)
+	add_language_picker(display,set_game_language)
 	var display_row := BastionUI.flow(display)
 	ash_button = make_button(display_row,tr2("Ash","Cendre"),toggle_ash,true)
 	ash_button.set_pressed_no_signal(lab_ash)
@@ -1746,7 +1764,9 @@ func toggle_labels() -> void:
 	map_view.set_labels_enabled(lab_labels)
 	labels_button.set_pressed_no_signal(lab_labels)
 
-func toggle_language() -> void:
+func set_game_language(locale: String) -> void:
+	if locale == language or locale not in Locale.LANGUAGES:
+		return
 	var old_pan: Vector2 = map_view.pan
 	var old_zoom: float = map_view.zoom_factor
 	var old_plan_pan: Vector2 = strategic_view.pan
@@ -1759,7 +1779,7 @@ func toggle_language() -> void:
 	var old_settings: bool = settings_panel.visible
 	var pages := [management.overview_pages,management.people_pages,management.building_pages,management.economy_pages,management.politics_pages,management.expedition_pages]
 	var old_pages: Array = pages.map(func(page): return int(page.get_meta("page",0)))
-	language = "fr" if language == "en" else "en"
+	language = locale
 	remove_child(ui_root)
 	ui_root.queue_free()
 	build_ui()
@@ -1934,7 +1954,7 @@ func building_name(id: String) -> String:
 func activity_label(id: String) -> String:
 	var en: Dictionary = {"work":"Working","travel":"Travelling","meal":"Eating","rest":"Resting","home":"At home","leisure":"Leisure","deceased":"Deceased","care":"Seeking care","shopping":"Shopping","school":"Studying","spiritual":"Worship","memory":"Remembrance","administration":"Administration","expedition":"Expedition preparations","training":"Training","assembly":"Meeting","adult_leisure":"Leisure","art":"Art","reading":"Reading"}
 	var fr: Dictionary = {"work":"Travaille","travel":"Se déplace","meal":"Mange","rest":"Se repose","home":"Au logement","leisure":"Temps libre","deceased":"Décédé","care":"Cherche des soins","shopping":"Achats","school":"Étudie","spiritual":"Culte","memory":"Recueillement","administration":"Démarches","expedition":"Prépare une expédition","training":"Entraînement","assembly":"Réunion","adult_leisure":"Loisirs","art":"Art","reading":"Lecture"}
-	return str((fr if language == "fr" else en).get(id,id))
+	return tr2(str(en.get(id,id)),str(fr.get(id,id)))
 
 func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	snapshot = sim.snapshot()
@@ -3158,7 +3178,7 @@ func open_expedition_contract(coord: Vector2i) -> void:
 		BastionUI.heading(column,tr2("Burner bastion","Bastion des Brûleurs"),23)
 		BastionUI.label(column,tr2("The Burners do not trade.","Les Brûleurs ne commercent pas."))
 		return
-	BastionUI.heading(column,str((WorldMap.FR if language == "fr" else WorldMap.EN).get(terrain,terrain)),23)
+	BastionUI.heading(column,WorldMap.terrain_name(terrain,language),23)
 	var report_label := BastionUI.label(column,"",14,MUTED)
 	var contract := BastionUI.card(column,tr2("Prepare an expedition","Préparer une expédition"))
 	var mission := OptionButton.new()
@@ -3187,7 +3207,10 @@ func open_expedition_contract(coord: Vector2i) -> void:
 	var rank := OptionButton.new()
 	rank.fit_to_longest_item = false
 	rank.clip_text = true
-	for name in (["Débutant","Apprenti","Confirmé","Expert","Maître","Maître absolu"] if language == "fr" else ["Beginner","Apprentice","Confirmed","Expert","Master","Absolute master"]): rank.add_item(name)
+	var ranks_en := ["Beginner","Apprentice","Confirmed","Expert","Master","Absolute master"]
+	var ranks_fr := ["Débutant","Apprenti","Confirmé","Expert","Maître","Maître absolu"]
+	for i in ranks_en.size():
+		rank.add_item(tr2(ranks_en[i],ranks_fr[i]))
 	var qualification := BastionUI.column(staffing,1.3)
 	BastionUI.label(qualification,tr2("Preferred rank","Niveau privilégié"),13,ACCENT)
 	qualification.add_child(rank)
@@ -3217,7 +3240,11 @@ func open_expedition_contract(coord: Vector2i) -> void:
 				lines.append(Simulation.Region.resource_name(k,language)+": "+amount+(" ?" if age>30 else ""))
 			lines.append(tr2("Report age: ","Âge du rapport : ")+str(age)+tr2(" days"," jours"))
 		else: lines.append(tr2("Unexplored — reconnaissance required","Inexplorée — reconnaissance nécessaire"))
-		var labels: Array = ["—","Très faible","Faible","Modérée","Élevée","Très élevée","Extrême"] if language=="fr" else ["—","Very low","Low","Moderate","High","Very high","Extreme"]
+		var risk_en := ["—","Very low","Low","Moderate","High","Very high","Extreme"]
+		var risk_fr := ["—","Très faible","Faible","Modérée","Élevée","Très élevée","Extrême"]
+		var labels := []
+		for i in risk_en.size():
+			labels.append(tr2(risk_en[i],risk_fr[i]))
 		lines.append(tr2("Danger: ","Danger : ")+(str(labels[clampi(int(current.get("reported_danger",0)),0,6)]) if known and age<=60 else tr2("Unknown","Inconnu")))
 		lines.append(tr2("Round trip: ","Aller-retour : ")+str(sim.region_model.hex_distance(coord)*6)+" h")
 		report_label.tooltip_text = "\n".join(lines)

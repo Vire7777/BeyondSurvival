@@ -8,6 +8,7 @@ extends RefCounted
 # All effects go through the normal systems: policies, money transfers, stocks,
 # residents' support (0-100), organisations and buildings.
 # Texts live in content/events.json; conditions and effects are below.
+const Locale = preload("res://presentation/localization.gd")
 
 const Agents = preload("res://simulation/agents.gd")
 const Expeditions = preload("res://simulation/expeditions.gd")
@@ -1310,7 +1311,7 @@ static func errors(state: Dictionary) -> Array[String]:
 # --- Texts for the interface ---------------------------------------------------------
 
 static func say(entry, lang: String) -> String:
-	if entry is Dictionary: return str(entry.get(lang,entry.get("fr","")))
+	if entry is Dictionary: return Locale.localized(entry,lang)
 	return str(entry)
 
 static func fill(text: String, values: Dictionary) -> String:
@@ -1354,7 +1355,7 @@ static func advisor_line(advisor: Dictionary, lang: String) -> String:
 	if str(advisor.leaning) == "faith": leaning += " "+say(all.faiths.get(str(int(advisor.faith)),{}),lang)
 	var traits: Array = []
 	for t in advisor.traits: traits.append(say(all.traits.get(str(t),{}),lang))
-	return "%s, %d — %s (%s) · %s %d/100" % [advisor.name,int(advisor.age),leaning,", ".join(traits),"confiance" if lang == "fr" else "trust",int(advisor.trust)]
+	return "%s, %d — %s (%s) · %s %d/100" % [advisor.name,int(advisor.age),leaning,", ".join(traits),Locale.text(lang,"Trust","confiance"),int(advisor.trust)]
 
 # The advice already given, as readable lines.
 static func advice_lines(sim, lang: String) -> Array:

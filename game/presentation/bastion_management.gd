@@ -41,7 +41,7 @@ func t(en: String, fr: String) -> String:
 	return main.tr2(en,fr)
 
 func number(value: float) -> String:
-	return UI.number(value,main.language == "fr")
+	return UI.number(value,main.language != "en")
 
 func money(cents: int) -> String:
 	return number(float(cents)/100.0)+" "+t("tokens","jetons")

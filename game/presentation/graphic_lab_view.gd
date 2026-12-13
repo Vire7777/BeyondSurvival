@@ -499,7 +499,7 @@ func _draw() -> void:
 			if item.kind != "building_art" or demolished.has(str(item.data.id)) or faded_buildings.has(str(item.data.id)):
 				continue
 			var def: Dictionary = definitions.get(item.data.definition_id,{})
-			var label_text: String = evolution_art.name_for(art_type(item.data),visual_level(str(item.data.id)),language) if evolution_art != null else str(def.get(language,item.data.definition_id))
+			var label_text: String = evolution_art.name_for(art_type(item.data),visual_level(str(item.data.id)),language) if evolution_art != null else Locale.localized(def,language,str(item.data.definition_id))
 			var tex: Texture2D = current_building_texture(item.data)
 			if tex == null:
 				continue

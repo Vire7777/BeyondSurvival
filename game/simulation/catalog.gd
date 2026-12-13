@@ -1,4 +1,5 @@
 extends RefCounted
+const Locale = preload("res://presentation/localization.gd")
 
 var data: Dictionary = {}
 var error: String = ""
@@ -16,4 +17,4 @@ func _init() -> void:
 
 func label(group: String, key: String, language: String) -> String:
 	var definition: Dictionary = data.get(group, {}).get(key, {})
-	return str(definition.get(language, definition.get("fr", key)))
+	return Locale.localized(definition,language,key)

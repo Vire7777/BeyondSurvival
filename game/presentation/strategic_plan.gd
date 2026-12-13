@@ -1,4 +1,5 @@
 extends Control
+const Locale = preload("res://presentation/localization.gd")
 const Perimeter = preload("res://presentation/perimeter.gd")
 ## Single true overhead strategic map of the authoritative local grid.
 ## Coordinates are cell centers, exactly the same x/y as the isometric view.
@@ -49,7 +50,7 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 
 func tr2(en: String,fr: String) -> String:
-	return fr if language == "fr" else en
+	return Locale.text(language,en,fr)
 
 func set_town(value: Dictionary, building_definitions: Dictionary, defense_entries: Dictionary, reset: bool = false) -> void:
 	town = value
@@ -111,7 +112,7 @@ func type_for(b: Dictionary) -> String:
 
 func short_label(b: Dictionary) -> String:
 	var id: String = type_for(b)
-	return str((SHORT_FR if language == "fr" else SHORT_EN).get(id,id))
+	return Locale.text(language,str(SHORT_EN.get(id,id)),str(SHORT_FR.get(id,id)))
 
 func point_at(value: Array) -> Vector2:
 	return Vector2(float(value[0]),float(value[1]))
@@ -301,7 +302,7 @@ func draw_legend(font: Font) -> void:
 				name = tr2("House","Maison")
 			var fs: int = 13
 			if font.get_string_size(name,HORIZONTAL_ALIGNMENT_LEFT,-1,fs).x > 198.0:
-				name = str((SHORT_FR if language == "fr" else SHORT_EN).get(type_id,type_id))
+				name = Locale.text(language,str(SHORT_EN.get(type_id,type_id)),str(SHORT_FR.get(type_id,type_id)))
 			draw_string(font,Vector2(54,y+4.0),name,HORIZONTAL_ALIGNMENT_LEFT,198,fs,Color("eee3d1"))
 			y += row_height
 		draw_rect(Rect2(27,y-7,15,15),Color("b8aa91"),false,1.0)
