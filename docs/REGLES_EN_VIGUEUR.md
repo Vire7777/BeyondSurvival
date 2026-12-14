@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.121** (14 décembre 2026).
+Version du jeu : **0.0.122** (14 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -107,12 +107,12 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 ## 7. Commerce extérieur : les bastions partenaires
 
 - **La carte régionale** porte trois bastions partenaires (Ferrecombe, les Salines, Hautevent) et le bastion des Brûleurs. Ils sont placés à 4 à 7 cases du bastion, au milieu d'une couronne de terrain brûlé. Seule leur propre case est connue au départ, et on ne peut pas y envoyer d'expédition.
-- **Biens propres à chaque partenaire** :
-  - vivres et eau chez les trois ;
-  - outils, vêtements, meubles, métal, carburant et bois chez deux ;
-  - reliques et pièces mécaniques chez un seul.
-- **Offres** : tous les 5 à 10 jours, chaque partenaire met en vente un lot fixe de chacun de ses biens, à 0,90 à 1,35 fois le prix du bastion. Rien n'est réapprovisionné entre deux offres.
-- **Demandes** : à chaque renouvellement de son offre, chaque partenaire demande aussi 2 ou 3 biens qu'il ne produit pas, en quantité précise, à un prix qui varie comme ses offres (0,90 à 1,35 fois le prix de base, multiplié par 0,8 + confiance × 0,002). On ne peut lui vendre que ce qu'il demande, et jamais au-delà.
+- **Biens en vente** : ils changent à chaque renouvellement de l'offre, tirés au hasard pour chaque partenaire :
+  - vivres et eau toujours, chez les trois ;
+  - outils, vêtements, meubles, métal, carburant et bois deux fois sur trois ;
+  - reliques et pièces mécaniques une fois sur trois.
+- **Offres** : tous les 5 à 10 jours, chaque partenaire met en vente un lot fixe de chacun des biens tirés, à 0,90 à 1,35 fois le prix du bastion. Rien n'est réapprovisionné entre deux offres.
+- **Demandes** : à chaque renouvellement de son offre, chaque partenaire demande aussi 2 ou 3 biens qu'il ne vend pas ce cycle-ci, en quantité précise, à un prix qui varie comme ses offres (0,90 à 1,35 fois le prix de base, multiplié par 0,8 + confiance × 0,002). On ne peut lui vendre que ce qu'il demande, et jamais au-delà.
 - **Confiance** (0 à 100, 10 au départ) : chaque achat arrivé la fait monter un peu. Une vente la fait monter selon la part de la demande livrée : 5 points pour une demande entière, 2,5 pour la moitié, et ainsi de suite (comptée au dixième près). Elle baisse les prix d'achat, jusqu'à −20 % à 100, et augmente le prix des demandes.
 - **Caravanes** :
   - un achat est payé à la commande ;

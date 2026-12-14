@@ -101,8 +101,20 @@ static func risk(partner: Dictionary) -> int:
 static func trust_factor(partner: Dictionary) -> float:
 	return 1.0-float(int(partner.trust))*0.002
 
+# Each cycle a partner sells a new random choice of goods (decision 2026-12-14): food
+# and water always, every other good with a chance of its "sellers" count out of
+# three (relics and parts one cycle in three, tools or furniture two in three).
+static func draw_goods(partner: Dictionary, rng: RandomNumberGenerator) -> void:
+	var keys: Array = GOODS.keys()
+	keys.sort()
+	partner.goods = []
+	for key in keys:
+		if int(GOODS[key].sellers) >= 3 or rng.randi_range(1,3) <= int(GOODS[key].sellers):
+			partner.goods.append(key)
+
 static func refresh_offer(partner: Dictionary, today: int, rng: RandomNumberGenerator) -> void:
 	partner.next = today+rng.randi_range(5,10)
+	draw_goods(partner,rng)
 	partner.offer = {}
 	for key in GOODS:
 		if not key in partner.goods: continue

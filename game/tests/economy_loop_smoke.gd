@@ -212,8 +212,7 @@ func run_test() -> void:
 	var cheapest_seen: int = 999999
 	var cycles_ok: bool = true
 	var sellers: Dictionary = {}
-	for partner in market.partners:
-		for key in partner.goods: sellers[key] = int(sellers.get(key,0))+1
+	var lists: Dictionary = {}
 	for d in range(60):
 		market_sim.state.tick = int(market_sim.state.tick)+24
 		var before: Array = market.partners.map(func(x): return x.offer.duplicate(true))
@@ -221,6 +220,9 @@ func run_test() -> void:
 		var today: int = int(market_sim.state.tick)/24
 		for i in range(market.partners.size()):
 			var partner: Dictionary = market.partners[i]
+			# What each partner sells, counted once a day.
+			for key in partner.offer: sellers[key] = int(sellers.get(key,0))+1
+			lists[str(partner.goods)] = true
 			var span: int = int(partner.next)-today
 			if span < 0 or span > 10: cycles_ok = false
 			if span < 4 and partner.offer != before[i] and not before[i].is_empty(): cycles_ok = false # changed mid-cycle
@@ -233,7 +235,9 @@ func run_test() -> void:
 			if float(market.smuggler[key]) < 1.5 or float(market.smuggler[key]) > 2.0: bounded = false
 	check(bounded,"partner prices and smuggler factors stay within bounds")
 	check(cycles_ok,"offers last 5 to 10 days and do not change in between")
-	check(int(sellers.get("R21",0)) == 1 and int(sellers.get("R15",0)) == 1 and int(sellers.get("R05.portion",0)) == 3,"relics and parts at one partner only, food at all three")
+	check(int(sellers.get("R05.portion",0)) == 180 and int(sellers.get("R06.potable",0)) == 180,"food and water are always on sale at every partner")
+	check(int(sellers.get("R21",0)) > 0 and int(sellers.get("R21",0)) < int(sellers.get("R11",0)),"relics show up, but less often than tools (%d / %d)" % [int(sellers.get("R21",0)),int(sellers.get("R11",0))])
+	check(lists.size() >= 6,"the goods on sale change from one cycle to the next (%d lists)" % lists.size())
 	check(cheapest_seen < 1800,"furniture is sometimes cheaper than 18 j outside (%d)" % cheapest_seen)
 	# Orders: paid now, carried by a caravan, never above the price cap.
 	for partner in market.partners:
@@ -257,7 +261,8 @@ func run_test() -> void:
 	var far: Dictionary = {"distance":7}
 	var near: Dictionary = {"distance":4}
 	check(ExternalMarket.risk(far) > ExternalMarket.risk(near) and ExternalMarket.travel_days(far) > ExternalMarket.travel_days(near),"distance makes caravans slower and riskier")
-	# Exports leave now and are paid when the caravan arrives.
+	# Exports leave now and are paid when the caravan arrives (to a partner that asks for them).
+	market.partners[0].demand["R03"] = {"units":5,"sent":0,"price":100}
 	market_sim.ledger.apply({"R03":5000},"fixture")
 	var public_before: int = market_sim.economy.balance("public")
 	check(ExternalMarket.export(market_sim.state,market_sim.ledger,"R03",5000) == 5000 and market_sim.economy.balance("public") == public_before,"exports leave without immediate payment")

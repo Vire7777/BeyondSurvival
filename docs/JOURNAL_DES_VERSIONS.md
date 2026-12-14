@@ -824,3 +824,9 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 - **Demandes des partenaires** : chaque bastion demande 2 ou 3 biens à chaque cycle ; on ne lui vend que cela. Une demande entière livrée donne 5 points de confiance, une partie sa part.
 - **Complots de conseillers** : un conseiller durablement hostile peut rejoindre la faction proche de son orientation. Démasqué, il peut être exilé, jugé, pardonné ou laissé faire pour piéger ses complices.
 - **Renseignement** : un budget quotidien par cible remplit des barres de connaissance et donne des rapports de plus en plus précis. La confiance des conseillers est désormais cachée sans informateurs.
+
+---
+
+# Version 0.0.122 — des étals qui changent
+
+- Les biens que vend chaque bastion partenaire sont tirés au hasard à chaque renouvellement de son offre (tous les 5 à 10 jours), comme ses demandes. Vivres et eau restent toujours en vente ; outils, vêtements, meubles, métal, carburant et bois deux fois sur trois ; reliques et pièces mécaniques une fois sur trois.
