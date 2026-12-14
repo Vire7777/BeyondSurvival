@@ -42,9 +42,6 @@
         "spot-door-latch"
       ]
     },
-    "B21": {
-      "loop": "field-barracks"
-    },
     "B06": {
       "spots": [
         "water-pump",
@@ -69,44 +66,45 @@
         "spot-restaurant-glass"
       ]
     },
-    "B29": {
-      "loop": "field-lower-restaurant-lunch"
-    },
     "B11": {
-      "loop": "industrial-workshop",
+      "loop": "dryer-fan",
       "spots": [
-        "spot-junk-tools"
+        "dryer-fan-heavy"
       ]
     },
     "B12": {
       "loop": "industrial-workshop",
       "spots": [
         "forge-anvil",
-        "forge-anvil",
-        "spot-junk-tools"
+        "forge-anvil"
       ]
     },
     "B13": {
       "loop": "industrial-workshop",
       "spots": [
+        "spot-sewing-machine",
+        "spot-sewing-machine",
         "spot-junk-toolbox"
       ]
+    },
+    "B14": {
+      "loop": "field-press"
     },
     "B15": {
       "loop": "industrial-workshop",
       "spots": [
         "spot-junk-tools",
-        "spot-junk-toolbox"
+        "spot-junk-toolbox",
+        "spot-workshop-drill-2"
       ]
     },
     "B16": {
       "loop": "industrial-workshop",
       "spots": [
+        "spot-workshop-drill",
+        "spot-workshop-grinder",
         "spot-junk-tools"
       ]
-    },
-    "B14": {
-      "loop": "field-press"
     },
     "B17": {
       "spots": [
@@ -131,22 +129,15 @@
         "spot-shop-bell"
       ]
     },
-    "B36": {
-      "loop": "field-market",
-      "spots": [
-        "spot-shop-bell",
-        "spot-shop-drawer-open"
-      ]
-    },
-    "B42": {
-      "loop": "field-square"
-    },
     "B20": {
       "loop": "field-expedition-unloading",
       "spots": [
         "spot-expedition-chain",
         "spot-truck-idle"
       ]
+    },
+    "B21": {
+      "loop": "field-barracks"
     },
     "B23": {
       "loop": "assembly-cathedral"
@@ -183,6 +174,9 @@
         "spot-glass-bottles"
       ]
     },
+    "B29": {
+      "loop": "field-lower-restaurant-lunch"
+    },
     "B30": {
       "loop": "field-upper-casino",
       "spots": [
@@ -196,6 +190,13 @@
         "spot-glass-bottles"
       ]
     },
+    "B32": {
+      "spots": [
+        "spot-art-chisel",
+        "spot-art-piton",
+        "spot-art-wood-carving"
+      ]
+    },
     "B34": {
       "spots": [
         "spot-council-library-pages",
@@ -203,28 +204,37 @@
         "spot-writing"
       ]
     },
+    "B36": {
+      "loop": "field-market",
+      "spots": [
+        "spot-shop-bell",
+        "spot-shop-drawer-open"
+      ]
+    },
     "B40": {
       "loop": "jail-cell"
     },
+    "B42": {
+      "loop": "field-square"
+    },
     "B43": {
       "loop": "gramophone-new-orleans-nights"
+    },
+    "B44": {
+      "spots": [
+        "gallows-trap"
+      ]
     },
     "B45": {
       "loop": "gramophone-new-orleans-nights",
       "spots": [
         "spot-dealer-door"
       ]
-    },
-    "B44": {
-      "spots": [
-        "gallows-trap"
-      ]
     }
   },
   "fx": {
     "event": "spot-council-gavel",
     "choice": "spot-writing",
-    "build": "spot-junk-tools",
     "expedition": "spot-expedition-chain",
     "root": "spot-root-whispers",
     "save": "spot-council-paper"
@@ -308,6 +318,24 @@
       "author": "Detski",
       "license": "CC BY 4.0",
       "url": "https://freesound.org/people/Detski/sounds/38697/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "converted to MP3"
+    },
+    {
+      "file": "dryer-fan",
+      "title": "Heavy_Airy_Spin",
+      "author": "Akkaittou",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/Akkaittou/sounds/819727/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "converted to MP3"
+    },
+    {
+      "file": "dryer-fan-heavy",
+      "title": "Heavier_Airy_Spin",
+      "author": "Akkaittou",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/Akkaittou/sounds/819726/",
       "license_url": "https://creativecommons.org/licenses/by/4.0/",
       "adaptation": "converted to MP3"
     },
@@ -591,6 +619,33 @@
       "adaptation": "converted to MP3"
     },
     {
+      "file": "spot-art-chisel",
+      "title": "hammer_3rhythm.flac",
+      "author": "ignotus",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/ignotus/sounds/84420/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "converted from FLAC to MP3"
+    },
+    {
+      "file": "spot-art-piton",
+      "title": "Pounding a Piton - Rock Climbing",
+      "author": "DeqstersLab",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/DeqstersLab/sounds/738167/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "re-encoded MP3"
+    },
+    {
+      "file": "spot-art-wood-carving",
+      "title": "Door ChiselingIn.wav",
+      "author": "zatar",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/zatar/sounds/541910/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted to MP3"
+    },
+    {
       "file": "spot-bar-brawl",
       "title": "Bar Brawl - next room",
       "author": "JoeDinesSound",
@@ -816,6 +871,15 @@
       "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono. Trimmed to 60s from 90.0s to remove prolonged non-relevant tail."
     },
     {
+      "file": "spot-sewing-machine",
+      "title": "Sewing Machine Short Slow 02",
+      "author": "Rudmer_Rotteveel",
+      "license": "CC0 1.0",
+      "url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/699199/",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted to MP3"
+    },
+    {
       "file": "spot-shop-bell",
       "title": "shop_door_bell.wav",
       "author": "3bagbrew",
@@ -850,6 +914,33 @@
       "url": "https://freesound.org/s/435656/",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "adaptation": "Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono."
+    },
+    {
+      "file": "spot-workshop-drill",
+      "title": "JBF Broken Drill 3.aif",
+      "author": "cmusounddesign",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/cmusounddesign/sounds/96159/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "converted from AIFF to MP3"
+    },
+    {
+      "file": "spot-workshop-drill-2",
+      "title": "shpk.wav",
+      "author": "jenc",
+      "license": "CC BY 3.0",
+      "url": "https://freesound.org/people/jenc/sounds/527/",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "adaptation": "converted to MP3"
+    },
+    {
+      "file": "spot-workshop-grinder",
+      "title": "Grinder.wav",
+      "author": "Oversub",
+      "license": "CC BY 4.0",
+      "url": "https://freesound.org/people/Oversub/sounds/639236/",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "adaptation": "converted to MP3"
     },
     {
       "file": "spot-writing",

@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.132** (14 décembre 2026).
+Version du jeu : **0.0.138** (14 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -15,7 +15,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Départ normal** : 50 habitants, le départ conseillé.
 - **Départs à 75 et 100 habitants** : présentés comme « départ plus difficile » sur l'écran de création, avec leur explication. Leurs bâtiments vitaux sont de niveau plus élevé (pompe, filtration, élevage d'insectes, restaurant) : 75 → niveaux 2, 2, 2, 2 ; 100 → niveaux 2, 2, 3, 3. Ils ne suffisent pas tout à fait : à 75, les vivres manquent dès les deux premières semaines sans nouvel élevage ou restaurant ; à 100, l'eau s'épuise lentement et la filtration doit grandir vers le 40e jour (mesuré sur 3 graines, 50 jours).
 - **Fin de partie** : quand le dirigeant perd le pouvoir, un écran de fin raconte la chute selon le vainqueur (le peuple, les quartiers bas, la garde, la pègre, chacun des quatre cultes, les Brûleurs, l'abdication), puis dresse le bilan du règne : durée, habitants au départ, au plus fort et à la fin, naissances, arrivées, départs, morts, bâtiments achevés, expéditions revenues, soulèvements matés, assauts repoussés, trésor laissé, et l'identité que le bastion a prise (cachée pendant la partie, révélée à la fin).
-- **Temps** : la simulation avance heure par heure ; une année dure 30 jours.
+- **Temps** : la simulation avance heure par heure ; une année dure 30 jours. Trois vitesses : **normale** (une heure de jeu en 7,5 s, une journée en 3 min), **rapide** ×4 (une heure en 1,9 s) et **très rapide** ×16 (une heure en 0,47 s). Les habitants marchent à l'écran 8 cases par heure de jeu, et les camions suivent la même horloge.
 - **Pas de tutoriel** : le joueur apprend par l'expérience. Une nouvelle partie s'ouvre sur la lettre de bienvenue : un jeune homme du Conseil, sans nom, s'adresse directement au joueur. Elle propose de lire les rapports (écran Gestion), de rencontrer les conseillers (Politiques → Conseil) ou d'aller voir le bastion. Elle n'a aucun effet, ne passe pas par le vote du Conseil et retarde le premier événement tiré au sort tant qu'elle n'est pas lue. Pas de lettre en mode débogage.
 
 ### Scénarios
@@ -330,9 +330,9 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - Sons et musiques repris de The Bastion (58 fichiers, `game/audio/`), avec leurs usages dans `game/content/audio.json` et leurs crédits dans `docs/CREDITS_AUDIO.md` et dans le jeu (Options → Crédits).
 - **Musique selon l'état du bastion** : menu ; jour ; nuit (20 h – 6 h) ; tension (moins de 5 jours d'eau ou de vivres, Brûleurs méfiants) ; crise (moins de 2 jours, Brûleurs hostiles, Bourdon emballé) ; deuil (3 morts ou plus d'un coup, pendant 2 min 30) ; défaite.
 - **Le Bourdon** vibre en fond : il se tait pendant l'événement du silence, accélère quand il s'emballe, ralentit quand il ralentit. Le vent de cendre souffle avec la cendre affichée, plus fort pendant une tempête.
-- **Ambiance du bâtiment ouvert** : boucle et petits sons ponctuels (bar, tripot, ateliers, restaurant, entrepôt, caserne, cour des expéditions, maison des assemblées, salle du Cercle, dispensaire, logements…). On ne les entend que tant que la fiche du bâtiment est ouverte : fermer la fiche, changer d'onglet ou ouvrir un autre bâtiment coupe aussitôt la boucle et les sons ponctuels en cours, même en pause.
+- **Ambiance du bâtiment ouvert** : boucle et petits sons ponctuels (bar, tripot, ateliers, restaurant, entrepôt, caserne, cour des expéditions, maison des assemblées, salle du Cercle, dispensaire, logements…). On ne les entend que lorsque le joueur a cliqué sur le bâtiment et tant que sa fiche est ouverte ; un bâtiment commandé dont la fiche s'ouvre d'elle-même reste muet, comme tout chantier. Commander un bâtiment ne joue aucun son. Fermer la fiche, changer d'onglet ou ouvrir un autre bâtiment coupe aussitôt la boucle et les sons ponctuels en cours, même en pause.
 - **Musique et sons séparés** : la musique, les sons d'ambiance (Bourdon, vent, bâtiments) et les effets passent chacun par leur propre canal (bus Music, Ambience, Effects). Un son ne coupe ni ne remplace jamais la musique.
-- **Effets** : maillet à l'arrivée d'un événement (chuchotements pour un sabotage de la Racine), plume à la décision, outils à la construction, chaîne au départ d'une expédition, papiers à la sauvegarde. Les sons d'une lettre (maillet, foule, radio, plume) s'arrêtent dès que la lettre se ferme.
+- **Effets** : maillet à l'arrivée d'un événement (chuchotements pour un sabotage de la Racine), plume à la décision, chaîne au départ d'une expédition, papiers à la sauvegarde. Les sons d'une lettre (maillet, foule, radio, plume) s'arrêtent dès que la lettre se ferme.
 - **Volumes** (musique, sons d'ambiance, effets) réglables séparément dans les options et gardés d'une session à l'autre.
 
 ## 12 quinquies. Révolution

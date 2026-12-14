@@ -510,7 +510,7 @@ func run() -> void:
 	var dust = main.map_view.footprints
 	var frozen_age: float = dust.ash_age
 	main._process(2.0)
-	if slow <= 0.0 or not is_equal_approx(medium,2.0*slow) or not is_equal_approx(fast,4.0*slow) or not is_equal_approx(route.distance,slow+medium+fast) or dust.ash_age != frozen_age:
+	if slow <= 0.0 or not is_equal_approx(medium,4.0*slow) or not is_equal_approx(fast,16.0*slow) or not is_equal_approx(route.distance,slow+medium+fast) or dust.ash_age != frozen_age:
 		printerr("FAIL trucks or footprints do not follow the game clock")
 		quit(1)
 		return
@@ -531,9 +531,9 @@ func run() -> void:
 		printerr("FAIL residents walk without leaving footprints")
 		quit(1)
 		return
-	dust.begin_walks([],{},int(traffic_game.state.tick))
+	main.map_view.walks.clear()
 	main.set_speed(1)
-	main._process(main.hour_seconds*0.80)
+	main._process(main.hour_seconds*0.80/main.NORMAL_RATE)
 	if dust.slots.is_empty() or dust.slots.size() > count:
 		printerr("FAIL calm ash should preserve most existing footprints")
 		quit(1)
@@ -544,7 +544,7 @@ func run() -> void:
 	main.choose_event("cover")
 	main.accumulator = 0.0
 	main.set_speed(1)
-	main._process(main.hour_seconds*0.80)
+	main._process(main.hour_seconds*0.80/main.NORMAL_RATE)
 	if not traffic_game.Events.ash_storm_active(traffic_game.state) or not dust.slots.is_empty():
 		printerr("FAIL ash storm should quickly bury existing footprints")
 		quit(1)

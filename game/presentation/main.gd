@@ -32,6 +32,10 @@ const ACCENT = MenuStyle.GOLD
 var sim = Simulation.new()
 var saves = SaveSystem.new()
 var speed: int = 0
+# The three speed buttons (decision 2026-12-14): normal is twice as slow as the old ×1,
+# fast keeps the old ×2, very fast is twice the old ×4. Rates are relative to normal.
+const SPEED_RATES: Dictionary = {1:1.0,2:4.0,4:16.0}
+const NORMAL_RATE: float = 0.5 # game hours per hour_seconds at normal speed
 var accumulator: float = 0.0
 var hour_seconds: float = 3.75
 var language: String = ""
@@ -1220,9 +1224,9 @@ func build_ui() -> void:
 	date_label.custom_minimum_size.x = 130
 	clock.add_child(date_label)
 	for value in [0,1,2,4]:
-		var button: Button = hud_button(clock,"" if value == 0 else "×%d" % value,"pause" if value == 0 else ("play" if value == 1 else "fast"),set_speed.bind(value),true)
+		var button: Button = hud_button(clock,"" if value == 0 else speed_label(value),"pause" if value == 0 else ("play" if value == 1 else "fast"),set_speed.bind(value),true)
 		button.custom_minimum_size.x = 32
-		button.tooltip_text = tr2("Pause","Pause") if value == 0 else "×%d" % value
+		button.tooltip_text = tr2("Pause","Pause") if value == 0 else [tr2("Normal","Normale"),tr2("Fast","Rapide"),"",tr2("Very fast","Très rapide")][value-1]
 		time_buttons[value] = button
 
 	resources_panel = hud_panel("ResourcesHUD")
@@ -1873,7 +1877,14 @@ func set_speed(value: int) -> void:
 	for key in time_buttons:
 		time_buttons[key].set_pressed_no_signal(int(key) == speed)
 	if is_instance_valid(status_label):
-		status_label.text = tr2("Paused · ","Pause · ")+FRONT_VERSION if speed == 0 else tr2("Simulation running","Simulation en cours")+" ×%d" % speed
+		status_label.text = tr2("Paused · ","Pause · ")+FRONT_VERSION if speed == 0 else tr2("Simulation running","Simulation en cours")+" "+speed_label(speed)
+
+func speed_label(value: int) -> String:
+	return "×%d" % int(SPEED_RATES.get(value,1.0))
+
+# Game time that passes for these real seconds at the current speed.
+func speed_rate() -> float:
+	return NORMAL_RATE*float(SPEED_RATES.get(speed,0.0))
 
 # Shares discoveries between this game and the encyclopedia kept across games.
 func sync_discoveries() -> void:
@@ -1887,7 +1898,7 @@ func _process(delta: float) -> void:
 	update_building_sound()
 	if speed > 0 and sim.state.status == "active":
 		var before := minf(accumulator,hour_seconds)
-		accumulator += delta*float(speed)
+		accumulator += delta*speed_rate()
 		var count: int = 0
 		while accumulator >= hour_seconds and count < 8 and sim.state.status == "active" and Simulation.Events.pending(sim).is_empty():
 			map_view.advance_clock(1.0-before/hour_seconds,1.0,Simulation.Events.ash_storm_active(sim.state))
@@ -2581,6 +2592,7 @@ func select_parcel(id: String) -> void:
 	update_person()
 
 func select_building(id: String) -> void:
+	silent_building = ""
 	lab_parcel = ""
 	reveal_selection()
 	selected_building = id
@@ -3079,7 +3091,6 @@ func place_lab_preview() -> void:
 		return
 	var pid: String = str(parcel.id)
 	var bid: String = sim.construct(lab_type,pid,lab_level,true) if sim.is_debug() else sim.command_build(lab_type,pid,lab_level)
-	if not bid.is_empty(): audio.fx("build")
 	if bid.is_empty():
 		if not sim.is_debug() and not Simulation.Construction.affordable(sim.ledger,lab_type,lab_level):
 			lab_status.text = tr2("Not enough materials: ","Matériaux insuffisants : ")+construction_cost_text(lab_type,lab_level)
@@ -3093,6 +3104,8 @@ func place_lab_preview() -> void:
 	apply_lab_previews()
 	set_view_mode(2)
 	select_building(bid)
+	# The details open on the new building, but its sound waits for a real click.
+	silent_building = bid
 
 func construction_cost_text(definition_id: String, level: int) -> String:
 	var c: Dictionary = Simulation.Construction.cost(definition_id,level)
@@ -3157,12 +3170,16 @@ func toggle_fog() -> void:
 # another tab or opening another building changes or silences it at once, even
 # when the game is paused.
 var heard_key: String = "-"
+var silent_building: String = "" # opened by an order, not by a click: no sound
+# A building is heard only while the player has it open after clicking it: not when
+# its details open by themselves after an order, nor while it is still a site.
 func update_building_sound() -> void:
-	var key: String = selected_building if side_panel.visible and tabs.current_tab == 4 else ""
+	var key: String = selected_building if side_panel.visible and tabs.current_tab == 4 and selected_building != silent_building else ""
+	var b: Dictionary = {} if key == "" else sim.agents.building_by_id(key)
+	if b.has("site"): key = ""
 	if key == heard_key: return
 	heard_key = key
-	var b: Dictionary = {} if key == "" else sim.agents.building_by_id(key)
-	audio.set_ambience(str(b.get("definition_id","")))
+	audio.set_ambience("" if key == "" else str(b.get("definition_id","")))
 
 func update_building() -> void:
 	update_building_sound()

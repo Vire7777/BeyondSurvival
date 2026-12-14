@@ -168,6 +168,9 @@ static func table(parent: Node, headers: Array, minimum_height: int = 218) -> Tr
 	return result
 
 ## Row format: stable id, followed by one value per visible column.
+# Restoring or setting a selection from code is not a click: it must not fire the
+# table's item_selected, or a refresh would open the screen behind it (user report
+# 2026-12-14: the Buildings screen opened by itself when a building's row changed).
 static func fill(table_node: Tree, content: Array, selected: String = "") -> void:
 	if table_node.get_meta("content",[]) == content:
 		if selected != "":
@@ -187,7 +190,9 @@ static func fill(table_node: Tree, content: Array, selected: String = "") -> voi
 			item.set_tooltip_text(i,str(data[i+1]))
 			item.set_text_overrun_behavior(i,TextServer.OVERRUN_TRIM_ELLIPSIS)
 		if str(data[0]) == selected:
+			table_node.set_block_signals(true)
 			item.select(0)
+			table_node.set_block_signals(false)
 
 static func select(table_node: Tree, id: String) -> void:
 	var current := table_node.get_selected()
@@ -199,7 +204,9 @@ static func select(table_node: Tree, id: String) -> void:
 	var item := root.get_first_child()
 	while item:
 		if str(item.get_metadata(0)) == id:
+			table_node.set_block_signals(true)
 			item.select(0)
+			table_node.set_block_signals(false)
 			return
 		item = item.get_next()
 

@@ -941,3 +941,51 @@ Toutes les sources de SOUPIR comptent : romans, The Bastion, In Search of Haven 
 - Lors d'une rafle, un garde membre de la Racine patiente se bat dans son camp et compte 3 au lieu de 2.
 - Test `root_smoke` : 210 vérifications.
 
+# Version 0.0.133 — des habitants qui marchent
+
+- À l'écran, les habitants marchent tous au même pas : 8 cases par heure de jeu. Avant, chaque trajet était rejoué en trois quarts d'heure quelle que soit sa longueur, soit 16 à 32 cases par heure pour les trajets ordinaires.
+- Un long trajet se prolonge sur l'heure suivante ; les trajets de l'heure suivante s'ajoutent à la suite. Un habitant qui a plus de 12 cases de retard presse le pas pour rattraper.
+- La simulation ne change pas : seul l'affichage est ralenti. À l'écran, un habitant arrive simplement un peu après l'heure où la simulation le compte arrivé.
+- Les traces de pas dans la cendre suivent la marche à l'écran.
+- Nouveau test `walk_smoke`.
+
+# Version 0.0.134 — pas de son à la construction
+
+- Commander un bâtiment ne joue plus de son. Avant, un bruit d'outils de 36 secondes partait à chaque commande, et l'ambiance du nouveau bâtiment démarrait parce que sa fiche s'ouvre d'elle-même.
+- Un bâtiment ne s'entend que lorsque le joueur clique dessus ; un chantier ne fait aucun bruit. Le son s'arrête dès qu'on ouvre un autre bâtiment ou qu'on ferme la fenêtre.
+- Le bruit d'outils qui servait à la commande passe à l'atelier artistique (B32), jusque-là muet, avec le bruit de caisse à outils. Comme les autres sons de bâtiment, il s'arrête dès que la fiche se ferme.
+- Nouveau test `building_sound_smoke`.
+
+# Version 0.0.135 — chantiers visibles
+
+- La vue du bastion montre la livraison des matériaux, les fondations et la charpente, puis la palissade et l’échafaudage. Le visuel change au premier et au deuxième tiers des travaux et cède la place au bâtiment à l’ouverture.
+- Pendant une amélioration, un échafaudage ajouré apparaît devant le bâtiment. Les passerelles et les bâches portent la même cendre que les constructions du bastion.
+
+# Version 0.0.136 — chaque atelier a sa voix
+
+- Neuf nouveaux sons (Freesound, crédités dans le jeu et dans `docs/CREDITS_AUDIO.md`), et le bruit d'outils n'est plus partout :
+
+| Bâtiment | Ambiance de fond | Petits sons |
+|---|---|---|
+| Séchoir (B11) | soufflerie | soufflerie plus forte |
+| Forge (B12) | atelier | enclume seule |
+| Fabrique (B13) | atelier | machine à coudre, caisse à outils |
+| Atelier polyvalent (B15) | atelier | outils, caisse à outils, perceuse |
+| Atelier de réparation (B16) | atelier | perceuse grippée, meuleuse, outils |
+| Atelier artistique (B32) | aucune | burin, piton frappé, sculpture sur bois |
+
+- Comme les autres, ces sons ne s'entendent que fiche ouverte et s'arrêtent à sa fermeture.
+
+# Version 0.0.137 — un temps plus lent
+
+- **Normale** : deux fois plus lente qu'avant (une heure de jeu en 7,5 s au lieu de 3,75 s, une journée en 3 min). Les habitants et les camions vont deux fois moins vite à l'écran.
+- **Rapide** : inchangée (l'ancienne ×2, une heure en 1,9 s). Elle s'affiche maintenant ×4, par rapport à la vitesse normale.
+- **Très rapide** : deux fois plus rapide que l'ancienne ×4 (une heure en 0,47 s). Elle s'affiche ×16.
+- Une heure de simulation coûte environ 12 ms à 100 habitants : la vitesse très rapide reste fluide.
+
+# Version 0.0.138 — l'écran des bâtiments ne s'ouvre plus tout seul
+
+- Correction : l'écran des bâtiments s'ouvrait parfois de lui-même. Quand une ligne du registre changeait (état, ouvriers…), le tableau se reconstruisait et resélectionnait le dernier bâtiment choisi, et cette resélection était prise pour un clic.
+- Une sélection faite par le jeu (reconstruction d'un tableau, lien vers une fiche) ne compte plus comme un clic, dans tous les tableaux des écrans de gestion.
+- Le test `building_sound_smoke` le vérifie.
+

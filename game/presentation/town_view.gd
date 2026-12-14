@@ -6,6 +6,11 @@ signal building_selected(id: String)
 const HW: float = 32.0
 const HH: float = 16.0
 const WALK_PORTION: float = 0.75
+# On screen, every resident walks at the same pace (decision 2026-12-14): the
+# simulation still settles a trip within its hour, but the figure keeps walking into
+# the next hour when the trip is long. Far behind, a resident hurries to catch up.
+const WALK_SPEED: float = 8.0 # cells per game hour (a trip used to take 16 to 32 an hour)
+const MAX_LAG: float = 12.0 # cells left to walk before the resident hurries
 const GROUND = Color("797b70")
 const ROAD = Color("aaa38b")
 const OUTLINE = Color("454a42")
@@ -13,6 +18,8 @@ var world: Dictionary = {}
 var definitions: Dictionary = {}
 var people: Array = []
 var paths: Dictionary = {}
+var walks: Dictionary = {} # resident id -> {"route":Array[Vector2],"pos":float}
+var walk_tick: int = -1
 var progress: float = 1.0
 var zoom_factor: float = 1.0
 var pan: Vector2 = Vector2.ZERO
@@ -37,6 +44,8 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 	definitions = building_definitions
 	paths = movement.duplicate(true)
 	if reset:
+		walks.clear()
+		walk_tick = -1
 		zoom_factor = 1.0
 		pan = Vector2.ZERO
 		selected_id = ""
@@ -175,19 +184,76 @@ func _depth_less(a: Dictionary,b: Dictionary) -> bool:
 func resident_visible(p: Dictionary) -> bool:
 	if not p.alive or p.get("presence","resident") != "resident":
 		return false
-	var route: Array = paths.get(p.id,[])
-	return str(p.get("inside_id","")) == "" or (route.size() > 1 and progress < WALK_PORTION)
+	return str(p.get("inside_id","")) == "" or walking(str(p.id))
 
-func moving_cell(p: Dictionary) -> Vector2:
-	var route: Array = paths.get(p.id,[])
-	if route.size() <= 1:
-		return Vector2(float(p.pos[0]),float(p.pos[1]))
-	var t: float = minf(progress/WALK_PORTION,1.0)*float(route.size()-1)
+# The trips of a new hour join the walks still under way.
+func add_walks(state: Dictionary, movement: Dictionary) -> void:
+	var tick: int = int(state.get("tick",0))
+	if tick == walk_tick:
+		return
+	walk_tick = tick
+	for id in movement:
+		var route: Array = movement[id]
+		if route.size() < 2:
+			continue
+		var points: Array = []
+		for cell in route:
+			points.append(Vector2(float(cell[0]),float(cell[1])))
+		if walking(str(id)):
+			var w: Dictionary = walks[id]
+			if (w.route.back() as Vector2).is_equal_approx(points[0]):
+				points.pop_front()
+			w.route.append_array(points)
+		else:
+			walks[id] = {"route":points,"pos":0.0}
+
+func walking(id: String) -> bool:
+	if not walks.has(id):
+		return false
+	var w: Dictionary = walks[id]
+	return float(w.pos) < float(w.route.size()-1)
+
+# Moves every walker on by these game hours.
+func walk(hours: float) -> void:
+	if hours <= 0.0 or walks.is_empty():
+		return
+	for id in walks.keys():
+		var w: Dictionary = walks[id]
+		var last: float = float(w.route.size()-1)
+		var before: float = float(w.pos)
+		var left: float = last-before
+		if left <= 0.0:
+			walks.erase(id)
+			continue
+		var pace: float = WALK_SPEED*(1.0+maxf(0.0,left-MAX_LAG)/MAX_LAG)
+		w.pos = minf(last,before+pace*hours)
+		w.dist = float(w.get("dist",0.0))+float(w.pos)-before
+		walked(str(id),w.route,before,float(w.pos))
+		if float(w.pos) >= last:
+			walks.erase(id)
+			continue
+		# Forget the cells already passed.
+		var passed: int = int(floor(float(w.pos)))-1
+		if passed > 0:
+			w.route = w.route.slice(passed)
+			w.pos = float(w.pos)-passed
+	queue_redraw()
+
+# Hook for what a walk leaves behind (footprints in the art view).
+func walked(_id: String, _route: Array, _from: float, _to: float) -> void:
+	pass
+
+func walk_point(w: Dictionary) -> Vector2:
+	var route: Array = w.route
+	var t: float = clampf(float(w.pos),0.0,float(route.size()-1))
 	var i: int = mini(int(floor(t)),route.size()-1)
 	var j: int = mini(i+1,route.size()-1)
-	var a: Vector2 = Vector2(float(route[i][0]),float(route[i][1]))
-	var b: Vector2 = Vector2(float(route[j][0]),float(route[j][1]))
-	return a.lerp(b,t-float(i))
+	return (route[i] as Vector2).lerp(route[j],t-float(i))
+
+func moving_cell(p: Dictionary) -> Vector2:
+	if not walking(str(p.id)):
+		return Vector2(float(p.pos[0]),float(p.pos[1]))
+	return walk_point(walks[str(p.id)])
 
 func draw_wall(center: Vector2, variant: int) -> void:
 	var top: Vector2 = center-Vector2(0,22.0)
@@ -288,8 +354,8 @@ func draw_person(pos: Vector2, p: Dictionary) -> void:
 		"porter": body = Color("638d9a")
 		"official","clerk": body = Color("a49780")
 	var small: float = RESIDENT_VISUAL_SCALE * (0.72 if int(p.age) < 12 else (0.86 if int(p.age) < 18 else 1.0))
-	var moving: bool = paths.get(p.id,[]).size() > 1 and progress < 1.0
-	var swing: float = sin(progress*TAU*3.0)*2.3*RESIDENT_VISUAL_SCALE if moving else 0.0
+	var moving: bool = walking(str(p.id))
+	var swing: float = sin(float(walks[str(p.id)].pos)*TAU)*2.3*RESIDENT_VISUAL_SCALE if moving else 0.0
 	if chosen:
 		draw_arc(pos,9.0*small,0,TAU,24,Color("f4ce81"),1.2,true)
 	draw_ellipse_iso(pos,4.0*small,2.0*small,Color(0.19,0.22,0.19,0.45))

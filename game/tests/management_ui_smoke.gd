@@ -70,6 +70,7 @@ func run() -> void:
 		var built: Dictionary = sim.agents.building_by_id(main.selected_building)
 		check(not built.is_empty() and str(built.parcel_id) == free_plot and built.has("site"),"catalogue opens a real site on the selected parcel")
 		if not built.is_empty():
+			check_construction_art(main.map_view,built)
 			main.open_tab(0)
 			UI.activate(main.management.overview_pages,1)
 			UI.select(main.management.tables.promises,"site:"+str(built.id))
@@ -175,3 +176,27 @@ func run() -> void:
 	main.queue_free()
 	await process_frame
 	finish()
+
+func check_construction_art(view, building: Dictionary) -> void:
+	var sample := building.duplicate(true)
+	var forge := {"id":"forge_reference","definition_id":"B12","level":1}
+	var forge_rect: Rect2 = view.building_rect(Vector2.ZERO,forge)
+	var forge_ground: Dictionary = view.tier_art_data(forge)
+	var forge_width: float = float(forge_ground.ground_width_px)*forge_rect.size.x/view.current_building_texture(forge).get_width()
+	sample.site.work = 30
+	for phase in [[0,1],[9,1],[10,2],[19,2],[20,3],[29,3]]:
+		sample.site.done = phase[0]
+		var texture: Texture2D = view.current_building_texture(sample)
+		check(texture.resource_path.ends_with("/site_%d.png" % phase[1]),"construction art changes at the third (%d / 30)" % phase[0])
+		var ground: Dictionary = view.tier_art_data(sample)
+		var rect: Rect2 = view.building_rect(Vector2.ZERO,sample)
+		var scale := rect.size.x/texture.get_width()
+		var anchor := rect.position+Vector2(ground.ground_anchor_px[0],ground.ground_anchor_px[1])*scale
+		check(anchor.is_zero_approx() and is_equal_approx(float(ground.ground_width_px)*scale,forge_width),"construction stays on the Forge footprint")
+	sample.erase("site")
+	var finished: Texture2D = view.current_building_texture(sample)
+	check(finished.resource_path.ends_with("/b06_l1.png"),"finishing construction displays the completed building")
+	sample.upgrade = {"to":2,"work":30,"done":15}
+	var scaffold: Rect2 = view.upgrade_rect(Vector2.ZERO,sample)
+	check(scaffold.has_area() and view.current_building_texture(sample) == finished,"improvements keep the current building under the scaffold")
+	check(view.upgrade_mask.get_pixel(250,40).a == 0.0,"the scaffold has transparent openings")

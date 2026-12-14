@@ -14,6 +14,16 @@ const ART: String = "res://art/environment/"
 const CHARACTER_ART: String = "res://art/characters/"
 const FALLBACK_BUILDINGS: String = "res://art/buildings/fallback/"
 const FALLBACK_DEFENSES: String = "res://art/defenses/fallback/"
+const SITE_TEXTURES: Array[Texture2D] = [
+	preload("res://art/buildings/site_1.png"),
+	preload("res://art/buildings/site_2.png"),
+	preload("res://art/buildings/site_3.png")
+]
+const UPGRADE_SCAFFOLD: Texture2D = preload("res://art/buildings/site_upgrade.png")
+const SITE_DISPLAY_WIDTH := 116.0
+const SITE_GROUND_WIDTH := 275.0
+const SITE_ANCHOR_X := 249.5
+const SITE_ANCHOR_FROM_BOTTOM := 9.0 + SITE_GROUND_WIDTH * 0.25
 const BUILDING_WIDTHS: Dictionary = {"B01":155.0,"B02":145.0,"B03":138.0,"B04":151.0,"B06":132.0,"B08":146.0,"B09":149.0,"B10":149.0}
 const ART_IDS: Array = ["B01","B02","B03","B04","B06","B08","B09","B10"]
 const EDGE_DIRS: Array = [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]
@@ -23,6 +33,8 @@ var ash_storm := false
 var labels_enabled: bool = false
 var building_art: Dictionary = {}
 var building_masks: Dictionary = {}
+var site_masks: Array[Image] = []
+var upgrade_mask: Image
 var wall_art: Array = []
 var prop_art: Array = []
 var person_art: Array = []
@@ -80,6 +92,9 @@ func _ready() -> void:
 	footprints.hide()
 	add_child(footprints)
 	shadow_art = load(ART+"shadow.png") as Texture2D
+	for texture in SITE_TEXTURES:
+		site_masks.append(ash_world.readable_image(texture))
+	upgrade_mask = ash_world.readable_image(UPGRADE_SCAFFOLD)
 	gate_post_art = load(FALLBACK_DEFENSES+"gate_post.png") as Texture2D
 	for id in ART_IDS:
 		var tex: Texture2D = load(FALLBACK_BUILDINGS+str(id).to_lower()+".png") as Texture2D
@@ -154,7 +169,7 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 		var active: Dictionary = {}
 		for b in world.buildings:
 			if b.get("perimeter_tower",false):
-				active[b.id] = true
+				active[b.id] = b
 				if tower_definitions.has(b.id):
 					ash_world.defenses[b.id] = tower_definitions[b.id]
 				visual_levels[b.id] = int(b.level)
@@ -163,7 +178,10 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 				ash_world.defenses.erase(id)
 		static_items = static_items.filter(func(item): return not str(item.get("defense_id", "")).begins_with("tower_"))
 		for item in tower_items:
-			if active.has(item.get("defense_id", "")):
+			var tower: Dictionary = active.get(item.get("defense_id", ""),{})
+			if tower.has("site"):
+				static_items.append({"kind":"building_art","pos":item.pos,"depth":item.depth,"data":tower})
+			elif not tower.is_empty():
 				static_items.append(item)
 		order_static()
 		ash_world.tower_count = active.size()
@@ -171,9 +189,19 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 		fit_map()
 
 func begin_walking_hour(state: Dictionary, movement: Dictionary) -> void:
-	footprints.begin_walks(state.residents,movement,int(state.tick))
+	add_walks(state,movement)
+
+# Footprints follow the figure as it actually walks on screen.
+func walked(id: String, route: Array, from: float, to: float) -> void:
+	if not ash_world.available:
+		return
+	for p in people:
+		if str(p.id) == id:
+			footprints.trace(p,route,from,to)
+			return
 
 func advance_clock(hours: float, phase: float, storm: bool) -> void:
+	walk(hours)
 	if hours <= 0.0 or not ash_world.available:
 		return
 	footprints.advance(hours,phase,storm)
@@ -251,7 +279,13 @@ func art_type(b: Dictionary) -> String:
 		return evolution_art.type_for_building(b)
 	return str(b.definition_id)
 
+func site_stage(site: Dictionary) -> int:
+	var total := maxi(1,int(site.get("work",0)))
+	return clampi(floori(3.0*float(site.get("done",0))/total),0,SITE_TEXTURES.size()-1)
+
 func current_building_texture(b: Dictionary) -> Texture2D:
+	if b.has("site"):
+		return SITE_TEXTURES[site_stage(b.site)]
 	var level: int = visual_level(str(b.id))
 	var original: Texture2D = building_art.get(str(b.definition_id))
 	if evolution_art != null:
@@ -261,6 +295,8 @@ func current_building_texture(b: Dictionary) -> Texture2D:
 	return original
 
 func width_for(b: Dictionary) -> float:
+	if b.has("site"):
+		return SITE_DISPLAY_WIDTH
 	var width: float = float(BUILDING_WIDTHS.get(str(b.definition_id),147.0))
 	if evolution_art != null and evolution_art.entries.has(art_type(b)):
 		width = float(evolution_art.entries[art_type(b)].width)
@@ -270,6 +306,10 @@ func width_for(b: Dictionary) -> float:
 # Calibrated art can specify its actual ground center in original PNG pixels.
 # Existing families retain their previous anchor until they are explicitly rebuilt.
 func tier_art_data(b: Dictionary) -> Dictionary:
+	if b.has("site"):
+		var texture := SITE_TEXTURES[site_stage(b.site)]
+		return {"ground_anchor_px":[SITE_ANCHOR_X,texture.get_height()-SITE_ANCHOR_FROM_BOTTOM],
+			"ground_width_px":SITE_GROUND_WIDTH}
 	if evolution_art == null:
 		return {}
 	var levels: Array = evolution_art.entries.get(art_type(b),{}).get("levels",[])
@@ -287,6 +327,18 @@ func building_rect(center: Vector2,b: Dictionary) -> Rect2:
 		return Rect2(center-Vector2(float(anchor[0]),float(anchor[1]))*ratio,Vector2(width,height))
 	return Rect2(center+Vector2(-width*0.5,26.0-height),Vector2(width,height))
 
+func upgrade_rect(center: Vector2,b: Dictionary) -> Rect2:
+	var texture := current_building_texture(b)
+	var ground_px := float(tier_art_data(b).get("ground_width_px",SITE_GROUND_WIDTH))
+	var ground_width := width_for(b)*ground_px/texture.get_width() if texture != null else SITE_DISPLAY_WIDTH*SITE_GROUND_WIDTH/UPGRADE_SCAFFOLD.get_width()
+	var scale := ground_width/SITE_GROUND_WIDTH
+	var anchor := Vector2(SITE_ANCHOR_X,UPGRADE_SCAFFOLD.get_height()-SITE_ANCHOR_FROM_BOTTOM)
+	return Rect2(center-anchor*scale,UPGRADE_SCAFFOLD.get_size()*scale)
+
+func building_bounds(center: Vector2,b: Dictionary) -> Rect2:
+	var rect := building_rect(center,b)
+	return rect.merge(upgrade_rect(center,b)) if b.has("upgrade") else rect
+
 func calculate_occlusion(items: Array) -> void:
 	faded_buildings.clear()
 	selected_bounds = Rect2()
@@ -295,7 +347,7 @@ func calculate_occlusion(items: Array) -> void:
 	var found: bool = false
 	for item in items:
 		if item.kind == "building_art" and str(item.data.id) == selected_building:
-			selected_bounds = building_rect(item.pos,item.data)
+			selected_bounds = building_bounds(item.pos,item.data)
 			found = true
 			continue
 		if item.kind == "environment" and str(item.get("defense_id","")) == selected_building:
@@ -304,7 +356,7 @@ func calculate_occlusion(items: Array) -> void:
 			continue
 		if not found:
 			continue
-		if item.kind == "building_art" and building_rect(item.pos,item.data).intersects(selected_bounds):
+		if item.kind == "building_art" and building_bounds(item.pos,item.data).intersects(selected_bounds):
 			faded_buildings[str(item.data.id)] = true
 		elif item.kind == "environment" and not str(item.get("defense_id","" )).is_empty() and item.rect.intersects(selected_bounds):
 			faded_buildings[str(item.defense_id)] = true
@@ -576,7 +628,7 @@ func _draw() -> void:
 			var tex: Texture2D = current_building_texture(item.data)
 			if tex == null:
 				continue
-			var center: Vector2 = Vector2(item.pos.x,building_rect(item.pos,item.data).position.y-8.0)
+			var center: Vector2 = Vector2(item.pos.x,building_bounds(item.pos,item.data).position.y-8.0)
 			var font: Font = ThemeDB.fallback_font
 			var tw: float = font.get_string_size(label_text,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
 			draw_rect(Rect2(center-Vector2(tw/2.0+5.0,16.0),Vector2(tw+10.0,20.0)),Color(0.09,0.085,0.075,0.84))
@@ -610,28 +662,40 @@ func paint_building(center: Vector2,b: Dictionary) -> void:
 		selection.append(selection[0])
 		draw_polyline(selection,Color("d4b578") if selected_building == b.id else Color(0.83,0.68,0.42,0.42),2.0,true)
 	var shade: Color = Color.WHITE
-	if id == "B02" and posmod(int(b.pos[0])+int(b.pos[1]),2) == 1:
+	if id == "B02" and not b.has("site") and posmod(int(b.pos[0])+int(b.pos[1]),2) == 1:
 		shade = Color(0.90,0.94,0.97)
 	if faded:
 		shade.a = 0.20
 	draw_texture_rect(tex,rect,false,shade)
-	hit_stack.append({"kind":"building","id":str(b.id),"definition_id":id,"art_type":art_type(b),"level":visual_level(str(b.id)),"preview":bool(b.get("preview",false)),"rect":rect,"faded":faded})
+	var hit := {"kind":"building","id":str(b.id),"definition_id":id,"art_type":art_type(b),
+		"level":visual_level(str(b.id)),"preview":bool(b.get("preview",false)),"rect":rect,"faded":faded}
+	if b.has("site"):
+		hit["mask"] = site_masks[site_stage(b.site)]
+	hit_stack.append(hit)
+	if b.has("upgrade"):
+		var scaffold := upgrade_rect(center,b)
+		draw_texture_rect(UPGRADE_SCAFFOLD,scaffold,false,Color(1,1,1,shade.a))
+		var scaffold_hit := hit.duplicate()
+		scaffold_hit["rect"] = scaffold
+		scaffold_hit["mask"] = upgrade_mask
+		hit_stack.append(scaffold_hit)
 
 func paint_resident(pos: Vector2,p: Dictionary,idx: int) -> void:
-	var route: Array = paths.get(p.id,[])
-	var moving: bool = route.size() > 1 and progress < WALK_PORTION
+	var moving: bool = walking(str(p.id))
 	var frame: int = 0
 	var side: int = posmod(idx,4)
 	if moving:
-		var t: float = minf(progress/WALK_PORTION,1.0)*float(route.size()-1)
+		var w: Dictionary = walks[str(p.id)]
+		var route: Array = w.route
+		var t: float = float(w.pos)
 		var i: int = mini(int(floor(t)),route.size()-1)
 		var j: int = mini(i+1,route.size()-1)
-		var a: Vector2 = cell_pos(route[i])
-		var b: Vector2 = cell_pos(route[j])
+		var a: Vector2 = cell_pos([route[i].x,route[i].y])
+		var b: Vector2 = cell_pos([route[j].x,route[j].y])
 		var delta: Vector2 = b-a
 		if not delta.is_zero_approx():
 			side = (1 if delta.x < 0.0 else 0)+(2 if delta.y < 0.0 else 0)
-		frame = 1+posmod(int(t*8.0),4)
+		frame = 1+posmod(int(float(w.get("dist",t))*8.0),4)
 	var variant: int = posmod(idx,6)
 	var tex := resident_outfits.frame_for(p,side,frame)
 	if tex == null:
@@ -688,9 +752,11 @@ func select_at(point: Vector2) -> void:
 			return
 		if not rect.has_point(logical):
 			continue
-		var mask: Image = building_masks.get(hit.definition_id)
-		if evolution_art != null:
-			mask = evolution_art.mask_for(str(hit.art_type),int(hit.level))
+		var mask: Image = hit.get("mask")
+		if not hit.has("mask"):
+			mask = building_masks.get(hit.definition_id)
+			if evolution_art != null:
+				mask = evolution_art.mask_for(str(hit.art_type),int(hit.level))
 		if mask != null:
 			var uv: Vector2 = (logical-rect.position)/rect.size
 			var x: int = clampi(int(uv.x*float(mask.get_width())),0,mask.get_width()-1)

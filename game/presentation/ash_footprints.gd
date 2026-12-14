@@ -1,5 +1,5 @@
 extends MultiMeshInstance2D
-## Deposits alternating prints along each simulated outdoor walk. The clock
+## Deposits alternating prints along each outdoor walk, as the figure walks on screen. The clock
 ## measures exposure to falling ash, so a storm buries existing and new marks.
 
 const Town = preload("res://presentation/town_view.gd")
@@ -10,8 +10,7 @@ const CELL_SIZE := 1.3
 
 var ash_age := 0.0
 var last_cleanup := 0.0
-var distance_phase := 0.0
-var walkers: Array[Dictionary] = []
+var strides: Dictionary = {}
 var slots: Dictionary = {}
 var cells: Array[Vector2i] = []
 var births := PackedFloat64Array()
@@ -42,52 +41,30 @@ func clear_all() -> void:
 	slots.clear()
 	strengths.fill(0.0)
 	multimesh.visible_instance_count = 0
-	begin_walks([],{},0)
+	strides.clear()
 
-func begin_walks(residents: Array, paths: Dictionary, tick: int) -> void:
-	walkers.clear()
-	distance_phase = 0.0
-	for resident in residents:
-		var route: Array = paths.get(resident.id,[])
-		if route.size() < 2 or not resident.alive or resident.get("presence","resident") != "resident":
-			continue
-		var index := int(str(resident.id).get_slice("_",1))
-		var offset := Town.resident_art_offset(index)
-		var points := PackedVector2Array()
-		for cell in route:
-			var x := float(cell[0])
-			var y := float(cell[1])
-			points.append(Vector2((x-y)*Town.HW,(x+y)*Town.HH)+offset)
+# Each resident's stride state, kept from one stretch of walk to the next.
+func stride_of(resident: Dictionary) -> Dictionary:
+	var id := str(resident.id)
+	if not strides.has(id):
+		var index := int(id.get_slice("_",1))
 		var size := Town.resident_art_age_scale(int(resident.age))
 		var stride := (4.4+posmod(index,7)*0.20)*size
-		walkers.append({"points":points,"remaining":stride*(0.15+posmod(index+tick,7)*0.10),"stride":stride,"size":size,"side":1 if posmod(index+tick,2) == 0 else -1})
+		strides[id] = {"remaining":stride*(0.15+posmod(index,7)*0.10),"stride":stride,"size":size,"side":1 if posmod(index,2) == 0 else -1,"offset":Town.resident_art_offset(index)}
+	return strides[id]
 
-func advance(hours: float, progress: float, storm: bool) -> void:
-	if hours <= 0.0:
+# Prints along the part of a route walked on screen, from cell index from to to.
+func trace(resident: Dictionary, route: Array, from: float, to: float) -> void:
+	if to <= from or route.size() < 2 or not resident.alive or resident.get("presence","resident") != "resident":
 		return
-	var start_age := ash_age
-	var ash_rate := STORM_RATE if storm else 1.0
-	ash_age += hours*ash_rate
-	(material as ShaderMaterial).set_shader_parameter("ash_age",fposmod(ash_age,256.0))
-	if ash_age-last_cleanup >= 0.75:
-		prune()
-		last_cleanup = ash_age
-	var phase := minf(progress/Town.WALK_PORTION,1.0)
-	if phase <= distance_phase:
-		return
-	var walk_end_age := maxf(start_age,ash_age-maxf(0.0,progress-Town.WALK_PORTION)*ash_rate)
-	for walker in walkers:
-		record_walk(walker,phase,start_age,walk_end_age)
-	distance_phase = phase
-
-func record_walk(walker: Dictionary, phase: float, start_age: float, walk_end_age: float) -> void:
-	var points: PackedVector2Array = walker.points
-	var segments := points.size()-1
-	var from := distance_phase*segments
-	var to := phase*segments
+	var walker := stride_of(resident)
+	var offset: Vector2 = walker.offset
+	var segments := route.size()-1
 	for i in range(floori(from),mini(ceili(to),segments)):
-		var a := points[i]
-		var delta := points[i+1]-a
+		var ca: Vector2 = route[i]
+		var cb: Vector2 = route[i+1]
+		var a := Vector2((ca.x-ca.y)*Town.HW,(ca.x+ca.y)*Town.HH)+offset
+		var delta := Vector2((cb.x-cb.y)*Town.HW,(cb.x+cb.y)*Town.HH)+offset-a
 		var length := delta.length()
 		if length < 0.01:
 			continue
@@ -99,11 +76,20 @@ func record_walk(walker: Dictionary, phase: float, start_age: float, walk_end_ag
 			var side: float = walker.side
 			var size: float = walker.size
 			var point := a+direction*step+direction.orthogonal()*side*0.84*size
-			var age_fraction := (i+step/length-from)/(to-from)
-			deposit(point,direction.rotated(side*0.12),size,lerpf(start_age,walk_end_age,age_fraction))
+			deposit(point,direction.rotated(side*0.12),size,ash_age)
 			walker.side = -walker.side
 			step += float(walker.stride)
 		walker.remaining = step-end
+
+func advance(hours: float, _progress: float, storm: bool) -> void:
+	if hours <= 0.0:
+		return
+	var ash_rate := STORM_RATE if storm else 1.0
+	ash_age += hours*ash_rate
+	(material as ShaderMaterial).set_shader_parameter("ash_age",fposmod(ash_age,256.0))
+	if ash_age-last_cleanup >= 0.75:
+		prune()
+		last_cleanup = ash_age
 
 func deposit(point: Vector2, direction: Vector2, size: float, birth: float) -> void:
 	if ash_age-birth >= LIFE_HOURS:
