@@ -468,19 +468,6 @@
         "equality": -3
       }
     },
-    "racine_sabotage": {
-      "investigate": {
-        "power": 3,
-        "knowledge": 3
-      },
-      "blame": {
-        "faith": -10,
-        "power": 6
-      },
-      "silence": {
-        "power": 4
-      }
-    },
     "sealed_warehouse": {
       "sell": {
         "market": 6
@@ -1219,6 +1206,155 @@
       "watch": {
         "power": 2
       }
+    },
+    "mange_douce": {
+      "burn": {
+        "knowledge": 2
+      },
+      "condemn": {
+        "knowledge": -1
+      }
+    },
+    "locusts": {
+      "catch": {
+        "property": 3
+      },
+      "leave": {
+        "market": 2
+      }
+    },
+    "iron_eater": {
+      "sort": {
+        "property": 2
+      },
+      "leave": {
+        "market": 2
+      }
+    },
+    "soot_viper": {
+      "medicine": {
+        "knowledge": 3
+      },
+      "cauterize": {
+        "army": 2
+      },
+      "rest": {
+        "knowledge": -3
+      }
+    },
+    "smoke_hornets": {
+      "flame": {
+        "faith": 4
+      },
+      "smoke_out": {
+        "knowledge": 2
+      }
+    },
+    "grey_weavers": {
+      "cut": {
+        "market": 3
+      },
+      "burn": {
+        "faith": 2
+      }
+    },
+    "glass_flowers": {
+      "sell": {
+        "market": 4
+      },
+      "artists": {
+        "knowledge": 3,
+        "pleasure": 2
+      },
+      "leave": {
+        "faith": 2
+      }
+    },
+    "rodent_traps": {
+      "breed": {
+        "faith": 3
+      },
+      "bait": {
+        "market": 2
+      }
+    },
+    "broutemousse": {
+      "hunt": {
+        "market": 3,
+        "army": 2
+      },
+      "protect": {
+        "faith": 3,
+        "pleasure": -2
+      }
+    },
+    "mange_douce_lost": {
+      "search": {
+        "equality": 2
+      },
+      "refuse": {
+        "power": 2
+      }
+    },
+    "black_pocket": {
+      "bait": {
+        "property": 1
+      },
+      "sell": {
+        "market": 3
+      },
+      "throw": {
+        "knowledge": -2
+      }
+    },
+    "ronde_beetles": {
+      "burn": {
+        "knowledge": 1
+      },
+      "gather": {
+        "market": 2,
+        "army": 1
+      },
+      "let": {
+        "faith": 2
+      }
+    },
+    "root_strike": {
+      "investigate": {
+        "power": 3,
+        "knowledge": 3
+      },
+      "blame": {
+        "faith": -10,
+        "power": 6
+      },
+      "silence": {
+        "power": 4
+      }
+    },
+    "root_foiled": {
+      "interrogate": {
+        "power": 4
+      },
+      "execute": {
+        "power": 8
+      },
+      "release": {
+        "power": -3
+      }
+    },
+    "root_raid": {
+      "execute": {
+        "power": 10,
+        "army": 3
+      },
+      "exile": {
+        "power": 5
+      },
+      "release": {
+        "power": -4
+      },
+      "regroup": {}
     }
   }
 }

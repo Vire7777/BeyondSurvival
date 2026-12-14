@@ -482,6 +482,13 @@ func plan(p: Dictionary, hour: int, day: int) -> Dictionary:
 	var schedule: Dictionary = schedule_for(p)
 	var employed: bool = p.work_id != "" and int(p.age) >= 18 and not bool(p.get("striking",false)) and not (int(state.get("army",{}).get("militia_day",-1)) == day and p.occupation_id != "guard")
 	if int(p.health) <= 25 or int(p.energy) <= 8:
+		# Weak or exhausted, but still fed: someone who stayed in bed through meals
+		# never got their strength back and starved.
+		if not in_span(hour,schedule.sleep) and not restaurant.is_empty():
+			if hour >= int(schedule.meals[0]) and int(p.meal_morning) != day:
+				return {"activity":"meal","target":restaurant,"meal":"meal_morning"}
+			if hour >= int(schedule.meals[1]) and int(p.meal_evening) != day:
+				return {"activity":"meal","target":restaurant,"meal":"meal_evening"}
 		return {"activity":"rest","target":home,"meal":""}
 	if employed and int(p.health) >= 60 and work_hour(schedule,hour):
 		# A worker lent to a construction site spends the working hours there.

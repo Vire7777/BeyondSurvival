@@ -40,7 +40,14 @@ Mise à jour : 13 décembre 2026, version 0.0.108. Le détail de chaque version 
 
 Fait en 0.0.121 : écrans de fin de partie, départs à 75 et 100 habitants, demandes des partenaires, complots de conseillers, renseignement. La refonte graphique de l'interface est faite (ChatGPT) ; les bâtiments, le camion d'expédition et les traces dans la cendre sont en cours.
 
+Fait en 0.0.124 : 12 scénarios avec objectifs, étoiles et victoire.
+
+Fait en 0.0.125 : un événement pour chaque créature du bestiaire de SOUPIR, dont la Mange-Douce qui fait disparaître des expéditions. En 0.0.127, l'encyclopédie cache les créatures jamais rencontrées et se remplit de partie en partie.
+
+Fait en 0.0.129 : la Racine patiente (dons, recrues, attentats, prévision, arrestation).
+
 1. **Bâtiments, camion, traces dans la cendre** : en cours.
+2. **Scénarios** : jouer chacun et ajuster ses chiffres ; puis S07, S09, S15 quand la recherche, les élections et les pactes existeront.
 
 ## Plus tard
 

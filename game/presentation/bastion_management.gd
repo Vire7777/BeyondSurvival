@@ -301,12 +301,19 @@ func build_intel(page: VBoxContainer) -> void:
 	trade_inputs["intel"] = box
 	actions["intel"] = UI.button(row,t("Set the budget","Fixer le budget"),set_intel_budget,true)
 	summaries["intel_cost"] = UI.label(card,"")
+	# With full knowledge of the Patient Root, the guards can raid it.
+	actions["root_arrest"] = UI.button(UI.row(card),t("Arrest the Patient Root","Arrêter la Racine patiente"),order_root_arrest)
 	summaries_for(UI.column(columns),"intel_report",t("Report","Rapport"),true)
 
 func set_intel_budget() -> void:
 	var target := UI.selection(tables.intel)
 	if target == "": return
 	main.sim.command_intel_budget(target,int(trade_inputs.intel.value))
+	update_intel()
+
+func order_root_arrest() -> void:
+	if main.sim == null: return
+	main.sim.command_root_arrest()
 	update_intel()
 
 func update_intel() -> void:
@@ -321,6 +328,8 @@ func update_intel() -> void:
 	UI.fill(tables.intel,rows,"council" if selected == "" else selected)
 	summary("intel_cost",t("Paid every day to informants among the residents: %d j. Up to %d j a target; the most detailed reports need the most. A lowered budget lets knowledge fade slowly.","Versé chaque jour à des informateurs parmi les habitants : %d j. Jusqu’à %d j par cible ; les rapports les plus détaillés demandent le maximum. Un budget réduit laisse la connaissance s’effacer lentement.") % [Sim.Intel.daily_cost(sim.state),Sim.Intel.MAX_BUDGET])
 	actions.intel.disabled = sim.state.status != "active"
+	actions.root_arrest.disabled = sim.state.status != "active" or not Sim.RootCult.can_arrest(sim)
+	actions.root_arrest.tooltip_text = t("Needs full knowledge of the Root and soldiers at the barracks.","Demande une connaissance complète de la Racine et des soldats à la caserne.")
 	refresh_intel_report()
 
 func refresh_intel_report() -> void:

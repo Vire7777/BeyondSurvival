@@ -27,9 +27,12 @@ const Burners = preload("res://simulation/burners.gd")
 const Politics = preload("res://simulation/events_politics.gd")
 const Society = preload("res://simulation/society.gd")
 const Revolution = preload("res://simulation/revolution.gd")
+const Scenario = preload("res://simulation/scenario.gd")
+const Bestiary = preload("res://simulation/events_bestiary.gd")
+const RootCult = preload("res://simulation/events_root.gd")
 # Service buildings the residents may demand (ultimatum events).
 const DEMANDED := ["B41","B32","B12","B17","B13","B11","B36","B15"]
-const EVENT_IDS := ["rondes_children","mafia_first","mafia_next","assembly_request","food_strain","homeless","wage_petition","refugees","artist_mural","theft","burned_bastion","town_map","rare_object","ignifers","stray_animal","ultimatum","ghosts","voilard_hunt","brothel_question","faith_clash","mafia_racket","origin_demand","drug_trade","white_death","ash_storm","cendriers","racine_sabotage","sealed_warehouse","crocheuse_chant","offerts","bribed_councillor","meat_restaurant","lender","apple_counter","closed_ward","tribute_extra"]
+const EVENT_IDS := ["rondes_children","mafia_first","mafia_next","assembly_request","food_strain","homeless","wage_petition","refugees","artist_mural","theft","burned_bastion","town_map","rare_object","ignifers","stray_animal","ultimatum","ghosts","voilard_hunt","brothel_question","faith_clash","mafia_racket","origin_demand","drug_trade","white_death","ash_storm","cendriers","sealed_warehouse","crocheuse_chant","offerts","bribed_councillor","meat_restaurant","lender","apple_counter","closed_ward","tribute_extra"]
 const ASSEMBLY_DAYS := 20
 const MAFIA_BUILDINGS := ["B31","B30","B43","B28"]
 # Buildings the player cannot build himself: the faiths and the mafia bring them in
@@ -109,6 +112,7 @@ static func unlocked(sim, definition_id: String) -> bool:
 	return ensure(sim).unlocked.has(definition_id)
 
 static func player_may_build(sim, definition_id: String) -> bool:
+	if Scenario.forbidden(sim.state,definition_id): return false
 	return not definition_id in EVENT_ONLY or unlocked(sim,definition_id)
 
 # --- Daily draw and follow-ups ---------------------------------------------------
@@ -121,7 +125,18 @@ static func daily(sim, day: int) -> void:
 	laws_daily(sim,day)
 	Society.weekly(sim,day)
 	# An open event waits for the leader: no other event is drawn meanwhile.
+	Bestiary.daily(sim)
 	if not ev.pending.is_empty(): return
+	# A creature's doing (a lost expedition, a lair found) comes first.
+	var creature: String = Bestiary.next_queued(sim)
+	if creature != "":
+		open(sim,creature,day,rng_for(sim,creature+str(day)))
+		if not ev.pending.is_empty(): return
+	# What the Patient Root did (a strike, a foiled strike, a raid) is reported at once.
+	var cult: String = RootCult.next_queued(sim)
+	if cult != "":
+		open(sim,cult,day,rng_for(sim,cult+str(day)))
+		if not ev.pending.is_empty(): return
 	# A step of unrest or a discovered plot comes before any drawn event.
 	var forced: String = Revolution.next_event(sim)
 	if forced != "":
@@ -135,7 +150,7 @@ static func daily(sim, day: int) -> void:
 	for id in all_ids():
 		var h: Dictionary = ev.history.get(id,{})
 		if not h.is_empty() and day < int(h.get("again",0)): continue
-		var w: float = weight(sim,id,day)
+		var w: float = weight(sim,id,day)*Scenario.event_factor(sim.state,id)
 		if w <= 0.0: continue
 		pool.append(id)
 		weights.append(w)
@@ -162,6 +177,8 @@ static func open(sim, id: String, day: int, rng: RandomNumberGenerator) -> void:
 # Condition and weight of each event (0 = not possible now).
 static func weight(sim, id: String, day: int) -> float:
 	if id in Politics.ids(): return Politics.weight(sim,id,day)
+	if id in Bestiary.ids(): return Bestiary.weight(sim,id,day)
+	if id in RootCult.ids(): return RootCult.weight(sim,id,day)
 	var s: Dictionary = sim.state
 	match id:
 		"rondes_children":
@@ -228,8 +245,6 @@ static func weight(sim, id: String, day: int) -> float:
 			return 0.6 if day >= 10 else 0.0
 		"cendriers":
 			return 0.6 if day >= 15 and sim.ledger.amount(RAW) >= 5000 else 0.0
-		"racine_sabotage":
-			return 0.5 if day >= 25 and not sabotage_targets(sim).is_empty() else 0.0
 		"sealed_warehouse":
 			return 0.5 if day >= 15 and not unknown_cells(sim,[],6).is_empty() else 0.0
 		"crocheuse_chant":
@@ -259,9 +274,13 @@ static func weight(sim, id: String, day: int) -> float:
 static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 	if id in Revolution.ids(): return Revolution.prepare(sim,id)
 	if id in Politics.ids(): return Politics.prepare(sim,id,rng)
+	if id in Bestiary.ids(): return Bestiary.prepare(sim,id,rng)
+	if id in RootCult.ids(): return RootCult.prepare(sim,id,rng)
 	match id:
 		"welcome":
 			# An unnamed young man of the Council speaks to the leader directly.
+			return {}
+		"scenario_letter":
 			return {}
 		"rondes_children":
 			return {"age":Expeditions.rondes_min_age(sim.state)}
@@ -329,13 +348,6 @@ static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 			return {"home":home.id,"families":sim.state.residents.filter(func(p): return p.alive and p.home_id == home.id).size()}
 		"cendriers":
 			return {}
-		"racine_sabotage":
-			# The sabotage has already happened: the workplace is damaged.
-			var targets: Array = sabotage_targets(sim)
-			if targets.is_empty(): return {"cancel":true}
-			var hit: Dictionary = targets[rng.randi_range(0,targets.size()-1)]
-			hit.condition = maxf(0.0,float(hit.get("condition",100.0))-35.0)
-			return {"target":hit.id,"place":str(hit.definition_id)}
 		"sealed_warehouse":
 			var cells: Array = unknown_cells(sim,[],6)
 			if cells.is_empty(): return {"cancel":true}
@@ -386,6 +398,8 @@ static func options(sim) -> Array:
 	var d: Dictionary = p.data
 	if str(p.id) in Revolution.ids(): return Revolution.options(sim,str(p.id))
 	if str(p.id) in Politics.ids(): return Politics.options(sim,str(p.id),d)
+	if str(p.id) in Bestiary.ids(): return Bestiary.options(sim,str(p.id),d)
+	if str(p.id) in RootCult.ids(): return RootCult.options(sim,str(p.id),d)
 	match str(p.id):
 		"rondes_children":
 			var age: int = int(d.age)
@@ -452,8 +466,6 @@ static func options(sim) -> Array:
 			var list: Array = [{"id":"burn","tags":{"safety":3,"food":-2}},{"id":"sort","tags":{"food":2,"safety":-2,"morale":-1}}]
 			if sim.ledger.amount("R04") >= 10000: list.append({"id":"smoke","tags":{"safety":1,"food":1,"money":-1}})
 			return list
-		"racine_sabotage":
-			return [{"id":"investigate","tags":{"order":2,"safety":2,"money":-1}},{"id":"blame","tags":{"order":2,"faith":-3,"freedom":-1}},{"id":"silence","tags":{"order":1,"safety":-2,"money":1}}]
 		"sealed_warehouse":
 			var list: Array = [{"id":"salvage","tags":{"money":2,"safety":-2}}]
 			if has_mafia(sim): list.append({"id":"sell","tags":{"money":2,"mafia":2}})
@@ -487,12 +499,14 @@ static func options(sim) -> Array:
 			return [{"id":"punish","tags":{"order":3,"freedom":-1}},{"id":"repay","tags":{"money":2,"order":1}},{"id":"clemency","tags":{"children":1,"morale":1,"order":-2}}]
 		"welcome":
 			return [{"id":"reports","tags":{}},{"id":"council","tags":{}},{"id":"walk","tags":{}}]
+		"scenario_letter":
+			return [{"id":"read","tags":{}}]
 	return []
 
 # The faithful's request offers no advisor choices: they want the leader's word.
 static func council_allowed(sim) -> bool:
 	# An uprising is faced by the leader alone: the advisors cannot answer it.
-	return not str(pending(sim).get("id","")) in ["welcome","assembly_request","ultimatum","insurrection","advisor_plot"]
+	return not str(pending(sim).get("id","")) in ["welcome","scenario_letter","assembly_request","ultimatum","insurrection","advisor_plot"]
 
 static func weights_of(advisor: Dictionary) -> Dictionary:
 	var weights: Dictionary = LEANINGS.get(str(advisor.leaning),{}).duplicate()
@@ -575,6 +589,7 @@ static func resolve(sim, option_id: String, by_council: bool = false) -> bool:
 	var day: int = sim.day()
 	ev.outcome = {}
 	apply(sim,str(p.id),option_id,p.data,day)
+	Bestiary.discover_event(sim,str(p.id),option_id,p.data)
 	# Every choice also pushes the hidden orientation of the society.
 	Society.push_choice(sim,str(p.id),option_id,day)
 	sim.economy.sync_public()
@@ -596,7 +611,9 @@ static func resolve(sim, option_id: String, by_council: bool = false) -> bool:
 static func cooldown(id: String) -> int:
 	if id in Revolution.ids(): return 0
 	if id in Politics.ids(): return Politics.cooldown(id)
-	return {"rondes_children":25,"mafia_first":20,"mafia_next":15,"assembly_request":9999,"food_strain":12,"homeless":15,"wage_petition":20,"refugees":15,"artist_mural":30,"theft":20,"burned_bastion":40,"town_map":20,"rare_object":35,"ignifers":30,"stray_animal":99999,"ultimatum":25,"ghosts":30,"voilard_hunt":15,"brothel_question":30,"faith_clash":30,"mafia_racket":30,"origin_demand":99999,"drug_trade":40,"white_death":20,"ash_storm":20,"cendriers":25,"racine_sabotage":40,"sealed_warehouse":30,"crocheuse_chant":40,"offerts":40,"bribed_councillor":99999,"meat_restaurant":40,"lender":30,"apple_counter":30,"closed_ward":35,"tribute_extra":30}.get(id,15)
+	if id in Bestiary.ids(): return Bestiary.cooldown(id)
+	if id in RootCult.ids(): return RootCult.cooldown(id)
+	return {"rondes_children":25,"mafia_first":20,"mafia_next":15,"assembly_request":9999,"food_strain":12,"homeless":15,"wage_petition":20,"refugees":15,"artist_mural":30,"theft":20,"burned_bastion":40,"town_map":20,"rare_object":35,"ignifers":30,"stray_animal":99999,"ultimatum":25,"ghosts":30,"voilard_hunt":15,"brothel_question":30,"faith_clash":30,"mafia_racket":30,"origin_demand":99999,"drug_trade":40,"white_death":20,"ash_storm":20,"cendriers":25,"sealed_warehouse":30,"crocheuse_chant":40,"offerts":40,"bribed_councillor":99999,"meat_restaurant":40,"lender":30,"apple_counter":30,"closed_ward":35,"tribute_extra":30}.get(id,15)
 
 # --- Effects -------------------------------------------------------------------------
 
@@ -606,6 +623,12 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 		if result.has("key"):
 			ensure(sim).outcome = {"event":id,"key":str(result.key),"values":result.get("values",{})}
 			sim.log_fact("event_outcome",{"event":id,"outcome":str(result.key)})
+		return
+	if id in Bestiary.ids():
+		Bestiary.apply(sim,id,option,d,day)
+		return
+	if id in RootCult.ids():
+		RootCult.apply(sim,id,option,d,day)
 		return
 	if id in Politics.ids():
 		var change: Dictionary = Politics.apply(sim,id,option,d,day)
@@ -871,20 +894,6 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 				outcome(sim,"bitten",{})
 			elif option == "smoke":
 				sim.ledger.apply({"R04":-10000},"cendriers","public")
-		"racine_sabotage":
-			if option == "investigate":
-				sim.economy.transfer("public","external",500,"investigation")
-				s.racine_traces = int(s.get("racine_traces",0))+1
-				shift(adults(sim),1)
-				outcome(sim,"racine_traces",{})
-			elif option == "blame":
-				var f: int = dominant_faith(sim)
-				sim.economy.ensure_organizations()
-				s.economy.relations["faith%d" % f] = maxf(0.0,float(s.economy.relations["faith%d" % f])-20.0)
-				shift(believers(sim).filter(func(p): return int(p.faith) == f),-5)
-				shift(adults(sim).filter(func(p): return int(p.get("faith",-1)) != f),1)
-			else:
-				ensure(sim).followups.append({"kind":"racine_again","day":day+rng_for(sim,"racine%d" % day).randi_range(8,12)})
 		"sealed_warehouse":
 			var cell: Dictionary = sim.state.region.get(str(d.cell),{})
 			if option == "salvage":
@@ -1123,12 +1132,6 @@ static func follow_ups(sim, day: int) -> void:
 			var home: Dictionary = sim.agents.building_by_id(str(f.home))
 			if not home.is_empty(): home.condition = maxf(0.0,float(home.get("condition",100.0))-10.0)
 			ev.notice = {"event":"white_death","key":"came_back","values":{},"day":day}
-		elif str(f.kind) == "racine_again":
-			var targets: Array = sabotage_targets(sim)
-			if targets.is_empty(): continue
-			var hit: Dictionary = targets[rng_for(sim,"racine_again%d" % day).randi_range(0,targets.size()-1)]
-			hit.condition = maxf(0.0,float(hit.get("condition",100.0))-35.0)
-			ev.notice = {"event":"racine_sabotage","key":"again","values":{},"day":day}
 		elif str(f.kind) == "radio":
 			if bool(f.answer):
 				var back: int = sim.economy.transfer("external","public",int(f.paid)*3,"radio_bastion")
@@ -1237,7 +1240,7 @@ static func welcome(sim) -> void:
 	open(sim,"welcome",sim.day(),rng_for(sim,"welcome"))
 
 static func all_ids() -> Array:
-	return EVENT_IDS+Politics.ids()
+	return EVENT_IDS+Politics.ids()+Bestiary.ids()+RootCult.ids()
 
 # A dismissed or replaced advisor gives way to a new one (optionally of a leaning or gender).
 static func replace_advisor(sim, id: String, day: int, leaning: String = "", gender: String = "") -> void:
@@ -1262,10 +1265,6 @@ static func person(sim, id: String) -> Dictionary:
 
 static func housing(sim) -> Array:
 	return sim.state.map.buildings.filter(func(b): return str(b.definition_id) in ["B02","B03"] and not b.has("site"))
-
-# Workplaces the Racine patiente goes for: water, presses, forges, food (as in The Bastion).
-static func sabotage_targets(sim) -> Array:
-	return sim.state.map.buildings.filter(func(b): return str(b.definition_id) in ["B06","B07","B09","B10","B12","B14"] and not b.has("site"))
 
 static func elders(sim) -> Array:
 	return adults(sim).filter(func(p): return int(p.age) >= 65 and p.presence == "resident")
@@ -1354,6 +1353,9 @@ static func fill(text: String, values: Dictionary) -> String:
 static func describe(sim, lang: String) -> Dictionary:
 	var p: Dictionary = pending(sim)
 	if p.is_empty(): return {}
+	if str(p.id) == "scenario_letter":
+		var letter: Dictionary = Scenario.letter(sim.state,str(p.data.get("letter","briefing")),lang)
+		return {"id":p.id,"title":letter.title,"body":letter.text,"options":[{"id":"read","label":letter.ok}],"council":false,"deadline":"","ask":"","let":"","advice_title":""}
 	var all: Dictionary = texts()
 	var t: Dictionary = all.events.get(str(p.id),{})
 	var d: Dictionary = p.data
@@ -1363,7 +1365,9 @@ static func describe(sim, lang: String) -> Dictionary:
 	if d.has("culprit_name"): values.culprit = d.culprit_name
 	if d.has("first"): values.first = say(all.buildings.get(str(d.first),{}),lang)
 	if d.has("stolen"): values.stolen = int(d.stolen)
-	var body: String = say(t.variants.get(str(d.get("building","")),{}),lang) if t.has("variants") else say(t.get("text",""),lang)
+	if d.has("stock"): values.stock = say(all.get("stocks",{}).get(str(d.stock),{}),lang)
+	if str(p.id) == "root_foiled": values.action = RootCult.action_text(sim,str(d.get("kind","")),d,lang)
+	var body: String = say(t.variants.get(str(d.get("variant",d.get("building",""))),{}),lang) if t.has("variants") else say(t.get("text",""),lang)
 	if d.has("building") and str(p.id) == "ultimatum": values.building = say(all.services.get(str(d.building),{}),lang)
 	for k in ["faith_a","faith_b","dominant","faith"]:
 		if d.has(k): values[k] = say(all.faiths.get(str(int(d[k])),{}),lang)

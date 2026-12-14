@@ -167,15 +167,7 @@ static func report(sim, target: String, lang: String) -> Array:
 			if k >= TIERS[2]: out.append(say2(lang,"Precisely: %d friends, %d j in its coffers, influence %d / 100.","Précisément : %d amis, %d j dans ses caisses, influence %d / 100.") % [members,int(purse/100),int(float(influence.get("mafia",0.0)))])
 			if k >= TIERS[3]: out.append_array(secrets(sim,"mafia",lang))
 		"root":
-			var purse: int = sim.economy.balance("root")
-			out.append(say2(lang,"The Patient Root is %s.","La Racine patiente est %s.") % (say2(lang,"stirring","active") if purse >= 500 else say2(lang,"dormant","en sommeil")))
-			if k >= TIERS[1]: out.append(say2(lang,"Its hidden purse: %s.","Sa bourse cachée : %s.") % money_band(purse,lang))
-			if k >= TIERS[2]: out.append(say2(lang,"Precisely %d j, gathered from the faithful's donations.","Précisément %d j, rassemblés par les dons des fidèles.") % int(purse/100))
-			if k >= TIERS[3]:
-				var next: int = -1
-				for f in sim.state.get("events",{}).get("followups",[]):
-					if str(f.kind) == "racine_again": next = int(f.day)
-				out.append(say2(lang,"Its next sabotage is planned for day %d.","Son prochain sabotage est prévu pour le jour %d.") % (next+1) if next >= 0 else say2(lang,"No sabotage is being planned.","Aucun sabotage ne se prépare."))
+			out.append_array(root_report(sim,k,lang))
 		"burners":
 			var b: Dictionary = Burners.ensure(sim.state)
 			out.append(say2(lang,"Their mood towards the bastion: %s.","Leur humeur envers le bastion : %s.") % band(float(b.relation),lang))
@@ -209,4 +201,39 @@ static func secrets(sim, faction: String, lang: String) -> Array:
 	if not r.plot.is_empty() and str(r.plot.faction) == faction: out.append(say2(lang,"It is preparing a coup for day %d.","Elle prépare un coup d'État pour le jour %d.") % (int(r.plot.strike_day)+1))
 	else: out.append(say2(lang,"It is preparing no coup.","Elle ne prépare aucun coup d'État."))
 	for a in Revolution.conspirators(sim,faction): out.append(say2(lang,"Advisor %s works for it in secret.","Le conseiller %s travaille pour elle en secret.") % str(a.name))
+	return out
+
+# The Patient Root: members, purse, its next action. The forecast is right only as
+# often as the informants know the cult (decision 2026-12-14).
+static func root_report(sim, k: int, lang: String) -> Array:
+	var Root = load("res://simulation/events_root.gd")
+	var out: Array = []
+	var r: Dictionary = Root.ensure(sim.state)
+	if not bool(r.awake):
+		out.append(say2(lang,"No trace of the Patient Root in the bastion yet.","Aucune trace de la Racine patiente dans le bastion pour l'instant."))
+		return out
+	var list: Array = Root.members(sim)
+	var purse: int = sim.economy.balance("root")
+	out.append(say2(lang,"The Patient Root is at work among us. Its faithful: %s.","La Racine patiente est à l'œuvre parmi nous. Ses fidèles : %s.") % rough(list.size(),lang))
+	if k >= TIERS[1]:
+		out.append(say2(lang,"Its hidden purse: %s.","Sa bourse cachée : %s.") % money_band(purse,lang))
+		out.append(say2(lang,"It is preparing an action.","Elle prépare une action.") if not r.plan.is_empty() else say2(lang,"It is saving for its next action.","Elle économise pour sa prochaine action."))
+	if k >= TIERS[2]:
+		out.append(say2(lang,"Precisely: %d fanatics, %d j gathered from their donations.","Précisément : %d fanatiques, %d j rassemblés par leurs dons.") % [list.size(),int(purse/100)])
+		if not r.plan.is_empty():
+			var p: Dictionary = r.plan
+			var right: bool = float(p.roll) < float(k)/100.0
+			var kind: String = str(p.kind) if right else str(p.decoy.get("kind",p.kind))
+			var target: Dictionary = p.target if right else p.decoy
+			var day: int = int(p.day) if right else int(p.day)+int(p.decoy_shift)
+			if k >= TIERS[3]:
+				out.append(say2(lang,"Next action: %s, on day %d.","Prochaine action : %s, le jour %d.") % [Root.action_text(sim,kind,target,lang),day+1])
+			else:
+				out.append(say2(lang,"Next action: %s, around day %d.","Prochaine action : %s, vers le jour %d.") % [Root.action_text(sim,kind,{},lang),day+1])
+			out.append(say2(lang,"Reliability of this forecast: %d %%. Chance that the guards foil it: %d %%.","Fiabilité de cette prévision : %d %%. Chance que la garde la déjoue : %d %%.") % [k,int(round(Root.foil_chance(sim.state)*100.0))])
+	if k >= TIERS[3]:
+		var names: Array = list.map(func(p): return str(p.name))
+		out.append(say2(lang,"Identified members: %s.","Membres identifiés : %s.") % ", ".join(names))
+		if Root.can_arrest(sim): out.append(say2(lang,"You can order the guards to arrest them.","Vous pouvez ordonner à la garde de les arrêter."))
+		elif sim.day() < int(r.raid_ready): out.append(say2(lang,"The guards will be ready for another raid on day %d.","La garde sera prête pour une autre rafle le jour %d.") % (int(r.raid_ready)+1))
 	return out

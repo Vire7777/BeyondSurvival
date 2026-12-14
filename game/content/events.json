@@ -946,40 +946,6 @@
         }
       }
     },
-    "racine_sabotage": {
-      "title": {
-        "fr": "Un sabotage",
-        "en": "A sabotage"
-      },
-      "text": {
-        "fr": "Cette nuit, quelqu'un a abîmé {place}, proprement, sans rien voler. On a seulement trouvé un fil blanc noué à une poutre, et une odeur de pourriture sucrée. Certains parlent de la Racine patiente, ceux qui veulent que le mycélium reprenne tout. Personne ne sait qui en est. Que fait le Conseil ?",
-        "en": "Last night, someone damaged {place}, cleanly, stealing nothing. All that was found was a white thread tied to a beam, and a smell of sweet rot. Some speak of the Patient Root, those who want the mycelium to take everything back. Nobody knows who belongs to it. What does the Council do?"
-      },
-      "options": {
-        "investigate": {
-          "fr": "Ouvrir une enquête (5 jetons)",
-          "en": "Open an investigation (5 tokens)"
-        },
-        "blame": {
-          "fr": "Désigner le culte le plus suivi comme coupable",
-          "en": "Name the most followed faith as the culprit"
-        },
-        "silence": {
-          "fr": "Réparer en silence et ne rien ébruiter",
-          "en": "Repair quietly and keep it hushed"
-        }
-      },
-      "outcomes": {
-        "racine_traces": {
-          "fr": "L'enquête ne trouve personne. Seulement des noms d'emprunt dans un registre, d'autres fils blancs, et une vibration sous un plancher, la nuit. La Racine patiente existe, et elle sait attendre.",
-          "en": "The investigation finds nobody. Only borrowed names in a register, more white threads, and a vibration under a floor at night. The Patient Root exists, and it knows how to wait."
-        },
-        "again": {
-          "fr": "Un nouveau sabotage, au même endroit ou ailleurs : un fil blanc, une odeur sucrée. Ceux qui l'ont fait n'ont pas été dérangés la première fois.",
-          "en": "Another sabotage, in the same place or elsewhere: a white thread, a sweet smell. Whoever did it was not disturbed the first time."
-        }
-      }
-    },
     "sealed_warehouse": {
       "title": {
         "fr": "Des entrepôts scellés",
@@ -2926,6 +2892,664 @@
           "en": "You said nothing. Your loyal guards now know whom to watch. If {advisor} and their allies act, they will be expected."
         }
       }
+    },
+    "mange_douce": {
+      "title": {
+        "fr": "La Mange-Douce",
+        "en": "The Mange-Douce"
+      },
+      "variants": {
+        "saved": {
+          "fr": "L'équipe de recherche est revenue. Elle a ramené {saved} des disparus, dont {scout_name} : les membres raides, un sourire flottant aux lèvres, incapables de dire combien de temps a passé. {lost} n'ont pas pu être sauvés. Ils les ont trouvés couchés près d'une sorte de mousse jaune, presque douce au toucher, à l'odeur sucrée. La Mange-Douce : elle est gentille au début, elle fait croire que tout va bien, puis elle garde. Les rescapés se remettront avec du repos, beaucoup d'eau et une pâte de plantes. Mais la chose est toujours là-bas.",
+          "en": "The search team has come back. It brought back {saved} of the missing, among them {scout_name}: limbs stiff, a vague smile, unable to say how much time has passed. {lost} could not be saved. They were found lying near a kind of yellow moss, almost soft to the touch, with a sweet smell. The Mange-Douce: kind at first, it makes you believe all is well, then it keeps you. The survivors will recover with rest, plenty of water and a plant paste. But the thing is still out there."
+        },
+        "none": {
+          "fr": "L'équipe de recherche est revenue, seule. Elle a trouvé les disparus couchés près d'une sorte de mousse jaune, presque douce au toucher, à l'odeur sucrée : {lost} corps, le sourire aux lèvres. La Mange-Douce. Elle est gentille au début, elle fait croire que tout va bien, puis elle garde. Elle est toujours là-bas.",
+          "en": "The search team has come back alone. It found the missing lying near a kind of yellow moss, almost soft to the touch, with a sweet smell: {lost} bodies, smiling. The Mange-Douce. Kind at first, it makes you believe all is well, then it keeps you. It is still out there."
+        }
+      },
+      "options": {
+        "burn": {
+          "fr": "La brûler (15 L de carburant)",
+          "en": "Burn it (15 L of fuel)"
+        },
+        "condemn": {
+          "fr": "Condamner la case : plus aucune expédition",
+          "en": "Condemn the cell: no more expeditions"
+        }
+      },
+      "outcomes": {
+        "burned": {
+          "fr": "La masse a fondu dans les flammes en sifflant. La case est sûre.",
+          "en": "The mass melted in the flames, hissing. The cell is safe."
+        },
+        "burned_hurt": {
+          "fr": "Le feu n'a pas tout pris. En se rétractant, la Mange-Douce a touché un des porteurs de flamme, qui rentre engourdi. Elle est toujours là.",
+          "en": "The fire did not take it all. As it shrank back, the Mange-Douce touched one of the torch-bearers, who comes home numb. It is still there."
+        },
+        "no_fuel": {
+          "fr": "Il n'y a pas assez de carburant pour la brûler. La Mange-Douce attend toujours.",
+          "en": "There is not enough fuel to burn it. The Mange-Douce is still waiting."
+        },
+        "condemned": {
+          "fr": "La case est condamnée sur la carte du Conseil. Plus personne n'ira là-bas.",
+          "en": "The cell is condemned on the Council's map. Nobody will go there again."
+        }
+      }
+    },
+    "locusts": {
+      "title": {
+        "fr": "Les Criquets aux ailes dentelées",
+        "en": "The saw-winged locusts"
+      },
+      "text": {
+        "fr": "L'équipe revenue de la plaine a rapporté plus que des vivres : des Criquets aux ailes dentelées se sont glissés dans les sacs. Ce matin, ils sont des centaines dans la réserve de nourriture brute ({raw} kg), et ils mangent tout ce qu'ils touchent.",
+        "en": "The team back from the plains brought more than food: saw-winged locusts slipped into the bags. This morning there are hundreds of them in the raw food store ({raw} kg), and they eat everything they touch."
+      },
+      "options": {
+        "smoke": {
+          "fr": "Enfumer la réserve (10 L de carburant)",
+          "en": "Smoke out the store (10 L of fuel)"
+        },
+        "catch": {
+          "fr": "Envoyer les enfants les attraper",
+          "en": "Send the children to catch them"
+        },
+        "leave": {
+          "fr": "Laisser faire, ils finiront par partir",
+          "en": "Let them be, they will leave"
+        }
+      },
+      "outcomes": {
+        "smoked": {
+          "fr": "La fumée les a chassés. Ils ont eu le temps de dévorer {lost} kg.",
+          "en": "The smoke drove them out. They had time to devour {lost} kg."
+        },
+        "no_fuel": {
+          "fr": "Faute de carburant, impossible d'enfumer. Les criquets ont dévoré {lost} kg avant de repartir.",
+          "en": "Without fuel, no smoke. The locusts devoured {lost} kg before leaving."
+        },
+        "caught": {
+          "fr": "Les enfants ont couru toute la journée. {lost} kg perdus, mais {insects} lots d'insectes rejoignent l'élevage.",
+          "en": "The children ran all day. {lost} kg lost, but {insects} lots of insects join the farm."
+        },
+        "devoured": {
+          "fr": "Quand ils sont repartis, il manquait {lost} kg de nourriture.",
+          "en": "When they left, {lost} kg of food were missing."
+        }
+      }
+    },
+    "iron_eater": {
+      "title": {
+        "fr": "Le Mange-Fer",
+        "en": "The Mange-Fer"
+      },
+      "text": {
+        "fr": "Depuis le retour de l'expédition, le métal de la réserve se couvre de taches poreuses, comme rongé de l'intérieur. Le Mange-Fer est revenu avec le butin. Si on le laisse, il dévorera une bonne part du stock.",
+        "en": "Since the expedition came back, the metal in the store is covered in porous stains, as if eaten from within. The Mange-Fer came back with the loot. Left alone, it will devour a good share of the stock."
+      },
+      "options": {
+        "sort": {
+          "fr": "Tout trier à la main (l'atelier ferme un jour)",
+          "en": "Sort everything by hand (the workshop closes for a day)"
+        },
+        "burn": {
+          "fr": "Passer les pièces au feu (10 L de carburant)",
+          "en": "Pass the pieces through fire (10 L of fuel)"
+        },
+        "leave": {
+          "fr": "On n'a pas le temps",
+          "en": "We have no time"
+        }
+      },
+      "outcomes": {
+        "sorted": {
+          "fr": "Pièce par pièce, on a écarté le métal atteint : {lost} unités perdues.",
+          "en": "Piece by piece, the eaten metal was set aside: {lost} units lost."
+        },
+        "burned": {
+          "fr": "Le feu a tué le Mange-Fer. Seules {lost} unités étaient perdues.",
+          "en": "The fire killed the Mange-Fer. Only {lost} units were lost."
+        },
+        "no_fuel": {
+          "fr": "Pas assez de carburant. Le Mange-Fer a eu le temps de ronger {lost} unités.",
+          "en": "Not enough fuel. The Mange-Fer had time to eat {lost} units."
+        },
+        "eaten": {
+          "fr": "Le Mange-Fer a rongé {lost} unités de métal avant de s'éteindre.",
+          "en": "The Mange-Fer ate {lost} units of metal before dying out."
+        }
+      }
+    },
+    "soot_viper": {
+      "title": {
+        "fr": "La Vipère de suie",
+        "en": "The soot viper"
+      },
+      "text": {
+        "fr": "Au retour de l'expédition, {victim_name} montre une morsure à la cheville, deux points noirs déjà gonflés. Une Vipère de suie, couleur de cendre, qu'{il} n'a pas vue avant de marcher dessus. La fièvre monte.",
+        "en": "Back from the expedition, {victim_name} shows a bite on the ankle, two black dots already swollen. A soot viper, the colour of ash, that {he} did not see before stepping on it. The fever is rising."
+      },
+      "options": {
+        "medicine": {
+          "fr": "Utiliser 2 doses de médicaments",
+          "en": "Use 2 doses of medicine"
+        },
+        "cauterize": {
+          "fr": "Inciser et brûler la plaie",
+          "en": "Cut and burn the wound"
+        },
+        "rest": {
+          "fr": "Du repos et de l'eau, rien de plus",
+          "en": "Rest and water, nothing more"
+        }
+      },
+      "outcomes": {
+        "saved": {
+          "fr": "Les médicaments ont fait effet. {victim_name} s'en remettra.",
+          "en": "The medicine worked. {victim_name} will recover."
+        },
+        "scarred": {
+          "fr": "{victim_name} a hurlé, mais {il} vivra, avec une vilaine cicatrice.",
+          "en": "{victim_name} screamed, but {he} will live, with an ugly scar."
+        },
+        "pulled_through": {
+          "fr": "Trois nuits de fièvre. {victim_name} s'en est sorti{e}, affaibli{e}.",
+          "en": "Three nights of fever. {victim_name} pulled through, weakened."
+        },
+        "died": {
+          "fr": "Le venin a été plus rapide. {victim_name} est mort{e} dans la nuit.",
+          "en": "The venom was faster. {victim_name} died in the night."
+        }
+      }
+    },
+    "smoke_hornets": {
+      "title": {
+        "fr": "Les Frelons-fumée",
+        "en": "The smoke hornets"
+      },
+      "text": {
+        "fr": "Un essaim de Frelons-fumée, ramené des collines dans une caisse, s'est installé sous le toit : {place}. On les entend à peine, on les voit encore moins, gris comme la fumée du foyer. Deux ouvriers ont déjà été piqués.",
+        "en": "A swarm of smoke hornets, brought back from the hills in a crate, has nested under a roof: {place}. You barely hear them, you see them even less, grey as the smoke of the hearth. Two workers have already been stung."
+      },
+      "options": {
+        "smoke_out": {
+          "fr": "Les enfumer (le bâtiment ferme un jour)",
+          "en": "Smoke them out (the building closes for a day)"
+        },
+        "flame": {
+          "fr": "Demander à la Dernière Flamme de les purifier (5 L de carburant)",
+          "en": "Ask the Last Flame to purify them (5 L of fuel)"
+        },
+        "wait": {
+          "fr": "Attendre qu'ils partent",
+          "en": "Wait for them to leave"
+        }
+      },
+      "outcomes": {
+        "smoked": {
+          "fr": "L'essaim est parti. Le bâtiment rouvre demain.",
+          "en": "The swarm is gone. The building reopens tomorrow."
+        },
+        "flame": {
+          "fr": "Les fidèles de la Flamme ont brûlé le nid en chantant. Ils en parlent encore.",
+          "en": "The faithful of the Flame burned the nest while singing. They still talk about it."
+        },
+        "no_fuel": {
+          "fr": "Pas de carburant pour le feu sacré. Les frelons ont piqué {count} ouvriers et le bâtiment est fermé trois jours.",
+          "en": "No fuel for the sacred fire. The hornets stung {count} workers and the building is closed for three days."
+        },
+        "stung": {
+          "fr": "Les frelons ont piqué {count} ouvriers. Le bâtiment reste fermé trois jours.",
+          "en": "The hornets stung {count} workers. The building stays closed for three days."
+        }
+      }
+    },
+    "grey_weavers": {
+      "title": {
+        "fr": "Les Tisseurs gris",
+        "en": "The grey weavers"
+      },
+      "text": {
+        "fr": "Les bûcherons ne veulent plus retourner dans la forêt connue : les Tisseurs gris y ont tendu leurs toiles d'arbre en arbre, une colonie entière. Les toiles collent, et ce qui y reste pris ne bouge plus longtemps.",
+        "en": "The woodcutters refuse to go back into the known forest: the grey weavers have stretched their webs from tree to tree, a whole colony. The webs stick, and what stays caught does not move for long."
+      },
+      "options": {
+        "burn": {
+          "fr": "Brûler la colonie (10 L de carburant, une partie du bois part en fumée)",
+          "en": "Burn the colony (10 L of fuel, part of the wood goes up in smoke)"
+        },
+        "cut": {
+          "fr": "Couper le bois malgré tout",
+          "en": "Cut the wood anyway"
+        },
+        "avoid": {
+          "fr": "Éviter cette forêt",
+          "en": "Avoid this forest"
+        }
+      },
+      "outcomes": {
+        "burned": {
+          "fr": "La colonie a brûlé avec une partie des arbres. La forêt est de nouveau sûre.",
+          "en": "The colony burned with part of the trees. The forest is safe again."
+        },
+        "no_fuel": {
+          "fr": "Pas assez de carburant pour brûler la colonie. Rien n'a changé.",
+          "en": "Not enough fuel to burn the colony. Nothing has changed."
+        },
+        "cut": {
+          "fr": "Les bûcherons ont rapporté {wood} unités de bois. L'un d'eux est rentré couvert de toiles, mal en point.",
+          "en": "The woodcutters brought back {wood} units of wood. One of them came home covered in webs, in bad shape."
+        },
+        "avoided": {
+          "fr": "La forêt est marquée comme dangereuse. Les équipes l'éviteront.",
+          "en": "The forest is marked as dangerous. Teams will avoid it."
+        }
+      }
+    },
+    "glass_flowers": {
+      "title": {
+        "fr": "Les Fleurs de verre",
+        "en": "The glass flowers"
+      },
+      "text": {
+        "fr": "L'expédition revenue de la plaine a rapporté un bouquet de Fleurs de verre, enveloppé dans un linge : des corolles transparentes qui tintent au vent, coupantes comme du verre brisé. Les cueillir a coûté cher : {hurt} membres de l'équipe ont les mains entaillées. Tout le monde veut les voir.",
+        "en": "The expedition back from the plains brought a cluster of glass flowers wrapped in cloth: transparent petals that chime in the wind, sharp as broken glass. Picking them came at a price: {hurt} members of the team have cut hands. Everyone wants to see them."
+      },
+      "options": {
+        "sell": {
+          "fr": "Les vendre aux caravanes",
+          "en": "Sell them to the caravans"
+        },
+        "artists": {
+          "fr": "Les confier aux artistes",
+          "en": "Give them to the artists"
+        },
+        "leave": {
+          "fr": "Les rapporter là-bas, on ne touche pas à ça",
+          "en": "Take them back, we don't touch that"
+        }
+      },
+      "outcomes": {
+        "sold": {
+          "fr": "Un marchand les a achetées {amount} jetons sans discuter.",
+          "en": "A trader bought them for {amount} tokens without haggling."
+        },
+        "art": {
+          "fr": "Les artistes en ont fait une suspension qui tinte au moindre souffle. Les habitants viennent l'écouter.",
+          "en": "The artists made a hanging that chimes at the slightest breath. Residents come to listen."
+        },
+        "left": {
+          "fr": "L'équipe les a rapportées où elle les avait trouvées. Le voyage a encore entaillé les mains de {count} d'entre eux.",
+          "en": "The team took them back where it found them. The trip cut the hands of {count} of them again."
+        }
+      }
+    },
+    "rodent_traps": {
+      "title": {
+        "fr": "Les rongeurs gris",
+        "en": "The grey rodents"
+      },
+      "text": {
+        "fr": "Des pisteurs ont repéré, sur les hauteurs, des terriers de rongeurs gris : un peu de viande fraîche, rare par ici. Ils proposent de poser des pièges. Le Cercle, lui, élève depuis longtemps des rongeurs aux yeux pâles et demande qu'on lui en confie quelques-uns vivants.",
+        "en": "Trackers have spotted grey rodent burrows in the heights: a bit of fresh meat, rare around here. They offer to set traps. The Circle, which has long bred pale-eyed rodents, asks to be given some alive."
+      },
+      "options": {
+        "trap": {
+          "fr": "Poser des pièges simples",
+          "en": "Set simple traps"
+        },
+        "bait": {
+          "fr": "Appâter avec de la Poche-Noire et 10 lots d'insectes",
+          "en": "Bait with Poche-Noire and 10 lots of insects"
+        },
+        "breed": {
+          "fr": "En confier vivants au Cercle",
+          "en": "Give some alive to the Circle"
+        }
+      },
+      "outcomes": {
+        "trapped": {
+          "fr": "Les pièges ont rapporté {meat} kg de viande.",
+          "en": "The traps brought {meat} kg of meat."
+        },
+        "baited": {
+          "fr": "Avec les appâts, les pièges débordaient : {meat} kg de viande.",
+          "en": "With bait, the traps were overflowing: {meat} kg of meat."
+        },
+        "no_bait": {
+          "fr": "Il n'y avait pas assez d'insectes pour l'appât. Pièges simples : {meat} kg de viande.",
+          "en": "There were not enough insects for bait. Simple traps: {meat} kg of meat."
+        },
+        "bred": {
+          "fr": "Le Cercle a reçu ses rongeurs et remercie le Conseil. {meat} kg de viande pour les autres.",
+          "en": "The Circle received its rodents and thanks the Council. {meat} kg of meat for the others."
+        }
+      }
+    },
+    "broutemousse": {
+      "title": {
+        "fr": "Les Broutemousses",
+        "en": "The Broutemousses"
+      },
+      "text": {
+        "fr": "Sur les pentes rocheuses des collines, une harde de Broutemousses broute la mousse grise : de petites bêtes trapues, couvertes de mousse elles-mêmes. Leur peau fait les meilleures couvertures, disent les anciens. D'autres disent qu'elles sont parmi les dernières bêtes paisibles du monde.",
+        "en": "On the rocky slopes of the hills, a herd of Broutemousses grazes on grey moss: small stocky beasts, themselves covered in moss. Their hide makes the best blankets, the elders say. Others say they are among the last peaceful beasts in the world."
+      },
+      "options": {
+        "hunt": {
+          "fr": "Les chasser pour leurs peaux",
+          "en": "Hunt them for their hides"
+        },
+        "protect": {
+          "fr": "Les laisser en paix",
+          "en": "Leave them in peace"
+        },
+        "refuse": {
+          "fr": "Trop loin, on n'y va pas",
+          "en": "Too far, we don't go"
+        }
+      },
+      "outcomes": {
+        "hunted": {
+          "fr": "Les chasseurs reviennent avec {hides} kg de peaux et {blankets} couvertures.",
+          "en": "The hunters come back with {hides} kg of hides and {blankets} blankets."
+        },
+        "protected": {
+          "fr": "Les Broutemousses continueront de brouter. Les croyants y voient un bon signe.",
+          "en": "The Broutemousses will keep grazing. The faithful see it as a good sign."
+        },
+        "refused": {
+          "fr": "Personne ne part. Les Broutemousses restent un récit d'éclaireur.",
+          "en": "Nobody goes. The Broutemousses remain a scout's tale."
+        }
+      }
+    },
+    "mange_douce_lost": {
+      "title": {
+        "fr": "Une expédition n'est pas revenue",
+        "en": "An expedition has not come back"
+      },
+      "variants": {
+        "first": {
+          "fr": "L'expédition partie il y a plusieurs jours n'est pas revenue. {count} habitants. Pas de corps, pas de traces de lutte, rien : la case paraissait sûre. Un conseiller propose d'envoyer une équipe de recherche pour comprendre ce qui s'est passé. D'autres pensent qu'il ne faut pas risquer de nouvelles vies.",
+          "en": "The expedition that left several days ago has not come back. {count} residents. No bodies, no sign of a struggle, nothing: the cell looked safe. An advisor suggests sending a search team to find out what happened. Others think no more lives should be risked."
+        },
+        "again": {
+          "fr": "L'équipe envoyée sur les traces des disparus n'est pas revenue non plus. {count} habitants de plus. Quelque chose, là-bas, garde ceux qui viennent. Un conseiller veut encore tenter une recherche : si certains vivent toujours, chaque jour compte.",
+          "en": "The team sent after the missing has not come back either. {count} more residents. Something out there keeps those who come. An advisor still wants to try a search: if some are still alive, every day counts."
+        }
+      },
+      "options": {
+        "search": {
+          "fr": "Envoyer une équipe de recherche",
+          "en": "Send a search team"
+        },
+        "later": {
+          "fr": "Plus tard, il faut que je m'organise",
+          "en": "Later, I need to get organised"
+        },
+        "refuse": {
+          "fr": "Ne pas risquer d'autres vies",
+          "en": "Risk no more lives"
+        }
+      },
+      "outcomes": {
+        "sent": {
+          "fr": "Une équipe de {count} éclaireurs est partie sur leurs traces.",
+          "en": "A team of {count} scouts has set out on their trail."
+        },
+        "no_team": {
+          "fr": "Impossible de former une équipe aujourd'hui : chantier d'expéditions occupé, fonds ou volontaires manquants. Le Conseil pourra en envoyer une depuis la carte.",
+          "en": "No team can be formed today: the expedition yard is busy, or money or volunteers are lacking. The Council can send one from the map."
+        },
+        "later": {
+          "fr": "Le Conseil attend vos ordres. Une équipe pourra partir depuis la carte quand vous serez prêt. Chaque jour compte pour les disparus.",
+          "en": "The Council awaits your orders. A team can leave from the map when you are ready. Every day counts for the missing."
+        },
+        "refused": {
+          "fr": "Personne ne partira. Les familles des disparus attendent malgré tout devant la porte, chaque soir, et ne le pardonnent pas au Conseil.",
+          "en": "Nobody will go. The families of the missing still wait at the gate every evening, and do not forgive the Council."
+        }
+      }
+    },
+    "black_pocket": {
+      "title": {
+        "fr": "Les Poche-Noires",
+        "en": "The Poche-Noires"
+      },
+      "text": {
+        "fr": "L'équipe revenue du marais a rapporté une dizaine de Poche-Noires : des poches sombres, bulbeuses, couvertes d'excroissances, arrachées à la vase. Personne ne sait vraiment ce que c'est. Les anciens disent qu'avec des insectes, on en fait des appâts que les rongeurs ne savent pas refuser.",
+        "en": "The team back from the marsh brought about ten Poche-Noires: dark, bulbous pouches covered in growths, torn from the mud. Nobody really knows what they are. The elders say that mixed with insects, they make bait no rodent can resist."
+      },
+      "options": {
+        "bait": {
+          "fr": "En faire des appâts (10 lots d'insectes)",
+          "en": "Make bait (10 lots of insects)"
+        },
+        "sell": {
+          "fr": "Les vendre aux caravanes",
+          "en": "Sell them to the caravans"
+        },
+        "throw": {
+          "fr": "Les jeter, on ne sait pas ce que c'est",
+          "en": "Throw them away, we don't know what they are"
+        }
+      },
+      "outcomes": {
+        "baited": {
+          "fr": "Les pièges appâtés ont débordé : {meat} kg de viande.",
+          "en": "The baited traps were overflowing: {meat} kg of meat."
+        },
+        "no_bait": {
+          "fr": "Il n'y a pas assez d'insectes pour les appâts. Les Poche-Noires ont pourri dans un coin.",
+          "en": "There are not enough insects for bait. The Poche-Noires rotted in a corner."
+        },
+        "sold": {
+          "fr": "Un marchand les a prises pour {amount} jetons, sans dire ce qu'il en ferait.",
+          "en": "A trader took them for {amount} tokens, without saying what for."
+        },
+        "thrown": {
+          "fr": "Les Poche-Noires sont jetées hors des murs.",
+          "en": "The Poche-Noires are thrown outside the walls."
+        }
+      }
+    },
+    "ronde_beetles": {
+      "title": {
+        "fr": "Les scarabées des Rondes",
+        "en": "The Ronde beetles"
+      },
+      "text": {
+        "fr": "Des éclaireurs ont vu, dans un champ de Rondes connu, des nappes de minuscules insectes noirs et orange, brillants. Ils percent la membrane des Rondes, entrent dans leurs replis et les vident de l'intérieur. Parfois sans bruit. Parfois non.",
+        "en": "Scouts have seen, in a known field of Rondes, sheets of tiny shiny black-and-orange insects. They pierce the Rondes' membranes, enter their folds and empty them from within. Sometimes silently. Sometimes not."
+      },
+      "options": {
+        "let": {
+          "fr": "Les laisser faire",
+          "en": "Let them be"
+        },
+        "burn": {
+          "fr": "Brûler les nappes avant qu'elles s'étendent (10 L de carburant)",
+          "en": "Burn the swarms before they spread (10 L of fuel)"
+        },
+        "gather": {
+          "fr": "En ramasser pour l'élevage d'insectes",
+          "en": "Gather some for the insect farm"
+        }
+      },
+      "outcomes": {
+        "let": {
+          "fr": "Les scarabées ont vidé une grande partie du champ. Il reste peu de Rondes à couper là-bas.",
+          "en": "The beetles emptied much of the field. Few Rondes are left to cut there."
+        },
+        "burned": {
+          "fr": "Les nappes ont brûlé. Le champ est presque intact.",
+          "en": "The swarms burned. The field is almost intact."
+        },
+        "no_fuel": {
+          "fr": "Pas assez de carburant. Les scarabées ont vidé une grande partie du champ.",
+          "en": "Not enough fuel. The beetles emptied much of the field."
+        },
+        "gathered": {
+          "fr": "Les ramasseurs ont rapporté {insects} lots d'insectes pour l'élevage.",
+          "en": "The gatherers brought back {insects} lots of insects for the farm."
+        },
+        "burst": {
+          "fr": "Une Ronde rongée a éclaté au milieu des ramasseurs. {victim_name} n'est pas rentré{e}. Les autres ont rapporté {insects} lots d'insectes.",
+          "en": "A gnawed Ronde burst among the gatherers. {victim_name} did not come back. The others brought back {insects} lots of insects."
+        }
+      }
+    },
+    "root_strike": {
+      "title": {
+        "fr": "La Racine patiente a frappé",
+        "en": "The Patient Root has struck"
+      },
+      "variants": {
+        "close": {
+          "fr": "Cette nuit, quelqu'un a coulé de la résine de mycélium dans les serrures et les machines de {place}. Il faudra {days} jours pour tout nettoyer. On a trouvé un fil blanc noué à une poutre, et cette odeur de pourriture sucrée. La Racine patiente, ceux qui veulent que le mycélium reprenne tout, signe toujours ainsi. Que fait le Conseil ?",
+          "en": "Last night, someone poured mycelium resin into the locks and machines of {place}. Cleaning it all will take {days} days. A white thread was found tied to a beam, with that smell of sweet rot. The Patient Root, those who want the mycelium to take everything back, always sign this way. What does the Council do?"
+        },
+        "damage": {
+          "fr": "Sabotage dans la nuit à {place} : poutres sciées, conduites percées, outils brisés. Le bâtiment a perdu {lost} % de son état. Rien n'a été volé. Seulement un fil blanc, et une odeur sucrée qui ne part pas. C'est la Racine patiente. Que fait le Conseil ?",
+          "en": "{place} was sabotaged in the night: beams sawn, pipes pierced, tools broken. The building lost {lost} % of its condition. Nothing was stolen. Only a white thread, and a sweet smell that will not leave. It is the Patient Root. What does the Council do?"
+        },
+        "destroy": {
+          "fr": "Un incendie a pris dans {place} juste avant l'aube, à plusieurs endroits à la fois. Il n'en reste que des murs noircis : le bâtiment est perdu. Dans les cendres, on a retrouvé des fils blancs noués en cercle. La Racine patiente veut que le mycélium reprenne ce que nous avons bâti. Que fait le Conseil ?",
+          "en": "A fire broke out in {place} just before dawn, in several places at once. Only blackened walls remain: the building is lost. In the ashes, white threads were found tied in a circle. The Patient Root wants the mycelium to take back what we have built. What does the Council do?"
+        },
+        "stores": {
+          "fr": "Quelqu'un est entré dans nos réserves cette nuit. {share} % de notre {stock} est perdu : souillé de spores, répandu, brûlé. Sur la porte, un fil blanc. La Racine patiente sait où frapper pour que nous ayons faim. Que fait le Conseil ?",
+          "en": "Someone got into our stores last night. {share} % of our {stock} is lost: soiled with spores, spilled, burnt. On the door, a white thread. The Patient Root knows where to strike so that we go hungry. What does the Council do?"
+        },
+        "kill": {
+          "fr": "Un attentat à {place}. Une charge a éclaté au milieu de la foule. {victims} habitant(s) sont morts : {victim_names}. Sur les murs, quelqu'un a tracé à la cendre le dessin d'une racine. La Racine patiente ne se cache plus. Que fait le Conseil ?",
+          "en": "An attack at {place}. A charge went off in the middle of the crowd. {victims} resident(s) died: {victim_names}. On the walls, someone drew a root in ash. The Patient Root no longer hides. What does the Council do?"
+        },
+        "advisor": {
+          "fr": "Le conseiller {advisor_name} a été retrouvé mort chez lui ce matin, un fil blanc autour du poignet. La Racine patiente a frappé au cœur du Conseil. Un autre siègera à sa place. Que fait le Conseil ?",
+          "en": "Advisor {advisor_name} was found dead at home this morning, a white thread around the wrist. The Patient Root has struck at the heart of the Council. Someone else will take the seat. What does the Council do?"
+        }
+      },
+      "options": {
+        "investigate": {
+          "fr": "Ouvrir une enquête (5 jetons)",
+          "en": "Open an investigation (5 tokens)"
+        },
+        "blame": {
+          "fr": "Désigner le culte le plus suivi comme coupable",
+          "en": "Name the most followed faith as the culprit"
+        },
+        "silence": {
+          "fr": "Réparer en silence et ne rien ébruiter",
+          "en": "Repair quietly and keep it hushed"
+        }
+      },
+      "outcomes": {
+        "investigated": {
+          "fr": "L'enquête remonte des noms d'emprunt, des caches, des fils blancs. Nos informateurs en savent un peu plus sur la Racine patiente.",
+          "en": "The investigation turns up borrowed names, hiding places, white threads. Our informants know a little more about the Patient Root."
+        },
+        "blamed": {
+          "fr": "Le culte désigné crie à l'injustice et ses fidèles se détournent du Conseil. Les autres sont rassurés d'avoir un coupable. La Racine, elle, n'a pas été dérangée.",
+          "en": "The faith named cries injustice and its faithful turn away from the Council. The others are relieved to have a culprit. The Root itself was not disturbed."
+        },
+        "hushed": {
+          "fr": "On répare, on se tait. Personne ne cherche ceux qui ont fait cela, et ils le savent : ils reviendront plus vite.",
+          "en": "We repair, we keep quiet. Nobody looks for those who did it, and they know it: they will be back sooner."
+        }
+      }
+    },
+    "root_foiled": {
+      "title": {
+        "fr": "Un attentat déjoué",
+        "en": "A strike foiled"
+      },
+      "text": {
+        "fr": "Nos informateurs avaient vu juste. La garde attendait cette nuit ceux qui voulaient {action}. Ils se sont enfuis en abandonnant leur matériel, mais {caught} d'entre eux ont été pris, un fil blanc autour du poignet. Que faire des prisonniers ?",
+        "en": "Our informants were right. Tonight the guard was waiting for those who meant to {action}. They fled, leaving their tools behind, but {caught} of them were caught, a white thread around the wrist. What should be done with the prisoners?"
+      },
+      "options": {
+        "interrogate": {
+          "fr": "Les interroger",
+          "en": "Interrogate them"
+        },
+        "execute": {
+          "fr": "Les exécuter pour l'exemple (tous leurs biens confisqués)",
+          "en": "Execute them as an example (all their goods confiscated)"
+        },
+        "release": {
+          "fr": "Les relâcher (la moitié de leurs biens confisquée)",
+          "en": "Release them (half their goods confiscated)"
+        }
+      },
+      "outcomes": {
+        "interrogated": {
+          "fr": "Les {count} prisonniers parlent, un peu. Des noms, une cache, un mot de passe. Nos informateurs en savent davantage sur la Racine patiente.",
+          "en": "The {count} prisoners talk, a little. Names, a hiding place, a password. Our informants know more about the Patient Root."
+        },
+        "executed": {
+          "fr": "Le Conseil confisque d'abord tous leurs biens : {seized_money} jetons et {seized_goods} objet(s). Puis {count} prisonnier(s) sont exécuté(s) sur la place. Le bastion a vu ce qu'il en coûte. Certains se taisent par peur, d'autres par colère.",
+          "en": "The Council first confiscates all their goods: {seized_money} tokens and {seized_goods} item(s). Then {count} prisoner(s) are executed in the square. The bastion has seen what it costs. Some keep quiet out of fear, others out of anger."
+        },
+        "released": {
+          "fr": "Les {count} prisonniers jurent qu'ils renient la Racine et rentrent chez eux, délestés de la moitié de leurs biens pour leur apprendre : {seized_money} jetons et {seized_goods} objet(s) pour le Conseil. Ils ne font plus partie de la Racine.",
+          "en": "The {count} prisoners swear they renounce the Root and go home, relieved of half their goods to teach them a lesson: {seized_money} tokens and {seized_goods} item(s) for the Council. They no longer belong to the Root."
+        }
+      }
+    },
+    "root_raid": {
+      "title": {
+        "fr": "La rafle contre la Racine",
+        "en": "The raid on the Root"
+      },
+      "variants": {
+        "won": {
+          "fr": "La garde a frappé à l'aube, dans toutes les caches à la fois. Il y a eu des combats : {guards_dead} garde(s) et {fanatics_dead} fanatique(s) sont morts. {caught} membres de la Racine ont été arrêtés et {seized} jetons saisis dans leurs caches. Quelques-uns ont fui par les galeries : la Racine patiente ne meurt jamais tout à fait. Que faire des prisonniers ?",
+          "en": "The guard struck at dawn, at every hiding place at once. There was fighting: {guards_dead} guard(s) and {fanatics_dead} fanatic(s) died. {caught} members of the Root were arrested and {seized} tokens seized in their hiding places. A few fled through the tunnels: the Patient Root never quite dies. What should be done with the prisoners?"
+        },
+        "lost": {
+          "fr": "La rafle a mal tourné. Les fanatiques nous attendaient, armés, dans des caves qu'ils connaissent mieux que nous. {guards_dead} garde(s) sont morts, {fanatics_dead} fanatique(s) aussi. Seuls {caught} membres ont été pris. La Racine patiente a changé de caches. Que faire des prisonniers ?",
+          "en": "The raid went wrong. The fanatics were waiting for us, armed, in cellars they know better than we do. {guards_dead} guard(s) died, and {fanatics_dead} fanatic(s). Only {caught} members were caught. The Patient Root has moved its hiding places. What should be done with the prisoners?"
+        }
+      },
+      "options": {
+        "execute": {
+          "fr": "Les exécuter pour l'exemple (tous leurs biens confisqués)",
+          "en": "Execute them as an example (all their goods confiscated)"
+        },
+        "exile": {
+          "fr": "Les chasser du bastion avec leur famille (75 % de leurs biens confisqués)",
+          "en": "Drive them out with their families (75 % of their goods confiscated)"
+        },
+        "release": {
+          "fr": "Les relâcher (la moitié de leurs biens confisquée)",
+          "en": "Release them (half their goods confiscated)"
+        },
+        "regroup": {
+          "fr": "Compter nos morts et attendre",
+          "en": "Count our dead and wait"
+        }
+      },
+      "outcomes": {
+        "executed": {
+          "fr": "Le Conseil confisque d'abord tous leurs biens : {seized_money} jetons et {seized_goods} objet(s). Puis {count} prisonnier(s) sont exécuté(s) sur la place. Le bastion a vu ce qu'il en coûte. Certains se taisent par peur, d'autres par colère.",
+          "en": "The Council first confiscates all their goods: {seized_money} tokens and {seized_goods} item(s). Then {count} prisoner(s) are executed in the square. The bastion has seen what it costs. Some keep quiet out of fear, others out of anger."
+        },
+        "exiled": {
+          "fr": "Le Conseil garde les trois quarts de leurs biens : {seized_money} jetons et {seized_goods} objet(s). {count} personne(s) ont passé la porte, sous escorte, vers la forêt brûlée, avec le peu qui leur reste. Aucune ne reviendra.",
+          "en": "The Council keeps three quarters of their goods: {seized_money} tokens and {seized_goods} item(s). {count} people went out through the gate, under escort, towards the burnt forest, with the little they have left. None will come back."
+        },
+        "released": {
+          "fr": "Les {count} prisonniers jurent qu'ils renient la Racine et rentrent chez eux, délestés de la moitié de leurs biens pour leur apprendre : {seized_money} jetons et {seized_goods} objet(s) pour le Conseil. Ils ne font plus partie de la Racine.",
+          "en": "The {count} prisoners swear they renounce the Root and go home, relieved of half their goods to teach them a lesson: {seized_money} tokens and {seized_goods} item(s) for the Council. They no longer belong to the Root."
+        },
+        "regrouped": {
+          "fr": "On enterre les gardes tombés. La Racine patiente, elle, se terre et reprendra son travail, doucement.",
+          "en": "The fallen guards are buried. The Patient Root goes to ground and will take up its work again, slowly."
+        }
+      }
     }
   },
   "services": {
@@ -3232,6 +3856,32 @@
         "fr": "Un matin, plus personne n'est venu prendre vos ordres. Les conseillers parlaient à voix basse et se taisaient quand vous entriez.\n\nLe bastion ne vous appartient plus. Il continue sans vous.",
         "en": "One morning, no one came for your orders. The advisors spoke in low voices and fell silent when you came in.\n\nThe bastion is no longer yours. It goes on without you."
       }
+    }
+  },
+  "stocks": {
+    "R05.raw": {
+      "fr": "nourriture",
+      "en": "food"
+    },
+    "R06.potable": {
+      "fr": "eau potable",
+      "en": "drinking water"
+    },
+    "R11": {
+      "fr": "outils",
+      "en": "tools"
+    },
+    "R10": {
+      "fr": "médicaments",
+      "en": "medicine"
+    },
+    "R04": {
+      "fr": "carburant",
+      "en": "fuel"
+    },
+    "R02": {
+      "fr": "métal",
+      "en": "metal"
     }
   }
 }

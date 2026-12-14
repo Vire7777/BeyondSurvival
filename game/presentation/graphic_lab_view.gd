@@ -5,6 +5,7 @@ const Perimeter = preload("res://presentation/perimeter.gd")
 const AshEnvironment = preload("res://presentation/ash_environment.gd")
 const TruckRoute = preload("res://presentation/bastion_truck_route.gd")
 const Footprints = preload("res://presentation/ash_footprints.gd")
+const ResidentOutfits = preload("res://presentation/resident_outfits.gd")
 const Events = preload("res://simulation/events.gd")
 const LAB_ZOOM: float = 0.96
 const INNER_ZOOM_MIN: float = 0.96
@@ -25,6 +26,7 @@ var building_masks: Dictionary = {}
 var wall_art: Array = []
 var prop_art: Array = []
 var person_art: Array = []
+var resident_outfits := ResidentOutfits.new()
 var terrain_art: Texture2D
 var ash_surface: Sprite2D
 var truck_route: Node2D
@@ -125,6 +127,7 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 	var key: int = hash([state.seed,state.map.size,state.map.gate,terrain,plots])
 	var changed: bool = reset or not geometry_valid or key != geometry_key
 	super.set_data(state,building_definitions,movement,reset)
+	resident_outfits.set_buildings(world.get("buildings", []))
 	ash_storm = Events.ash_storm_active(state)
 	if reset:
 		footprints.clear_all()
@@ -630,7 +633,9 @@ func paint_resident(pos: Vector2,p: Dictionary,idx: int) -> void:
 			side = (1 if delta.x < 0.0 else 0)+(2 if delta.y < 0.0 else 0)
 		frame = 1+posmod(int(t*8.0),4)
 	var variant: int = posmod(idx,6)
-	var tex: Texture2D = person_art[variant][side][frame]
+	var tex := resident_outfits.frame_for(p,side,frame)
+	if tex == null:
+		tex = person_art[variant][side][frame]
 	var scale: float = RESIDENT_VISUAL_SCALE*resident_art_age_scale(int(p.age))
 	if tex == null:
 		draw_person(pos,p)

@@ -9,6 +9,11 @@ const ProfessionalMastery = preload("res://simulation/production.gd")
 const FRONT_VERSION: String = "v"+preload("res://version.gd").GAME
 const BastionSetup = preload("res://simulation/bastion_setup.gd")
 const Encyclopedia = preload("res://presentation/encyclopedia.gd")
+const Bestiary = preload("res://simulation/events_bestiary.gd")
+const EncyclopediaCatalog = preload("res://encyclopedia/catalog.gd")
+const Discoveries = preload("res://presentation/discoveries.gd")
+# Creatures revealed in the encyclopedia, across all games.
+var known_creatures: Array = Discoveries.load_known()
 var encyclopedia_overlay: Control
 const EvolutionArt = preload("res://presentation/evolution_art.gd")
 const Simulation = preload("res://simulation/simulation.gd")
@@ -119,6 +124,10 @@ var map_navigation: PanelContainer
 var alerts_panel: PanelContainer
 var supply_alert: Button
 var tribute_alert: Button
+var objective_heading: Label
+var objective_label: Label
+var watch_heading: Label
+var defeat_continue: Button
 var parcel_panel: PanelContainer
 var parcel_title: Label
 var parcel_summary: Label
@@ -291,7 +300,7 @@ func menu_page(heading: String, home: bool = false, setup_stage: int = 0) -> voi
 	if setup_stage != 0:
 		eyebrow = tr2("NEW GAME  /  SANDBOX","NOUVELLE PARTIE  /  BAC À SABLE")
 		if setup_draft.get("mode") == "scenario":
-			eyebrow = tr2("NEW GAME  /  PILOT SCENARIO","NOUVELLE PARTIE  /  SCÉNARIO PILOTE")
+			eyebrow = tr2("NEW GAME  /  SCENARIO","NOUVELLE PARTIE  /  SCÉNARIO")
 	add_menu_banner(root,eyebrow,heading)
 	FrontStyle.rule(root,Color("ac8a56"))
 
@@ -491,11 +500,38 @@ func begin_sandbox() -> void:
 
 func show_scenarios() -> void:
 	menu_page(tr2("Scenario archive","Archives des scénarios"))
-	menu_column.add_child(make_label(tr2("Design catalog • Full objectives are not yet available. The pilot allows testing locked setup fields.","Catalogue de conception • Objectifs complets à venir. Le pilote permet de tester les paramètres verrouillés."),15,MenuStyle.MUTED))
-	menu_action(tr2("PILOT / Founding a bastion →","PILOTE / Fondation d'un bastion →"),begin_pilot,true)
+	menu_column.add_child(make_label(tr2("Each scenario sets the start, its own rules and an objective. Win, then keep playing freely if you wish.","Chaque scénario fixe le départ, ses propres règles et un objectif. Gagnez, puis continuez librement si vous le souhaitez."),15,MenuStyle.MUTED))
+	var made: Array = []
+	for spec in Simulation.Scenario.all():
+		made.append(str(spec.code))
+		menu_action(str(spec.code)+"  /  "+Simulation.Scenario.say(spec.title,language)+"  →",show_scenario_brief.bind(str(spec.id)))
 	for row in SCENARIOS:
+		if str(row[0]) in made: continue
 		menu_action(str(row[0])+"  /  "+tr2(str(row[1]),str(row[2]))+"  —  "+tr2("planned","prévu"),show_scenario_details.bind(row))
 	menu_action(tr2("← Back","← Retour"),show_modes)
+
+func show_scenario_brief(id: String) -> void:
+	var spec: Dictionary = Simulation.Scenario.find(id)
+	menu_page(str(spec.code)+"  /  "+Simulation.Scenario.say(spec.title,language))
+	menu_column.add_child(make_label(Simulation.Scenario.say(spec.pitch,language),18,MenuStyle.IVORY))
+	menu_column.add_child(HSeparator.new())
+	menu_column.add_child(make_label(tr2("OBJECTIVE","OBJECTIF"),14,MenuStyle.GOLD))
+	var main_text: String = Simulation.Scenario.objective_text(spec.main,language)
+	if spec.main.has("deadline"): main_text += "  ·  "+tr2("by day %d","avant le jour %d") % (int(spec.main.deadline)+1)
+	menu_column.add_child(make_label(main_text,17,MenuStyle.IVORY))
+	menu_column.add_child(make_label(tr2("FOR MORE STARS","POUR PLUS D'ÉTOILES"),14,MenuStyle.GOLD))
+	for o in spec.get("secondary",[]):
+		menu_column.add_child(make_label("☆  "+Simulation.Scenario.say(o.text,language),16,MenuStyle.MUTED))
+	var start: Dictionary = spec.get("start",{})
+	menu_column.add_child(make_label(tr2("%d residents · difficulty %s","%d habitants · difficulté %s") % [int(start.get("population",50)),difficulty_name(str(start.get("difficulty","normal"))).to_lower()],15,MenuStyle.MUTED))
+	menu_action(tr2("Begin this scenario →","Commencer ce scénario →"),begin_scenario.bind(id),true)
+	menu_action(tr2("← Scenario archive","← Archives des scénarios"),show_scenarios)
+
+func begin_scenario(id: String) -> void:
+	var options: Dictionary = Simulation.Scenario.start_options(id)
+	setup_draft = {"mode":"scenario","scenario_id":id,"population":int(options.population),"difficulty":str(options.difficulty),"bastion_name":"","seed":str(options.seed),"leader_name":"","age":35,"gender":"male","background":"gatherer"}
+	setup_locks = {"seed":str(options.seed),"population":int(options.population),"difficulty":str(options.difficulty)}
+	show_setup()
 
 func show_scenario_details(row: Array) -> void:
 	menu_page(str(row[0])+"  /  "+tr2(str(row[1]),str(row[2])))
@@ -506,11 +542,6 @@ func show_scenario_details(row: Array) -> void:
 	var unavailable := menu_action(tr2("Scenario unavailable","Scénario indisponible"),func(): pass)
 	unavailable.disabled = true
 	menu_action(tr2("← Scenario archive","← Archives des scénarios"),show_scenarios)
-
-func begin_pilot() -> void:
-	setup_draft = {"mode":"scenario","scenario_id":"pilot","population":60,"difficulty":"normal","bastion_name":"","seed":"2026","leader_name":"","age":35,"gender":"male","background":"gatherer"}
-	setup_locks = {"seed":"2026","population":60,"difficulty":"normal","background":"gatherer"}
-	show_setup()
 
 func menu_field(label_text: String, hint: String, roll: Callable) -> LineEdit:
 	menu_column.add_child(FrontStyle.label(label_text,15))
@@ -577,10 +608,11 @@ func show_setup() -> void:
 		setup_difficulty.set_item_metadata(i,difficulty_ids[i])
 	setup_difficulty.select(maxi(0,difficulty_ids.find(str(setup_draft.difficulty))))
 	setup_difficulty.disabled = setup_locks.has("difficulty")
-	var paper := paper_column(menu_body,tr2("PILOT SCENARIO","SCÉNARIO PILOTE") if scenario else tr2("SANDBOX","BAC À SABLE"),280)
+	var spec: Dictionary = Simulation.Scenario.find(str(setup_draft.get("scenario_id",""))) if scenario else {}
+	var paper := paper_column(menu_body,Simulation.Scenario.say(spec.get("title",""),language).to_upper() if scenario else tr2("SANDBOX","BAC À SABLE"),280)
 	var intro := tr2("Take charge of an inhabited bastion. Develop its districts and govern through shortages, faction demands and pressure from outside the walls.","Prenez la tête d’un bastion peuplé. Développez ses quartiers et gouvernez malgré les pénuries, les demandes des factions et les pressions au-delà des murs.")
 	if scenario:
-		intro = tr2("The pilot uses a fixed world seed, population, difficulty and origin for the leader. Its scripted objectives are planned.","Le pilote fixe la graine du monde, la population, la difficulté et l’origine du dirigeant. Ses objectifs scénarisés sont prévus.")
+		intro = Simulation.Scenario.say(spec.get("pitch",""),language)+"\n"+tr2("The scenario fixes the world seed, the population and the difficulty.","Le scénario fixe la graine du monde, la population et la difficulté.")
 	paper.add_child(FrontStyle.label(intro,17,FrontStyle.INK))
 	FrontStyle.rule(paper,Color("947451"))
 	paper.add_child(FrontStyle.label(tr2("Starting conditions","Conditions de départ"),18,FrontStyle.INK,true))
@@ -1021,7 +1053,9 @@ func show_encyclopedia() -> void:
 	encyclopedia_overlay = Encyclopedia.new()
 	add_child(encyclopedia_overlay)
 	encyclopedia_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	encyclopedia_overlay.setup(language, sim.catalog.data, evolution_art)
+	# Creatures met in any game so far are revealed; the others show as "???".
+	sync_discoveries()
+	encyclopedia_overlay.setup(language, sim.catalog.data, evolution_art, known_creatures.duplicate())
 	if is_instance_valid(ui_root) and not is_instance_valid(startup_menu):
 		encyclopedia_overlay.theme = theme
 		encyclopedia_overlay.add_theme_stylebox_override("panel",MenuStyle.frame(Color("1d1714"),MenuStyle.LINE,17))
@@ -1578,7 +1612,8 @@ func adapt_layout() -> void:
 	place_hud(side_panel,Rect2(16,detail_top,w-32,maxf(180.0,h-detail_top-73.0)))
 	place_hud(expedition_panel,Rect2(w-contextual_w-16,detail_top,contextual_w,maxf(160.0,h-detail_top-75.0)))
 	var alert_w: float = minf(310.0,w*0.45)
-	var alert_height := 59.0+(53.0 if supply_alert.visible else 0.0)+(40.0 if tribute_alert.visible else 0.0)
+	var alert_height := (59.0 if watch_heading.visible else 0.0)+(53.0 if supply_alert.visible else 0.0)+(40.0 if tribute_alert.visible else 0.0)
+	if objective_label.visible: alert_height += 40.0+18.0*float(objective_label.text.count("\n")+1)
 	place_hud(alerts_panel,Rect2(w-alert_w-16,detail_top,alert_w,alert_height))
 	place_hud(parcel_panel,Rect2(w-contextual_w-16,detail_top,contextual_w,0))
 	var settings_w: float = minf(790.0,w-32.0)
@@ -1600,7 +1635,10 @@ func adapt_layout() -> void:
 func build_map_cards() -> void:
 	alerts_panel = hud_panel("Alerts")
 	var alerts := BastionUI.column(alerts_panel)
-	BastionUI.heading(alerts,tr2("Watch list","À surveiller"),22)
+	objective_heading = BastionUI.heading(alerts,tr2("Scenario objectives","Objectifs du scénario"),22)
+	objective_label = BastionUI.label(alerts,"",13,MUTED)
+	objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	watch_heading = BastionUI.heading(alerts,tr2("Watch list","À surveiller"),22)
 	supply_alert = alert_button(alerts,management.open_economy.bind(0))
 	tribute_alert = alert_button(alerts,management.open_politics.bind(4))
 	alerts_panel.hide()
@@ -1643,6 +1681,12 @@ func update_map_alerts(report: Dictionary) -> void:
 	tribute_alert.visible = not demand.is_empty()
 	if tribute_alert.visible:
 		tribute_alert.text = tr2("Burner tribute · respond by day %d","Tribut des Brûleurs · réponse avant le jour %d") % (int(demand.deadline)+1)
+	# A scenario's objectives stay in sight, with the progress of the main one.
+	var objectives: Array = Simulation.Scenario.objective_lines(sim,language)
+	objective_label.text = "\n".join(objectives)
+	objective_label.visible = not objectives.is_empty()
+	objective_heading.visible = objective_label.visible
+	watch_heading.visible = supply_alert.visible or tribute_alert.visible
 	adapt_layout()
 
 func update_overlay_visibility() -> void:
@@ -1653,7 +1697,7 @@ func update_overlay_visibility() -> void:
 	var canvas_visible: bool = not side_panel.visible and not modal
 	mini_panel.visible = canvas_visible and view_mode != 2 and size.x >= (960.0 if view_mode == 0 else 690.0)
 	map_navigation.visible = canvas_visible
-	alerts_panel.visible = canvas_visible and view_mode != 0 and not parcel_panel.visible and (supply_alert.visible or tribute_alert.visible)
+	alerts_panel.visible = canvas_visible and view_mode != 0 and not parcel_panel.visible and (supply_alert.visible or tribute_alert.visible or objective_label.visible)
 	if not canvas_visible:
 		parcel_panel.hide()
 
@@ -1831,7 +1875,13 @@ func set_speed(value: int) -> void:
 	if is_instance_valid(status_label):
 		status_label.text = tr2("Paused · ","Pause · ")+FRONT_VERSION if speed == 0 else tr2("Simulation running","Simulation en cours")+" ×%d" % speed
 
+# Shares discoveries between this game and the encyclopedia kept across games.
+func sync_discoveries() -> void:
+	if sim == null or sim.state.is_empty() or is_instance_valid(startup_menu): return
+	if Discoveries.merge(sim.state,known_creatures): Discoveries.save_known(known_creatures)
+
 func _process(delta: float) -> void:
+	sync_discoveries()
 	if is_instance_valid(encyclopedia_overlay) or is_instance_valid(startup_menu) or not boot_error.is_empty() or not is_instance_valid(map_view):
 		return
 	update_building_sound()
@@ -2199,7 +2249,7 @@ func refresh_event() -> void:
 		event_advice_shown = false
 		set_speed(0)
 		settings_panel.hide()
-		audio.letter_fx("root" if str(d.id) == "racine_sabotage" else "event")
+		audio.letter_fx("root" if str(d.id).begins_with("root_") else "event")
 		event_title.text = str(d.title)
 		event_body.text = str(d.body)
 		event_letter_scroll.scroll_vertical = 0
@@ -2688,6 +2738,11 @@ func build_defeat_panel() -> void:
 	defeat_story = BastionUI.label(BastionUI.card(pages,"",true),"",17,FrontStyle.INK)
 	defeat_report = BastionUI.label(BastionUI.card(pages,tr2("Your reign","Votre règne"),true),"",15,FrontStyle.INK)
 	var buttons := BastionUI.flow(body)
+	defeat_continue = BastionUI.button(buttons,tr2("Keep playing freely","Continuer librement"),func():
+		if sim.command_scenario_continue():
+			defeat_dismissed = false
+			refresh(false)
+			update_defeat_panel(),true)
 	BastionUI.button(buttons,tr2("Read the journal","Consulter le journal"),func():
 		defeat_dismissed = true
 		update_defeat_panel()
@@ -2707,9 +2762,27 @@ func update_defeat_panel() -> void:
 		var reason := str(s.reason)
 		var endings: Dictionary = Simulation.Events.texts().get("endings",{})
 		var ending: Dictionary = endings.get(reason,endings.get("default",{}))
+		var won: bool = sim.state.status == "victory"
+		var spec: Dictionary = Simulation.Scenario.current(sim.state)
+		# A scenario tells its own victory, or its own failure when its objective was missed.
+		if won: ending = spec.get("victory",ending)
+		elif reason == "scenario_failed": ending = spec.get("failure",ending)
 		defeat_title.text = Simulation.Events.say(ending.get("title",{}),language)
 		defeat_story.text = Simulation.Events.say(ending.get("text",{}),language)
+		defeat_continue.visible = won
 		var lines: Array = []
+		if not spec.is_empty() and sim.state.get("scenario",{}).get("result","") != "":
+			var sc: Dictionary = sim.state.scenario
+			if won:
+				lines.append(tr2("Scenario won on day %d · %s","Scénario gagné le jour %d · %s") % [int(sc.get("won_day",s.days))+1,"★".repeat(int(sc.stars))+"☆".repeat(maxi(0,3-int(sc.stars)))])
+			else:
+				lines.append(tr2("Scenario failed: %s","Scénario perdu : %s") % Simulation.Scenario.objective_text(spec.main,language))
+			var met: Array = sc.get("secondary",[])
+			var list: Array = spec.get("secondary",[])
+			for i in range(list.size()):
+				var ok: bool = bool(met[i]) if i < met.size() else false
+				lines.append(("✓ " if ok else "✗ ")+Simulation.Scenario.say(list[i].text,language))
+			lines.append("")
 		lines.append(tr2("Reign of %d days.","Règne de %d jours.") % int(s.days))
 		lines.append(tr2("Residents: %d at the start, %d at most, %d at the end.","Habitants : %d au départ, %d au plus fort, %d à la fin.") % [int(s.start_population),int(s.peak),int(s.alive)])
 		lines.append(tr2("Births %d · Arrivals %d · Departures %d · Deaths %d.","Naissances %d · Arrivées %d · Départs %d · Morts %d.") % [int(s.births),int(s.arrivals),int(s.departures),int(s.deaths)])
@@ -3224,6 +3297,8 @@ func journal_entry(entry: Dictionary) -> String:
 		"event": return event_name(str(data.get("id","")))
 		"event_decision":
 			return tr2("Decision made · %s","Décision prise · %s") % event_name(str(data.get("event","")))
+		"creature_discovered":
+			return tr2("New encyclopedia entry · %s","Nouvelle fiche dans l’encyclopédie · %s") % EncyclopediaCatalog.local(EncyclopediaCatalog.creature(str(data.get("creature",""))).get("names",{}),language)
 		"event_outcome":
 			return tr2("Outcome reported · %s","Résultat consigné · %s") % event_name(str(data.get("event","")))
 		"construction_started", "upgrade_started":

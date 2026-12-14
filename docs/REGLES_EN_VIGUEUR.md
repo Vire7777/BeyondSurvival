@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.122** (14 décembre 2026).
+Version du jeu : **0.0.132** (14 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -17,6 +17,28 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Fin de partie** : quand le dirigeant perd le pouvoir, un écran de fin raconte la chute selon le vainqueur (le peuple, les quartiers bas, la garde, la pègre, chacun des quatre cultes, les Brûleurs, l'abdication), puis dresse le bilan du règne : durée, habitants au départ, au plus fort et à la fin, naissances, arrivées, départs, morts, bâtiments achevés, expéditions revenues, soulèvements matés, assauts repoussés, trésor laissé, et l'identité que le bastion a prise (cachée pendant la partie, révélée à la fin).
 - **Temps** : la simulation avance heure par heure ; une année dure 30 jours.
 - **Pas de tutoriel** : le joueur apprend par l'expérience. Une nouvelle partie s'ouvre sur la lettre de bienvenue : un jeune homme du Conseil, sans nom, s'adresse directement au joueur. Elle propose de lire les rapports (écran Gestion), de rencontrer les conseillers (Politiques → Conseil) ou d'aller voir le bastion. Elle n'a aucun effet, ne passe pas par le vote du Conseil et retarde le premier événement tiré au sort tant qu'elle n'est pas lue. Pas de lettre en mode débogage.
+
+### Scénarios
+
+- **Choix au menu** : Bac à sable ou Scénarios. Un scénario fixe la graine du monde, la population et la difficulté ; le dirigeant reste libre. Données : `game/content/scenarios.json`.
+- **Ouverture** : une lettre propre au scénario remplace la lettre de bienvenue ; d'autres lettres arrivent à date fixe. L'immigration est celle d'une partie normale.
+- **Objectif principal** : il décide de la victoire. S'il a une échéance et qu'elle passe sans qu'il soit atteint, la partie est perdue (fin propre au scénario). Il reste affiché, avec sa progression, dans le panneau « Objectifs du scénario » sur la carte.
+- **Objectifs secondaires** : 2 ou 3, facultatifs. À la victoire : 1 étoile, 2 si au moins un objectif secondaire est atteint, 3 s'ils le sont tous.
+- **Victoire** : un écran raconte la victoire, donne les étoiles et le bilan du règne, puis propose de continuer librement (plus d'objectif ni d'échéance) ou de revenir au menu.
+- **Identités** : elles restent cachées, sauf l'axe visé par le scénario, montré sous forme de jauge dans le panneau des objectifs.
+- **Les 12 scénarios** :
+  - **S01 La Guerre annoncée** : aucune visite des Brûleurs, puis un assaut deux fois plus fort que la normale au jour 90. Tenir l'assaut et rester au pouvoir.
+  - **S02 Les Jours de cendre** (difficile) : tempêtes de cendre six fois plus fréquentes. Tenir 45 jours avec au moins 80 % des habitants du départ et 5 jours de réserves d'eau et de vivres ; passer sous 80 % fait perdre aussitôt.
+  - **S03 L'Âge des marchands** : 1 500 j au trésor public 7 jours de suite, avant le jour 75 (départ : 1 000 j).
+  - **S04 Tous pour un** : jauge communautaire ↔ capitalisme visible ; événements sur la propriété plus fréquents. Être communautaire 14 jours de suite avant le jour 100.
+  - **S05 Le Conseil des ombres** : le dirigeant est à la solde de la pègre (influence de départ 25, proposition d'établissement au jour 4, lettres anonymes). Un coup d'État de la pègre est une victoire, avant le jour 120 ; toute autre perte du pouvoir est une défaite.
+  - **S06 La Foi nouvelle** : un quart des adultes suit la Dernière Flamme ; maison des assemblées et chapelle de la Flamme constructibles. Bâtir la chapelle et avoir 50 % d'adultes dont la croyance la plus forte est la Flamme, 7 jours de suite, avant le jour 90.
+  - **S08 Les Portes ouvertes** : relais des Passeurs interdit (immigration non réglable) ; réfugiés plus fréquents. 130 habitants avec moins de 10 % sans abri avant le jour 60.
+  - **S10 Le Poing de fer** : jauges pouvoir et armée visibles. Être une dictature et un bastion militaire 14 jours de suite avant le jour 100.
+  - **S11 Les Affamés** : 3 jours de vivres, manufacture d'insectes à 45 % d'état. Produire chaque jour au moins la consommation, avec 10 jours de réserve, 7 jours de suite, avant le jour 60.
+  - **S12 La Mort Blanche** : mycélium blanc cinq fois plus fréquent. Tenir 60 jours avec au plus 10 morts.
+  - **S13 Le Grand Désert** : explorer toute la carte de la région avant le jour 180.
+  - **S14 Le Dernier Tribut** : Brûleurs hostiles dès le départ (relation 25). Repousser deux assauts avant le jour 150.
 
 ### Interfaces en partie
 
@@ -244,7 +266,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
     - **La Mort Blanche dans les murs** (à partir du jour 12, un logement) : gratter et brûler les joints (3 j, occupants −1), brosser et graisser (1 j ; elle revient 15 jours plus tard, état du logement −10), ou se taire (5 jours plus tard, les occupants perdent 25 de santé et les adultes −2).
     - **Tempête de cendre** (à partir du jour 10) : couvrir les citernes (points d'eau fermés 2 jours), continuer de puiser (30 % de l'eau potable perdue, ouvriers −5 de santé), ou des foulards pour tous (1 vêtement pour 4 adultes, 10 % de l'eau perdue, adultes +1).
     - **Les Cendriers dans les réserves** (à partir du jour 15) : brûler la réserve (25 % des vivres bruts), trier à la main (8 %, 1 à 3 trieurs mordus, −20 de santé) ou enfumer au carburant (10 L, 5 %).
-    - **Un sabotage** (à partir du jour 25) : un point d'eau, une filtration, une ferme, le restaurant, la forge ou l'atelier mycélium perd 35 d'état. Enquêter (5 j : traces de la Racine patiente, adultes +1), accuser le culte le plus suivi (relation −20, ses fidèles −5, les autres +1) ou réparer en silence (nouveau sabotage 8 à 12 jours plus tard).
+    - **Un sabotage** : remplacé en 0.0.129 par les attentats de la Racine patiente (§ 12 septies).
     - **Des entrepôts scellés** (à partir du jour 15, case inconnue) : les ouvrir (5 j, case révélée, 10 à 30 de métal et 2 à 5 outils, 25 % de risque qu'un ouvrier meure), vendre l'emplacement à la pègre (15 j, si elle existe) ou les laisser.
     - **Des sillons sous le plancher** (Crocheuses, à partir du jour 12) : le chant des Auditeurs du Bourdon appris aux enfants (relation +15, leurs fidèles +4, parents +1), brûler le secteur (15 L de carburant, adultes +1) ou étouffer l'affaire (adultes −1).
     - **Un Offert** (à partir du jour 30, au moins 3 fidèles du Cercle et un habitant de 65 ans ou plus) : respecter son choix (il meurt hors des murs, Cercle +15, ses fidèles +4, les autres −2), interdire (Cercle −15, ses fidèles −5) ou lui parler (une chance sur deux qu'il renonce).
@@ -254,6 +276,19 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
     - **La pomme du comptoir** (à partir du jour 8) : un marchand accuse une jeune femme d'avoir volé une pomme ; elle dit qu'il se venge d'un refus. Croire le marchand (amende de 3 j pour elle, jeunes femmes −2), la croire (amende de 3 j pour lui), ou enquêter (2 j : il a menti, amende de 5 j, adultes +2).
     - **La dernière dose** (dispensaire, à partir du jour 15) : un enfant et un travailleur, une seule dose. Celui qui n'est pas soigné meurt (sa famille −6) ; avec la pègre, on peut acheter une seconde dose aux contrebandiers (15 j).
     - **Une exigence de plus** (entre deux visites des Brûleurs) : vivres et carburant demandés sans explication. Tout livrer (+5 si complet), marchander la moitié (−5 si incomplet), ou refuser (−10).
+  - **Le bestiaire** (0.0.125 ; toutes les sources de SOUPIR comptent) :
+    - **La Mange-Douce** : une expédition vers des ruines, un bâtiment en ruine, un marais ou une forêt dense a 6 % de chances de tomber sur un repaire et de disparaître entièrement. Ses membres restent portés manquants, vivants, 20 jours, puis meurent. Une lettre propose trois choix : envoyer une équipe de recherche (lancée aussitôt si le chantier, l'argent et les volontaires le permettent), « plus tard, il faut que je m'organise » (rien ne part ; une équipe peut être envoyée depuis la carte) ou refuser (les familles des disparus −4). Chaque expédition suivante sur la case disparaît à son tour (une chance sur deux) ou revient : chaque disparu est sauvé avec une chance de 1 − jours d'attente/20 (90 % au plus), santé −30 ; les autres meurent. Ensuite : la brûler (15 L, trois chances sur quatre ; sinon un porteur de flamme est blessé et elle reste) ou condamner la case (plus aucune expédition).
+    - **Les Criquets aux ailes dentelées** (dans les 3 jours après un retour de plaine, 5 de vivres bruts au moins) : enfumer (10 L, 5 % perdus), les faire attraper par les enfants (12 % perdus, 20 à 40 lots d'insectes gagnés) ou laisser faire (30 % perdus).
+    - **Le Mange-Fer** (dans les 3 jours après un retour de montagne, forêt brûlée, mine ou failles) : trier (8 % du métal perdu, atelier fermé un jour), passer au feu (10 L, 4 %) ou rien (25 %).
+    - **La Vipère de suie** (dans les 2 jours après un retour de plaine, colline, forêt ou marais) : 2 doses de médicaments (santé −10), inciser et brûler (santé −30, 25 % de mort) ou repos (50 % de mort, sinon santé −20).
+    - **Les Frelons-fumée** (dans les 4 jours après un retour de colline ou de montagne, s'il y a une forge, une scierie ou une manufacture) : enfumer (fermé un jour), feu de la Dernière Flamme (5 L, fermé un jour, ses fidèles +3) ou attendre (fermé trois jours, employés santé −10).
+    - **Les Tisseurs gris** (forêt connue, à partir du jour 12) : brûler (10 L, 40 % du bois de la case perdu, danger −1), couper quand même (20 à 40 de bois, un bûcheron santé −20) ou éviter (danger +2).
+    - **Les Fleurs de verre** (dans les 3 jours après un retour de plaine, colline ou plaine brûlée) : en les cueillant, 1 ou 2 membres de l'équipe se sont déjà entaillé les mains (santé −10). Vendre (15 à 30 j), les confier aux artistes (adultes +1) ou les rapporter (chaque membre de l'équipe a une chance sur deux de s'entailler encore, santé −10).
+    - **Les Poche-Noires** (dans les 3 jours après un retour de marais) : en faire des appâts (10 lots d'insectes, 15 à 30 de viande), les vendre (5 à 12 j) ou les jeter.
+    - **Les scarabées des Rondes** (un champ de Rondes connu, à partir du jour 10) : les laisser faire (60 % des Rondes de la case perdues), brûler les nappes (10 L, 10 % perdues) ou en ramasser pour l'élevage (30 % perdues, 20 à 40 lots d'insectes, 20 % de risque qu'une Ronde rongée éclate et tue un ramasseur).
+    - **L'encyclopédie se découvre** : ses créatures sont cachées (« ??? ») tant qu'aucune partie ne les a rencontrées, sauf les insectes d'élevage. Un événement qui montre une créature (ou une coupe de Rondes) révèle sa fiche, avec une ligne « Nouvelle fiche dans l'encyclopédie » au journal. Les découvertes valent pour toutes les parties suivantes (fichier `user://encyclopedia.cfg`). Les fantômes ne deviennent des Verriers que si l'on enquête ; l'animal errant révèle le chien s'il s'agit du chien ; l'expédition disparue ne révèle rien, la Mange-Douce n'apparaît qu'une fois trouvée.
+    - **Les rongeurs gris** (colline ou montagne connue, à partir du jour 8) : pièges (5 à 12 de viande), appâts de Poche-Noire si un marais est connu (10 lots d'insectes, 15 à 30) ou rongeurs vivants confiés au Cercle (5, ses fidèles +2).
+    - **Les Broutemousses** (colline connue, à partir du jour 10) : chasser (3 à 6 de cuir, 1 à 2 vêtements), les laisser en paix (croyants +1) ou ne pas y aller.
 
 ## 12 ter. Orientation de la société (cachée)
 
@@ -358,13 +393,41 @@ Les rapports s'affinent par paliers :
 | Conseil | humeur d'ensemble | avis de chacun sur vous (en mots) | confiance exacte de chacun | qui complote, et pour qui |
 | Dissidents | colère | nombre de mécontents, groupes qui recrutent | partisans de chaque faction | coup d'État en préparation et sa date |
 | Pègre, cultes | influence (en mots) | amis ou fidèles, bourse (en mots) | chiffres exacts | coup en préparation, conseillers complices |
-| Racine patiente | active ou en sommeil | bourse (en mots) | bourse exacte | date du prochain sabotage |
+| Racine patiente | présente ou non, fidèles (en mots) | bourse (en mots), action en préparation | chiffres exacts, nature de la prochaine action et jour approximatif | cible et jour exacts, noms des membres, arrestation possible |
 | Brûleurs | humeur | relation exacte, prochaine visite | force d'un assaut contre votre défense | seuil d'attaque |
 | Partenaire | comment il vous voit | date du renouvellement | risque des caravanes −25 % | risque −50 % |
 
 Sans informateurs, la **confiance des conseillers est cachée** (« inconnue ») ; à 50 % on la connaît en mots, à 75 % en chiffres. Un complot de faction est aussi éventé si la connaissance des dissidents atteint 75 %, même sans garde fidèle.
 
+## 12 septies. La Racine patiente
+
+Un culte caché qui veut que le mycélium reprenne tout. Il est là dès le premier jour, avec 2 fanatiques, même sans aucune religion. S'il lui reste moins de 2 membres (morts, départs), il en retrouve 2, gratuitement, 5 à 10 jours plus tard.
+
+- **Dons** : chaque membre donne 1 j par jour (s'il l'a). Plus elle a de membres, plus elle s'enrichit.
+- **Recrutement** : elle paie 25 j à la recrue, qui devient fanatique (croyance à 100 %). Elle recrute lentement (15 % de chance par jour quand il lui manque des bras pour son projet, 5 % sinon), de préférence les mécontents et les fervents, rarement les gardes. Ses membres ne la quittent jamais d'eux-mêmes.
+- **Actions** : elle a toujours un projet en tête et économise jusqu'à avoir l'argent et les membres nécessaires, puis frappe 3 à 6 jours plus tard. Ensuite elle attend 10 à 15 jours.
+
+| Action | Coût | Membres | Risque de mort par membre | Effet |
+|---|---|---|---|---|
+| Fermer un bâtiment | 20 j | 2 | 5 % | fermé 3 à 6 jours |
+| Saboter un bâtiment | 40 j | 3 | 8 % | état −25 à −50 |
+| Détruire des réserves | 50 j | 3 | 8 % | 25 à 50 % de la nourriture, de l'eau potable, des outils, des médicaments, du carburant ou du métal |
+| Tuer des habitants | 80 j | 4 | 15 % | 1 à 3 morts dans un lieu fréquenté |
+| Assassiner un conseiller | 120 j | 5 | 20 % | un autre, tiré au hasard, prend sa place |
+| Détruire un bâtiment | 150 j | 6 | 25 % | le bâtiment disparaît |
+
+  Elle ne vise jamais la maison du Conseil, la porte, l'enceinte ni les logements. L'argent dépensé va à des habitants (matériel, complicités) : il reste dans le bastion. Elle garde toujours au moins 2 membres.
+- **Cible disparue** : si la cible n'existe plus avant le jour prévu (bâtiment détruit, réserve épuisée, conseiller remplacé), la Racine en choisit une autre, du même genre si elle peut, sinon une action moins chère ; le jour ne change pas. Le rapport des informateurs montre la nouvelle cible.
+- **Après un attentat**, une lettre : enquêter (5 j, connaissance de la Racine +15), accuser le culte le plus suivi, ou réparer en silence (elle revient plus vite).
+- **Prévision** : à 50 % de connaissance, on sait qu'elle prépare une action ; à 75 %, sa nature et le jour approximatif ; à 100 %, la cible et le jour exacts. La prévision n'est juste qu'avec une probabilité égale à la connaissance : à 75 %, une fois sur quatre elle annonce une autre action, ailleurs, un autre jour.
+- **Déjouer** : le jour de l'attentat, la garde l'arrête avec une chance de 75 % × la connaissance (75 % au plus). Elle perd alors la moitié du coût, et 1 à la moitié de l'équipe sont pris. Lettre : interroger les prisonniers (connaissance +20), les exécuter ou les relâcher (ils renient la Racine).
+- **Arrestation** (Politiques → Renseignement, bouton « Arrêter la Racine patiente ») : à 100 % de connaissance, s'il y a des soldats, au plus une fois tous les 20 jours. Combat : chaque soldat vaut 3 fois sa force (comme en révolution), chaque fanatique 2. Un garde membre de la Racine se bat dans son camp et vaut 3. Morts des deux côtés. Gagnée : la garde prend tous les membres sauf 2, et saisit 40 à 70 % du trésor (il reste au moins 5 j). Perdue : peu de prisonniers, plus de gardes tués. Dans les deux cas, la Racine change de caches (connaissance ramenée à 50 %) et recommence doucement. Lettre : exécuter les prisonniers, les chasser du bastion avec leur famille, ou les relâcher.
+- **Biens des prisonniers** (après un attentat déjoué ou une rafle) : le Conseil confisque leur argent et leurs objets (outils, vêtements, meubles, reliques, qui rejoignent les réserves) : tout s'ils sont exécutés, 75 % s'ils sont chassés, 50 % s'ils sont relâchés. Relâchés, ils ne font plus partie de la Racine.
+
+
 ## 13. Pas encore implémenté (prévu)
+
+- **Scénarios S07 Le Bastion des savants, S09 La République, S15 La Grande Alliance** : ils attendent la recherche, les élections et les pactes entre bastions.
 
 - **Équilibrage** : identités, révolution, Brûleurs, armée, complots et renseignement mesurés sur de longues parties (plus tard).
 - **Sauvegardes** : aucune compatibilité avec les anciennes sauvegardes avant la version 1.0.0.

@@ -20,6 +20,7 @@ const VISIT_EVERY = [20,40]
 const Agents = preload("res://simulation/agents.gd")
 const Society = preload("res://simulation/society.gd")
 const Army = preload("res://simulation/army.gd")
+const Scenario = preload("res://simulation/scenario.gd")
 const CHILD_AGES = [8,15] # light enough to cut Rondes
 const YOUNG_AGES = [16,25]
 const ESCORT_AGE := 40
@@ -44,6 +45,18 @@ static func living(sim) -> Array:
 # Once a day, after the other daily steps.
 static func daily(sim, day: int) -> void:
 	var b: Dictionary = ensure(sim.state)
+	# A scenario's announced assault: no visit before it, then a stronger attack.
+	var announced: Dictionary = Scenario.burner_assault(sim.state)
+	if not announced.is_empty() and not bool(b.get("announced_done",false)):
+		if day < int(announced.day): return
+		var arng := RandomNumberGenerator.new()
+		arng.state = int(b.rng)
+		b.announced_done = true
+		b.visits = int(b.visits)+1
+		b.next_visit = day+VISIT_EVERY[1]
+		assault(sim,day,arng,float(announced.get("factor",1.0)))
+		b.rng = str(arng.state)
+		return
 	if not b.demand.is_empty() and day > int(b.demand.deadline):
 		answer(sim,false) # no answer is a refusal
 	if day < int(b.next_visit) or not b.demand.is_empty(): return
@@ -140,9 +153,9 @@ static func strength(day: int, visits: int) -> int:
 # Repelled (defence at least 1.2 times the attack): a few guards die. Held at great
 # cost (0.8 to 1.2): guards and residents die, stores are looted. Overrun: the bastion
 # falls and the run ends.
-static func assault(sim, day: int, rng: RandomNumberGenerator) -> void:
+static func assault(sim, day: int, rng: RandomNumberGenerator, factor: float = 1.0) -> void:
 	var b: Dictionary = sim.state.burners
-	var attack: int = strength(day,int(b.visits))
+	var attack: int = int(round(strength(day,int(b.visits))*factor))
 	var report: Dictionary = Army.battle(sim,day,"burners",attack,rng)
 	var outcome: String = str(report.outcome)
 	if outcome == "held":
@@ -151,7 +164,7 @@ static func assault(sim, day: int, rng: RandomNumberGenerator) -> void:
 			if lost > 0: sim.ledger.apply({key:-lost},"burner_looting","public")
 	if outcome != "overrun": b.relation = 30 if outcome == "repelled" else 20
 	var dead: int = int(report.dead_soldiers)+int(report.dead_militia)
-	b.assaults.append({"day":day,"attack":attack,"defence":int(report.defence),"outcome":outcome,"dead":dead})
+	b.assaults.append({"day":day,"attack":attack,"defence":int(report.defence),"outcome":outcome,"dead":dead,"scripted":factor != 1.0})
 	sim.log_fact("burner_assault",{"attack":attack,"defence":int(report.defence),"outcome":outcome,"dead":dead})
 	if outcome == "overrun": sim.lose_power("burners")
 

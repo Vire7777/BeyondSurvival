@@ -32,7 +32,9 @@ func add_entry(cat: int, title: String, body: String, image_path: String = "", c
 func describe(group: String, id: String) -> String:
 	var pair: Array = descriptions.get(group,{}).get(id,[])
 	return tr2(str(pair[0]),str(pair[1])) if pair.size() == 2 else ""
-func setup(language: String, data: Dictionary, shared_art: EvolutionArt = null) -> void:
+# seen: the creatures met in the current game; the others show as "???" (user design
+# 2026-12-14). null shows every creature (tests and tools).
+func setup(language: String, data: Dictionary, shared_art: EvolutionArt = null, seen = null) -> void:
 	lang = language
 	theme = MenuStyle.create_theme()
 	job_reference = JSON.parse_string(FileAccess.get_file_as_string("res://encyclopedia/job_reference.json"))
@@ -44,6 +46,10 @@ func setup(language: String, data: Dictionary, shared_art: EvolutionArt = null) 
 		evolution_art.load_catalog()
 	var economy: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://content/economy.json"))
 	for creature in ENC.CREATURES:
+		if seen is Array and not str(creature.id) in seen:
+			add_entry(1,"???",tr2("A creature not yet met in this game. Its entry will appear here once the bastion comes across it.","Une créature encore jamais rencontrée dans cette partie. Sa fiche apparaîtra ici quand le bastion la croisera."))
+			entries.back()["hidden"] = str(creature.id)
+			continue
 		add_entry(1,local(creature.names),local(creature.description)+"\n\n"+tr2("Habitat: ","Habitat : ")+local(creature.habitat),str(creature.image))
 	for faction in FACTIONS.ENTRIES:
 		add_entry(4,local(faction.names),local(faction.description))

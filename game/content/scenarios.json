@@ -1,0 +1,1362 @@
+{
+  "meta": {
+    "ok": {
+      "fr": "Compris.",
+      "en": "Understood."
+    }
+  },
+  "scenarios": [
+    {
+      "id": "S01",
+      "code": "S01",
+      "title": {
+        "fr": "La Guerre annoncée",
+        "en": "The announced war"
+      },
+      "pitch": {
+        "fr": "Les Brûleurs attaqueront dans exactement trois mois. Préparez le bastion.",
+        "en": "The Burners will attack in exactly three months. Prepare the bastion."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3101
+      },
+      "rules": {
+        "burner_assault": {
+          "day": 89,
+          "factor": 2.0
+        }
+      },
+      "briefing": {
+        "title": {
+          "fr": "Un message cloué à la porte",
+          "en": "A message nailed to the gate"
+        },
+        "text": {
+          "fr": "Cher dirigeant, je n'aurais pas voulu commencer votre règne ainsi. Cette nuit, une flèche s'est fichée dans la porte, avec un morceau de cuir brûlé. Les anciens l'ont lu sans hésiter : les Brûleurs ne demanderont rien cette saison. Ils viendront prendre. Dans quatre-vingt-dix jours.\n\nIls ne viendront pas avant ; c'est leur façon de faire. Ils laissent la peur travailler pour eux. Nous avons donc trois mois. Trois mois pour lever des gardes, forger des armes et des armures, élever des tours, renforcer la porte… sans oublier de nourrir tout le monde, car un soldat affamé ne tient pas un mur.\n\nJe compterai les jours avec vous.",
+          "en": "Dear leader, I would not have wished your reign to begin this way. Last night an arrow struck the gate, carrying a strip of burned leather. The elders read it at once: the Burners will ask for nothing this season. They will come to take. In ninety days.\n\nThey will not come sooner; that is their way. They let fear do their work. So we have three months. Three months to raise guards, forge weapons and armour, build towers, strengthen the gate… without forgetting to feed everyone, for a hungry soldier cannot hold a wall.\n\nI shall count the days with you."
+        },
+        "ok": {
+          "fr": "Aux armes.",
+          "en": "To arms."
+        }
+      },
+      "letters": [
+        {
+          "day": 30,
+          "title": {
+            "fr": "Soixante jours",
+            "en": "Sixty days"
+          },
+          "text": {
+            "fr": "Un éclaireur est rentré cette nuit. Il a vu leurs feux à l'horizon, plus nombreux qu'à l'accoutumée. Il reste soixante jours. Où en est la caserne ? Avons-nous assez de métal pour les armes ?",
+            "en": "A scout came back tonight. He saw their fires on the horizon, more of them than usual. Sixty days remain. How is the barracks coming along? Do we have enough metal for weapons?"
+          }
+        },
+        {
+          "day": 60,
+          "title": {
+            "fr": "Trente jours",
+            "en": "Thirty days"
+          },
+          "text": {
+            "fr": "Plus que trente jours. Les gens dorment mal ; certains parlent de fuir. Chaque garde entraîné, chaque tour debout leur rendra un peu de courage. Pensez aussi aux réserves : un siège peut durer.",
+            "en": "Thirty days left. People sleep badly; some talk of fleeing. Every trained guard, every standing tower will give them some courage back. Think of the stores too: a siege can last."
+          }
+        },
+        {
+          "day": 80,
+          "title": {
+            "fr": "Le dernier répit",
+            "en": "The last respite"
+          },
+          "text": {
+            "fr": "Dix jours. On entend déjà leurs moteurs la nuit, quand le Bourdon se tait. Si la milice doit monter aux murs, c'est le moment de l'y préparer. Quoi qu'il arrive, cher dirigeant, je resterai à vos côtés.",
+            "en": "Ten days. Their engines can already be heard at night, when the Hum falls silent. If the militia must go to the walls, now is the time to prepare it. Whatever happens, dear leader, I will stay at your side."
+          }
+        }
+      ],
+      "main": {
+        "type": "survive_assault",
+        "text": {
+          "fr": "Tenir l'assaut des Brûleurs au jour 90 et rester au pouvoir",
+          "en": "Hold the Burners' assault on day 90 and stay in power"
+        }
+      },
+      "secondary": [
+        {
+          "type": "soldiers_lost_max",
+          "value": 5,
+          "text": {
+            "fr": "Au plus 5 défenseurs tués",
+            "en": "At most 5 defenders killed"
+          }
+        },
+        {
+          "type": "no_hunger_deaths",
+          "text": {
+            "fr": "Aucun mort de faim ou de soif",
+            "en": "No death from hunger or thirst"
+          }
+        },
+        {
+          "type": "support_min",
+          "value": 50,
+          "text": {
+            "fr": "Soutien moyen d'au moins 50",
+            "en": "Average support of at least 50"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Les murs ont tenu",
+          "en": "The walls held"
+        },
+        "text": {
+          "fr": "Au matin, les Brûleurs se sont retirés, emportant leurs morts. Le bastion a payé son prix, mais il est debout, et chacun sait désormais qu'on ne le prendra pas sans combat.",
+          "en": "By morning the Burners had withdrawn, carrying their dead. The bastion paid its price, but it stands, and everyone now knows it will not be taken without a fight."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "La guerre perdue",
+          "en": "The war lost"
+        },
+        "text": {
+          "fr": "Le bastion n'a pas tenu.",
+          "en": "The bastion did not hold."
+        }
+      }
+    },
+    {
+      "id": "S02",
+      "code": "S02",
+      "title": {
+        "fr": "Les Jours de cendre",
+        "en": "Days of ash"
+      },
+      "pitch": {
+        "fr": "Une saison de tempêtes. Tenir 45 jours sans perdre plus d'un habitant sur cinq.",
+        "en": "A season of storms. Hold 45 days without losing more than one resident in five."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "hard",
+        "seed": 3102
+      },
+      "rules": {
+        "event_factor": {
+          "ash_storm": 6.0,
+          "white_death": 1.5
+        }
+      },
+      "briefing": {
+        "title": {
+          "fr": "Le ciel est gris depuis l'aube",
+          "en": "The sky has been grey since dawn"
+        },
+        "text": {
+          "fr": "Cher dirigeant, les anciens n'aiment pas ce ciel. Ils disent que la saison des cendres arrive, celle où les tempêtes se suivent sans laisser le temps de balayer les rues. Les filtres s'encrassent, les points d'eau se couvrent, les poumons brûlent.\n\nIl faudra tenir quarante-cinq jours. Garder assez d'eau et de vivres pour traverser les jours où personne ne pourra sortir, garder les gens en vie, et à la fin avoir encore de quoi voir venir. Je ne vous cache pas que ce sera dur.",
+          "en": "Dear leader, the elders do not like this sky. They say the ash season is coming, when storms follow one another with no time to sweep the streets. Filters clog, water points get covered, lungs burn.\n\nWe must hold for forty-five days. Keep enough water and food to get through the days when no one can go out, keep people alive, and at the end still have enough in reserve. I will not hide it from you: it will be hard."
+        },
+        "ok": {
+          "fr": "Nous tiendrons.",
+          "en": "We shall hold."
+        }
+      },
+      "letters": [
+        {
+          "day": 22,
+          "title": {
+            "fr": "La moitié du chemin",
+            "en": "Halfway"
+          },
+          "text": {
+            "fr": "Vingt-deux jours de cendre. Les réserves baissent plus vite que prévu ; regardez bien l'eau. Encore autant, et le ciel s'éclaircira.",
+            "en": "Twenty-two days of ash. The stores are falling faster than expected; watch the water closely. As much again, and the sky will clear."
+          }
+        }
+      ],
+      "main": {
+        "type": "survive",
+        "days": 45,
+        "keep": 80,
+        "reserve_days": 5,
+        "text": {
+          "fr": "Tenir 45 jours avec au moins 80 % des habitants et 5 jours de réserves d'eau et de vivres",
+          "en": "Hold 45 days with at least 80% of the residents and 5 days of water and food in reserve"
+        }
+      },
+      "secondary": [
+        {
+          "type": "no_hunger_deaths",
+          "text": {
+            "fr": "Aucun mort de faim ou de soif",
+            "en": "No death from hunger or thirst"
+          }
+        },
+        {
+          "type": "support_min",
+          "value": 50,
+          "text": {
+            "fr": "Soutien moyen d'au moins 50",
+            "en": "Average support of at least 50"
+          }
+        },
+        {
+          "type": "homeless_max",
+          "value": 0,
+          "text": {
+            "fr": "Personne sans abri",
+            "en": "No one homeless"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Le ciel s'éclaircit",
+          "en": "The sky clears"
+        },
+        "text": {
+          "fr": "Un matin, le vent a tourné. La cendre est retombée, et pour la première fois depuis des semaines on a vu le soleil. Le bastion a traversé la saison.",
+          "en": "One morning the wind turned. The ash settled, and for the first time in weeks the sun could be seen. The bastion came through the season."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "Ensevelis",
+          "en": "Buried"
+        },
+        "text": {
+          "fr": "La cendre a eu raison du bastion : trop de morts, trop peu de réserves. Ceux qui restent vous reprochent chaque tempête.",
+          "en": "The ash got the better of the bastion: too many dead, too few stores. Those who remain blame you for every storm."
+        }
+      }
+    },
+    {
+      "id": "S03",
+      "code": "S03",
+      "title": {
+        "fr": "L'Âge des marchands",
+        "en": "Age of merchants"
+      },
+      "pitch": {
+        "fr": "Faire du bastion une place commerçante : réunir un trésor et le garder.",
+        "en": "Make the bastion a trading place: build up a treasury and keep it."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3103
+      },
+      "rules": {},
+      "briefing": {
+        "title": {
+          "fr": "Les caravanes passent",
+          "en": "The caravans pass by"
+        },
+        "text": {
+          "fr": "Cher dirigeant, les marchands des bastions voisins se sont réunis hier au comptoir. Ils hésitent : notre bastion est-il un partenaire sérieux, ou un village qui vivote ? Ils reviendront juger dans deux mois et demi.\n\nS'ils trouvent un trésor solide, tenu plusieurs jours, ils feront de nous une étape de leurs routes. Vendez ce que nous produisons, répondez à leurs demandes, gagnez leur confiance… mais ne pressurez pas trop nos gens : un peuple ruiné ne fait pas un bastion riche.",
+          "en": "Dear leader, the merchants of the neighbouring bastions met yesterday at the trading post. They hesitate: is our bastion a serious partner, or a village scraping by? They will come back to judge in two and a half months.\n\nIf they find a solid treasury, held for several days, they will make us a stop on their roads. Sell what we produce, answer their demands, win their trust… but do not squeeze our people too hard: a ruined people does not make a rich bastion."
+        },
+        "ok": {
+          "fr": "Au travail.",
+          "en": "To work."
+        }
+      },
+      "letters": [
+        {
+          "day": 40,
+          "title": {
+            "fr": "Les marchands s'impatientent",
+            "en": "The merchants grow impatient"
+          },
+          "text": {
+            "fr": "Un émissaire est passé prendre des nouvelles de nos comptes. Il a souri poliment. Il reste un mois avant leur décision.",
+            "en": "An envoy came to ask about our accounts. He smiled politely. One month remains before their decision."
+          }
+        }
+      ],
+      "main": {
+        "type": "treasury",
+        "amount": 1500,
+        "days": 7,
+        "deadline": 75,
+        "text": {
+          "fr": "Avoir au moins {amount} j au trésor public pendant 7 jours de suite",
+          "en": "Hold at least {amount} j in the public treasury for 7 days in a row"
+        }
+      },
+      "secondary": [
+        {
+          "type": "partner_trust",
+          "value": 75,
+          "text": {
+            "fr": "Confiance de 75 avec un bastion partenaire",
+            "en": "Trust of 75 with a partner bastion"
+          }
+        },
+        {
+          "type": "tax_max",
+          "value": 20,
+          "text": {
+            "fr": "Impôt à 20 % au plus",
+            "en": "Tax at 20% at most"
+          }
+        },
+        {
+          "type": "no_hunger_deaths",
+          "text": {
+            "fr": "Aucun mort de faim ou de soif",
+            "en": "No death from hunger or thirst"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Une étape sur les routes",
+          "en": "A stop on the roads"
+        },
+        "text": {
+          "fr": "Les marchands sont revenus, ont compté, et ont serré la main du Conseil. Désormais, les caravanes feront halte chez nous.",
+          "en": "The merchants came back, counted, and shook the Council's hand. From now on, caravans will stop with us."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "Un village qui vivote",
+          "en": "A village scraping by"
+        },
+        "text": {
+          "fr": "Les marchands sont repartis sans signer. Le Conseil vous tient pour responsable de cette humiliation et vous retire sa confiance.",
+          "en": "The merchants left without signing. The Council holds you responsible for the humiliation and withdraws its trust."
+        }
+      }
+    },
+    {
+      "id": "S04",
+      "code": "S04",
+      "title": {
+        "fr": "Tous pour un",
+        "en": "All for one"
+      },
+      "pitch": {
+        "fr": "Faire du bastion une communauté où tout est mis en commun.",
+        "en": "Make the bastion a community where everything is shared."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3104
+      },
+      "rules": {
+        "event_factor": {
+          "common_kitchen": 4.0,
+          "private_workshop": 4.0,
+          "upper_bowls": 4.0,
+          "rich_leave": 3.0,
+          "free_riders": 3.0,
+          "monopoly": 3.0,
+          "lender": 3.0,
+          "workshop_debt": 3.0,
+          "wage_petition": 2.0,
+          "homeless": 2.0
+        }
+      },
+      "show_axes": [
+        "property"
+      ],
+      "briefing": {
+        "title": {
+          "fr": "Le serment des fondateurs",
+          "en": "The founders' oath"
+        },
+        "text": {
+          "fr": "Cher dirigeant, ceux qui ont fondé ce bastion ont prêté un serment : ici, personne ne mangerait pendant que son voisin a faim. Ce qui est produit appartient à tous, ce qui manque manque à tous.\n\nC'est pour cela qu'ils vous ont choisi. Faites de ce serment une réalité : des cuisines communes, des ateliers partagés, pas de fortunes qui se construisent sur le dos des autres. Les occasions viendront ; à chaque décision, souvenez-vous du serment. Quand le bastion vivra ainsi depuis deux semaines, nous saurons que c'est gagné.",
+          "en": "Dear leader, those who founded this bastion swore an oath: here, no one would eat while their neighbour went hungry. What is produced belongs to all; what is lacking is lacking for all.\n\nThat is why they chose you. Make this oath a reality: common kitchens, shared workshops, no fortunes built on the backs of others. The occasions will come; at every decision, remember the oath. When the bastion has lived this way for two weeks, we will know it is won."
+        },
+        "ok": {
+          "fr": "Pour tous.",
+          "en": "For everyone."
+        }
+      },
+      "letters": [
+        {
+          "day": 50,
+          "title": {
+            "fr": "Les fondateurs s'inquiètent",
+            "en": "The founders worry"
+          },
+          "text": {
+            "fr": "Les fondateurs trouvent que le serment s'efface. Ils comptent sur vous pour le faire vivre avant qu'il ne soit trop tard.",
+            "en": "The founders feel the oath is fading. They count on you to bring it to life before it is too late."
+          }
+        }
+      ],
+      "main": {
+        "type": "regime",
+        "regimes": [
+          "communal"
+        ],
+        "days": 14,
+        "deadline": 100,
+        "text": {
+          "fr": "Que le bastion devienne communautaire et le reste 14 jours",
+          "en": "Make the bastion communal and keep it so for 14 days"
+        }
+      },
+      "secondary": [
+        {
+          "type": "homeless_max",
+          "value": 0,
+          "text": {
+            "fr": "Personne sans abri",
+            "en": "No one homeless"
+          }
+        },
+        {
+          "type": "regime",
+          "value": "egalitarian",
+          "text": {
+            "fr": "Un bastion aussi égalitaire",
+            "en": "A bastion that is also egalitarian"
+          }
+        },
+        {
+          "type": "support_min",
+          "value": 50,
+          "text": {
+            "fr": "Soutien moyen d'au moins 50",
+            "en": "Average support of at least 50"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Le serment tenu",
+          "en": "The oath kept"
+        },
+        "text": {
+          "fr": "Les cuisines fument pour tous, les ateliers ne connaissent pas de patron. Les fondateurs, les larmes aux yeux, ont regardé ce qu'ils avaient rêvé.",
+          "en": "The kitchens smoke for everyone, the workshops know no master. The founders, with tears in their eyes, looked upon what they had dreamed."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "Le serment trahi",
+          "en": "The oath betrayed"
+        },
+        "text": {
+          "fr": "Le serment n'est plus qu'un souvenir. Les fondateurs vous accusent de l'avoir trahi et réunissent le peuple pour vous démettre.",
+          "en": "The oath is no more than a memory. The founders accuse you of betraying it and gather the people to remove you."
+        }
+      }
+    },
+    {
+      "id": "S05",
+      "code": "S05",
+      "title": {
+        "fr": "Le Conseil des ombres",
+        "en": "Council of shadows"
+      },
+      "pitch": {
+        "fr": "Vous êtes à la solde de la pègre. Faites en sorte qu'elle prenne le pouvoir.",
+        "en": "You are in the mafia's pay. See to it that it takes power."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3105
+      },
+      "victory_reasons": [
+        "revolution_mafia"
+      ],
+      "rules": {
+        "influence": {
+          "mafia": 25.0
+        },
+        "force_events": [
+          {
+            "day": 4,
+            "id": "mafia_first"
+          }
+        ],
+        "event_factor": {
+          "mafia_next": 3.0,
+          "mafia_racket": 2.0,
+          "meat_restaurant": 2.0,
+          "drug_trade": 2.0,
+          "bribed_councillor": 2.0
+        }
+      },
+      "briefing": {
+        "title": {
+          "fr": "Une lettre sans signature",
+          "en": "An unsigned letter"
+        },
+        "text": {
+          "fr": "Cher ami — car c'est ce que nous sommes, n'est-ce pas ?\n\nVous n'avez pas oublié qui a payé les voix qui vous ont porté à la tête de ce bastion. Le Conseil vous croit à lui ; nous savons, vous et moi, à qui vous appartenez. Mes amis ont besoin de ce bastion. Pas d'un dirigeant : du bastion entier.\n\nLaissez nos établissements s'ouvrir, laissez nos affaires prospérer. Faites que le peuple doute de vous, et qu'il trouve chez nous ce que vous ne lui donnez pas. Le jour où nos gens se lèveront, ne les arrêtez pas. Vous serez récompensé. Vous serez aussi surveillé.\n\nUn ami",
+          "en": "Dear friend — for that is what we are, is it not?\n\nYou have not forgotten who paid for the votes that put you at the head of this bastion. The Council believes you are theirs; you and I know whom you belong to. My friends need this bastion. Not a leader: the whole bastion.\n\nLet our establishments open, let our business prosper. Make the people doubt you, and find with us what you do not give them. The day our people rise, do not stop them. You will be rewarded. You will also be watched.\n\nA friend"
+        },
+        "ok": {
+          "fr": "Je brûle la lettre.",
+          "en": "I burn the letter."
+        }
+      },
+      "letters": [
+        {
+          "day": 20,
+          "title": {
+            "fr": "Un billet dans le pain",
+            "en": "A note in the bread"
+          },
+          "text": {
+            "fr": "Nos affaires avancent. Mais votre garde est bien fidèle… Un garde mal payé, mal équipé, regarde ailleurs. Pensez-y. — Un ami",
+            "en": "Our business is moving along. But your guard is very loyal… A badly paid, badly equipped guard looks the other way. Think about it. — A friend"
+          }
+        },
+        {
+          "day": 50,
+          "title": {
+            "fr": "Un billet sous la porte",
+            "en": "A note under the door"
+          },
+          "text": {
+            "fr": "Le peuple vous aime encore trop. Un impôt un peu lourd, une ration un peu maigre, et il viendra chercher chez nous ce que vous lui refusez. Notre influence doit dépasser la moitié du bastion. — Un ami",
+            "en": "The people still love you too much. A slightly heavy tax, a slightly thin ration, and they will come to us for what you refuse them. Our influence must exceed half the bastion. — A friend"
+          }
+        },
+        {
+          "day": 90,
+          "title": {
+            "fr": "Le dernier billet",
+            "en": "The last note"
+          },
+          "text": {
+            "fr": "Mes amis perdent patience. Trente jours. Après, ils trouveront un autre dirigeant, et vous savez ce qui arrive aux outils inutiles. — Un ami",
+            "en": "My friends are losing patience. Thirty days. After that they will find another leader, and you know what happens to useless tools. — A friend"
+          }
+        }
+      ],
+      "main": {
+        "type": "takeover",
+        "deadline": 120,
+        "text": {
+          "fr": "Que la pègre prenne le pouvoir par un coup d'État",
+          "en": "Have the mafia seize power in a coup"
+        }
+      },
+      "secondary": [
+        {
+          "type": "before_day",
+          "value": 80,
+          "text": {
+            "fr": "Avant le jour 80",
+            "en": "Before day 80"
+          }
+        },
+        {
+          "type": "no_hunger_deaths",
+          "text": {
+            "fr": "Aucun mort de faim ou de soif",
+            "en": "No death from hunger or thirst"
+          }
+        },
+        {
+          "type": "regime",
+          "value": "free_market",
+          "text": {
+            "fr": "Un marché devenu libre",
+            "en": "A market that has become free"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Les ombres au Conseil",
+          "en": "Shadows on the Council"
+        },
+        "text": {
+          "fr": "La nuit du coup, la garde a regardé ailleurs. Au matin, des hommes en costume siégeaient au Conseil. On vous a laissé votre fauteuil, et une enveloppe épaisse. Le bastion appartient désormais à vos amis.",
+          "en": "On the night of the coup, the guard looked the other way. By morning, men in suits sat on the Council. You were left your chair, and a thick envelope. The bastion now belongs to your friends."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "L'outil inutile",
+          "en": "The useless tool"
+        },
+        "text": {
+          "fr": "La pègre a perdu patience. Un matin, on ne vous a plus trouvé dans vos appartements. Personne n'a posé de question.",
+          "en": "The mafia lost patience. One morning you were no longer found in your quarters. No one asked any questions."
+        }
+      }
+    },
+    {
+      "id": "S06",
+      "code": "S06",
+      "title": {
+        "fr": "La Foi nouvelle",
+        "en": "The new faith"
+      },
+      "pitch": {
+        "fr": "La Dernière Flamme gagne les cœurs. Bâtissez sa chapelle et faites-en la foi du bastion.",
+        "en": "The Last Flame is winning hearts. Build its chapel and make it the bastion's faith."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3106
+      },
+      "rules": {
+        "unlock": [
+          "B23",
+          "B27"
+        ],
+        "converts": {
+          "faith": 3,
+          "share": 25
+        },
+        "event_factor": {
+          "zealots": 2.0,
+          "sacred_fuel": 3.0,
+          "faith_clash": 2.0
+        }
+      },
+      "show_axes": [
+        "faith"
+      ],
+      "briefing": {
+        "title": {
+          "fr": "Les porteurs de braise",
+          "en": "The ember bearers"
+        },
+        "text": {
+          "fr": "Cher dirigeant, vous les avez sans doute vus : ceux qui portent une braise dans une boîte de fer, au cou. Ce sont les fidèles de la Dernière Flamme. Un quart du bastion prie déjà avec eux, et ils vous ont aidé à prendre votre place.\n\nIls attendent quelque chose en retour : une chapelle pour leur flamme, et un bastion qui croie. Quand la moitié des adultes partageront leur foi, et que la chapelle brûlera au cœur de la ville pendant une semaine, ils diront que la flamme a trouvé sa maison. Vous avez trois mois.",
+          "en": "Dear leader, you have surely seen them: those who wear an ember in an iron box around their necks. They are the faithful of the Last Flame. A quarter of the bastion already prays with them, and they helped you to your seat.\n\nThey expect something in return: a chapel for their flame, and a bastion that believes. When half the adults share their faith, and the chapel has burned at the heart of the town for a week, they will say the flame has found its home. You have three months."
+        },
+        "ok": {
+          "fr": "Que la flamme vive.",
+          "en": "May the flame live."
+        }
+      },
+      "letters": [
+        {
+          "day": 45,
+          "title": {
+            "fr": "La flamme vacille",
+            "en": "The flame flickers"
+          },
+          "text": {
+            "fr": "Les fidèles s'inquiètent : la foi ne gagne pas assez vite. Les autres cultes murmurent. La moitié du chemin est passée.",
+            "en": "The faithful worry: the faith is not spreading fast enough. The other cults murmur. Half of the way is gone."
+          }
+        }
+      ],
+      "main": {
+        "type": "faith",
+        "faith": 3,
+        "share": 50,
+        "days": 7,
+        "temple": "B27",
+        "deadline": 90,
+        "text": {
+          "fr": "Bâtir la chapelle de la Flamme et avoir 50 % d'adultes fidèles pendant 7 jours",
+          "en": "Build the Flame's chapel and have 50% of adults faithful for 7 days"
+        }
+      },
+      "secondary": [
+        {
+          "type": "regime",
+          "value": "theocracy",
+          "text": {
+            "fr": "Un bastion devenu théocratie",
+            "en": "A bastion turned theocracy"
+          }
+        },
+        {
+          "type": "support_min",
+          "value": 55,
+          "text": {
+            "fr": "Soutien moyen d'au moins 55",
+            "en": "Average support of at least 55"
+          }
+        },
+        {
+          "type": "no_hunger_deaths",
+          "text": {
+            "fr": "Aucun mort de faim ou de soif",
+            "en": "No death from hunger or thirst"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "La flamme a sa maison",
+          "en": "The flame has its home"
+        },
+        "text": {
+          "fr": "Le soir, la chapelle rougeoie au cœur du bastion, et l'on entend les chants jusqu'aux remparts. La Dernière Flamme a trouvé sa maison.",
+          "en": "In the evening the chapel glows at the heart of the bastion, and the singing can be heard on the ramparts. The Last Flame has found its home."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "La flamme éteinte",
+          "en": "The flame put out"
+        },
+        "text": {
+          "fr": "Les fidèles se sentent trahis. Ils éteignent leurs braises devant votre porte, et le peuple qui les suivait se détourne de vous.",
+          "en": "The faithful feel betrayed. They put out their embers before your door, and the people who followed them turn away from you."
+        }
+      }
+    },
+    {
+      "id": "S08",
+      "code": "S08",
+      "title": {
+        "fr": "Les Portes ouvertes",
+        "en": "Open gates"
+      },
+      "pitch": {
+        "fr": "Les Passeurs refusent de s'installer : impossible de contrôler l'immigration. Accueillez tout le monde.",
+        "en": "The Passers refuse to settle: immigration cannot be controlled. Take everyone in."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3108
+      },
+      "rules": {
+        "forbid": [
+          "B41"
+        ],
+        "event_factor": {
+          "refugees": 3.0,
+          "burned_bastion": 3.0,
+          "homeless": 1.5
+        }
+      },
+      "briefing": {
+        "title": {
+          "fr": "La porte qui ne ferme plus",
+          "en": "The gate that no longer closes"
+        },
+        "text": {
+          "fr": "Cher dirigeant, une mauvaise nouvelle et une promesse. La mauvaise nouvelle : les Passeurs ne viendront pas chez nous. Sans leur relais, impossible de trier qui entre : notre porte restera ouverte à tous ceux qui marchent jusqu'ici.\n\nLa promesse, c'est celle que vous avez faite en prenant votre place : personne ne serait refoulé. Les bastions brûlés se vident, les routes sont pleines. Dans deux mois, il faudra que nous soyons nombreux, et que chacun ait un toit.",
+          "en": "Dear leader, bad news and a promise. The bad news: the Passers will not come to us. Without their relay there is no way to sort who comes in: our gate will stay open to everyone who walks this far.\n\nThe promise is the one you made when you took your seat: no one would be turned away. Burned bastions are emptying, the roads are full. In two months we must be many, and everyone must have a roof."
+        },
+        "ok": {
+          "fr": "Qu'ils entrent.",
+          "en": "Let them in."
+        }
+      },
+      "letters": [
+        {
+          "day": 30,
+          "title": {
+            "fr": "Des visages nouveaux",
+            "en": "New faces"
+          },
+          "text": {
+            "fr": "Chaque matin, de nouveaux visages à la porte. Les logements se remplissent ; pensez à en bâtir avant qu'ils ne dorment dans la rue.",
+            "en": "Every morning, new faces at the gate. The housing is filling up; think of building more before they sleep in the street."
+          }
+        }
+      ],
+      "main": {
+        "type": "population",
+        "count": 130,
+        "homeless_pct": 10,
+        "deadline": 60,
+        "text": {
+          "fr": "Atteindre {count} habitants, avec moins de 10 % sans abri",
+          "en": "Reach {count} residents, with fewer than 10% homeless"
+        }
+      },
+      "secondary": [
+        {
+          "type": "homeless_max",
+          "value": 0,
+          "text": {
+            "fr": "Personne sans abri",
+            "en": "No one homeless"
+          }
+        },
+        {
+          "type": "no_hunger_deaths",
+          "text": {
+            "fr": "Aucun mort de faim ou de soif",
+            "en": "No death from hunger or thirst"
+          }
+        },
+        {
+          "type": "support_min",
+          "value": 50,
+          "text": {
+            "fr": "Soutien moyen d'au moins 50",
+            "en": "Average support of at least 50"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Une ville refuge",
+          "en": "A refuge town"
+        },
+        "text": {
+          "fr": "Le bastion déborde de voix, de langues, d'histoires. Ceux qui n'avaient plus rien ont trouvé un toit. On parle de vous jusque sur les routes.",
+          "en": "The bastion overflows with voices, languages, stories. Those who had nothing left found a roof. People speak of you even out on the roads."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "La promesse rompue",
+          "en": "The broken promise"
+        },
+        "text": {
+          "fr": "Le bastion n'a pas su accueillir. Ceux qui dorment dans la rue et ceux qui se sentent envahis s'accordent au moins sur une chose : vous devez partir.",
+          "en": "The bastion could not welcome them. Those sleeping in the street and those who feel overrun agree on at least one thing: you must go."
+        }
+      }
+    },
+    {
+      "id": "S10",
+      "code": "S10",
+      "title": {
+        "fr": "Le Poing de fer",
+        "en": "Iron fist"
+      },
+      "pitch": {
+        "fr": "Le Conseil vous confie les pleins pouvoirs. Faites du bastion une dictature militaire.",
+        "en": "The Council grants you full powers. Make the bastion a military dictatorship."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3110
+      },
+      "rules": {
+        "event_factor": {
+          "purge": 3.0,
+          "guard_first": 3.0,
+          "women_guard": 2.0,
+          "gate_register": 2.0,
+          "military_coup": 0.5
+        }
+      },
+      "show_axes": [
+        "power",
+        "army"
+      ],
+      "briefing": {
+        "title": {
+          "fr": "Les pleins pouvoirs",
+          "en": "Full powers"
+        },
+        "text": {
+          "fr": "Cher dirigeant, le Conseil a voté cette nuit, la peur au ventre : vols, rixes, rumeurs de complot. Il vous confie les pleins pouvoirs pour rétablir l'ordre, et la garde vous attend.\n\nLes anciens disent qu'un bastion tenu d'une main de fer ne tombe pas. Faites de la garde le cœur du bastion et de votre parole sa seule loi. Mais attention : la peur ne nourrit personne, et une garde mal aimée finit par regarder ailleurs.",
+          "en": "Dear leader, the Council voted last night, sick with fear: thefts, brawls, rumours of plots. It grants you full powers to restore order, and the guard awaits you.\n\nThe elders say a bastion held with an iron hand does not fall. Make the guard the heart of the bastion and your word its only law. But beware: fear feeds no one, and an unloved guard ends up looking the other way."
+        },
+        "ok": {
+          "fr": "L'ordre d'abord.",
+          "en": "Order first."
+        }
+      },
+      "letters": [
+        {
+          "day": 50,
+          "title": {
+            "fr": "La garde attend",
+            "en": "The guard waits"
+          },
+          "text": {
+            "fr": "Les officiers demandent quand le bastion leur sera vraiment confié. Ils sont loyaux… pour l'instant.",
+            "en": "The officers ask when the bastion will truly be entrusted to them. They are loyal… for now."
+          }
+        }
+      ],
+      "main": {
+        "type": "regime",
+        "regimes": [
+          "dictatorship",
+          "military"
+        ],
+        "days": 14,
+        "deadline": 100,
+        "text": {
+          "fr": "Être une dictature et un bastion militaire pendant 14 jours de suite",
+          "en": "Be a dictatorship and a military bastion for 14 days in a row"
+        }
+      },
+      "secondary": [
+        {
+          "type": "support_min",
+          "value": 40,
+          "text": {
+            "fr": "Soutien moyen d'au moins 40",
+            "en": "Average support of at least 40"
+          }
+        },
+        {
+          "type": "deaths_max",
+          "value": 10,
+          "text": {
+            "fr": "Au plus 10 morts",
+            "en": "At most 10 deaths"
+          }
+        },
+        {
+          "type": "no_hunger_deaths",
+          "text": {
+            "fr": "Aucun mort de faim ou de soif",
+            "en": "No death from hunger or thirst"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Le poing fermé",
+          "en": "The closed fist"
+        },
+        "text": {
+          "fr": "La garde patrouille, les rues se taisent, et votre parole fait loi. Le bastion ne tremble plus ; certains disent qu'il ne respire plus non plus.",
+          "en": "The guard patrols, the streets are silent, and your word is law. The bastion no longer trembles; some say it no longer breathes either."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "La main qui tremble",
+          "en": "The trembling hand"
+        },
+        "text": {
+          "fr": "Le Conseil reprend les pleins pouvoirs qu'il vous avait confiés : vous n'avez pas su rétablir l'ordre.",
+          "en": "The Council takes back the full powers it granted you: you failed to restore order."
+        }
+      }
+    },
+    {
+      "id": "S11",
+      "code": "S11",
+      "title": {
+        "fr": "Les Affamés",
+        "en": "The starving"
+      },
+      "pitch": {
+        "fr": "Trois jours de vivres et une manufacture d'insectes à moitié en ruine. Retrouver l'autonomie.",
+        "en": "Three days of food and a half-ruined insect manufactory. Regain self-sufficiency."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3111
+      },
+      "rules": {
+        "food_days": 3,
+        "damage": {
+          "B09": 45
+        },
+        "event_factor": {
+          "food_strain": 2.0,
+          "voilard_hunt": 2.0
+        }
+      },
+      "briefing": {
+        "title": {
+          "fr": "Les greniers vides",
+          "en": "Empty granaries"
+        },
+        "text": {
+          "fr": "Cher dirigeant, je dois être franc : il nous reste trois jours de vivres. Les bacs de la manufacture d'insectes ont pourri pendant l'hiver, et la moitié des cuves est perdue.\n\nIl faut réparer la manufacture, envoyer des expéditions de récolte, peut-être acheter aux partenaires, rationner s'il le faut. Dans deux mois, il faudra que le bastion produise chaque jour plus qu'il ne mange, et qu'il ait enfin de quoi voir venir.",
+          "en": "Dear leader, I must be frank: we have three days of food left. The insect manufactory's tanks rotted over the winter, and half the vats are lost.\n\nWe must repair the manufactory, send harvest expeditions, perhaps buy from partners, ration if need be. In two months the bastion must produce more each day than it eats, and finally have something put by."
+        },
+        "ok": {
+          "fr": "Personne ne mourra de faim.",
+          "en": "No one will starve."
+        }
+      },
+      "letters": [
+        {
+          "day": 10,
+          "title": {
+            "fr": "Les ventres crient",
+            "en": "Bellies cry out"
+          },
+          "text": {
+            "fr": "Les enfants ne jouent plus dans les rues. Avez-vous pensé aux expéditions de récolte, ou aux caravanes des partenaires ?",
+            "en": "The children no longer play in the streets. Have you thought of harvest expeditions, or the partners' caravans?"
+          }
+        }
+      ],
+      "main": {
+        "type": "food_autonomy",
+        "days": 7,
+        "reserve_days": 10,
+        "deadline": 60,
+        "text": {
+          "fr": "Produire plus de vivres qu'on n'en mange 7 jours de suite, avec 10 jours de réserve",
+          "en": "Produce more food than is eaten for 7 days in a row, with 10 days in reserve"
+        }
+      },
+      "secondary": [
+        {
+          "type": "no_hunger_deaths",
+          "text": {
+            "fr": "Aucun mort de faim ou de soif",
+            "en": "No death from hunger or thirst"
+          }
+        },
+        {
+          "type": "population_min",
+          "value": 45,
+          "text": {
+            "fr": "Garder au moins 45 habitants",
+            "en": "Keep at least 45 residents"
+          }
+        },
+        {
+          "type": "tax_max",
+          "value": 20,
+          "text": {
+            "fr": "Impôt à 20 % au plus",
+            "en": "Tax at 20% at most"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Les greniers pleins",
+          "en": "Full granaries"
+        },
+        "text": {
+          "fr": "Ce soir, au restaurant commun, on a resservi. Pour la première fois depuis longtemps, personne ne s'est couché le ventre vide.",
+          "en": "Tonight, at the common restaurant, there were second helpings. For the first time in a long while, no one went to bed hungry."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "La faim",
+          "en": "Hunger"
+        },
+        "text": {
+          "fr": "La faim n'a pas reculé. Le peuple affamé n'écoute plus vos discours, et la colère vous emporte.",
+          "en": "Hunger did not retreat. The starving people no longer listen to your speeches, and their anger sweeps you away."
+        }
+      }
+    },
+    {
+      "id": "S12",
+      "code": "S12",
+      "title": {
+        "fr": "La Mort Blanche",
+        "en": "The white death"
+      },
+      "pitch": {
+        "fr": "Le mycélium blanc gagne les murs. Protéger les habitants pendant 60 jours.",
+        "en": "The white mycelium is spreading over the walls. Protect the residents for 60 days."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3112
+      },
+      "rules": {
+        "event_factor": {
+          "white_death": 5.0,
+          "crocheuse_chant": 2.0,
+          "closed_ward": 2.0
+        }
+      },
+      "briefing": {
+        "title": {
+          "fr": "Les murs qui blanchissent",
+          "en": "The whitening walls"
+        },
+        "text": {
+          "fr": "Cher dirigeant, ce matin, une famille du quartier bas est venue me montrer son mur. Un duvet blanc, fin comme du givre, qui court entre les pierres. Les anciens ont pâli : c'est la Mort Blanche, le mycélium qui remonte quand le sol se réchauffe.\n\nIl apparaîtra ailleurs, encore et encore. Il faudra gratter, graisser, condamner des logements, soigner ceux qui l'ont respiré, et ne jamais le cacher. Tenez soixante jours sans que plus de dix d'entre nous ne meurent, et la saison passera.",
+          "en": "Dear leader, this morning a family from the lower quarter came to show me their wall. A white down, fine as frost, running between the stones. The elders turned pale: it is the White Death, the mycelium that rises when the ground warms.\n\nIt will appear elsewhere, again and again. We will have to scrape, grease, condemn housing, treat those who breathed it, and never hide it. Hold sixty days without more than ten of us dying, and the season will pass."
+        },
+        "ok": {
+          "fr": "Nous le gratterons.",
+          "en": "We will scrape it."
+        }
+      },
+      "letters": [
+        {
+          "day": 30,
+          "title": {
+            "fr": "Le duvet revient",
+            "en": "The down comes back"
+          },
+          "text": {
+            "fr": "Le mycélium repousse dans les logements traités trop vite. Il reste trente jours avant que le sol ne refroidisse.",
+            "en": "The mycelium is growing back in housing treated too hastily. Thirty days remain before the ground cools."
+          }
+        }
+      ],
+      "main": {
+        "type": "deaths_max",
+        "days": 60,
+        "max": 10,
+        "text": {
+          "fr": "Tenir 60 jours avec au plus 10 morts",
+          "en": "Hold 60 days with at most 10 deaths"
+        }
+      },
+      "secondary": [
+        {
+          "type": "homeless_max",
+          "value": 5,
+          "text": {
+            "fr": "Moins de 5 % sans abri",
+            "en": "Fewer than 5% homeless"
+          }
+        },
+        {
+          "type": "support_min",
+          "value": 50,
+          "text": {
+            "fr": "Soutien moyen d'au moins 50",
+            "en": "Average support of at least 50"
+          }
+        },
+        {
+          "type": "no_hunger_deaths",
+          "text": {
+            "fr": "Aucun mort de faim ou de soif",
+            "en": "No death from hunger or thirst"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Le sol refroidit",
+          "en": "The ground cools"
+        },
+        "text": {
+          "fr": "Le duvet blanc s'est desséché, puis a disparu. Les murs gardent des cicatrices, mais les familles sont vivantes.",
+          "en": "The white down dried, then vanished. The walls keep their scars, but the families are alive."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "Le linceul blanc",
+          "en": "The white shroud"
+        },
+        "text": {
+          "fr": "Trop de morts. Le peuple, terrifié, accuse votre négligence et vous chasse du Conseil.",
+          "en": "Too many dead. The terrified people blame your negligence and drive you out of the Council."
+        }
+      }
+    },
+    {
+      "id": "S13",
+      "code": "S13",
+      "title": {
+        "fr": "Le Grand Désert",
+        "en": "The great desert"
+      },
+      "pitch": {
+        "fr": "Cartographier toute la région avant le jour 180.",
+        "en": "Map the whole region before day 180."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3113
+      },
+      "rules": {
+        "event_factor": {
+          "ghosts": 2.0,
+          "sealed_warehouse": 2.0,
+          "town_map": 3.0
+        }
+      },
+      "briefing": {
+        "title": {
+          "fr": "La carte blanche",
+          "en": "The blank map"
+        },
+        "text": {
+          "fr": "Cher dirigeant, regardez cette carte : quelques cases dessinées autour de nos murs, les bastions voisins, et du blanc partout ailleurs. Nous ne savons rien de ce qui nous entoure : où sont les ruines, les forêts, les lacs, les dangers.\n\nLes anciens rêvent depuis longtemps d'une vraie carte. Envoyez des expéditions de découverte jusqu'aux bords de la région. Il faudra des équipes, du carburant, du courage, et accepter de perdre parfois des gens dans le désert de cendre.",
+          "en": "Dear leader, look at this map: a few tiles drawn around our walls, the neighbouring bastions, and white everywhere else. We know nothing of what surrounds us: where the ruins, the forests, the lakes, the dangers are.\n\nThe elders have long dreamed of a true map. Send discovery expeditions to the edges of the region. It will take teams, fuel, courage, and accepting that sometimes we will lose people in the ash desert."
+        },
+        "ok": {
+          "fr": "Partons.",
+          "en": "Let us go."
+        }
+      },
+      "letters": [
+        {
+          "day": 90,
+          "title": {
+            "fr": "La moitié du temps",
+            "en": "Half the time"
+          },
+          "text": {
+            "fr": "La moitié du temps est passée. Les cartographes demandent plus d'équipes : les cases lointaines prennent des jours de marche.",
+            "en": "Half the time is gone. The cartographers ask for more teams: the far tiles take days of walking."
+          }
+        }
+      ],
+      "main": {
+        "type": "explore",
+        "share": 100,
+        "deadline": 180,
+        "text": {
+          "fr": "Explorer {share} % de la carte de la région",
+          "en": "Explore {share}% of the region's map"
+        }
+      },
+      "secondary": [
+        {
+          "type": "relics",
+          "value": 3,
+          "text": {
+            "fr": "Rapporter 3 reliques",
+            "en": "Bring back 3 relics"
+          }
+        },
+        {
+          "type": "partner_trust",
+          "value": 75,
+          "text": {
+            "fr": "Confiance de 75 avec un bastion partenaire",
+            "en": "Trust of 75 with a partner bastion"
+          }
+        },
+        {
+          "type": "deaths_max",
+          "value": 5,
+          "text": {
+            "fr": "Au plus 5 morts",
+            "en": "At most 5 deaths"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "La carte du monde",
+          "en": "The map of the world"
+        },
+        "text": {
+          "fr": "La carte est accrochée dans la salle du Conseil. Plus une case blanche. Les enfants viennent la regarder, le doigt sur les noms des ruines.",
+          "en": "The map hangs in the Council room. Not one white tile left. Children come to look at it, fingers on the names of the ruins."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "Le blanc sur la carte",
+          "en": "The white on the map"
+        },
+        "text": {
+          "fr": "La région reste en grande partie inconnue. Le Conseil juge que vous avez gaspillé hommes et carburant, et vous retire sa confiance.",
+          "en": "The region remains largely unknown. The Council judges you wasted men and fuel, and withdraws its trust."
+        }
+      }
+    },
+    {
+      "id": "S14",
+      "code": "S14",
+      "title": {
+        "fr": "Le Dernier Tribut",
+        "en": "The final tribute"
+      },
+      "pitch": {
+        "fr": "Assez de tributs. Repoussez deux assauts des Brûleurs pour vous en affranchir.",
+        "en": "No more tributes. Repel two Burner assaults to break free of them."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3114
+      },
+      "rules": {
+        "burner_relation": 25
+      },
+      "briefing": {
+        "title": {
+          "fr": "Plus jamais",
+          "en": "Never again"
+        },
+        "text": {
+          "fr": "Cher dirigeant, la dernière fois, ils ont pris quatre enfants et deux jeunes femmes. Le bastion ne s'en est pas remis. Le peuple vous a choisi sur une seule promesse : plus jamais.\n\nRefuser le tribut, c'est appeler la guerre. Les Brûleurs viendront, et ils reviendront. Si nous les repoussons deux fois, ils comprendront que ce bastion ne paie plus. Il faudra des murs, des tours, des gardes armés et entraînés, et des nerfs d'acier.",
+          "en": "Dear leader, last time they took four children and two young women. The bastion never recovered. The people chose you on a single promise: never again.\n\nRefusing the tribute means calling for war. The Burners will come, and they will come back. If we repel them twice, they will understand that this bastion no longer pays. We will need walls, towers, armed and trained guards, and nerves of steel."
+        },
+        "ok": {
+          "fr": "Plus jamais.",
+          "en": "Never again."
+        }
+      },
+      "letters": [
+        {
+          "day": 40,
+          "title": {
+            "fr": "Les forges tournent",
+            "en": "The forges are running"
+          },
+          "text": {
+            "fr": "On forge nuit et jour. Mais les gens demandent : et si nous perdions ? Montrez-leur que les murs tiendront.",
+            "en": "We are forging night and day. But people ask: what if we lose? Show them the walls will hold."
+          }
+        }
+      ],
+      "main": {
+        "type": "repel",
+        "count": 2,
+        "deadline": 150,
+        "text": {
+          "fr": "Repousser deux assauts des Brûleurs",
+          "en": "Repel two Burner assaults"
+        }
+      },
+      "secondary": [
+        {
+          "type": "no_tribute",
+          "text": {
+            "fr": "Ne verser aucun tribut",
+            "en": "Pay no tribute"
+          }
+        },
+        {
+          "type": "soldiers_lost_max",
+          "value": 8,
+          "text": {
+            "fr": "Au plus 8 défenseurs tués",
+            "en": "At most 8 defenders killed"
+          }
+        },
+        {
+          "type": "support_min",
+          "value": 50,
+          "text": {
+            "fr": "Soutien moyen d'au moins 50",
+            "en": "Average support of at least 50"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Le bastion libre",
+          "en": "The free bastion"
+        },
+        "text": {
+          "fr": "La seconde fois, les Brûleurs n'ont même pas atteint la porte. Ils ne reviendront pas réclamer d'enfants. Pour la première fois de son histoire, le bastion est libre.",
+          "en": "The second time, the Burners did not even reach the gate. They will not come back to demand children. For the first time in its history, the bastion is free."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "Le tribut éternel",
+          "en": "The eternal tribute"
+        },
+        "text": {
+          "fr": "Le bastion n'a pas su s'affranchir. Le peuple, qui vous avait cru, ne vous pardonne pas la promesse trahie.",
+          "en": "The bastion could not break free. The people, who had believed you, do not forgive the broken promise."
+        }
+      }
+    }
+  ]
+}

@@ -58,6 +58,9 @@ func run_test() -> void:
 	sim.state.tick = 6*24
 	ExternalMarket.daily(sim.state,sim.economy,sim.ledger)
 	for partner in market.partners: partner.distance = 2 # one day, no risk
+	# Parts are on sale only some cycles: this test puts some on sale at the first partner.
+	if not "R15" in market.partners[0].goods: market.partners[0].goods.append("R15")
+	market.partners[0].offer["R15"] = {"lots":20,"price":int(ExternalMarket.GOODS["R15"].price)}
 	sim.industrial_supply.close_day(sim.production,sim.ledger,sim.economy,sim.agents,6)
 	check(ExternalMarket.in_transit(sim.state,"R15")>0, "maintenance_supply_smoke:55")
 	check(sim.ledger.amount("R15")==0 and sim.economy.balance("public")<cash, "maintenance_supply_smoke:57")

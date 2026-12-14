@@ -15,6 +15,7 @@ static func initialize(s: Dictionary) -> void:
 	if not s.has("expeditions"): s.expeditions = {"active":[],"completed":[],"day":-1,"launched":0,"seq":0}
 
 const Mastery = preload("res://simulation/mastery.gd")
+const Bestiary = preload("res://simulation/events_bestiary.gd")
 
 # Ronde harvest (decision 2026-12-12). Rondes are cut only by the young: from the
 # minimum age set by the Council policy up to 19. Every cutter brings back the same;
@@ -108,6 +109,7 @@ static func launch(sim, coord: Vector2i, mission: String, priorities: Array, cou
 	if s.status != "active" or coord == Vector2i.ZERO or cell.is_empty() or count < 1 or count > 6 or preferred_rank < 0 or preferred_rank > 5: return false
 	var spec: Dictionary = Region.catalog().get(cell.terrain,{})
 	if spec.get("kind","") == "settlement": return false # foreign bastions are not expedition targets
+	if bool(cell.get("condemned",false)): return false # the Council condemned it (Mange-Douce)
 	if mission not in missions_for(sim,coord): return false
 	for k in priorities:
 		if not cell.report.has(k): return false
@@ -152,6 +154,15 @@ static func settle(sim) -> void:
 		# int(): job.due is a float after a JSON load and str() would change the seed.
 		rng.seed = hash(str(job.account)+str(int(job.due))+str(job.key))
 		var rules: Dictionary = cached_json("res://content/expedition_outcomes.json")
+		var lair: String = Bestiary.lair_roll(sim,job,cell,rng)
+		if lair == "vanish":
+			Bestiary.vanish(sim,job,cell)
+			var back: int = sim.economy.transfer(job.account,"public",sim.economy.balance(job.account),"expedition_refund")
+			s.economy.balances.erase(job.account)
+			e.active.erase(job)
+			e.completed.append({"mission":job.mission,"key":job.key,"loot":{},"losses":{},"tick":s.tick,"success":false,"outcome":"vanished","injured":[],"team":job.team.duplicate(),"survivors":[],"paid":0,"reserved":back,"refunded":back,"dead":[],"vanished":true})
+			sim.economy.sync_public()
+			continue
 		var success: bool = rng.randf()<float(job.get("chance",1.0))
 		var weights: Array = rules.success_weights if success else rules.failure_weights
 		var roll: float = rng.randf()
@@ -245,6 +256,8 @@ static func settle(sim) -> void:
 		e.completed.append({"mission":job.mission,"key":job.key,"loot":loot,"losses":losses,"tick":s.tick,"success":success,"outcome":outcome.id,"injured":injured,"team":job.team.duplicate(),"survivors":survivors.duplicate(),"paid":reserved-remaining,"reserved":reserved,"refunded":refunded,"dead":job.team.filter(func(id): return not id in survivors)})
 		sim.economy.sync_public()
 		sim.log_fact("expedition_return",e.completed.back())
+		if lair == "found": Bestiary.rescue(sim,str(job.key),cell,rng)
+		if job.mission == "rondes" and not survivors.is_empty(): Bestiary.discover(sim,"ronde")
 
 static func collect(sim, cell: Dictionary, keys: Array, budget: float, loot: Dictionary, losses: Dictionary) -> void:
 	for k in keys:

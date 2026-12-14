@@ -9,9 +9,11 @@ func run_test() -> void:
 	var sim = Simulation.new()
 	check(sim.new_game(712,{"mode":"sandbox","population":50,"difficulty":"normal"}),"sandbox start")
 	var e: Dictionary = sim.state.economy
-	# No mafia or religion at start: dormant, no black market, no donations.
-	for org in ["mafia","faith0","faith1","faith2","faith3","root"]:
+	# No mafia or religion at start: dormant, no black market, no donations. The
+	# Patient Root, hidden, is there from the first day (decision 2026-12-14).
+	for org in ["mafia","faith0","faith1","faith2","faith3"]:
 		check(not sim.economy.active(org),"no "+org+" at start")
+	check(sim.economy.active("root"),"the Patient Root is there from the start")
 	var poor: Dictionary = {}
 	for p in sim.state.residents:
 		if int(p.age) >= 18:
@@ -838,7 +840,7 @@ func run_test() -> void:
 	check(rf_sim.state.has("mascot") and Events.weight(rf_sim,"stray_animal",rf_sim.day()) == 0.0,"only one animal per game")
 	check(rf_sim.errors().is_empty(),"invariants after refugees: "+"; ".join(rf_sim.errors()))
 	# Events from the SOUPIR canon (decision 2026-12-12): every choice of every new event applies.
-	var cn_ids: Array = ["white_death","ash_storm","cendriers","racine_sabotage","sealed_warehouse","crocheuse_chant","offerts","bribed_councillor","meat_restaurant","lender","apple_counter","closed_ward","tribute_extra"]
+	var cn_ids: Array = ["white_death","ash_storm","cendriers","sealed_warehouse","crocheuse_chant","offerts","bribed_councillor","meat_restaurant","lender","apple_counter","closed_ward","tribute_extra"]
 	var cn_sim = Simulation.new()
 	cn_sim.new_game(717,{"mode":"sandbox","population":100,"difficulty":"normal"})
 	for cn_h in range(24*2): cn_sim.step()

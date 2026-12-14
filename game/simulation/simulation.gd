@@ -18,6 +18,8 @@ const Events = preload("res://simulation/events.gd")
 const Revolution = preload("res://simulation/revolution.gd")
 const Society = preload("res://simulation/society.gd")
 const Intel = preload("res://simulation/intel.gd")
+const RootCult = preload("res://simulation/events_root.gd")
+const Scenario = preload("res://simulation/scenario.gd")
 const ExternalMarket = preload("res://simulation/external_market.gd")
 const Army = preload("res://simulation/army.gd")
 const START_GUARDS := 4
@@ -53,7 +55,7 @@ func new_game(seed_value: int, options: Dictionary = {}) -> bool:
 	if not options.is_empty() and not LeaderProfiles.valid(options.get("leader_traits",[]),str(options.get("background","gatherer"))):
 		last_error = "Invalid leader profile"
 		return false
-	var configured_start: bool = options.get("mode") == "sandbox" or (options.has("population") and options.get("mode","") not in ["scenario","debug"])
+	var configured_start: bool = options.get("mode") in ["sandbox","scenario"] or (options.has("population") and options.get("mode","") != "debug")
 	var population := int(options.get("population",BastionSetup.DEFAULT_POPULATION)) if configured_start else 0
 	var difficulty := str(options.get("difficulty",BastionSetup.DEFAULT_DIFFICULTY))
 	if configured_start and (not BastionSetup.WORKER_HOUSING.has(population) or not BastionSetup.DIFFICULTIES.has(difficulty)):
@@ -105,7 +107,10 @@ func new_game(seed_value: int, options: Dictionary = {}) -> bool:
 	Aspirations.start(state,economy,ledger,agents) # every adult starts with an aspiration
 	log_fact("start",{"population":state.residents.size()})
 	# A new game from the menu opens on the welcome letter (no tutorial).
-	if state.has("game_setup") and str(options.get("mode","")) != "debug":
+	# A scenario opens on its own briefing instead.
+	if str(options.get("mode","")) == "scenario":
+		Scenario.start(self)
+	elif state.has("game_setup") and str(options.get("mode","")) != "debug":
 		Events.welcome(self)
 	return true
 
@@ -125,6 +130,7 @@ func hour() -> int:
 
 func log_fact(kind: String, data: Dictionary) -> void:
 	count_reign(kind,data)
+	Scenario.on_fact(state,kind,data)
 	state.history.append({"tick":int(state.tick),"kind":kind,"data":data.duplicate(true)})
 	if state.history.size() > 200:
 		state.history.pop_front()
@@ -234,6 +240,15 @@ func command_intel_budget(target: String, jetons: int) -> bool:
 	log_fact("intel_budget",{"target":target,"jetons":clampi(jetons,0,Intel.MAX_BUDGET)})
 	return true
 
+# The Patient Root (decision 2026-12-14): with full knowledge, the guards raid the cult.
+func command_root_arrest() -> bool:
+	if state.status != "active": return false
+	var report: Dictionary = RootCult.arrest(self,day())
+	if report.is_empty(): return false
+	if Events.pending(self).is_empty():
+		Events.open(self,"root_raid",day(),Events.rng_for(self,"root_raid%d" % day()))
+	return true
+
 func command_trade_auto(kind: String, on: bool) -> bool:
 	if state.status != "active" or not kind in ExternalMarket.AUTO: return false
 	ExternalMarket.set_auto(state,kind,on)
@@ -257,6 +272,10 @@ func player_may_build(definition_id: String) -> bool:
 	return Events.player_may_build(self,definition_id)
 
 # The Council's answer to the Burners' demand: hand over the tribute or refuse it.
+# After a won scenario: keep playing freely.
+func command_scenario_continue() -> bool:
+	return Scenario.continue_freely(self)
+
 func command_burner_tribute(accept: bool) -> bool:
 	if state.status != "active": return false
 	return Burners.answer(self,accept)
@@ -518,7 +537,7 @@ func step() -> bool:
 	agents.reconcile()
 	var h: int = hour()
 	var d: int = day()
-	if h == 0 and state.get("game_setup",{}).get("mode","") == "sandbox":
+	if h == 0 and state.get("game_setup",{}).get("mode","") in ["sandbox","scenario"]:
 		var arrivals: int = agents.immigrate(economy,d)
 		if arrivals > 0: log_fact("immigration",{"count":arrivals})
 		consider_trading_post()
@@ -643,8 +662,10 @@ func step() -> bool:
 		economy.close_daily_accounts()
 		Burners.daily(self,d)
 		Intel.daily(self,d)
+		RootCult.daily(self,d)
 		Revolution.daily(self,d)
 		Events.daily(self,d)
+		Scenario.daily(self,d)
 		count_reign("",{})
 		state.reign.peak = maxi(int(state.reign.peak),int(overview().alive))
 		state.last_daily_meals = state.daily_meals
@@ -696,6 +717,11 @@ func reign_summary() -> Dictionary:
 # the loyal guard could not hold, or an abdication).
 func lose_power(reason: String) -> void:
 	if state.status != "active": return
+	# In some scenarios, losing power to the right faction is the goal.
+	if Scenario.wins_by(state,reason):
+		state.defeat_reason = reason
+		Scenario.win(self)
+		return
 	state.status = "defeat"
 	state.defeat_reason = reason
 	log_fact("defeat",{"reason":reason})
@@ -854,6 +880,8 @@ func errors() -> Array[String]:
 	issues.append_array(Events.errors(state))
 	issues.append_array(Revolution.errors(state))
 	issues.append_array(Intel.errors(state))
+	issues.append_array(RootCult.errors(state))
+	issues.append_array(Scenario.errors(state))
 	issues.append_array(Army.errors(state))
 	for b in state.map.buildings:
 		if float(b.get("condition",100)) < 0 or float(b.get("condition",100)) > 100: issues.append("Building condition "+str(b.id))

@@ -159,10 +159,7 @@ func factor(org: String) -> float:
 # root faith once any religion exists. Before that its capital stays dormant (it can
 # still propose its first project). Decision 2026-12-10: no mafia or religion at start.
 func active(org: String) -> bool:
-	if org == "root":
-		for faith in range(4):
-			if active("faith%d" % faith): return true
-		return false
+	if org == "root": return true # the Patient Root is there from the start (decision 2026-12-14)
 	for b in state.map.buildings:
 		var o: String = owner(str(b.definition_id))
 		if o == org or (o == "assembly" and org.begins_with("faith")): return true
@@ -500,7 +497,7 @@ func pay_day(agents, ledger = null) -> void:
 	for p in state.residents:
 		if not npc(p) or int(p.age)<18: continue
 		var faith: int = 4
-		if Beliefs.value(p,faith) > 0.0 and rng.randf()<float(p.economic_traits.fervor) and active("root"):
+		if not bool(p.get("root_member",false)) and Beliefs.value(p,faith) > 0.0 and rng.randf()<float(p.economic_traits.fervor) and active("root"):
 			transfer(p.id,"root",100,"root_donations")
 
 	e.rng = str(rng.state)
@@ -580,7 +577,6 @@ func errors() -> Array[String]:
 func ensure_organizations() -> void:
 	var e: Dictionary = state.economy
 	if not e.has("loan"): e.loan = {}
-	if not e.has("root_cooldown"): e.root_cooldown = 0
 	if not e.has("building_activity"): e.building_activity = {}
 	for person in state.residents:
 		if not person.has("mafia_support"): person.mafia_support = false
@@ -780,17 +776,6 @@ func finance_day(sim, today: int) -> void:
 				var recipient: Dictionary = candidates[rng.randi_range(0,candidates.size()-1)]
 				if transfer("mafia",recipient.id,300,"political_patronage")==300:
 					recipient.mafia_support = true
-		# Hidden faction incident: abstract temporary disruption of a workplace.
-		if today>=int(e.root_cooldown) and active("root") and balance("root")>=3000 and float(e.influence.root)>=5.0 and rng.randf()<0.14:
-			var targets: Array = []
-			for building in state.map.buildings:
-				if building.definition_id in ["B06","B09","B10"] and int(building.get("closed_until",0))<=today: targets.append(building)
-			if not targets.is_empty():
-				var affected: Dictionary = targets[rng.randi_range(0,targets.size()-1)]
-				transfer("root","external",3000,"root_incident_cost")
-				affected.closed_until = today+5
-				e.root_cooldown = today+30
-				sim.log_fact("workplace_disruption",{"building":affected.id,"until":today+5})
 		e.rng = str(rng.state)
 
 func loan_offer(sim) -> int:

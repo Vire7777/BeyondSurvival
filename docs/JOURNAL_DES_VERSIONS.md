@@ -830,3 +830,114 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 # Version 0.0.122 — des étals qui changent
 
 - Les biens que vend chaque bastion partenaire sont tirés au hasard à chaque renouvellement de son offre (tous les 5 à 10 jours), comme ses demandes. Vivres et eau restent toujours en vente ; outils, vêtements, meubles, métal, carburant et bois deux fois sur trois ; reliques et pièces mécaniques une fois sur trois.
+
+---
+
+# Version 0.0.123 — reprise des ateliers et des services du bastion
+
+- B12, Forge. Les enclumes, les foyers et la tuyauterie gagnent en détail. Des dépôts de cendre grise couvrent les toiles, les toits, les marches et les rebords de la plateforme.
+- B13, Atelier bois. La sciure et le bois brut se distinguent des dépôts de cendre sur les auvents, les conduites, les escaliers et les machines.
+- B14, Atelier mycélium. Les plateaux de culture abrités, les gaines et les ventilateurs gagnent en relief. La cendre se voit sur les tôles, les grilles et les bords des panneaux translucides.
+- B15, Atelier polyvalent. Les établis, le bois ravivé, la tôle et les conduites conservent leurs volumes. La cendre s’accumule sur les auvents, les gouttières et les surfaces de l’atelier exposées.
+- B16, Atelier de réparation. Les fosses, les établis et la grue conservent leurs ouvertures. La cendre se dépose sur les paliers, la tôle et le bras de la grue.
+- B17, Dispensaire. Les toiles, les lits abrités, le bois de récupération et les tôles gagnent en détail. Les dépôts de cendre suivent les plis et les bords exposés.
+- B18, Pharmacie. Les rayonnages, les vitres, les conduites et les planches sont plus nets. La cendre souligne les recouvrements de tôle et les plis de la toile.
+- B19, Marché. Les comptoirs, les charpentes et les denrées se détachent davantage. La cendre reste visible sur les toiles et la toiture des halles.
+- B21, Caserne. La cendre couvre les toitures, les coursives et les rebords. Les trois cours d’exercice laissent apparaître le sol du bastion autour des cibles.
+- B23, Maison des assemblées. Les charpentes, les bancs et les tôles de la halle sont plus lisibles. La cendre se dépose sur les marches, les bancs et les toits.
+- B24, Salle du Cercle. Les volumes circulaires, les contreforts et les emblèmes gardent leur place. Les pans de tôle et les marches portent des dépôts de cendre.
+- B25, Salle de mémoire. La cendre se dépose sur le sommet des stèles. Les inscriptions d’origine et les espaces ouverts entre les pierres sont préservés.
+- B26, Salle d’écoute. Les paraboles, les mâts et les appareils radio gardent leur silhouette. La cendre se voit sur les tôles, les marches et les fixations exposées.
+- B27, Chapelle de la Flamme. La cendre reste visible sur les toiles, les sommets des dalles et les marches, jusque dans la lueur des braseros.
+- B28, Cellule clandestine. Les volets, grilles et raccords de tôle gagnent en détail. Les toits, marches et toiles reçoivent leurs dépôts de cendre.
+- B29, Cantine associative. La cendre souligne les couvertures, les bancs à découvert et les marches, tandis que les comptoirs conservent leurs volumes par niveau.
+- B30, Maison de jeu. Les dés, les enseignes et les lumières restent lisibles. La cendre se dépose sur les marches, les toits, l’auvent bordeaux et la citerne.
+- B31, Taverne. Les enseignes à la chope et les terrasses ouvertes conservent leurs formes et leur éclairage, avec un dépôt sec sur les toiles, les fûts et les marches.
+- B32, Atelier d’art. Les verrières restent lumineuses sous la cendre accumulée dans les jointures. Les palettes, chevalets et toiles gardent leur place.
+- B33, École. La cloche et l’ardoise restent visibles. La cendre se pose sur les tôles, la conduite, les auvents et les marches.
+- B34, Bibliothèque et archives. Le coffre métallique, le coin lecture et les rangées de livres restent visibles, avec de la cendre sur les auvents, la citerne et les conduites.
+- B35, Laboratoire. La verrière et les passerelles gardent leurs proportions, avec un dépôt visible aux joints du verre, sur les conduites, les rebords et les marches.
+- B36, Comptoir. Le palan et la grue gardent leur silhouette ajourée, avec des dépôts de cendre sur la flèche, les caisses, l’auvent et la passerelle.
+- B37, Réseau de crédit. Le coffre riveté et les grilles des guichets restent lisibles. Cendre sur les auvents, les conduites, le balcon et les marches.
+- B38, Coopérative. La cour et les établis restent ouverts. La cendre suit les toiles, les passerelles, la tuyauterie et le grand escalier extérieur.
+- B39, Jardin protégé de racines. Les cultures restent visibles derrière les vitrages. La cendre se pose sur les montants, les rebords des bacs et l’escalier.
+- B40, Lieu de justice. Les emblèmes, les grilles et les accès séparés restent en place, avec de la cendre sur les paliers, les escaliers et les toits.
+- B41, Relais des Passeurs. Les quais abrités et l’escalier restent lisibles. De la cendre sèche recouvre les toiles, les passerelles, les caisses et les tôles.
+- B42, Place publique. Les bancs et le panneau détachés, les vides aux entrées et le sol à ciel ouvert sont conservés. La cendre suit les marches, les bancs et les garde-corps.
+- B43, Établissement de services privés. Les lanternes rouges et les volets gardent leur caractère, avec de la cendre sur les auvents, les conduites, le balcon et les marches.
+- B44, Lieu de sanction publique. Les cours ouvertes, les escaliers et les clôtures conservent leurs dimensions. La cendre se pose sur les planchers, les toiles et les rebords.
+- B45, Maison du parrain. Les garde-corps, la clôture et les balcons restent ajourés, avec de la cendre sur les auvents, les conduites, les escaliers et les rebords.
+- B22, Tour de guet. Trois tours de même gabarit et ancrage, avec des mâts, échelles et croisillons ajourés. La cendre souligne les cabines, les garde-corps et les appuis.
+- B04, Porte principale. Les trois évolutions et leurs 53 modules sont retouchés, y compris les versions ouvertes, fermées et compactes. Les raccords et le passage du camion conservent leur découpe d’origine.
+- B05, Enceinte. Les trois évolutions et leurs 134 modules de rempart reprennent les matériaux des bâtiments. Les deux orientations, les trois longueurs et les jointures gardent exactement leur découpe.
+
+---
+
+# Version 0.0.124 — les scénarios
+
+- **Moteur de scénarios** : départ imposé (graine, population, difficulté), règles propres (bâtiment interdit, assaut annoncé, événements plus fréquents, vivres réduits, bâtiment endommagé, conversions, influence, relation aux Brûleurs), lettre d'ouverture et lettres datées, objectif principal avec échéance, 2 ou 3 objectifs secondaires, de 1 à 3 étoiles.
+- **Victoire** : écran de victoire avec récit, étoiles et bilan du règne, puis « Continuer librement » ou retour au menu. Rater l'échéance fait perdre la partie, avec une fin propre au scénario.
+- **Panneau « Objectifs du scénario »** sur la carte : l'objectif principal et sa progression, les secondaires cochés ou non, et la jauge de l'axe de société visé (les autres restent cachés).
+- **12 scénarios** : La Guerre annoncée, Les Jours de cendre, L'Âge des marchands, Tous pour un, Le Conseil des ombres, La Foi nouvelle, Les Portes ouvertes, Le Poing de fer, Les Affamés, La Mort Blanche, Le Grand Désert, Le Dernier Tribut. Le scénario pilote disparaît.
+- L'immigration fonctionne aussi en scénario.
+
+# Version 0.0.125 — le bestiaire
+
+Toutes les sources de SOUPIR comptent : romans, The Bastion, In Search of Haven et Beyond Survival. Chaque créature a maintenant au moins un événement.
+
+- **La Mange-Douce** (ruines, bâtiments en ruine, marais, forêt dense) : une expédition peut disparaître entièrement. Ses membres restent portés manquants, vivants, 20 jours. Le Conseil peut envoyer une équipe de recherche, remettre à plus tard (« il faut que je m'organise ») ou refuser (les familles des disparus lui en veulent). Chaque expédition suivante sur la case a une chance sur deux de disparaître à son tour ou de revenir avec les survivants (d'autant moins qu'on a attendu). On brûle alors la Mange-Douce (15 L de carburant, trois chances sur quatre) ou on condamne la case.
+- **Les Criquets aux ailes dentelées** (retour d'une plaine) : ils dévorent les vivres bruts.
+- **Le Mange-Fer** (retour de montagne, de forêt brûlée, de mine ou de failles) : il ronge le métal en réserve.
+- **La Vipère de suie** (retour d'une plaine, d'une colline, d'une forêt ou d'un marais) : un membre de l'expédition est mordu.
+- **Les Frelons-fumée** (retour des collines ou des montagnes) : un essaim ferme un atelier.
+- **Les Tisseurs gris** (forêt connue) : une colonie barre la forêt.
+- **Les Fleurs de verre** (plaine ou colline connue) : un bouquet à vendre, à confier aux artistes ou à rapporter.
+- **Les rongeurs gris et la Poche-Noire** (hauteurs connues) : pièges, appâts, ou rongeurs vivants confiés au Cercle.
+- **Les Broutemousses** (colline connue) : chasse pour les peaux et les couvertures, ou les laisser en paix.
+- Une case condamnée n'accepte plus d'expédition.
+- Nouveau test : `bestiary_smoke` (182 vérifications).
+
+# Version 0.0.126 — trois choix pour l'expédition disparue
+
+- La lettre de l'expédition disparue propose trois choix : envoyer une équipe de recherche, « plus tard, il faut que je m'organise » (on peut l'envoyer depuis la carte), ou refuser (les familles des disparus −4).
+
+# Version 0.0.127 — l'encyclopédie se découvre
+
+- **Créatures cachées** : dans l'encyclopédie, les créatures jamais rencontrées s'affichent « ??? ». Un événement qui en montre une révèle sa fiche (ligne « Nouvelle fiche dans l'encyclopédie » au journal). Les découvertes s'additionnent d'une partie à l'autre et sont gardées sur l'ordinateur du joueur.
+- **Les Fleurs de verre** sont rapportées par une expédition : 1 ou 2 membres sont déjà blessés en les cueillant, et les rapporter peut en blesser d'autres.
+- **Les Poche-Noires** ont leur propre événement (retour de marais) : appâts, vente ou les jeter.
+- **Les scarabées des Rondes** ont leur événement : ils vident un champ de Rondes connu.
+- Chaque créature de l'encyclopédie peut maintenant être révélée par un événement. Test `bestiary_smoke` : 254 vérifications.
+
+# Version 0.0.128 — tenues des habitants
+
+- Les 40 bâtiments qui emploient des habitants ont chacun une tenue de travail. Quatre autres habillent les enfants, les adolescents, les adultes sans emploi et les habitants sans logement. La carte choisit la tenue à partir de la situation actuelle de chaque habitant. Chez les adultes, l’absence de logement prime sur la tenue de travail.
+- Les tenues reprennent les quatre directions et les cinq images par direction. Les manteaux, toiles et cuirs de récupération portent des dépôts de cendre sur les épaules, les coiffes et les bottes. Le suivi des tenues intégrées se trouve dans `docs/art/REFONTE_PERSONNAGES.json`.
+
+# Version 0.0.129 — la Racine patiente
+
+- **La Racine patiente** devient un vrai danger (règles § 12 septies). Elle s'éveille avec la première religion, vit des dons quotidiens de ses membres et paie ses recrues, qui deviennent fanatiques.
+- **Attentats** : fermer, saboter ou détruire un bâtiment, détruire des réserves, tuer des habitants, assassiner un conseiller. Chacun a son prix et son nombre de membres, et peut coûter des morts à la Racine.
+- **Renseignement** : la prévision de la prochaine action devient de plus en plus fiable avec la connaissance, et la garde peut déjouer l'attentat (75 % au plus).
+- **Arrestation** : à 100 % de connaissance, un bouton dans Renseignement lance une rafle. Combat entre gardes et fanatiques, prisonniers, trésor saisi ; la Racine ne disparaît jamais tout à fait.
+- L'ancien événement « Un sabotage » et l'incident hebdomadaire de la Racine sont retirés : les attentats les remplacent.
+- Nouveau test `root_smoke` : 190 vérifications.
+
+# Version 0.0.130 — la Racine dès le départ, biens confisqués
+
+- La Racine patiente est là dès le premier jour, avec 2 fanatiques, sans attendre une religion.
+- Si la cible prévue disparaît (par exemple un bâtiment que le Conseil détruit après l'avoir appris), la Racine en choisit une autre pour le même jour.
+- Les prisonniers perdent leurs biens (argent et objets) au profit du Conseil : tout s'ils sont exécutés, 75 % s'ils sont chassés, 50 % s'ils sont relâchés.
+- Correction : un habitant affaibli (santé 25 ou moins) restait couché à toute heure et ne prenait plus ses repas ; il mourait de faim. Il va maintenant manger aux heures des repas, puis se recouche.
+- Test `root_smoke` : 205 vérifications.
+
+# Version 0.0.131 — la Racine renaît
+
+- Si les morts et les départs laissent la Racine patiente avec moins de 2 membres, elle en retrouve 2, sans payer, 5 à 10 jours plus tard.
+- Test `root_smoke` : 208 vérifications.
+
+# Version 0.0.132 — les gardes de la Racine
+
+- Lors d'une rafle, un garde membre de la Racine patiente se bat dans son camp et compte 3 au lieu de 2.
+- Test `root_smoke` : 210 vérifications.
+
