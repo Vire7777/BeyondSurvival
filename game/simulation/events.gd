@@ -20,6 +20,7 @@ const RAW := "R05.raw"
 const MIN_GAP := 3
 const MAX_GAP := 6
 const FIRST_DAY := 5
+const ASH_STORM_HOURS := 6
 const ADVISORS := 6
 const Region = preload("res://simulation/region_resources.gd")
 const Burners = preload("res://simulation/burners.gd")
@@ -99,6 +100,10 @@ static func advisors(sim) -> Array:
 
 static func pending(sim) -> Dictionary:
 	return ensure(sim).pending
+
+static func ash_storm_active(state: Dictionary) -> bool:
+	var weather: Dictionary = state.get("events",{})
+	return weather.get("pending",{}).get("id","") == "ash_storm" or int(state.get("tick",0)) < int(weather.get("ash_storm_until",0))
 
 static func unlocked(sim, definition_id: String) -> bool:
 	return ensure(sim).unlocked.has(definition_id)
@@ -487,7 +492,7 @@ static func options(sim) -> Array:
 # The faithful's request offers no advisor choices: they want the leader's word.
 static func council_allowed(sim) -> bool:
 	# An uprising is faced by the leader alone: the advisors cannot answer it.
-	return not str(pending(sim).get("id","")) in ["welcome","assembly_request","ultimatum","insurrection"]
+	return not str(pending(sim).get("id","")) in ["welcome","assembly_request","ultimatum","insurrection","advisor_plot"]
 
 static func weights_of(advisor: Dictionary) -> Dictionary:
 	var weights: Dictionary = LEANINGS.get(str(advisor.leaning),{}).duplicate()
@@ -837,6 +842,7 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 			else:
 				ensure(sim).followups.append({"kind":"white_death_hidden","day":day+5,"home":str(d.home)})
 		"ash_storm":
+			ensure(sim).ash_storm_until = int(s.tick)+ASH_STORM_HOURS
 			if option == "cover":
 				for b in sim.state.map.buildings:
 					if str(b.definition_id) == "B06" and not b.has("site"): b.closed_until = maxi(int(b.get("closed_until",0)),day+2)
@@ -1376,13 +1382,14 @@ static func describe(sim, lang: String) -> Dictionary:
 	return {"id":p.id,"title":say(t.get("title",""),lang),"body":fill(body,values),"options":choices,"council":council_allowed(sim),"deadline":say(all.meta.wait,lang),"ask":say(all.meta.ask,lang),"let":say(all.meta.council,lang),"advice_title":say(all.meta.advice_title,lang)}
 
 # One line per advisor: name, leaning, traits, trust.
-static func advisor_line(advisor: Dictionary, lang: String) -> String:
+static func advisor_line(advisor: Dictionary, lang: String, trust_text: String = "") -> String:
 	var all: Dictionary = texts()
 	var leaning: String = say(all.leanings.get(str(advisor.leaning),{}),lang)
 	if str(advisor.leaning) == "faith": leaning += " "+say(all.faiths.get(str(int(advisor.faith)),{}),lang)
 	var traits: Array = []
 	for t in advisor.traits: traits.append(say(all.traits.get(str(t),{}),lang))
-	return "%s, %d — %s (%s) · %s %d/100" % [advisor.name,int(advisor.age),leaning,", ".join(traits),Locale.text(lang,"Trust","confiance"),int(advisor.trust)]
+	var trust: String = trust_text if trust_text != "" else "%d/100" % int(advisor.trust)
+	return "%s, %d — %s (%s) · %s %s" % [advisor.name,int(advisor.age),leaning,", ".join(traits),Locale.text(lang,"Trust","confiance"),trust]
 
 # The advice already given, as readable lines.
 static func advice_lines(sim, lang: String) -> Array:

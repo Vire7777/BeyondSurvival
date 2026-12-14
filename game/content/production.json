@@ -225,7 +225,7 @@
         {
           "name": "filtration",
           "inputs": {
-            "R06.raw": 689
+            "R06.raw": 690
           },
           "outputs": {
             "R06.potable": 620

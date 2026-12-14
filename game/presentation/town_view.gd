@@ -5,6 +5,7 @@ signal resident_selected(id: String)
 signal building_selected(id: String)
 const HW: float = 32.0
 const HH: float = 16.0
+const WALK_PORTION: float = 0.75
 const GROUND = Color("797b70")
 const ROAD = Color("aaa38b")
 const OUTLINE = Color("454a42")
@@ -62,6 +63,12 @@ func iso(x: float, y: float) -> Vector2:
 
 func cell_pos(cell: Array) -> Vector2:
 	return iso(float(cell[0]),float(cell[1]))
+
+static func resident_art_offset(index: int) -> Vector2:
+	return Vector2(posmod(index*13,7)-3,posmod(index*7,5)-2)
+
+static func resident_art_age_scale(age: int) -> float:
+	return 0.69 if age < 12 else (0.86 if age < 18 else 1.0)
 
 func diamond(center: Vector2, width: float = HW, height: float = HH) -> PackedVector2Array:
 	return PackedVector2Array([center+Vector2(0,-height),center+Vector2(width,0),center+Vector2(0,height),center+Vector2(-width,0)])
@@ -169,13 +176,13 @@ func resident_visible(p: Dictionary) -> bool:
 	if not p.alive or p.get("presence","resident") != "resident":
 		return false
 	var route: Array = paths.get(p.id,[])
-	return str(p.get("inside_id","")) == "" or (route.size() > 1 and progress < 0.75)
+	return str(p.get("inside_id","")) == "" or (route.size() > 1 and progress < WALK_PORTION)
 
 func moving_cell(p: Dictionary) -> Vector2:
 	var route: Array = paths.get(p.id,[])
 	if route.size() <= 1:
 		return Vector2(float(p.pos[0]),float(p.pos[1]))
-	var t: float = minf(progress/0.75,1.0)*float(route.size()-1)
+	var t: float = minf(progress/WALK_PORTION,1.0)*float(route.size()-1)
 	var i: int = mini(int(floor(t)),route.size()-1)
 	var j: int = mini(i+1,route.size()-1)
 	var a: Vector2 = Vector2(float(route[i][0]),float(route[i][1]))

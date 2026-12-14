@@ -27,7 +27,7 @@ extends RefCounted
 
 const Region = preload("res://simulation/region_resources.gd")
 const PARTNERS = ["Bastion de Ferrecombe","Bastion des Salines","Bastion de Hautevent"]
-const VERSION := 2
+const VERSION := 3
 
 # For each good: ledger amount in one lot, bastion price of a lot (cents), lots offered
 # per cycle, and at how many partners it is found.
@@ -47,6 +47,12 @@ const GOODS = {
 const BASE = {"R11":1000,"R09":800,"R20":1600,"R21":3000}
 # What partners pay for one exported unit, before trust (cents).
 const EXPORTS = {"R05.raw":200,"R01":200,"R02":300,"R03":100,"R04":300,"R11":600,"R09":500,"R20":1000,"R21":2000}
+# What a partner may ask for in a cycle (decision 2026-12-14): units wanted, min-max.
+# Each cycle a partner asks for 2 or 3 goods it does not sell itself, at a price that
+# moves like its offers. Selling is only possible against these demands.
+const DEMANDS = {"R05.raw":[10,40],"R01":[10,40],"R02":[5,25],"R03":[10,40],"R04":[10,30],"R11":[2,10],"R09":[2,10],"R20":[1,6],"R21":[1,2]}
+# Trust gained by filling a whole demand; a part gives its share (half: 2.5).
+const DEMAND_TRUST := 5.0
 # Kinds of automatic trade the leader can switch off (all on by default).
 const AUTO := ["essentials","retail","industrial","exports"]
 const FACTOR_MIN := 0.90
@@ -69,7 +75,7 @@ static func ensure(state: Dictionary) -> Dictionary:
 	var partners: Array = []
 	for i in range(foreign.size()):
 		var coord: Vector2i = foreign[i].coord
-		partners.append({"name":PARTNERS[i % PARTNERS.size()],"coord":[coord.x,coord.y],"distance":Region.new().hex_distance(coord),"trust":TRUST_START,"goods":[],"offer":{},"next":0})
+		partners.append({"name":PARTNERS[i % PARTNERS.size()],"coord":[coord.x,coord.y],"distance":Region.new().hex_distance(coord),"trust":TRUST_START,"trust_tenths":0,"goods":[],"offer":{},"demand":{},"next":0})
 	# Each good is given to as many partners as its "sellers" count, chosen at random.
 	for key in GOODS:
 		var order: Array = range(partners.size())
@@ -88,8 +94,9 @@ static func travel_days(partner: Dictionary) -> int:
 	return maxi(1,int(partner.distance)-2)
 
 # Chance, in percent, that a caravan runs into trouble on the way.
+# Informants who know the roads cut it by a quarter or a half (intel.gd).
 static func risk(partner: Dictionary) -> int:
-	return int(partner.distance)*2
+	return int(partner.distance)*2*(100-int(partner.get("scouted",0)))/100
 
 static func trust_factor(partner: Dictionary) -> float:
 	return 1.0-float(int(partner.trust))*0.002
@@ -103,6 +110,25 @@ static func refresh_offer(partner: Dictionary, today: int, rng: RandomNumberGene
 		var lots: int = rng.randi_range(int(spec.lots[0]),int(spec.lots[1]))
 		var factor: float = rng.randf_range(FACTOR_MIN,FACTOR_MAX)
 		partner.offer[key] = {"lots":lots,"price":whole(float(spec.price)*factor*trust_factor(partner))}
+	refresh_demand(partner,rng)
+
+static func refresh_demand(partner: Dictionary, rng: RandomNumberGenerator) -> void:
+	var wanted: Array = DEMANDS.keys().filter(func(k): return not k in partner.get("goods",[]))
+	wanted.sort()
+	for j in range(wanted.size()-1,0,-1):
+		var k: int = rng.randi_range(0,j)
+		var t = wanted[j]; wanted[j] = wanted[k]; wanted[k] = t
+	partner.demand = {}
+	for key in wanted.slice(0,rng.randi_range(2,3)):
+		var units: int = rng.randi_range(int(DEMANDS[key][0]),int(DEMANDS[key][1]))
+		var factor: float = rng.randf_range(FACTOR_MIN,FACTOR_MAX)
+		var price: int = maxi(100,int(round(float(EXPORTS[key])*factor*(0.8+float(int(partner.trust))*0.002)/100.0))*100)
+		partner.demand[key] = {"units":units,"sent":0,"price":price}
+
+# Units of a good a partner still wants this cycle.
+static func demand_left(partner: Dictionary, key: String) -> int:
+	var d: Dictionary = partner.get("demand",{}).get(key,{})
+	return 0 if d.is_empty() else maxi(0,int(d.units)-int(d.sent))
 
 static func drift(value: float, mean: float, low: float, high: float, step: float, rng: RandomNumberGenerator) -> float:
 	var moved: float = value + rng.randf_range(-step,step) + (mean-value)*0.05
@@ -142,7 +168,9 @@ static func arrive(state: Dictionary, m: Dictionary, caravan: Dictionary, econom
 		var paid: int = mini(int(caravan.value),economy.balance("external"))
 		paid = int(paid/100)*100
 		if paid > 0: economy.transfer("external","public",paid,"exports")
-		gain_trust(partner,int(caravan.value))
+		var delivered: int = 0
+		for key in caravan.items: delivered += int(caravan.items[key])/1000
+		gain_trust_share(partner,delivered,int(caravan.get("demanded",0)))
 		log_caravan(state,caravan)
 		return true
 	var done: bool = true
@@ -158,6 +186,13 @@ static func arrive(state: Dictionary, m: Dictionary, caravan: Dictionary, econom
 
 static func gain_trust(partner: Dictionary, value: int) -> void:
 	partner.trust = mini(100,int(partner.trust)+1+int(value/5000))
+
+# Filling a demand: 5 trust for the whole of it, its share for a part (kept in tenths).
+static func gain_trust_share(partner: Dictionary, delivered: int, demanded: int) -> void:
+	if demanded <= 0 or delivered <= 0: return
+	var tenths: int = int(partner.get("trust_tenths",0))+int(round(DEMAND_TRUST*10.0*float(mini(delivered,demanded))/float(demanded)))
+	partner.trust = mini(100,int(partner.trust)+int(tenths/10))
+	partner.trust_tenths = tenths % 10 if int(partner.trust) < 100 else 0
 
 static func log_caravan(state: Dictionary, caravan: Dictionary) -> void:
 	if not state.has("history"): return
@@ -205,21 +240,16 @@ static func order(state: Dictionary, economy, key: String, need: int, budget: in
 		ordered += lots*unit
 	return ordered
 
-# Sells goods to the partner that pays best (trust raises the price). The goods leave
-# now; the money comes when the caravan arrives. Returns the ledger amount sent.
+# Automatic surplus exports: sold to the partner that wants the most of the good this
+# cycle, never beyond what it asked for. Returns the ledger amount sent.
 static func export(state: Dictionary, ledger, key: String, qty: int) -> int:
 	var m: Dictionary = ensure(state)
 	if qty < 1000 or m.partners.is_empty(): return 0
-	var best: int = 0
+	var best: int = -1
 	for i in range(m.partners.size()):
-		if int(m.partners[i].trust) > int(m.partners[best].trust): best = i
-	var partner: Dictionary = m.partners[best]
-	var units: int = int(qty/1000)
-	var value: int = int(round(float(EXPORTS[key])*units*(0.8+float(int(partner.trust))*0.002)/100.0))*100
-	if value <= 0 or not ledger.apply({key:-units*1000},"exports","public"): return 0
-	m.seq = int(m.seq)+1
-	m.caravans.append({"id":int(m.seq),"partner":best,"kind":"sell","items":{key:units*1000},"value":value,"arrival":int(state.tick)/24+travel_days(partner),"reason":"exports"})
-	return units*1000
+		if demand_left(m.partners[i],key) > 0 and (best < 0 or demand_left(m.partners[i],key) > demand_left(m.partners[best],key)): best = i
+	if best < 0: return 0
+	return send(state,ledger,best,key,int(qty/1000),"exports")*1000
 
 # --- Trade screen ----------------------------------------------------------------------
 
@@ -252,22 +282,29 @@ static func order_from(state: Dictionary, economy, index: int, key: String, lots
 	m.caravans.append({"id":int(m.seq),"partner":index,"kind":"buy","items":{key:lots*int(GOODS[key].unit)},"value":cost,"arrival":int(state.tick)/24+travel_days(partner),"reason":reason})
 	return lots
 
-# What one partner pays for one unit of a good (cents, before the caravan risk).
+# What one partner pays for one unit of a good it asks for (cents, before the caravan
+# risk); 0 when it does not want it this cycle.
 static func export_price(partner: Dictionary, key: String) -> int:
-	return int(round(float(EXPORTS.get(key,0))*(0.8+float(int(partner.trust))*0.002)/100.0))*100
+	return int(partner.get("demand",{}).get(key,{}).get("price",0))
 
-# Sells units of a good to one partner. The goods leave now; the money comes when
-# the caravan arrives. Returns the number of units sent.
+# Sells units of a good to one partner, up to what it still asks for. The goods leave
+# now; the money comes when the caravan arrives. Returns the number of units sent.
 static func export_to(state: Dictionary, ledger, index: int, key: String, units: int) -> int:
 	var m: Dictionary = ensure(state)
 	if index < 0 or index >= m.partners.size() or not EXPORTS.has(key): return 0
-	units = mini(units,int(ledger.amount(key)/1000))
-	if units <= 0: return 0
+	return send(state,ledger,index,key,units,"player_exports")
+
+static func send(state: Dictionary, ledger, index: int, key: String, units: int, reason: String) -> int:
+	var m: Dictionary = ensure(state)
 	var partner: Dictionary = m.partners[index]
+	units = mini(units,mini(demand_left(partner,key),int(ledger.amount(key)/1000)))
+	if units <= 0: return 0
 	var value: int = export_price(partner,key)*units
-	if value <= 0 or not ledger.apply({key:-units*1000},"player_exports","public"): return 0
+	if value <= 0 or not ledger.apply({key:-units*1000},reason,"public"): return 0
+	var d: Dictionary = partner.demand[key]
+	d.sent = int(d.sent)+units
 	m.seq = int(m.seq)+1
-	m.caravans.append({"id":int(m.seq),"partner":index,"kind":"sell","items":{key:units*1000},"value":value,"arrival":int(state.tick)/24+travel_days(partner),"reason":"exports"})
+	m.caravans.append({"id":int(m.seq),"partner":index,"kind":"sell","items":{key:units*1000},"value":value,"demanded":int(d.units),"arrival":int(state.tick)/24+travel_days(partner),"reason":"exports"})
 	return units
 
 # Price of one lot of any good at the smugglers: the bastion price of the lot times

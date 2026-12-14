@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.108** (13 décembre 2026).
+Version du jeu : **0.0.121** (14 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -12,7 +12,9 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 
 - **Le dirigeant est le joueur.** C'est un profil à part (nom, âge, genre, passé, traits), pas un habitant : il ne mange pas, ne meurt pas, n'a ni logement, ni emploi, ni argent personnel.
 - **Défaite** : la partie se termine si le joueur perd le pouvoir : un assaut des Brûleurs qui submerge le bastion, une révolution ou un coup que la garde fidèle ne peut pas tenir, ou une abdication (§ 12 quinquies).
-- **Départ normal** : 50 habitants. Les départs à 75 et 100 habitants existent mais ne sont pas viables *(provisoire)*.
+- **Départ normal** : 50 habitants, le départ conseillé.
+- **Départs à 75 et 100 habitants** : présentés comme « départ plus difficile » sur l'écran de création, avec leur explication. Leurs bâtiments vitaux sont de niveau plus élevé (pompe, filtration, élevage d'insectes, restaurant) : 75 → niveaux 2, 2, 2, 2 ; 100 → niveaux 2, 2, 3, 3. Ils ne suffisent pas tout à fait : à 75, les vivres manquent dès les deux premières semaines sans nouvel élevage ou restaurant ; à 100, l'eau s'épuise lentement et la filtration doit grandir vers le 40e jour (mesuré sur 3 graines, 50 jours).
+- **Fin de partie** : quand le dirigeant perd le pouvoir, un écran de fin raconte la chute selon le vainqueur (le peuple, les quartiers bas, la garde, la pègre, chacun des quatre cultes, les Brûleurs, l'abdication), puis dresse le bilan du règne : durée, habitants au départ, au plus fort et à la fin, naissances, arrivées, départs, morts, bâtiments achevés, expéditions revenues, soulèvements matés, assauts repoussés, trésor laissé, et l'identité que le bastion a prise (cachée pendant la partie, révélée à la fin).
 - **Temps** : la simulation avance heure par heure ; une année dure 30 jours.
 - **Pas de tutoriel** : le joueur apprend par l'expérience. Une nouvelle partie s'ouvre sur la lettre de bienvenue : un jeune homme du Conseil, sans nom, s'adresse directement au joueur. Elle propose de lire les rapports (écran Gestion), de rencontrer les conseillers (Politiques → Conseil) ou d'aller voir le bastion. Elle n'a aucun effet, ne passe pas par le vote du Conseil et retarde le premier événement tiré au sort tant qu'elle n'est pas lue. Pas de lettre en mode débogage.
 
@@ -110,13 +112,14 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - outils, vêtements, meubles, métal, carburant et bois chez deux ;
   - reliques et pièces mécaniques chez un seul.
 - **Offres** : tous les 5 à 10 jours, chaque partenaire met en vente un lot fixe de chacun de ses biens, à 0,90 à 1,35 fois le prix du bastion. Rien n'est réapprovisionné entre deux offres.
-- **Confiance** (0 à 100, 10 au départ) : elle monte à chaque caravane arrivée. Elle baisse les prix d'achat, jusqu'à −20 % à 100, et augmente le prix payé pour les exportations.
+- **Demandes** : à chaque renouvellement de son offre, chaque partenaire demande aussi 2 ou 3 biens qu'il ne produit pas, en quantité précise, à un prix qui varie comme ses offres (0,90 à 1,35 fois le prix de base, multiplié par 0,8 + confiance × 0,002). On ne peut lui vendre que ce qu'il demande, et jamais au-delà.
+- **Confiance** (0 à 100, 10 au départ) : chaque achat arrivé la fait monter un peu. Une vente la fait monter selon la part de la demande livrée : 5 points pour une demande entière, 2,5 pour la moitié, et ainsi de suite (comptée au dixième près). Elle baisse les prix d'achat, jusqu'à −20 % à 100, et augmente le prix des demandes.
 - **Caravanes** :
   - un achat est payé à la commande ;
   - le trajet dure la distance moins 2 jours, soit 2 à 5 jours ;
-  - le risque d'incident en chemin vaut 2 % par case : la moitié de la cargaison est perdue, ou toute la cargaison une fois sur trois ;
+  - le risque d'incident en chemin vaut 2 % par case : la moitié de la cargaison est perdue, ou toute la cargaison une fois sur trois. Les informateurs qui connaissent les routes d'un partenaire le réduisent d'un quart (connaissance 75) ou de moitié (100) ;
   - si l'entrepôt est plein, la caravane attend à la porte.
-- **Exportations automatiques** : les surplus partent tout de suite vers le partenaire qui a la plus grande confiance, et l'argent arrive avec la caravane.
+- **Exportations automatiques** : les surplus partent vers le partenaire qui demande le plus de ce bien, dans la limite de sa demande, et l'argent arrive avec la caravane. Si personne ne le demande, rien ne part.
 - **Commandes automatiques du Conseil** (il faut le comptoir B36) :
   - vivres et eau, seulement en urgence (stock remonté à 1 jour) ;
   - biens d'aspiration jusqu'à 8 unités, seulement si le prix ne dépasse pas celui du bastion ;
@@ -128,13 +131,12 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Importations de vivres d'urgence** : le Conseil ne remonte le stock qu'à **1 jour** de consommation (8 quarts et 3 L d'eau par habitant). Chaque importation est de l'argent qui sort du bastion pour de bon.
 - **Écran de commerce** (Économie → Commerce extérieur) :
   - **acheter** : choisir un partenaire et un bien de son offre, puis un nombre de lots. Le prix est payé tout de suite et une caravane les apporte (trajet et risque affichés). Il faut un comptoir (B36) ouvert ;
-  - **vendre** à un partenaire choisi : vivres brutes, bois, métal, pierre, carburant, outils, vêtements, meubles et reliques. Prix par unité, payé à l'arrivée de la caravane :
+  - **vendre** : le tableau « Demandes du bastion sélectionné » montre ce que le partenaire demande encore, son prix unitaire et le stock du bastion. On envoie au plus ce qui reste demandé ; l'argent est payé à l'arrivée de la caravane. Prix de base des biens qu'un partenaire peut demander :
 
     | Bien | Vivres brutes | Bois | Métal | Pierre | Carburant | Outils | Vêtements | Meubles | Relique |
     |---|---|---|---|---|---|---|---|---|---|
     | Prix de base | 2 j | 2 j | 3 j | 1 j | 3 j | 6 j | 5 j | 10 j | 20 j |
-
-    multiplié par 0,8 + confiance × 0,002 (0,8 à 1) ;
+    | Quantité demandée | 10–40 | 10–40 | 5–25 | 10–40 | 10–30 | 2–10 | 2–10 | 1–6 | 1–2 |
   - **contrebandiers** : si leur comptoir (B28) existe, le Conseil peut leur acheter n'importe quel bien, livré tout de suite, au prix du lot dans le bastion multiplié par leur facteur du moment (1,5 à 2). Tout l'argent va à la pègre, qui paie 0,75 fois le prix du bastion à l'extérieur. Ces achats du Conseil n'entrent pas dans le bénéfice ponctionné.
 
 ## 8. Expéditions
@@ -293,9 +295,10 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - Sons et musiques repris de The Bastion (58 fichiers, `game/audio/`), avec leurs usages dans `game/content/audio.json` et leurs crédits dans `docs/CREDITS_AUDIO.md` et dans le jeu (Options → Crédits).
 - **Musique selon l'état du bastion** : menu ; jour ; nuit (20 h – 6 h) ; tension (moins de 5 jours d'eau ou de vivres, Brûleurs méfiants) ; crise (moins de 2 jours, Brûleurs hostiles, Bourdon emballé) ; deuil (3 morts ou plus d'un coup, pendant 2 min 30) ; défaite.
 - **Le Bourdon** vibre en fond : il se tait pendant l'événement du silence, accélère quand il s'emballe, ralentit quand il ralentit. Le vent de cendre souffle avec la cendre affichée, plus fort pendant une tempête.
-- **Ambiance du bâtiment sélectionné** : boucle et petits sons ponctuels (bar, tripot, ateliers, restaurant, entrepôt, caserne, cour des expéditions, maison des assemblées, salle du Cercle, dispensaire, logements…).
-- **Effets** : maillet à l'arrivée d'un événement (chuchotements pour un sabotage de la Racine), plume à la décision, outils à la construction, chaîne au départ d'une expédition, papiers à la sauvegarde.
-- **Volumes** (musique, ambiances, effets) réglables dans les options et gardés d'une session à l'autre.
+- **Ambiance du bâtiment ouvert** : boucle et petits sons ponctuels (bar, tripot, ateliers, restaurant, entrepôt, caserne, cour des expéditions, maison des assemblées, salle du Cercle, dispensaire, logements…). On ne les entend que tant que la fiche du bâtiment est ouverte : fermer la fiche, changer d'onglet ou ouvrir un autre bâtiment coupe aussitôt la boucle et les sons ponctuels en cours, même en pause.
+- **Musique et sons séparés** : la musique, les sons d'ambiance (Bourdon, vent, bâtiments) et les effets passent chacun par leur propre canal (bus Music, Ambience, Effects). Un son ne coupe ni ne remplace jamais la musique.
+- **Effets** : maillet à l'arrivée d'un événement (chuchotements pour un sabotage de la Racine), plume à la décision, outils à la construction, chaîne au départ d'une expédition, papiers à la sauvegarde. Les sons d'une lettre (maillet, foule, radio, plume) s'arrêtent dès que la lettre se ferme.
+- **Volumes** (musique, sons d'ambiance, effets) réglables séparément dans les options et gardés d'une session à l'autre.
 
 ## 12 quinquies. Révolution
 
@@ -336,10 +339,32 @@ Chaque camp est tiré entre 80 % et 120 % de sa force. Si la défense tient : 10
 
 L'onglet Politiques affiche le climat social (calme, murmures, grèves, émeutes, insurrection) et le dernier soulèvement.
 
+**3. Les conseillers qui complotent.** Les conseillers donnent toujours leur avis sincère, quelle que soit leur confiance. Mais un conseiller dont la confiance reste à 20 ou moins pendant 7 jours a ensuite 20 % de chances par jour de se ranger secrètement aux côtés de la faction proche de son orientation : militaire → la garde ; pègre et marchand → la pègre ; pieux → son culte ; traditionaliste → le culte le plus influent ; humaniste et pragmatique → les quartiers bas. Chaque conseiller complice :
+- facilite le complot de sa faction (influence demandée −15, part de partisans demandée −5 points ; garde : seuil de soutien +5 ; quartiers bas : −10 points) ;
+- rend son coup plus fort (+15 % de force).
+
+Chaque jour, un complice peut être démasqué : 5 %, plus 3 % s'il reste un garde fidèle, plus un quart de la connaissance du Conseil (§ 12 sexies). Une lettre propose alors : l'exiler (il est remplacé, influence de sa faction −10) ; un procès public (remplacé, influence −20, colère +5, répression, confiance des autres conseillers −5) ; lui pardonner (confiance remise à 45, il quitte le complot) ; ou ne rien dire et laisser le piège se refermer (si sa faction se soulève, la défense loyaliste compte 50 % de plus). Le Conseil ne peut pas trancher à la place du dirigeant. Si un soulèvement est maté, les conseillers complices sont démasqués et remplacés.
+
+## 12 sexies. Renseignement
+
+Politiques → Renseignement, depuis la maison du Conseil. Pas d'espions en personne : le dirigeant fixe un **budget quotidien** (0 à 10 j) pour chaque cible : le Conseil, les dissidents et complots, la pègre, chacun des quatre cultes, la Racine patiente, les Brûleurs, chaque bastion partenaire.
+
+Le budget est versé chaque jour à des informateurs tirés parmi les habitants (3 par cible) : l'argent reste dans le bastion. Il fixe un **plafond de connaissance** (10 % par jeton, 100 % à 10 j). La connaissance monte vers ce plafond de 2 points plus 0,8 point par jeton payé chaque jour (10 j : environ deux semaines pour tout savoir). Si le budget baisse, elle redescend de 2 points par jour jusqu'au nouveau plafond.
+
+Les rapports s'affinent par paliers :
+
+| Cible | 25 % | 50 % | 75 % | 100 % |
+|---|---|---|---|---|
+| Conseil | humeur d'ensemble | avis de chacun sur vous (en mots) | confiance exacte de chacun | qui complote, et pour qui |
+| Dissidents | colère | nombre de mécontents, groupes qui recrutent | partisans de chaque faction | coup d'État en préparation et sa date |
+| Pègre, cultes | influence (en mots) | amis ou fidèles, bourse (en mots) | chiffres exacts | coup en préparation, conseillers complices |
+| Racine patiente | active ou en sommeil | bourse (en mots) | bourse exacte | date du prochain sabotage |
+| Brûleurs | humeur | relation exacte, prochaine visite | force d'un assaut contre votre défense | seuil d'attaque |
+| Partenaire | comment il vous voit | date du renouvellement | risque des caravanes −25 % | risque −50 % |
+
+Sans informateurs, la **confiance des conseillers est cachée** (« inconnue ») ; à 50 % on la connaît en mots, à 75 % en chiffres. Un complot de faction est aussi éventé si la connaissance des dissidents atteint 75 %, même sans garde fidèle.
+
 ## 13. Pas encore implémenté (prévu)
 
-- **Politique** : effets de la confiance des conseillers au-delà des votes.
-- **Expéditions** : caravanes envoyées par le joueur vers les autres bastions.
-- **Fins de partie** : un écran de fin propre à chaque vainqueur.
-- **Équilibrage** : départs à 75 et 100 habitants ; identités, révolution, Brûleurs et armée mesurés sur de longues parties.
-- **Agrandissement** : les anciennes sauvegardes (carte de 21 × 21) ne peuvent presque pas s'agrandir.
+- **Équilibrage** : identités, révolution, Brûleurs, armée, complots et renseignement mesurés sur de longues parties (plus tard).
+- **Sauvegardes** : aucune compatibilité avec les anciennes sauvegardes avant la version 1.0.0.

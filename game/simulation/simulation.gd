@@ -16,6 +16,8 @@ const Construction = preload("res://simulation/construction.gd")
 const Burners = preload("res://simulation/burners.gd")
 const Events = preload("res://simulation/events.gd")
 const Revolution = preload("res://simulation/revolution.gd")
+const Society = preload("res://simulation/society.gd")
+const Intel = preload("res://simulation/intel.gd")
 const ExternalMarket = preload("res://simulation/external_market.gd")
 const Army = preload("res://simulation/army.gd")
 const START_GUARDS := 4
@@ -122,6 +124,7 @@ func hour() -> int:
 	return int(state.tick)%24
 
 func log_fact(kind: String, data: Dictionary) -> void:
+	count_reign(kind,data)
 	state.history.append({"tick":int(state.tick),"kind":kind,"data":data.duplicate(true)})
 	if state.history.size() > 200:
 		state.history.pop_front()
@@ -222,6 +225,13 @@ func command_militia(on: bool) -> bool:
 	if state.status != "active": return false
 	Army.ensure(state).militia = on
 	log_fact("militia",{"on":on})
+	return true
+
+# Espionage (decision 2026-12-14): a daily budget per target, from the Council house.
+func command_intel_budget(target: String, jetons: int) -> bool:
+	if state.status != "active": return false
+	if not Intel.set_budget(state,target,jetons): return false
+	log_fact("intel_budget",{"target":target,"jetons":clampi(jetons,0,Intel.MAX_BUDGET)})
 	return true
 
 func command_trade_auto(kind: String, on: bool) -> bool:
@@ -632,8 +642,11 @@ func step() -> bool:
 			visual_paths.erase(departed_id)
 		economy.close_daily_accounts()
 		Burners.daily(self,d)
+		Intel.daily(self,d)
 		Revolution.daily(self,d)
 		Events.daily(self,d)
+		count_reign("",{})
+		state.reign.peak = maxi(int(state.reign.peak),int(overview().alive))
 		state.last_daily_meals = state.daily_meals
 		state.last_daily_shortage = state.daily_shortage
 		state.daily_meals = 0
@@ -645,6 +658,39 @@ func step() -> bool:
 	# The leader cannot die. Defeat comes from losing power (revolution.gd).
 	last_tick_ms = float(Time.get_ticks_usec()-started)/1000.0
 	return true
+
+# --- The reign, for the end screen ----------------------------------------------------
+# Counted as facts happen (history keeps only the last 200).
+func count_reign(kind: String, data: Dictionary) -> void:
+	if not state.has("reign"):
+		state.reign = {"start_population":0,"peak":0,"births":0,"arrivals":0,"departures":0,"built":0,"expeditions":0,"revolts_held":0,"assaults_held":0}
+	var r: Dictionary = state.reign
+	match kind:
+		"start":
+			r.start_population = int(data.get("population",0))
+			r.peak = int(r.start_population)
+		"birth": r.births = int(r.births)+1
+		"immigration": r.arrivals = int(r.arrivals)+int(data.get("count",0))
+		"emigration": r.departures = int(r.departures)+1
+		"construction_done": r.built = int(r.built)+1
+		"expedition_return": r.expeditions = int(r.expeditions)+1
+		"insurrection":
+			if str(data.get("outcome","")) == "held": r.revolts_held = int(r.revolts_held)+1
+		"burner_assault":
+			if str(data.get("outcome","")) != "overrun": r.assaults_held = int(r.assaults_held)+1
+
+# What the end screen tells: how the reign ended and what it left behind.
+func reign_summary() -> Dictionary:
+	count_reign("",{})
+	var s: Dictionary = state.reign.duplicate()
+	s.reason = str(state.get("defeat_reason",""))
+	s.days = day()
+	s.alive = int(overview().alive)
+	s.peak = maxi(int(s.peak),int(s.alive))
+	s.deaths = int(state.get("deaths",0))
+	s.treasury = economy.balance("public")
+	s.regimes = Society.ensure(state).regimes.duplicate()
+	return s
 
 # Ends the run when the player loses power (revolution.gd: an uprising or a coup that
 # the loyal guard could not hold, or an abdication).
@@ -807,6 +853,7 @@ func errors() -> Array[String]:
 	issues.append_array(Burners.errors(state))
 	issues.append_array(Events.errors(state))
 	issues.append_array(Revolution.errors(state))
+	issues.append_array(Intel.errors(state))
 	issues.append_array(Army.errors(state))
 	for b in state.map.buildings:
 		if float(b.get("condition",100)) < 0 or float(b.get("condition",100)) > 100: issues.append("Building condition "+str(b.id))

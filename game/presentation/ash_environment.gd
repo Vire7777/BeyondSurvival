@@ -98,14 +98,6 @@ func load_assets() -> bool:
 			if not str(key).contains("_l2") and not str(key).contains("_l3") and not str(key).ends_with("_open"):
 				load_evolution_asset(str(key))
 	fog_texture = load("res://art/environment/edge_fog.png") as Texture2D
-	for v in range(4):
-		for prefix in ["path_a","path_b","path_point"]:
-			var key: String = str(prefix)+str(v)
-			var tex: Texture2D = load(ART+key+".png") as Texture2D
-			var image: Image = readable_image(tex)
-			if image == null:
-				return false
-			decals[key] = image
 	for v in range(3):
 		var key: String = "char_"+str(v)
 		var tex: Texture2D = load(ART+key+".png") as Texture2D
@@ -118,9 +110,6 @@ func load_assets() -> bool:
 
 func iso(x: float,y: float) -> Vector2:
 	return Vector2((x-y)*HW,(x+y)*HH)
-
-func rough(x: int,y: int) -> Vector2:
-	return iso(x,y)+Vector2(float(posmod(x*31+y*11,9)-4),float(posmod(x*7+y*13,5)-2))
 
 func tile_at(map: Dictionary,p: Vector2i) -> String:
 	var n: int = int(map["size"])
@@ -254,7 +243,7 @@ func stamp(canvas: Image,asset: String,position: Vector2) -> void:
 	canvas.blend_rect(image,Rect2i(Vector2i.ZERO,dims),pos)
 	decal_count += 1
 
-func rebuild(map: Dictionary,interior_edges: Array,interior_points: Array,seed: int) -> Array:
+func rebuild(map: Dictionary,seed: int) -> Array:
 	var result: Array = []
 	if not available or map.is_empty():
 		return result
@@ -263,8 +252,6 @@ func rebuild(map: Dictionary,interior_edges: Array,interior_points: Array,seed: 
 	var runs: Dictionary = {}
 	var exterior_edges: Dictionary = {}
 	var corridor: Dictionary = {}
-	var edges: Array = interior_edges.duplicate()
-	var points: Array = interior_points.duplicate()
 	var distances: Dictionary = {}
 	var queue: Array = []
 	defenses.clear()
@@ -326,16 +313,11 @@ func rebuild(map: Dictionary,interior_edges: Array,interior_points: Array,seed: 
 					gate_count = 1
 					# Extend the visible approach out into the ash forest. This is
 					# scenery only and cannot be mistaken for an expedition route.
-					var last: Vector2 = rough(x,y)
 					var perpendicular := Vector2i(-d.y,d.x)
 					for step in range(1,EXIT_LENGTH+1):
 						var next: Vector2i = cell+d*step
 						if tile_at(map,next) != "outside":
 							break
-						var rp: Vector2 = rough(next.x,next.y)
-						edges.append([last,rp])
-						points.append(rp)
-						last = rp
 						for offset in range(-2,3):
 							corridor[next+perpendicular*offset] = true
 					continue
@@ -442,14 +424,6 @@ func rebuild(map: Dictionary,interior_edges: Array,interior_points: Array,seed: 
 		return []
 	for stain in stains:
 		stamp(canvas,"char_"+str(stain.v),stain.pos)
-	for i in range(points.size()):
-		stamp(canvas,"path_point"+str(variation(i,0,21,seed,4)),points[i])
-	for i in range(edges.size()):
-		var a: Vector2 = edges[i][0]
-		var b: Vector2 = edges[i][1]
-		var delta: Vector2 = b-a
-		var side: String = "a" if delta.x*delta.y >= 0.0 else "b"
-		stamp(canvas,"path_"+side+str(variation(i,0,22,seed,4)),(a+b)*0.5)
 	ground_texture = ImageTexture.create_from_image(canvas)
 	builds += 1
 	last_build_ms = float(Time.get_ticks_usec()-started)/1000.0

@@ -46,7 +46,7 @@
       "width": 116,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.18b: new compact and deeper civic hall; reference edges aligned by continuous per-column translation without scaling the vertical axis; anchor recalibrated; art audit records measured lines. Residual local painted perspective may vary.",
+      "provenance": "v0.0.18b: new compact and deeper civic hall; reference edges aligned by continuous per-column translation without scaling the vertical axis; anchor recalibrated; art audit records measured lines. Residual local painted perspective may vary. v0.0.120: ImageGen material and ash pass, original canvas, scale, facing and ground anchors preserved. See docs/art/REFONTE_BATIMENTS.json.",
       "footprint": [
         2,
         2
@@ -98,7 +98,7 @@
       "width": 116,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.18: intact source silhouettes checked by family, calibrated affine projection from two measured ground-parallel architectural lines, progressive width, footprint-centered anchor. See docs/art/GEOMETRY_AUDIT_v0.0.18.json.",
+      "provenance": "v0.0.113: ImageGen ash pass over the v0.0.112 B02 sprites, using the B20 for the colour and texture of settled ash. Roofs, canvas, stairs, landings and ledges receive visible deposits. Original canvas, silhouette bounds, ground anchors and display scale retained. Original projection audit: docs/art/GEOMETRY_AUDIT_v0.0.18.json.",
       "footprint": [
         2,
         2
@@ -150,7 +150,7 @@
       "width": 116,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.18d: approved statue-bearing residence, full isolated alpha components, measured two-axis registration to 2:1 grid, smaller progressive scale and ground-center metadata. No exterior vegetation. v0.0.18e: ground center estimated from median lower silhouette at left/right foundation edges; anchors only corrected, no PNG or scale changes.",
+      "provenance": "v0.0.18d: approved statue-bearing residence, full isolated alpha components, measured two-axis registration to 2:1 grid, smaller progressive scale and ground-center metadata. No exterior vegetation. v0.0.18e: ground center estimated from median lower silhouette at left/right foundation edges; anchors only corrected, no PNG or scale changes. v0.0.120: ImageGen material and ash pass, original canvas, scale, facing and ground anchors preserved. See docs/art/REFONTE_BATIMENTS.json.",
       "footprint": [
         2,
         2
@@ -264,7 +264,7 @@
       "width": 84,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.18: intact source silhouettes checked by family, calibrated affine projection from two measured ground-parallel architectural lines, progressive width, footprint-centered anchor. See docs/art/GEOMETRY_AUDIT_v0.0.18.json. v0.0.100: render scale matched to B02 level 3 height above the ground anchor.",
+      "provenance": "v0.0.18: intact source silhouettes checked by family, calibrated affine projection from two measured ground-parallel architectural lines, progressive width, footprint-centered anchor. See docs/art/GEOMETRY_AUDIT_v0.0.18.json. v0.0.100: render scale matched to B02 level 3 height above the ground anchor. v0.0.120: ImageGen material and ash pass, original canvas, scale, facing and ground anchors preserved. See docs/art/REFONTE_BATIMENTS.json.",
       "footprint": [
         2,
         2
@@ -316,7 +316,7 @@
       "width": 116,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.17d: verified source style_reboot_B07_filtration_v0.0.17b.png; independent alpha-connected silhouette extraction, centered 500 px canvas, 8 px base, progressive width. Source identities visually checked. v0.0.19: original painted tiers registered to the two projected ground axes, with individual measured foundation anchors.",
+      "provenance": "v0.0.17d: verified source style_reboot_B07_filtration_v0.0.17b.png; independent alpha-connected silhouette extraction, centered 500 px canvas, 8 px base, progressive width. Source identities visually checked. v0.0.19: original painted tiers registered to the two projected ground axes, with individual measured foundation anchors. v0.0.120: ImageGen material and ash pass, original canvas, scale, facing and ground anchors preserved. See docs/art/REFONTE_BATIMENTS.json.",
       "footprint": [
         2,
         2
@@ -368,7 +368,7 @@
       "width": 116,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.17d: verified source style_reboot_B08_storage_v0.0.17b.png; independent alpha-connected silhouette extraction, centered 500 px canvas, 8 px base, progressive width. Source identities visually checked. v0.0.19: original painted tiers registered to the two projected ground axes, with individual measured foundation anchors.",
+      "provenance": "v0.0.17d: verified source style_reboot_B08_storage_v0.0.17b.png; independent alpha-connected silhouette extraction, centered 500 px canvas, 8 px base, progressive width. Source identities visually checked. v0.0.19: original painted tiers registered to the two projected ground axes, with individual measured foundation anchors. v0.0.120: ImageGen material and ash pass, original canvas, scale, facing and ground anchors preserved. See docs/art/REFONTE_BATIMENTS.json.",
       "footprint": [
         2,
         2
@@ -420,7 +420,7 @@
       "width": 116,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.17d: verified source style_reboot_B09_insect_broods_v0.0.17b.png; independent alpha-connected silhouette extraction, centered 500 px canvas, 8 px base, progressive width. Source identities visually checked. v0.0.19: original painted tiers registered to the two projected ground axes, with individual measured foundation anchors.",
+      "provenance": "v0.0.17d: verified source style_reboot_B09_insect_broods_v0.0.17b.png; independent alpha-connected silhouette extraction, centered 500 px canvas, 8 px base, progressive width. Source identities visually checked. v0.0.19: original painted tiers registered to the two projected ground axes, with individual measured foundation anchors. v0.0.120: ImageGen material and ash pass, original canvas, scale, facing and ground anchors preserved. See docs/art/REFONTE_BATIMENTS.json.",
       "footprint": [
         2,
         2
@@ -472,7 +472,7 @@
       "width": 116,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.17d: verified source style_reboot_B10_communal_kitchen_v0.0.17b.png; independent alpha-connected silhouette extraction, centered 500 px canvas, 8 px base, progressive width. Source identities visually checked. v0.0.19: original painted tiers registered to the two projected ground axes, with individual measured foundation anchors.",
+      "provenance": "v0.0.17d: verified source style_reboot_B10_communal_kitchen_v0.0.17b.png; independent alpha-connected silhouette extraction, centered 500 px canvas, 8 px base, progressive width. Source identities visually checked. v0.0.19: original painted tiers registered to the two projected ground axes, with individual measured foundation anchors. v0.0.120: ImageGen material and ash pass, original canvas, scale, facing and ground anchors preserved. See docs/art/REFONTE_BATIMENTS.json.",
       "footprint": [
         2,
         2
@@ -524,7 +524,7 @@
       "width": 116,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.17d: verified source style_reboot_B11_drying_rack_v0.0.17b.png; independent alpha-connected silhouette extraction, centered 500 px canvas, 8 px base, progressive width. Source identities visually checked. v0.0.19: original painted tiers registered to the two projected ground axes, with individual measured foundation anchors.",
+      "provenance": "v0.0.17d: verified source style_reboot_B11_drying_rack_v0.0.17b.png; independent alpha-connected silhouette extraction, centered 500 px canvas, 8 px base, progressive width. Source identities visually checked. v0.0.19: original painted tiers registered to the two projected ground axes, with individual measured foundation anchors. v0.0.120: ImageGen material and ash pass, original canvas, scale, facing and ground anchors preserved. See docs/art/REFONTE_BATIMENTS.json.",
       "footprint": [
         2,
         2
@@ -992,7 +992,7 @@
       "width": 116,
       "category": "building",
       "placeable": true,
-      "provenance": "v0.0.21b: new ash-covered expedition logistics progression, 500 px canvas; ground anchors estimated from projected foundation geometry.",
+      "provenance": "v0.0.111: ImageGen edits of the v0.0.21b sprites, using B02 level 3 as a materials reference. Reclaimed steel, military utility vehicles and dry ash on roofs and ground. Each sprite is fitted to the previous transparent canvas and silhouette bounds; original ground anchors and widths are retained.",
       "footprint": [
         2,
         2

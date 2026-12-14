@@ -30,6 +30,13 @@ const INSURGENT := 1.5 # an insurgent resident fights harder than a loyalist
 const PLOT_DAYS := 5
 const FACTIONS := ["guard","mafia","faith0","faith1","faith2","faith3","lower"]
 const RAW := "R05.raw"
+# Advisor plots (decision 2026-12-14): an advisor whose trust stays this low for a week
+# may side with the faction closest to their leaning. They still vote sincerely.
+const PLOT_TRUST := 20
+const PLOT_LOW_DAYS := 7
+const PLOT_CHANCE := 20 # percent a day, once the week is past
+const DISCOVERY := 5 # percent a day of uncovering a conspiring advisor (more with loyal guards)
+const LEANING_FACTION := {"military":"guard","mafia":"mafia","merchant":"mafia","humanist":"lower","pragmatist":"lower"}
 
 static func ensure(state: Dictionary) -> Dictionary:
 	if not state.has("revolution"):
@@ -71,6 +78,7 @@ static func daily(sim, day: int) -> void:
 	update_stage(sim,day)
 	update_strike(sim,day)
 	if int(r.stage) >= 3: riot(sim,day)
+	advisor_plots(sim,day)
 	plots(sim,day)
 
 # A promise broken in the last ten days angers more than any hunger.
@@ -163,22 +171,24 @@ static func partisans(sim, faction: String) -> Array:
 			if g.size() < 3: return []
 			var total: int = 0
 			for p in g: total += int(p.support)
-			if total/g.size() >= 40: return []
+			if total/g.size() >= 40+5*conspirators(sim,"guard").size(): return []
 			return g.filter(func(p): return int(p.support) < GUARD_LOYAL)
 		"mafia":
-			if float(influence.get("mafia",0.0)) < 50.0: return []
+			var k: int = conspirators(sim,"mafia").size()
+			if float(influence.get("mafia",0.0)) < 50.0-15.0*k: return []
 			var list: Array = people.filter(func(p): return bool(p.get("mafia_support",false)) and int(p.support) < 50)
-			return list if list.size() >= int(ceil(n*0.2)) else []
+			return list if list.size() >= int(ceil(n*maxf(0.05,0.2-0.05*k))) else []
 		"lower":
 			if not Society.has(sim.state,"segregated"): return []
 			var poor: Array = people.filter(func(p): return str(p.get("class","")) != "upper")
 			var angry: Array = poor.filter(func(p): return int(p.support) <= DISCONTENT+5)
-			return angry if poor.size() > 0 and float(angry.size())/float(poor.size()) >= 0.5 else []
+			return angry if poor.size() > 0 and float(angry.size())/float(poor.size()) >= maxf(0.2,0.5-0.1*conspirators(sim,"lower").size()) else []
 	if faction.begins_with("faith"):
 		var f: int = int(faction.substr(5))
-		if float(influence.get(faction,0.0)) < 50.0: return []
+		var k: int = conspirators(sim,faction).size()
+		if float(influence.get(faction,0.0)) < 50.0-15.0*k: return []
 		var list: Array = people.filter(func(p): return int(p.get("faith",-1)) == f and int(p.support) < 45)
-		return list if list.size() >= int(ceil(n*0.2)) else []
+		return list if list.size() >= int(ceil(n*maxf(0.05,0.2-0.05*k))) else []
 	return []
 
 static func plots(sim, day: int) -> void:
@@ -191,7 +201,8 @@ static func plots(sim, day: int) -> void:
 		r.watch[f] = int(r.watch.get(f,0))+1 if ready else 0
 		if int(r.watch[f]) >= PLOT_DAYS:
 			var g := rng(sim,"plot%d" % day)
-			r.plot = {"faction":f,"start":day,"strike_day":day+g.randi_range(5,10),"known":not loyal_guards(sim).is_empty()}
+			var informed: bool = int(sim.state.get("intel",{}).get("knowledge",{}).get("dissidents",0)) >= 75
+			r.plot = {"faction":f,"start":day,"strike_day":day+g.randi_range(5,10),"known":informed or not loyal_guards(sim).is_empty()}
 			r.watch[f] = 0
 			sim.log_fact("plot",{"faction":f,"known":r.plot.known})
 			if bool(r.plot.known): queue(r,"coup_plot")
@@ -230,6 +241,10 @@ static func fight(sim, day: int, rebels: Array, faction: String) -> Dictionary:
 	for p in defenders: defence += 3.0*Army.soldier_force(sim,p,kit.get(p.id,{})) if p.occupation_id == "guard" and p.work_id != "" else CIVILIAN
 	var attack: float = 0.0
 	for p in attackers: attack += 3.0*Army.soldier_force(sim,p,kit.get(p.id,{})) if p.occupation_id == "guard" else INSURGENT
+	# Advisors in the plot bring their followers; a plot the leader let run is a trap.
+	var plotters: Array = conspirators(sim,faction)
+	attack *= 1.0+0.15*plotters.filter(func(a): return not bool(a.get("watched",false))).size()
+	if plotters.any(func(a): return bool(a.get("watched",false))): defence *= 1.5
 	defence *= g.randf_range(0.8,1.2)
 	attack *= g.randf_range(0.8,1.2)
 	var held: bool = defence >= attack
@@ -257,8 +272,58 @@ static func fight(sim, day: int, rebels: Array, faction: String) -> Dictionary:
 	r.fights.append(report)
 	if r.fights.size() > 10: r.fights.pop_front()
 	sim.log_fact("insurrection",report)
+	if held:
+		# The advisors who plotted are unmasked and replaced.
+		for a in plotters:
+			sim.log_fact("advisor_unmasked",{"advisor":str(a.name),"faction":faction})
+			events_script().replace_advisor(sim,str(a.id),day)
 	if not held: sim.lose_power("revolution_"+faction)
 	return report
+
+# --- Advisor plots ---------------------------------------------------------------------
+
+static func conspirators(sim, faction: String) -> Array:
+	if not sim.state.has("council"): return []
+	return sim.state.council.get("advisors",[]).filter(func(a): return str(a.get("plot","")) == faction)
+
+static func plot_faction(sim, a: Dictionary) -> String:
+	var leaning: String = str(a.leaning)
+	if leaning == "faith": return "faith%d" % int(a.faith)
+	if leaning == "traditionalist":
+		# The faith with the most influence, if any.
+		sim.economy.ensure_organizations()
+		var best: String = ""
+		for i in range(4):
+			var f: String = "faith%d" % i
+			if float(sim.state.economy.influence.get(f,0.0)) > (0.0 if best == "" else float(sim.state.economy.influence.get(best,0.0))): best = f
+		return best if best != "" else "guard"
+	return str(LEANING_FACTION.get(leaning,"lower"))
+
+static func advisor_plots(sim, day: int) -> void:
+	if not sim.state.has("council"): return
+	var r: Dictionary = ensure(sim.state)
+	var g := rng(sim,"advisors%d" % day)
+	for a in sim.state.council.get("advisors",[]):
+		if str(a.get("plot","")) != "":
+			# A plotting advisor may be uncovered: by loyal guards, by the Council's informants.
+			var chance: int = DISCOVERY+(3 if not loyal_guards(sim).is_empty() else 0)+int(sim.state.get("intel",{}).get("knowledge",{}).get("council",0))/4
+			if not bool(a.get("known",false)) and g.randi_range(1,100) <= chance:
+				a.known = true
+				r.unmasked = str(a.id)
+				queue(r,"advisor_plot")
+				sim.log_fact("advisor_plot",{"advisor":str(a.name),"faction":str(a.plot)})
+			continue
+		a.low_days = int(a.get("low_days",0))+1 if int(a.trust) <= PLOT_TRUST else 0
+		if int(a.low_days) >= PLOT_LOW_DAYS and g.randi_range(1,100) <= PLOT_CHANCE:
+			a.plot = plot_faction(sim,a)
+			a.low_days = 0
+			sim.log_fact("advisor_conspires",{"advisor":str(a.name),"faction":str(a.plot)})
+
+static func unmasked(sim) -> Dictionary:
+	var id: String = str(ensure(sim.state).get("unmasked",""))
+	for a in sim.state.get("council",{}).get("advisors",[]):
+		if str(a.id) == id: return a
+	return {}
 
 static func kill(sim, p: Dictionary) -> void:
 	sim.agents.die(p,"revolution",sim.economy)
@@ -273,7 +338,7 @@ static func push(sim, deltas: Dictionary, day: int) -> void:
 # --- The leader's answers ------------------------------------------------------------
 
 static func ids() -> Array:
-	return ["unrest_murmurs","unrest_strikes","unrest_riots","insurrection","coup_plot"]
+	return ["unrest_murmurs","unrest_strikes","unrest_riots","insurrection","coup_plot","advisor_plot"]
 
 static func prepare(sim, id: String) -> Dictionary:
 	var r: Dictionary = ensure(sim.state)
@@ -284,6 +349,12 @@ static func prepare(sim, id: String) -> Dictionary:
 		d.faction = str(r.plot.faction)
 		d.partisans = partisans(sim,d.faction).size()
 	if id == "insurrection": d.rebels = d.discontent
+	if id == "advisor_plot":
+		var a: Dictionary = unmasked(sim)
+		if a.is_empty() or str(a.get("plot","")) == "": return {"cancel":true}
+		d.advisor = str(a.name)
+		d.faction = str(a.plot)
+		d.gender = str(a.gender)
 	return d
 
 static func options(sim, id: String) -> Array:
@@ -293,6 +364,7 @@ static func options(sim, id: String) -> Array:
 		"unrest_riots": return [opt("curfew",{"order":3,"freedom":-2}),opt("share",{"food":-2,"morale":3}),opt("repress",{"order":4,"freedom":-4,"morale":-3})]
 		"insurrection": return [opt("resist",{"order":4,"freedom":-3,"safety":-2}),opt("concede",{"money":-3,"morale":3,"order":-2}),opt("abdicate",{"safety":2,"order":-4})]
 		"coup_plot": return [opt("arrest",{"order":3,"freedom":-3}),opt("negotiate",{"morale":1,"money":-1,"order":-1}),opt("ignore",{"freedom":1,"safety":-3})]
+		"advisor_plot": return [opt("exile",{"order":2,"safety":1}),opt("trial",{"order":4,"freedom":-3}),opt("pardon",{"morale":2,"freedom":2,"safety":-2}),opt("watch",{"safety":-1,"order":1})]
 	return []
 
 static func opt(id: String, tags: Dictionary) -> Dictionary:
@@ -371,6 +443,38 @@ static func apply(sim, id: String, option: String, day: int) -> Dictionary:
 				return {"key":"conceded","values":{"tax":int(sim.state.economy.tax_percent)}}
 			else:
 				sim.lose_power("abdication")
+		"advisor_plot":
+			var a: Dictionary = unmasked(sim)
+			r.unmasked = ""
+			if a.is_empty(): return {}
+			var faction: String = str(a.plot)
+			var name: String = str(a.name)
+			sim.economy.ensure_organizations()
+			var influence: Dictionary = sim.state.economy.influence
+			match option:
+				"exile":
+					events_script().replace_advisor(sim,str(a.id),day)
+					if influence.has(faction): influence[faction] = maxf(0.0,float(influence[faction])-10.0)
+					shift(partisans(sim,faction),-2)
+					return {"key":"exiled","values":{"advisor":name}}
+				"trial":
+					events_script().replace_advisor(sim,str(a.id),day)
+					if influence.has(faction): influence[faction] = maxf(0.0,float(influence[faction])-20.0)
+					r.repression = int(r.repression)+10
+					r.anger = mini(100,int(r.anger)+5)
+					for other in events_script().advisors(sim): other.trust = maxi(0,int(other.trust)-5)
+					return {"key":"tried","values":{"advisor":name}}
+				"pardon":
+					a.plot = ""
+					a.known = false
+					a.low_days = 0
+					a.trust = 45
+					return {"key":"pardoned","values":{"advisor":name}}
+				_:
+					# Let it run: the leader now knows whom to watch. If the faction rises,
+					# the loyal defence is ready for it.
+					a.watched = true
+					return {"key":"watched","values":{"advisor":name}}
 		"coup_plot":
 			if r.plot.is_empty(): return {}
 			var faction: String = str(r.plot.faction)
@@ -412,3 +516,7 @@ static func errors(state: Dictionary) -> Array[String]:
 	if int(r.anger) < 0 or int(r.anger) > 100: out.append("revolution anger out of range")
 	if int(r.stage) < 0 or int(r.stage) > 4: out.append("revolution stage out of range")
 	return out
+
+# events.gd preloads this script, so it is loaded at run time here.
+static func events_script() -> GDScript:
+	return load("res://simulation/events.gd")

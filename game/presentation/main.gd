@@ -125,6 +125,8 @@ var parcel_summary: Label
 var overlay_shade: ColorRect
 var defeat_panel: PanelContainer
 var defeat_report: Label
+var defeat_title: Label
+var defeat_story: Label
 var action_panel: PanelContainer
 var action_body: VBoxContainer
 var action_title: Label
@@ -139,7 +141,9 @@ var management
 var resource_grid: GridContainer
 var resource_details: Dictionary = {}
 var event_actions: HFlowContainer
+var event_primary_actions: VBoxContainer
 var event_reading: VBoxContainer
+var event_letter_scroll: ScrollContainer
 var event_options: VBoxContainer
 var event_reading_heading: Label
 var event_options_heading: Label
@@ -555,7 +559,7 @@ func show_setup() -> void:
 		population_choices = [int(setup_locks.population)]
 	var populations: Array = []
 	for count in population_choices:
-		populations.append(tr2("%d residents","%d habitants") % count)
+		populations.append(tr2("%d residents","%d habitants") % count if int(count) == 50 else tr2("%d residents · harder start","%d habitants · départ plus difficile") % count)
 	setup_population = menu_options(setup_caption("population",tr2("Starting population","Population initiale")),populations)
 	for i in range(population_choices.size()):
 		setup_population.set_item_id(i,int(population_choices[i]))
@@ -611,7 +615,16 @@ func refresh_start_summary(_selected: int) -> void:
 	var summary := tr2("%d residents · %s","%d habitants · %s") % [population,difficulty_name(difficulty)]
 	if modifier != 0:
 		summary += "\n"+tr2("%+d%% starting supplies and treasury","%+d %% de réserves et de trésorerie au départ") % modifier
+	summary += "\n"+population_hint(population)
 	setup_start_summary.text = summary
+
+# What each starting size means (decision 2026-12-14): bigger bastions start with
+# better vital buildings, but not quite enough for everyone.
+func population_hint(population: int) -> String:
+	match population:
+		75: return tr2("Better water and kitchens at the start, but the food will not last without a new insect farm or restaurant within the first two weeks.","Eau et cuisines plus développées au départ, mais les vivres ne tiendront pas sans un nouvel élevage d’insectes ou un restaurant dans les deux premières semaines.")
+		100: return tr2("Higher-level vital buildings, but the water slowly runs out: the filtration must grow within about forty days.","Bâtiments vitaux de niveau plus élevé, mais l’eau s’épuise lentement : la filtration devra grandir d’ici une quarantaine de jours.")
+	return tr2("The recommended start: modest buildings, time to learn.","Le départ conseillé : des bâtiments modestes, le temps d’apprendre.")
 
 func roll_bastion_name() -> void:
 	if not setup_name.editable:
@@ -965,7 +978,7 @@ func add_language_picker(parent: Control, on_selected: Callable) -> void:
 
 # Music, ambiences and effects, saved between sessions.
 func add_volume_sliders(parent: Control) -> void:
-	for row in [["music",tr2("Music","Musique")],["ambience",tr2("Ambience","Ambiances")],["effects",tr2("Effects","Effets")]]:
+	for row in [["music",tr2("Music","Musique")],["ambience",tr2("Ambient sounds","Sons d'ambiance")],["effects",tr2("Effects","Effets")]]:
 		var line := HBoxContainer.new()
 		parent.add_child(line)
 		var label := Label.new()
@@ -1571,10 +1584,14 @@ func adapt_layout() -> void:
 	var settings_w: float = minf(790.0,w-32.0)
 	var settings_h := minf(520.0,h-40.0)
 	place_hud(settings_panel,Rect2((w-settings_w)*0.5,(h-settings_h)*0.5,settings_w,settings_h))
-	var decision_w: float = minf(1050.0,w-32.0)
-	place_hud(event_panel,Rect2((w-decision_w)*0.5,maxf(15.0,h*0.16),decision_w,minf(h*0.68,620.0)))
+	var decision_w: float = minf(900.0,w-32.0)
+	var decision_h: float = minf(h*0.82,760.0)
+	if event_shown.begins_with("outcome:"):
+		decision_h = minf(decision_h,maxf(260.0,event_body.get_combined_minimum_size().y+180.0))
+	place_hud(event_panel,Rect2((w-decision_w)*0.5,(h-decision_h)*0.5,decision_w,decision_h))
 	var defeat_w: float = minf(700.0,w-32.0)
-	place_hud(defeat_panel,Rect2((w-defeat_w)*0.5,h*0.31,defeat_w,210))
+	var defeat_h: float = minf(h*0.86,700.0)
+	place_hud(defeat_panel,Rect2((w-defeat_w)*0.5,(h-defeat_h)*0.5,defeat_w,defeat_h))
 	var action_w := minf(850.0 if action_is_wide else 670.0,w-32.0)
 	var action_h := minf(630.0 if action_is_wide else 265.0,h-40.0)
 	place_hud(action_panel,Rect2((w-action_w)*0.5,(h-action_h)*0.5,action_w,action_h))
@@ -1817,16 +1834,24 @@ func set_speed(value: int) -> void:
 func _process(delta: float) -> void:
 	if is_instance_valid(encyclopedia_overlay) or is_instance_valid(startup_menu) or not boot_error.is_empty() or not is_instance_valid(map_view):
 		return
+	update_building_sound()
 	if speed > 0 and sim.state.status == "active":
+		var before := minf(accumulator,hour_seconds)
 		accumulator += delta*float(speed)
 		var count: int = 0
 		while accumulator >= hour_seconds and count < 8 and sim.state.status == "active" and Simulation.Events.pending(sim).is_empty():
+			map_view.advance_clock(1.0-before/hour_seconds,1.0,Simulation.Events.ash_storm_active(sim.state))
+			before = 0.0
 			accumulator -= hour_seconds
 			sim.step()
+			map_view.begin_walking_hour(sim.state,sim.visual_paths)
 			count += 1
 		if count > 0:
 			refresh(false)
-		map_view.set_progress(minf(1.0,accumulator/hour_seconds))
+		if speed > 0 and sim.state.status == "active" and Simulation.Events.pending(sim).is_empty():
+			var after := minf(accumulator,hour_seconds)
+			map_view.advance_clock((after-before)/hour_seconds,after/hour_seconds,Simulation.Events.ash_storm_active(sim.state))
+			map_view.set_progress(after/hour_seconds)
 		if sim.state.status != "active":
 			set_speed(0)
 			status_label.text = tr2("GAME OVER — The leader has lost power.","FIN DE PARTIE — Le dirigeant a perdu le pouvoir.")
@@ -1841,8 +1866,11 @@ func manual_step(count: int) -> void:
 	set_speed(0)
 	accumulator = 0.0
 	for i in range(count):
+		var storm := Simulation.Events.ash_storm_active(sim.state)
 		if not Simulation.Events.pending(sim).is_empty() or not sim.step():
 			break
+		map_view.begin_walking_hour(sim.state,sim.visual_paths)
+		map_view.advance_clock(1.0,1.0,storm)
 	refresh(false)
 	map_view.set_progress(1.0)
 
@@ -1963,8 +1991,8 @@ func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	city_label.tooltip_text = FRONT_VERSION+" · "+tr2("Seed ","Graine ")+str(snapshot.seed)
 	date_label.text = "%s %d · %02d:00" % [tr2("Day","Jour"),sim.day(),sim.hour()]
 	var supply: Dictionary = sim.supply_report()
-	var heard: Dictionary = {} if selected_building == "" else sim.agents.building_by_id(selected_building)
-	audio.update_game(sim,supply,str(heard.get("definition_id","")),lab_ash)
+	audio.update_game(sim,supply,"",lab_ash)
+	update_building_sound()
 	for metric in ["food","water"]:
 		var days: float = float(supply[metric+"_days"])
 		metrics[metric].text = management.number(days)+" "+tr2("days","jours")
@@ -2008,8 +2036,10 @@ func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	update_economy()
 	map_view.selected_id = selected_resident
 	map_view.selected_building = selected_building
-	if not preserve_progress:
-		map_view.set_progress(0.0 if speed > 0 else 1.0)
+	if reset:
+		map_view.set_progress(1.0)
+	elif not preserve_progress and speed > 0:
+		map_view.set_progress(minf(1.0,accumulator/hour_seconds))
 	populate_people()
 	management.update_buildings()
 	update_person()
@@ -2088,16 +2118,19 @@ func build_event_panel() -> void:
 	event_title = BastionUI.heading(box,"",35)
 	event_deadline = BastionUI.label(box,"",14,MUTED)
 	FrontStyle.rule(box)
-	var scroll := BastionUI.scroll(box)
-	var columns := BastionUI.row(BastionUI.column(scroll))
-	event_reading = BastionUI.card(BastionUI.column(columns),"",true)
+	event_reading = BastionUI.card(box,"",true)
+	var paper := event_reading.get_parent() as PanelContainer
+	paper.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	event_reading_heading = BastionUI.heading(event_reading,"",22,FrontStyle.INK)
 	FrontStyle.rule(event_reading)
-	event_body = BastionUI.label(event_reading,"",17,FrontStyle.INK)
-	event_impact = BastionUI.label(event_reading,"",15,FrontStyle.INK)
-	event_majority = BastionUI.label(event_reading,"",15,FrontStyle.INK)
-	event_advice = BastionUI.label(event_reading,"",14,FrontStyle.INK)
-	event_options = BastionUI.card(BastionUI.column(columns,1.15))
+	event_letter_scroll = BastionUI.scroll(event_reading)
+	event_letter_scroll.custom_minimum_size.y = 76
+	var letter := BastionUI.column(event_letter_scroll)
+	event_body = BastionUI.label(letter,"",17,FrontStyle.INK)
+	event_impact = BastionUI.label(letter,"",15,FrontStyle.INK)
+	event_majority = BastionUI.label(letter,"",15,FrontStyle.INK)
+	event_advice = BastionUI.label(letter,"",14,FrontStyle.INK)
+	event_options = BastionUI.card(box)
 	event_options_heading = BastionUI.heading(event_options,"",22)
 	FrontStyle.rule(event_options)
 	event_choices = BastionUI.column(event_options)
@@ -2107,7 +2140,10 @@ func build_event_panel() -> void:
 	event_advice_table.set_column_expand_ratio(2,3)
 	event_advice_table.item_selected.connect(show_council_opinion)
 	FrontStyle.rule(box)
-	event_actions = BastionUI.flow(box)
+	var footer := BastionUI.row(box)
+	event_actions = BastionUI.flow(footer)
+	event_primary_actions = VBoxContainer.new()
+	footer.add_child(event_primary_actions)
 
 func show_council_opinion() -> void:
 	var item := event_advice_table.get_selected()
@@ -2128,6 +2164,7 @@ func refresh_event() -> void:
 		event_panel.visible = result != ""
 		if result == "":
 			event_shown = ""
+			audio.stop_letter_sounds() # a closed letter falls silent
 		elif event_shown != "outcome:"+result:
 			set_speed(0)
 			event_shown = "outcome:"+result
@@ -2140,15 +2177,18 @@ func refresh_event() -> void:
 			event_reading_heading.text = tr2("Report","Rapport")
 			event_body.show()
 			event_body.text = result
+			event_letter_scroll.scroll_vertical = 0
 			event_advice.hide()
 			event_impact.hide()
-			event_options.get_parent().get_parent().hide()
+			BastionUI.show_card(event_options,false)
 			event_deadline.text = tr2("Bastion report · Day %d","Rapport du bastion · Jour %d") % sim.day()
 			clear_controls(event_actions)
+			clear_controls(event_primary_actions)
 			BastionUI.button(event_actions,tr2("Open the journal","Voir le journal"),func():
 				close_event_outcome()
 				open_tab(2))
-			BastionUI.button(event_actions,tr2("Close the report","Fermer le rapport"),close_event_outcome,true)
+			BastionUI.button(event_primary_actions,tr2("Close the report","Fermer le rapport"),close_event_outcome,true)
+			adapt_layout.call_deferred()
 		update_overlay_visibility()
 		return
 	var pending: Dictionary = Simulation.Events.pending(sim)
@@ -2159,27 +2199,31 @@ func refresh_event() -> void:
 		event_advice_shown = false
 		set_speed(0)
 		settings_panel.hide()
-		audio.fx("root" if str(d.id) == "racine_sabotage" else "event")
+		audio.letter_fx("root" if str(d.id) == "racine_sabotage" else "event")
 		event_title.text = str(d.title)
 		event_body.text = str(d.body)
+		event_letter_scroll.scroll_vertical = 0
 		event_deadline.text = tr2("Day %d · time is paused until a decision","Jour %d · le temps reste en pause jusqu’à la décision") % (int(pending.day)+1)
 		event_impact.text = event_common_impact(str(d.id))
+		adapt_layout.call_deferred()
 	event_panel.show()
 	rebuild_event_options(d,pending)
 	update_overlay_visibility()
 
 func rebuild_event_options(event: Dictionary, pending: Dictionary) -> void:
-	event_reading_heading.text = tr2("Council recommendation","Recommandation du Conseil") if event_advice_shown else tr2("Report","Signalement")
+	var letter_title := tr2("Council letter","Lettre du Conseil") if str(event.id) == "welcome" else tr2("Report","Signalement")
+	event_reading_heading.text = tr2("Council recommendation","Recommandation du Conseil") if event_advice_shown else letter_title
 	event_options_heading.text = tr2("Councillors’ votes","Votes des conseillers") if event_advice_shown else tr2("Your decision","Votre décision")
 	event_body.visible = not event_advice_shown
 	event_impact.visible = not event_advice_shown and event_impact.text != ""
 	event_advice.visible = event_advice_shown
 	event_majority.visible = event_advice_shown
-	event_options.get_parent().get_parent().show()
+	BastionUI.show_card(event_options,true)
 	event_advice_table.visible = event_advice_shown
 	event_choices.visible = not event_advice_shown
 	clear_controls(event_choices)
 	clear_controls(event_actions)
+	clear_controls(event_primary_actions)
 	if event_advice_shown:
 		var advisor_rows: Array = []
 		var choices: Dictionary = {}
@@ -2200,8 +2244,9 @@ func rebuild_event_options(event: Dictionary, pending: Dictionary) -> void:
 		event_majority.text = tr2("Council choice · %d of %d votes\n%s","Choix du Conseil · %d voix sur %d\n%s") % [counted,pending.advice.size(),str(choices.get(winner,""))]
 		BastionUI.button(event_actions,tr2("Return to choices","Revenir aux choix"),func():
 			event_advice_shown = false
+			event_letter_scroll.scroll_vertical = 0
 			refresh_event())
-		BastionUI.button(event_actions,tr2("Apply the majority decision","Appliquer la décision du Conseil"),let_council_choose,true)
+		BastionUI.button(event_primary_actions,tr2("Apply the majority decision","Appliquer la décision du Conseil"),let_council_choose,true)
 		return
 	for option in event.options:
 		var id := str(option.id)
@@ -2215,7 +2260,7 @@ func rebuild_event_options(event: Dictionary, pending: Dictionary) -> void:
 		var ask := BastionUI.button(event_actions,tr2("Consult the councillors","Consulter les conseillers"),ask_event_advice)
 		ask.name = "AskAdvice"
 		BastionUI.button(event_actions,tr2("Let the Council decide","Laisser le Conseil choisir"),ask_council_decision)
-	event_confirm = BastionUI.button(event_actions,tr2("Confirm the selected decision","Confirmer la décision choisie"),func(): choose_event(event_selection),true)
+	event_confirm = BastionUI.button(event_primary_actions,tr2("Confirm the selected decision","Confirmer la décision choisie"),func(): choose_event(event_selection),true)
 	event_confirm.disabled = event_selection == ""
 
 func select_event_choice(id: String) -> void:
@@ -2249,7 +2294,8 @@ func close_event_outcome() -> void:
 func choose_event(option_id: String) -> void:
 	var event_id: String = str(Simulation.Events.pending(sim).get("id",""))
 	if sim.command_event_choice(option_id):
-		audio.fx("choice")
+		audio.stop_letter_sounds()
+		audio.letter_fx("choice")
 		refresh(false)
 		# The first morning's welcome leads to the screen the leader asked for.
 		if event_id == "welcome":
@@ -2259,6 +2305,7 @@ func choose_event(option_id: String) -> void:
 func ask_event_advice() -> void:
 	sim.command_event_advice()
 	event_advice_shown = true
+	event_letter_scroll.scroll_vertical = 0
 	refresh_event()
 
 func let_council_choose() -> void:
@@ -2494,6 +2541,7 @@ func select_building(id: String) -> void:
 	strategic_view.set_selection(id)
 	open_tab(4)
 	BastionUI.activate(management.building_pages,1)
+	BastionUI.select(management.tables.buildings,id)
 	BastionUI.activate(building_detail_pages,0)
 	tabs.get_child(4).set_deferred("scroll_vertical",0)
 	update_building()
@@ -2632,8 +2680,13 @@ func open_destination(coord: Vector2i) -> void:
 func build_defeat_panel() -> void:
 	defeat_panel = hud_panel("DefeatReport")
 	var body := BastionUI.column(defeat_panel)
-	BastionUI.heading(body,tr2("The bastion has fallen","Le bastion est tombé"),32)
-	defeat_report = BastionUI.label(BastionUI.card(body,tr2("Final report","Dernier rapport"),true),"",17,FrontStyle.INK)
+	defeat_title = BastionUI.heading(body,tr2("The bastion has fallen","Le bastion est tombé"),30)
+	defeat_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var scroll := BastionUI.scroll(body)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var pages := BastionUI.column(scroll)
+	defeat_story = BastionUI.label(BastionUI.card(pages,"",true),"",17,FrontStyle.INK)
+	defeat_report = BastionUI.label(BastionUI.card(pages,tr2("Your reign","Votre règne"),true),"",15,FrontStyle.INK)
 	var buttons := BastionUI.flow(body)
 	BastionUI.button(buttons,tr2("Read the journal","Consulter le journal"),func():
 		defeat_dismissed = true
@@ -2650,22 +2703,31 @@ func update_defeat_panel() -> void:
 	defeat_panel.visible = sim.state.status != "active" and not defeat_dismissed
 	if defeat_panel.visible:
 		settings_panel.hide()
-		var base := tr2("You have lost power. Day %d · %d living residents.","Vous avez perdu le pouvoir. Jour %d · %d habitants vivants.") % [sim.day(),int(sim.overview().alive)]
+		var s: Dictionary = sim.reign_summary()
+		var reason := str(s.reason)
+		var endings: Dictionary = Simulation.Events.texts().get("endings",{})
+		var ending: Dictionary = endings.get(reason,endings.get("default",{}))
+		defeat_title.text = Simulation.Events.say(ending.get("title",{}),language)
+		defeat_story.text = Simulation.Events.say(ending.get("text",{}),language)
+		var lines: Array = []
+		lines.append(tr2("Reign of %d days.","Règne de %d jours.") % int(s.days))
+		lines.append(tr2("Residents: %d at the start, %d at most, %d at the end.","Habitants : %d au départ, %d au plus fort, %d à la fin.") % [int(s.start_population),int(s.peak),int(s.alive)])
+		lines.append(tr2("Births %d · Arrivals %d · Departures %d · Deaths %d.","Naissances %d · Arrivées %d · Départs %d · Morts %d.") % [int(s.births),int(s.arrivals),int(s.departures),int(s.deaths)])
+		lines.append(tr2("Buildings completed %d · Expeditions returned %d.","Bâtiments achevés %d · Expéditions revenues %d.") % [int(s.built),int(s.expeditions)])
+		lines.append(tr2("Uprisings put down %d · Burner assaults held %d.","Soulèvements matés %d · Assauts des Brûleurs repoussés %d.") % [int(s.revolts_held),int(s.assaults_held)])
+		lines.append(tr2("Public treasury left: %s.","Trésor public laissé : %s.") % management.money(int(s.treasury)))
+		# The identity the bastion took, hidden during the reign, is told at the end.
+		var regimes: Array = []
+		var names: Dictionary = Simulation.Society.data().get("regimes",{})
+		for regime in s.regimes: regimes.append(Simulation.Events.say(names.get(str(regime),{}).get("name",{}),language))
+		lines.append(tr2("What the bastion became: %s.","Ce que le bastion est devenu : %s.") % (", ".join(regimes) if not regimes.is_empty() else tr2("nothing settled yet","rien d'établi encore")))
+		var fights: Array = Simulation.Revolution.ensure(sim.state).fights
+		if reason.begins_with("revolution_") and not fights.is_empty():
+			lines.append(tr2("Last fight · loyal defence %d against insurgents %d.","Dernier combat · défense loyaliste %d contre insurgés %d.") % [int(fights.back().defence),int(fights.back().attack)])
 		var attacks: Array = Simulation.Burners.ensure(sim.state).assaults
-		var reason := str(sim.state.get("defeat_reason",""))
-		if reason == "abdication":
-			base += "\n"+tr2("You abdicated. The Council will choose who governs now.","Vous avez abdiqué. Le Conseil choisira qui gouverne désormais.")
-		elif reason.begins_with("revolution_"):
-			var faction := reason.substr(11)
-			var who := Simulation.Events.say(Simulation.Events.texts().get("factions",{}).get(faction,{}),language)
-			var fights: Array = Simulation.Revolution.ensure(sim.state).fights
-			base += "\n"+tr2("Overthrown by %s.","Renversé par %s.") % who
-			if not fights.is_empty():
-				base += "\n"+tr2("Loyal defence %d · Insurgents %d.","Défense loyaliste %d · Insurgés %d.") % [int(fights.back().defence),int(fights.back().attack)]
 		if reason == "burners" and not attacks.is_empty():
-			var attack: Dictionary = attacks.back()
-			base += "\n"+tr2("Burner assault · Defence %d · Attacking strength %d.","Assaut des Brûleurs · Défense %d · Force adverse %d.") % [int(attack.defence),int(attack.attack)]
-		defeat_report.text = base
+			lines.append(tr2("Last assault · defence %d against %d.","Dernier assaut · défense %d contre %d.") % [int(attacks.back().defence),int(attacks.back().attack)])
+		defeat_report.text = "\n".join(lines)
 	update_overlay_visibility()
 
 func update_person() -> void:
@@ -3018,7 +3080,19 @@ func toggle_fog() -> void:
 	map_view.fog_enabled = fog_enabled
 	map_view.queue_redraw()
 
+# A building is heard only while its screen is open: closing the panel, going to
+# another tab or opening another building changes or silences it at once, even
+# when the game is paused.
+var heard_key: String = "-"
+func update_building_sound() -> void:
+	var key: String = selected_building if side_panel.visible and tabs.current_tab == 4 else ""
+	if key == heard_key: return
+	heard_key = key
+	var b: Dictionary = {} if key == "" else sim.agents.building_by_id(key)
+	audio.set_ambience(str(b.get("definition_id","")))
+
 func update_building() -> void:
+	update_building_sound()
 	if is_instance_valid(expedition_yard_button):
 		expedition_yard_button.visible = sim.agents.building_by_id(selected_building).get("definition_id","") == "B20"
 	BastionUI.show_card(forge_controls,false)

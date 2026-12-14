@@ -38,13 +38,11 @@ Mise à jour : 13 décembre 2026, version 0.0.108. Le détail de chaque version 
 
 ## Prochaines étapes
 
-1. **Refonte graphique de l'interface** : l'aspect sera fait avec ChatGPT à partir de `BRIEF_INTERFACE_CHATGPT.md`, puis intégré dans le jeu.
-2. **Équilibrage sur de longues parties** : faire jouer un dirigeant scripté 150 à 200 jours pour mesurer l'apparition des identités, la fréquence des révolutions, la survie face aux Brûleurs, la boucle d'argent au-delà de 150 habitants et la vitesse de la version web.
-3. **Fins de partie** : un vrai écran de fin selon qui a pris le pouvoir (peuple, garde, pègre, culte, Brûleurs).
-4. **Départs à 75 et 100 habitants** : les rendre viables ou les présenter comme des départs difficiles.
+Fait en 0.0.121 : écrans de fin de partie, départs à 75 et 100 habitants, demandes des partenaires, complots de conseillers, renseignement. La refonte graphique de l'interface est faite (ChatGPT) ; les bâtiments, le camion d'expédition et les traces dans la cendre sont en cours.
+
+1. **Bâtiments, camion, traces dans la cendre** : en cours.
 
 ## Plus tard
 
-- Caravanes envoyées par le joueur vers les autres bastions.
-- Effets de la confiance des conseillers au-delà des votes.
-- Agrandissement pour les anciennes sauvegardes (carte de 21 × 21).
+- **Équilibrage sur de longues parties** (150 à 200 jours) : identités, révolutions, Brûleurs, boucle d'argent au-delà de 150 habitants, complots, coût du renseignement, vitesse de la version web.
+- **Sauvegardes** : suivi de compatibilité seulement à partir de la version 1.0.0.

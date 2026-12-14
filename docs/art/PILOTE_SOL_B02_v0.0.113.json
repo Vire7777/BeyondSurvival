@@ -1,0 +1,89 @@
+{
+  "version": "0.0.113",
+  "method": "ImageGen puis recadrage des sprites sur les anciens canevas dans Godot",
+  "b02": [
+    {
+      "canvas": [
+        500,
+        272
+      ],
+      "file": "b02_l1.png",
+      "source_bounds": [
+        350,
+        25,
+        988,
+        894
+      ],
+      "target_bounds": [
+        112,
+        11,
+        276,
+        251
+      ],
+      "source": "exec-bbff4b66-cbc3-499f-9149-20862c114acf.png",
+      "source_sha256": "06cb654f1f1afb1c5d7bb733dddc64c113b254090746f7f327cc5bb430dc3cdc",
+      "output_sha256": "7f613430b3680a622a268ef220b49733f7e899e86b2fed357823492462240939"
+    },
+    {
+      "canvas": [
+        500,
+        390
+      ],
+      "file": "b02_l2.png",
+      "source_bounds": [
+        192,
+        31,
+        1050,
+        1052
+      ],
+      "target_bounds": [
+        68,
+        12,
+        363,
+        368
+      ],
+      "source": "exec-6e68515a-1dd8-47b0-8775-4fa741a4f854.png",
+      "source_sha256": "86ee7e92b8f0d3e008b23972130def22a85b6af41d822940b049c5a2e773e49f",
+      "output_sha256": "b928fcb796419e6e5ed9d4170ec6ab269e9464d72500277259eaac317be1d135"
+    },
+    {
+      "canvas": [
+        500,
+        470
+      ],
+      "file": "b02_l3.png",
+      "source_bounds": [
+        64,
+        22,
+        1161,
+        1162
+      ],
+      "target_bounds": [
+        29,
+        12,
+        442,
+        449
+      ],
+      "source": "exec-eea14585-69c3-47ed-9b2b-957031f81ce2.png",
+      "source_sha256": "6325784167c40da483aa82f6396b1f4c0b23aac4b41d93b27c48068e34179103",
+      "output_sha256": "370d59dc906f6b894c9befc213d2ee84585764a50da5c4b6810eec6c487d5ce3"
+    }
+  ],
+  "terrain": {
+    "source": "exec-b902d9c3-1a2a-48b8-86e8-834fed7bbe28.png",
+    "source_sha256": "e39af9447fe1a18ded5bba0a1f276e4c33a911935668d1bb0dc60997b47d1f7c",
+    "detail_mean_target": [
+      131,
+      122,
+      118
+    ],
+    "detail_size": [
+      1024,
+      1024
+    ],
+    "contrast_scale": 0.74,
+    "outputs": {
+      "game/art/environment/ash/ash_detail.png": "2c1ce810cec78157285ee68a6e86c86d032f8ce375adae79e7c5d0495c832c31"
+    }
+  }
+}

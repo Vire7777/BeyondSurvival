@@ -727,3 +727,100 @@ Avant, tous les habitants (sauf les clercs des cultes) travaillaient de 9 h à 1
 # Version 0.0.108 — la lettre parle directement au joueur
 
 - La lettre de bienvenue n'est plus signée : un jeune homme du Conseil, sans nom, s'adresse directement au dirigeant, comme un conseiller qui parle au joueur. Elle n'est plus attribuée au doyen, et les accords sont au masculin.
+
+---
+
+# Version 0.0.109 — choix d’événement toujours visibles
+
+- Les choix sont affichés sous la lettre dès l’ouverture. Seul le texte sur papier défile. Les choix et la confirmation restent en place pendant la lecture.
+
+---
+
+# Version 0.0.110 — habillage des écrans
+
+- Les menus, la création de partie, les archives et les fenêtres de jeu utilisent le même kit brun et bronze. Les lettres utilisent un papier clair et l’action principale se distingue par un bouton ambré.
+- Les registres alternent des teintes discrètes, signalent la sélection et alignent les colonnes chiffrées à droite. La fenêtre de gestion est centrée au-dessus de la navigation.
+- Le bandeau des réserves, les registres et plusieurs commandes utilisent de nouveaux pictogrammes. Le niveau d’alerte des réserves apparaît directement sur les valeurs et le défrichage en cours dispose d’une jauge.
+
+---
+
+# Version 0.0.111 — cour des expéditions industrielle
+
+- Les trois visuels de la cour des expéditions (B20) adoptent des tôles récupérées, une jeep puis des camions militaires. La cendre couvre les toits et les cours. Les sprites gardent leur cadrage, leur échelle et leurs ancrages d’origine.
+
+---
+
+# Version 0.0.112 — essai de sol cendré et logements B02
+
+- La texture du sol du bastion reprend la teinte et le grain de la cendre du B20. Les chemins montrent deux ornières avec des empreintes de pneus, composées sur le tracé existant au chargement du sol.
+- Les trois visuels des logements populaires (B02) adoptent les mêmes matériaux patinés et la même finesse que le B20. Les volumes, l’orientation et les ancrages de la famille sont conservés.
+
+---
+
+# Version 0.0.113 — cendre et empreintes au zoom rapproché
+
+- Les trois niveaux du B02 portent des dépôts de cendre sur les toits, toiles et rebords, ainsi que sur les marches et paliers exposés.
+- Le sol du bastion reçoit une texture de détail calibrée sur la cour du B20. Les traces de pneus disposent de leur propre couche à trois pixels par unité du monde et dessinent des empreintes de crampons sur le tracé existant.
+
+---
+
+# Version 0.0.114 — retour à l’habillage d’origine
+
+- Le menu et la création retrouvent leurs cadres biseautés, leurs filets de bronze et leur papier texturé. En partie, les fenêtres de gestion reprennent la largeur du bandeau de ressources et s’ouvrent au-dessus du dock. Les choix d’événement restent visibles pendant le défilement de la lettre.
+- Le sol cendré et les chemins reprennent leurs textures d’avant le pilote. Les six sprites B02 et B20 gardent leurs dernières versions. Le pilote de sol et son code restent consultables dans la sauvegarde locale de la version 0.0.113.
+
+---
+
+# Version 0.0.115 — les traces des camions du B20
+
+- La cendre de la cour du B20 sert de référence au sol de toute la vue Bastion. Les empreintes joignent la rampe du B20 à la porte puis se prolongent dans la forêt. Leur écartement est ajusté aux véhicules de chacun des trois niveaux de la cour.
+- Les départs et les retours des expéditions font passer un camion sur ce trajet. Ses roues assombrissent les deux ornières à mesure qu’il avance. Le trafic est visuel et utilise les expéditions existantes.
+
+---
+
+# Version 0.0.116 — les pas dans la cendre
+
+- Le camion est agrandi et suit la vitesse de l’horloge, y compris la pause. La largeur des ornières augmente progressivement à la sortie du B20.
+- Les habitants laissent des empreintes en marchant. Les passages répétés renforcent les marques, qui s’effacent en douze heures de jeu environ par temps calme. Une tempête recouvre les traces en moins d’une heure de jeu. Le vent de la tempête dure six heures après la décision.
+
+---
+
+# Version 0.0.117 — les sons des bâtiments s'arrêtent avec leur fiche
+
+- Les sons d'un bâtiment ne jouent que tant que sa fiche est ouverte. Fermer la fiche, passer à un autre onglet ou ouvrir un autre bâtiment arrête aussitôt sa boucle et ses sons ponctuels (pompe, enclume, respirations…), même quand le jeu est en pause. Auparavant, le changement n'était pris en compte qu'au passage du temps, et les sons ponctuels allaient jusqu'au bout.
+- La musique, les sons d'ambiance et les effets ont chacun leur canal audio : un son ne peut plus couper la musique. Les options proposent trois volumes séparés : Musique, Sons d'ambiance, Effets.
+
+---
+
+# Version 0.0.118 — une lettre fermée se tait
+
+- Les sons d'une lettre du Conseil (maillet à l'ouverture, foule ou radio de certains événements, plume de la décision) s'arrêtent dès que la lettre se ferme. Auparavant, la plume de la décision jouait encore ses 9 secondes après la fermeture, par exemple sur la lettre de bienvenue.
+
+---
+
+# Version 0.0.119 — gabarit du camion d’expédition
+
+- Le camion en mouvement gagne environ 57 % en largeur et en hauteur aux trois niveaux du B20. L’écartement de ses traces et son ombre suivent son gabarit.
+
+---
+
+# Version 0.0.120 — reprise des matériaux des bâtiments
+
+- B01, Maison du Conseil. Les trois niveaux reprennent les matériaux industriels du B02 et du B20, avec des dépôts de cendre sur les toits, marches, paliers, auvents et conduites. Les canevas, la projection et les ancrages d’origine servent au placement en jeu.
+- B03, Logements aisés. La cendre se dépose aussi sur les toitures vitrées, les balcons, les toiles et les cuves. Les reliefs, les luminaires et les ornements différencient toujours les trois niveaux.
+- B06, Point d’eau. Les citernes, les filtres et les vannes gagnent en lisibilité. La cendre ternit les bâches, les rebords des bassins et les surfaces exposées de la tuyauterie.
+- B07, Filtration. Les trois bâtiments reprennent le grain du bois récupéré et les tôles patinées des autres ateliers. La cendre reste visible jusque sur les réservoirs, les plateformes et les marches.
+- B08, Réserve. Les étagères, les ballots, les portes d’entrepôt et le quai gardent leur place, avec une texture plus nette et des dépôts sur les rampes et les auvents.
+- B09, Couvées d’insectes. Les étagères chauffées, les foyers et la tuyauterie se détachent davantage. La cendre couvre les tôles, la toile et les passerelles, avec les cheminées et leurs panaches d’origine comme repères.
+- B10, Cuisine commune. Les toiles, les foyers, les comptoirs et les murs de récupération gagnent en détail. Les dépôts de cendre suivent les plis des auvents et s’accumulent sur les parties exposées des toits et des conduites.
+- B11, Séchoir. Les claies et les denrées suspendues sont plus lisibles. La cendre s’accumule sur les toiles, la tôle et les rebords, avec les évents et les ouvertures d’origine.
+
+---
+
+# Version 0.0.121 — fins de partie, grands départs, demandes des partenaires, complots et renseignement
+
+- **Écrans de fin** : chaque façon de perdre le pouvoir a son récit (le peuple, les quartiers bas, la garde, la pègre, chacun des quatre cultes, les Brûleurs, l'abdication), suivi du bilan du règne. L'identité prise par le bastion, cachée pendant la partie, y est enfin révélée.
+- **Départs à 75 et 100 habitants** : la filtration de niveau 3 ne filtrait jamais rien (un lot de 689 L pour une réserve d'eau brute de 600 L) ; elle traite maintenant des lots fractionnables (690 L → 620 L). Les bâtiments vitaux de départ sont ajustés (75 : 2-2-2-2 ; 100 : 2-2-3-3) pour un départ viable mais plus exigeant, expliqué sur l'écran de création.
+- **Demandes des partenaires** : chaque bastion demande 2 ou 3 biens à chaque cycle ; on ne lui vend que cela. Une demande entière livrée donne 5 points de confiance, une partie sa part.
+- **Complots de conseillers** : un conseiller durablement hostile peut rejoindre la faction proche de son orientation. Démasqué, il peut être exilé, jugé, pardonné ou laissé faire pour piéger ses complices.
+- **Renseignement** : un budget quotidien par cible remplit des barres de connaissance et donne des rapports de plus en plus précis. La confiance des conseillers est désormais cachée sans informateurs.

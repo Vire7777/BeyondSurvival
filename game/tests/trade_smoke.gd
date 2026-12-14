@@ -47,15 +47,36 @@ func run() -> void:
 	check(int(offer.lots) == lots_before-2,"the offer shrinks")
 	check(market.caravans.size() == caravans_before+1 and int(market.caravans.back().partner) == pick[0],"a caravan from that partner")
 	check(sim.command_trade_buy(pick[0],pick[1],999) == lots_before-2,"cannot order more than the offer")
-	# --- Selling to a partner --------------------------------------------------------------
-	sim.ledger.apply({"R01":10000},"test","public")
-	var wood: int = sim.ledger.amount("R01")
-	check(sim.command_trade_sell(pick[0],"R01",4) == 4,"four units of wood sent")
-	check(sim.ledger.amount("R01") == wood-4000,"the goods leave now")
-	check(market.caravans.back().kind == "sell" and int(market.caravans.back().value) == 4*Market.export_price(market.partners[pick[0]],"R01"),"paid at the partner's price on arrival")
-	check(sim.command_trade_sell(pick[0],"R01",99999) == int(sim.ledger.amount("R01")/1000) or sim.ledger.amount("R01") < 1000,"cannot sell more than the stock")
-	sim.ledger.apply({"R21":2000},"test","public")
-	check(sim.command_trade_sell(pick[0],"R21",1) == 1,"relics can be sold")
+	# --- Selling to a partner: only against its demands (decision 2026-12-14) ---------
+	var partner: Dictionary = market.partners[pick[0]]
+	check(partner.demand.size() >= 2 and partner.demand.size() <= 3,"a partner asks for 2 or 3 goods")
+	for key in partner.demand:
+		check(not key in partner.goods and Market.DEMANDS.has(key),"it asks for a good it does not sell: "+str(key))
+	var not_wanted: String = ""
+	for key in Market.DEMANDS:
+		if not partner.demand.has(key): not_wanted = key
+	sim.ledger.apply({not_wanted:5000},"test","public")
+	check(sim.command_trade_sell(pick[0],not_wanted,2) == 0,"a good it does not ask for cannot be sold")
+	var want: String = partner.demand.keys()[0]
+	var asked: int = int(partner.demand[want].units)
+	sim.ledger.apply({want:(asked+5)*1000},"test","public")
+	var stock: int = sim.ledger.amount(want)
+	var half: int = int(asked/2)
+	check(sim.command_trade_sell(pick[0],want,half) == half,"part of a demand is sent")
+	check(sim.ledger.amount(want) == stock-half*1000,"the goods leave now")
+	check(market.caravans.back().kind == "sell" and int(market.caravans.back().value) == half*Market.export_price(partner,want),"paid at the demand's price on arrival")
+	check(Market.demand_left(partner,want) == asked-half,"the demand shrinks")
+	check(sim.command_trade_sell(pick[0],want,99999) == asked-half,"cannot send more than it asks")
+	check(Market.demand_left(partner,want) == 0 and sim.command_trade_sell(pick[0],want,1) == 0,"a filled demand takes nothing more")
+	# Trust: 5 for a whole demand, its share for a part.
+	var p2: Dictionary = {"trust":10,"trust_tenths":0}
+	Market.gain_trust_share(p2,10,10)
+	check(int(p2.trust) == 15,"a whole demand gives 5 trust")
+	Market.gain_trust_share(p2,5,10)
+	Market.gain_trust_share(p2,5,10)
+	check(int(p2.trust) == 20,"two halves give 2.5 + 2.5")
+	Market.gain_trust_share(p2,5,10)
+	check(int(p2.trust) == 22 and int(p2.trust_tenths) == 5,"half a demand gives 2.5, kept in tenths")
 	# --- Smugglers --------------------------------------------------------------------------
 	check(sim.command_smuggler_buy("R15",1) == 0,"no den: no smugglers")
 	add_building(sim,"test_den","B28")
@@ -114,7 +135,7 @@ func run() -> void:
 	var ui_lots: int = int(ui_market.partners[ui_pick[0]].offer[ui_pick[1]].lots)
 	m.actions.buy.emit_signal("pressed")
 	check(int(ui_market.partners[ui_pick[0]].offer[ui_pick[1]].lots) == ui_lots-1,"pressing Order buys one lot")
-	check(m.trade_inputs.sell_good.get_item_text(0) != "R05.raw","goods have readable names")
+	check(m.trade_inputs.smuggle_good.get_item_text(0) != "R05.portion","goods have readable names")
 	check(m.actions.smuggle.disabled and m.summaries.smuggle.text.contains("B28"),"no den: smugglers unavailable")
 	m.trade_inputs.auto_retail.button_pressed = false
 	check(not Market.auto_enabled(ui_sim.state,"retail"),"the switch turns automatic retail imports off")

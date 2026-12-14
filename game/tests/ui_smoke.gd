@@ -473,4 +473,81 @@ func run() -> void:
 		quit(1)
 		return
 	print("PASS UI startup, Graphic Lab assets and toggles, time, selection, ration and language smoke")
+	var traffic_game := preload("res://simulation/simulation.gd").new()
+	if not traffic_game.new_game(2026,{"mode":"sandbox","population":50}):
+		printerr("FAIL truck route sandbox")
+		quit(1)
+		return
+	traffic_game.command_event_choice("walk")
+	main.enter_game(traffic_game)
+	var route: Node2D = main.map_view.truck_route
+	if route.curve == null or route.strip.mesh == null or route.travelling:
+		printerr("FAIL established tracks from the expedition yard to the gate")
+		quit(1)
+		return
+	var curve: Curve2D = route.curve
+	if not traffic_game.Expeditions.launch(traffic_game,Vector2i(1,0),"scout",[],1,0):
+		printerr("FAIL truck departure setup")
+		quit(1)
+		return
+	main.refresh(false)
+	main.set_process(false)
+	main._process(0.1)
+	if route.travelling:
+		printerr("FAIL truck moves while the game is paused")
+		quit(1)
+		return
+	main.set_speed(1)
+	main._process(0.1)
+	var slow: float = route.distance
+	main.set_speed(2)
+	main._process(0.1)
+	var medium: float = route.distance-slow
+	main.set_speed(4)
+	main._process(0.1)
+	var fast: float = route.distance-slow-medium
+	main.set_speed(0)
+	var dust = main.map_view.footprints
+	var frozen_age: float = dust.ash_age
+	main._process(2.0)
+	if slow <= 0.0 or not is_equal_approx(medium,2.0*slow) or not is_equal_approx(fast,4.0*slow) or not is_equal_approx(route.distance,slow+medium+fast) or dust.ash_age != frozen_age:
+		printerr("FAIL trucks or footprints do not follow the game clock")
+		quit(1)
+		return
+	var fresh: Vector2 = route.surface.get_shader_parameter("fresh_range")
+	if route.curve != curve or not route.travelling or fresh.x != 0.0 or fresh.y <= 0.0 or fresh.y >= route.distance:
+		printerr("FAIL expedition departure marks the track behind its truck")
+		quit(1)
+		return
+	route.advance(curve.get_baked_length())
+	if route.travelling or route.passes != 1:
+		printerr("FAIL truck departure leaves an established track after exiting")
+		quit(1)
+		return
+	print("PASS expedition truck leaves two ruts along its route")
+	main.manual_step(3)
+	var count: int = dust.slots.size()
+	if count == 0:
+		printerr("FAIL residents walk without leaving footprints")
+		quit(1)
+		return
+	dust.begin_walks([],{},int(traffic_game.state.tick))
+	main.set_speed(1)
+	main._process(main.hour_seconds*0.80)
+	if dust.slots.is_empty() or dust.slots.size() > count:
+		printerr("FAIL calm ash should preserve most existing footprints")
+		quit(1)
+		return
+	var storm_id := "ash_storm"
+	traffic_game.Events.open(traffic_game,storm_id,traffic_game.day(),traffic_game.Events.rng_for(traffic_game,storm_id))
+	main.refresh(false)
+	main.choose_event("cover")
+	main.accumulator = 0.0
+	main.set_speed(1)
+	main._process(main.hour_seconds*0.80)
+	if not traffic_game.Events.ash_storm_active(traffic_game.state) or not dust.slots.is_empty():
+		printerr("FAIL ash storm should quickly bury existing footprints")
+		quit(1)
+		return
+	print("PASS walking footprints accumulate and ash storms bury them")
 	quit(0)

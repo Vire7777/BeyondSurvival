@@ -6,6 +6,11 @@ const TABLE_PATH := "res://content/audio.json"
 const SETTINGS_PATH := "user://audio.cfg"
 const FADE := 2.5
 const MOURNING_SECONDS := 150.0
+const Events = preload("res://simulation/events.gd")
+# Music and sounds never share a channel: each has its own bus, so a building's
+# loop, a bell or a click can never stop or drown the music, and each has its
+# own volume in the options.
+const BUSES := {"music":"Music","ambience":"Ambience","effects":"Effects"}
 
 var table: Dictionary = {}
 var volumes: Dictionary = {"music":0.7,"ambience":0.6,"effects":0.8}
@@ -17,7 +22,14 @@ var bed: AudioStreamPlayer
 var wind: AudioStreamPlayer
 var ambience: AudioStreamPlayer
 var ambience_name: String = ""
+# The building whose sounds play: only while its screen is open.
+var ambience_building: String = ""
 var spots: Array = []
+# The building's one-off sounds still playing (a pump, an anvil, breathing).
+var spot_players: Array = []
+# The sounds of the open letter (its gavel, its crowd or radio, the pen of the
+# decision): they stop as soon as the letter closes.
+var letter_players: Array = []
 var spot_timer: float = 0.0
 var fx_player: AudioStreamPlayer
 var streams: Dictionary = {}
@@ -38,13 +50,14 @@ func _ready() -> void:
 	if file: table = JSON.parse_string(file.get_as_text())
 	if typeof(table) != TYPE_DICTIONARY: table = {}
 	load_settings()
-	music_a = add_player()
-	music_b = add_player()
+	ensure_buses()
+	music_a = add_player("music")
+	music_b = add_player("music")
 	music_current = music_a
-	bed = add_player()
-	wind = add_player()
-	ambience = add_player()
-	fx_player = add_player()
+	bed = add_player("ambience")
+	wind = add_player("ambience")
+	ambience = add_player("ambience")
+	fx_player = add_player("effects")
 	rng.randomize()
 	get_tree().node_added.connect(_on_node_added)
 
@@ -58,9 +71,18 @@ func _on_button_pressed(button: BaseButton) -> void:
 	var closing: bool = text == "×" or text.begins_with("←")
 	play_once(str(table.get("ui",{}).get("close" if closing else "click","")),volumes.effects*0.5)
 
-func add_player() -> AudioStreamPlayer:
+static func ensure_buses() -> void:
+	for kind in BUSES:
+		if AudioServer.get_bus_index(BUSES[kind]) >= 0: continue
+		AudioServer.add_bus()
+		var i: int = AudioServer.bus_count-1
+		AudioServer.set_bus_name(i,BUSES[kind])
+		AudioServer.set_bus_send(i,"Master")
+
+func add_player(kind: String) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.volume_db = -80.0
+	p.bus = BUSES[kind]
 	add_child(p)
 	return p
 
@@ -148,8 +170,7 @@ func update_game(sim, supply: Dictionary, selected_definition: String, ash: bool
 	# The Hum stops when the event says it did; it races or slows with it.
 	bed_target = 0.0 if pending == "hum_silence" else 0.55
 	bed_pitch = 1.35 if hum_mode == "fast" else (0.8 if hum_mode == "slow" else 1.0)
-	wind_target = 0.7 if pending == "ash_storm" else (0.2 if ash else 0.0)
-	set_ambience(selected_definition)
+	wind_target = 0.7 if Events.ash_storm_active(state) else (0.2 if ash else 0.0)
 
 # --- What happened ----------------------------------------------------------
 
@@ -196,19 +217,26 @@ func listen(state: Dictionary) -> void:
 		for sound in (sounds if sounds is Array else [sounds]):
 			play_later(str(sound),volumes.effects,delay)
 			delay += 1.6
-	if opened != "": play_later(opened,volumes.effects*0.8,0.4)
+	if opened != "": play_later(opened,volumes.effects*0.8,0.4,true)
 
-func play_later(sound: String, volume: float, delay: float) -> void:
+func play_later(sound: String, volume: float, delay: float, letter: bool = false) -> void:
 	if delay <= 0.0:
-		play_once(sound,volume)
+		var p: AudioStreamPlayer = play_once(sound,volume)
+		if letter: keep_letter_sound(p)
 		return
-	get_tree().create_timer(delay).timeout.connect(play_once.bind(sound,volume))
+	get_tree().create_timer(delay).timeout.connect(play_later.bind(sound,volume,0.0,letter))
 
 # --- Building ambience ------------------------------------------------------
 
+# Closing the building or opening another one silences the previous building:
+# its loop fades out and its one-off sounds stop at once.
 func set_ambience(definition_id: String) -> void:
+	if definition_id == ambience_building: return
+	ambience_building = definition_id
+	stop_spots()
 	var entry: Dictionary = table.get("buildings",{}).get(definition_id,{})
 	spots = entry.get("spots",[])
+	spot_timer = rng.randf_range(2.0,6.0)
 	var loop: String = str(entry.get("loop",""))
 	if loop == ambience_name: return
 	ambience_name = loop
@@ -220,23 +248,46 @@ func set_ambience(definition_id: String) -> void:
 	ambience.stream = s
 	ambience.volume_db = -80.0
 	ambience.play()
-	spot_timer = rng.randf_range(2.0,6.0)
+
+func stop_spots() -> void:
+	for p in spot_players:
+		if is_instance_valid(p):
+			p.stop()
+			p.queue_free()
+	spot_players.clear()
 
 # --- Effects ----------------------------------------------------------------
 
-func fx(kind: String) -> void:
+func fx(kind: String) -> AudioStreamPlayer:
 	var sound: String = str(table.get("fx",{}).get(kind,kind))
-	play_once(sound,volumes.effects)
+	return play_once(sound,volumes.effects)
 
-func play_once(sound: String, volume: float) -> void:
+func letter_fx(kind: String) -> void:
+	keep_letter_sound(fx(kind))
+
+func keep_letter_sound(p: AudioStreamPlayer) -> void:
+	if p == null: return
+	letter_players = letter_players.filter(func(q): return is_instance_valid(q))
+	letter_players.append(p)
+
+func stop_letter_sounds() -> void:
+	for p in letter_players:
+		if is_instance_valid(p):
+			p.stop()
+			p.queue_free()
+	letter_players.clear()
+
+func play_once(sound: String, volume: float, kind: String = "effects") -> AudioStreamPlayer:
 	var s: AudioStream = stream(sound,false)
-	if s == null or volume <= 0.001: return
+	if s == null or volume <= 0.001: return null
 	var p := AudioStreamPlayer.new()
+	p.bus = BUSES[kind]
 	p.stream = s
 	p.volume_db = db(volume)
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
+	return p
 
 # --- Fades ------------------------------------------------------------------
 
@@ -259,7 +310,10 @@ func _process(delta: float) -> void:
 		spot_timer -= delta
 		if spot_timer <= 0.0:
 			spot_timer = rng.randf_range(6.0,14.0)
-			play_once(str(spots[rng.randi_range(0,spots.size()-1)]),volumes.ambience*0.8)
+			var p: AudioStreamPlayer = play_once(str(spots[rng.randi_range(0,spots.size()-1)]),volumes.ambience*0.8,"ambience")
+			if p != null:
+				spot_players = spot_players.filter(func(q): return is_instance_valid(q))
+				spot_players.append(p)
 
 func fade(p: AudioStreamPlayer, target: float, step: float) -> void:
 	var current: float = 0.0 if p.volume_db <= -79.0 else db_to_linear(p.volume_db)

@@ -3,6 +3,9 @@ extends "res://presentation/town_view.gd"
 ## Ground is continuous; logic and parcel boundaries are hidden in the art view.
 const Perimeter = preload("res://presentation/perimeter.gd")
 const AshEnvironment = preload("res://presentation/ash_environment.gd")
+const TruckRoute = preload("res://presentation/bastion_truck_route.gd")
+const Footprints = preload("res://presentation/ash_footprints.gd")
+const Events = preload("res://simulation/events.gd")
 const LAB_ZOOM: float = 0.96
 const INNER_ZOOM_MIN: float = 0.96
 const INNER_ZOOM_MAX: float = 5.7
@@ -15,6 +18,7 @@ const ART_IDS: Array = ["B01","B02","B03","B04","B06","B08","B09","B10"]
 const EDGE_DIRS: Array = [Vector2i(-1,0),Vector2i(1,0),Vector2i(0,-1),Vector2i(0,1)]
 var lab_enabled: bool = true
 var ash_enabled: bool = true
+var ash_storm := false
 var labels_enabled: bool = false
 var building_art: Dictionary = {}
 var building_masks: Dictionary = {}
@@ -22,6 +26,9 @@ var wall_art: Array = []
 var prop_art: Array = []
 var person_art: Array = []
 var terrain_art: Texture2D
+var ash_surface: Sprite2D
+var truck_route: Node2D
+var footprints: MultiMeshInstance2D
 var shadow_art: Texture2D
 var gate_post_art: Texture2D
 var art_ready: bool = false
@@ -29,6 +36,7 @@ var geometry_key: int = 0
 var geometry_valid: bool = false
 var road_edges: Array = []
 var road_points: Array = []
+var roadside_props: Dictionary = {}
 var static_items: Array = []
 var tower_items: Array = []
 var tower_definitions: Dictionary = {}
@@ -54,6 +62,21 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_ALL
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	terrain_art = load(ART+"ash_ground.jpg") as Texture2D
+	ash_surface = Sprite2D.new()
+	ash_surface.centered = false
+	ash_surface.show_behind_parent = true
+	var ground_material := ShaderMaterial.new()
+	ground_material.shader = preload("res://presentation/b20_ground.gdshader")
+	ground_material.set_shader_parameter("ash",TruckRoute.ASH)
+	ash_surface.material = ground_material
+	ash_surface.hide()
+	add_child(ash_surface)
+	truck_route = TruckRoute.new()
+	truck_route.hide()
+	add_child(truck_route)
+	footprints = Footprints.new()
+	footprints.hide()
+	add_child(footprints)
 	shadow_art = load(ART+"shadow.png") as Texture2D
 	gate_post_art = load(FALLBACK_DEFENSES+"gate_post.png") as Texture2D
 	for id in ART_IDS:
@@ -102,12 +125,25 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 	var key: int = hash([state.seed,state.map.size,state.map.gate,terrain,plots])
 	var changed: bool = reset or not geometry_valid or key != geometry_key
 	super.set_data(state,building_definitions,movement,reset)
+	ash_storm = Events.ash_storm_active(state)
+	if reset:
+		footprints.clear_all()
+		begin_walking_hour(state,movement)
 	if changed:
 		geometry_key = key
 		geometry_valid = true
 		cache_geometry()
 	else:
 		refresh_building_items()
+	if ash_world.available:
+		var previous_route: int = truck_route.route_key
+		var yard_art: Dictionary = evolution_art.entries.get("B20",{}) if evolution_art != null else {}
+		truck_route.sync(state,geometry_key,yard_art,reset)
+		if changed or truck_route.route_key != previous_route:
+			roadside_props.clear()
+			for item in static_items:
+				if item.kind == "prop" and truck_route.crosses_prop(item.pos):
+					roadside_props[item.pos] = true
 	if changed:
 		tower_definitions = ash_world.defenses.duplicate(true)
 		tower_items = static_items.filter(func(item): return str(item.get("defense_id", "")).begins_with("tower_"))
@@ -130,6 +166,16 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 		ash_world.tower_count = active.size()
 	if reset:
 		fit_map()
+
+func begin_walking_hour(state: Dictionary, movement: Dictionary) -> void:
+	footprints.begin_walks(state.residents,movement,int(state.tick))
+
+func advance_clock(hours: float, phase: float, storm: bool) -> void:
+	if hours <= 0.0 or not ash_world.available:
+		return
+	footprints.advance(hours,phase,storm)
+	if truck_route.advance(hours):
+		queue_redraw()
 
 func zoom_by(factor: float) -> void:
 	# Used by mouse wheel and HUD buttons. Wider minimum to expose more forest, the outer path and the gate area.
@@ -171,7 +217,7 @@ func _process(delta: float) -> void:
 			pan += direction.normalized()*320.0*delta
 			queue_redraw()
 	if lab_enabled and ash_enabled:
-		ash_clock = fmod(ash_clock+delta,120.0)
+		ash_clock = fmod(ash_clock+delta*(4.0 if ash_storm else 1.0),120.0)
 		ash_elapsed += delta
 		if ash_elapsed >= 0.09:
 			ash_elapsed = 0.0
@@ -349,7 +395,8 @@ func cache_geometry() -> void:
 		var center: Vector2 = cell_pos(b.pos)+iso(0.5,0.5)
 		static_items.append({"kind":"building_art","pos":center,"depth":float(b.pos[0])+float(b.pos[1])+2.0,"data":b})
 	if ash_world.available:
-		var environment_items: Array = ash_world.rebuild(world,road_edges,road_points,geometry_key)
+		var environment_items: Array = ash_world.rebuild(world,geometry_key)
+		ash_surface.texture = ash_world.ground_texture
 		if ash_world.ground_texture != null and not environment_items.is_empty():
 			var enhanced: Array = []
 			for item in static_items:
@@ -362,6 +409,9 @@ func cache_geometry() -> void:
 
 func _draw() -> void:
 	if not lab_enabled or not art_ready:
+		ash_surface.hide()
+		truck_route.hide()
+		footprints.hide()
 		var original_world: Dictionary = world
 		if not demolished.is_empty():
 			world = world.duplicate()
@@ -374,13 +424,19 @@ func _draw() -> void:
 		world = original_world
 		return
 	var started: int = Time.get_ticks_usec()
-	draw_rect(Rect2(Vector2.ZERO,size),Color("292827"))
 	if world.is_empty() or size.x < 5.0 or size.y < 5.0:
+		ash_surface.hide()
+		truck_route.hide()
+		footprints.hide()
+		draw_rect(Rect2(Vector2.ZERO,size),Color("292827"))
 		return
 	var n: int = int(world["size"])
 	var base: float = minf(maxf(0.1,(size.x-28.0)/(n*HW*2.0)),maxf(0.1,(size.y-44.0)/(n*HH*2.0+106.0)))
 	draw_scale = base*zoom_factor
 	var enhanced: bool = ash_world.available and ash_world.ground_texture != null
+	ash_surface.visible = enhanced
+	truck_route.visible = enhanced
+	footprints.visible = enhanced
 	if enhanced:
 		# Never expose a void past the edge of the prepared environment.
 		draw_scale = maxf(draw_scale,maxf(size.x/AshEnvironment.GROUND_SIZE.x,size.y/AshEnvironment.GROUND_SIZE.y))
@@ -392,11 +448,17 @@ func _draw() -> void:
 		draw_origin.x = clampf(draw_origin.x,minf(low.x,high.x),maxf(low.x,high.x))
 		draw_origin.y = clampf(draw_origin.y,minf(low.y,high.y),maxf(low.y,high.y))
 		pan = draw_origin-origin_base
+		ash_surface.position = draw_origin+AshEnvironment.GROUND_POS*draw_scale
+		ash_surface.scale = Vector2.ONE*draw_scale
+		truck_route.position = draw_origin
+		truck_route.scale = Vector2.ONE*draw_scale
+		footprints.position = draw_origin
+		footprints.scale = Vector2.ONE*draw_scale
+	else:
+		draw_rect(Rect2(Vector2.ZERO,size),Color("292827"))
 	draw_set_transform(draw_origin,0,Vector2(draw_scale,draw_scale))
 	var view_rect := Rect2(-draw_origin/draw_scale,size/draw_scale)
-	if enhanced:
-		draw_texture_rect(ash_world.ground_texture,Rect2(AshEnvironment.GROUND_POS,AshEnvironment.GROUND_SIZE),false)
-	else:
+	if not enhanced:
 		# v0.0.2 art fallback in case the new art pack is incomplete.
 		draw_texture_rect(terrain_art,Rect2(Vector2(-1024,-290),Vector2(2048,1408)),false)
 		for edge in road_edges:
@@ -411,11 +473,13 @@ func _draw() -> void:
 	for cached in static_items:
 		if cached.kind == "building_art" and demolished.has(str(cached.data.id)):
 			continue
+		if enhanced and cached.kind == "prop" and roadside_props.has(cached.pos):
+			continue
 		var item: Dictionary = cached
 		if item.kind == "environment":
 			var defense_id: String = str(item.get("defense_id",""))
 			if not defense_id.is_empty():
-				item = ash_world.resolved_item(item,visual_level(defense_id),gate_open)
+				item = ash_world.resolved_item(item,visual_level(defense_id),gate_open or truck_route.gate_in_use())
 			var bounds: Rect2 = item.rect
 			if view_rect.intersects(bounds):
 				items.append(item)
@@ -427,8 +491,10 @@ func _draw() -> void:
 			continue
 		var idx: int = int(str(p.id).get_slice("_",1))
 		var xy: Vector2 = moving_cell(p)
-		var offset: Vector2 = Vector2(float(posmod(idx*13,7)-3),float(posmod(idx*7,5)-2))
+		var offset := resident_art_offset(idx)
 		moving_items.append({"kind":"person_art","depth":xy.x+xy.y+0.16+offset.y/HH,"pos":iso(xy.x,xy.y)+offset,"data":p,"index":idx,"stable_order":idx})
+	if enhanced and truck_route.travelling:
+		moving_items.append(truck_route.moving_item())
 	moving_items.sort_custom(_depth_less)
 	# Merge the independently sorted residents into the cached static order.
 	# No moving resident can reorder a pair of overlapping wall modules.
@@ -482,6 +548,10 @@ func _draw() -> void:
 					draw_texture_rect(tex,Rect2(position-Vector2(w*0.5,h*0.88),Vector2(w,h)),false)
 			"building_art": paint_building(position,item.data)
 			"person_art": paint_resident(position,item.data,int(item.index))
+			"truck":
+				var width: float = truck_route.sprite_width()
+				draw_texture_rect(shadow_art,Rect2(position-Vector2(width*0.52,width*0.23),Vector2(width*1.04,width*0.52)),false,Color(1,1,1,0.60))
+				truck_route.paint(self,position,item.direction)
 	if labels_enabled:
 		for item in static_items:
 			var defense_id: String = str(item.get("defense_id",""))
@@ -513,7 +583,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if ash_enabled:
 		# A deliberately inexpensive atmosphere pass, independent from the simulation clock.
-		for i in range(96):
+		for i in range(192 if ash_storm else 96):
 			var px: float = fposmod(float(i*137)+ash_clock*(10.0+float(i%7)),maxf(size.x,1.0))
 			var py: float = fposmod(float(i*73)+ash_clock*(6.0+float(i%4)),maxf(size.y,1.0))
 			draw_circle(Vector2(px,py),0.6+float(i%3)*0.28,Color(0.75,0.73,0.69,0.15+float(i%4)*0.035))
@@ -546,11 +616,11 @@ func paint_building(center: Vector2,b: Dictionary) -> void:
 
 func paint_resident(pos: Vector2,p: Dictionary,idx: int) -> void:
 	var route: Array = paths.get(p.id,[])
-	var moving: bool = route.size() > 1 and progress < 0.75
+	var moving: bool = route.size() > 1 and progress < WALK_PORTION
 	var frame: int = 0
 	var side: int = posmod(idx,4)
 	if moving:
-		var t: float = minf(progress/0.75,1.0)*float(route.size()-1)
+		var t: float = minf(progress/WALK_PORTION,1.0)*float(route.size()-1)
 		var i: int = mini(int(floor(t)),route.size()-1)
 		var j: int = mini(i+1,route.size()-1)
 		var a: Vector2 = cell_pos(route[i])
@@ -561,7 +631,7 @@ func paint_resident(pos: Vector2,p: Dictionary,idx: int) -> void:
 		frame = 1+posmod(int(t*8.0),4)
 	var variant: int = posmod(idx,6)
 	var tex: Texture2D = person_art[variant][side][frame]
-	var scale: float = RESIDENT_VISUAL_SCALE * (0.69 if int(p.age)<12 else (0.86 if int(p.age)<18 else 1.0))
+	var scale: float = RESIDENT_VISUAL_SCALE*resident_art_age_scale(int(p.age))
 	if tex == null:
 		draw_person(pos,p)
 		return

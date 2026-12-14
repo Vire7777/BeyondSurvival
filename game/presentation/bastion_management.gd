@@ -219,8 +219,8 @@ func build_economy(parent: VBoxContainer) -> Array:
 	actions["buy"] = UI.button(buy_row,t("Order","Commander"),buy_selected,true)
 	summaries["buy"] = UI.label(offer_card,"")
 	var trade_right := UI.column(trade_columns)
-	var sell := UI.card(trade_right,t("Sell to the selected bastion","Vendre au bastion sélectionné"))
-	trade_inputs["sell_good"] = choice(sell,Market.EXPORTS.keys())
+	var sell := UI.card(trade_right,t("Demands of the selected bastion","Demandes du bastion sélectionné"))
+	table_for(sell,"demand",[t("Good","Bien"),t("Still wanted","Encore demandé"),t("Price per unit","Prix unitaire"),t("In stock","En réserve")],120).item_selected.connect(refresh_trade)
 	var sell_row := UI.row(sell)
 	trade_inputs["sell"] = spin(sell_row)
 	actions["sell"] = UI.button(sell_row,t("Send","Envoyer"),sell_selected,true)
@@ -242,7 +242,7 @@ func build_economy(parent: VBoxContainer) -> Array:
 	return [stocks,loan,trade_policy]
 
 func build_politics(parent: VBoxContainer) -> Array:
-	politics_pages = UI.pages(parent,[t("Rations and tax","Rations et impôt"),t("Laws","Lois"),t("Council","Conseil"),t("Organizations","Organisations"),t("Burners","Brûleurs"),t("Army","Armée")])
+	politics_pages = UI.pages(parent,[t("Rations and tax","Rations et impôt"),t("Laws","Lois"),t("Council","Conseil"),t("Organizations","Organisations"),t("Burners","Brûleurs"),t("Army","Armée"),t("Intelligence","Renseignement")])
 	var policies := UI.row(UI.view(politics_pages,0))
 	var ration := UI.card(UI.column(policies),t("Public rations","Rations publiques"))
 	var tax := UI.card(UI.column(policies),t("Income tax","Impôt sur le revenu"))
@@ -264,7 +264,79 @@ func build_politics(parent: VBoxContainer) -> Array:
 	var demands := UI.card(UI.column(tribute,1.45),t("Tribute and defence","Tribut et défense"))
 	var reply := summaries_for(UI.column(tribute),"tribute",t("Reply to the tribute","Répondre au tribut"))
 	build_army(UI.view(politics_pages,5))
+	build_intel(UI.view(politics_pages,6))
 	return [ration,tax,org_controls,projects,demands,reply]
+
+# --- Intelligence (decision 2026-12-14) --------------------------------------------------
+# From the Council house: a daily budget per target fills a knowledge bar; the reports
+# grow more detailed with it.
+
+func intel_name(target: String) -> String:
+	match target:
+		"council": return t("The Council","Le Conseil")
+		"dissidents": return t("Dissidents and plots","Dissidents et complots")
+		"mafia": return t("The underworld","La pègre")
+		"root": return t("The Patient Root","La Racine patiente")
+		"burners": return t("The Burners","Les Brûleurs")
+	if target.begins_with("faith"): return org_name(target)
+	if target.begins_with("partner"):
+		var partners: Array = Market.ensure(main.sim.state).partners
+		var i: int = int(target.substr(7))
+		if i < partners.size(): return str(partners[i].name)
+	return target
+
+func build_intel(page: VBoxContainer) -> void:
+	var columns := UI.row(page)
+	var left := UI.column(columns,1.4)
+	var card := UI.card(left,t("Informants","Informateurs"))
+	table_for(card,"intel",[t("Target","Cible"),t("Budget a day","Budget par jour"),t("Knowledge","Connaissance")],260).item_selected.connect(refresh_intel_report)
+	var row := UI.row(card)
+	var box := SpinBox.new()
+	box.min_value = 0
+	box.max_value = Sim.Intel.MAX_BUDGET
+	box.step = 1
+	box.suffix = " j"
+	box.custom_minimum_size.x = 110
+	row.add_child(box)
+	trade_inputs["intel"] = box
+	actions["intel"] = UI.button(row,t("Set the budget","Fixer le budget"),set_intel_budget,true)
+	summaries["intel_cost"] = UI.label(card,"")
+	summaries_for(UI.column(columns),"intel_report",t("Report","Rapport"),true)
+
+func set_intel_budget() -> void:
+	var target := UI.selection(tables.intel)
+	if target == "": return
+	main.sim.command_intel_budget(target,int(trade_inputs.intel.value))
+	update_intel()
+
+func update_intel() -> void:
+	var sim = main.sim
+	if sim == null or not tables.has("intel"): return
+	var rows: Array = []
+	for target in Sim.Intel.targets(sim.state):
+		var k: int = Sim.Intel.knowledge(sim.state,target)
+		var bar: String = "▮".repeat(int(k/10))+"▯".repeat(10-int(k/10))
+		rows.append([target,intel_name(target),"%d j" % Sim.Intel.budget(sim.state,target),"%s %d %%" % [bar,k]])
+	var selected := UI.selection(tables.intel)
+	UI.fill(tables.intel,rows,"council" if selected == "" else selected)
+	summary("intel_cost",t("Paid every day to informants among the residents: %d j. Up to %d j a target; the most detailed reports need the most. A lowered budget lets knowledge fade slowly.","Versé chaque jour à des informateurs parmi les habitants : %d j. Jusqu’à %d j par cible ; les rapports les plus détaillés demandent le maximum. Un budget réduit laisse la connaissance s’effacer lentement.") % [Sim.Intel.daily_cost(sim.state),Sim.Intel.MAX_BUDGET])
+	actions.intel.disabled = sim.state.status != "active"
+	refresh_intel_report()
+
+func refresh_intel_report() -> void:
+	var target := UI.selection(tables.intel)
+	if target == "":
+		summary("intel_report",t("Select a target.","Choisissez une cible."))
+		return
+	if not trade_inputs.intel.has_focus(): trade_inputs.intel.set_value_no_signal(Sim.Intel.budget(main.sim.state,target))
+	summary("intel_report",intel_name(target)+"\n\n"+"\n".join(Sim.Intel.report(main.sim,target,"fr" if main.language == "fr" else "en")))
+
+# What the leader knows of an advisor's trust: nothing without informants.
+func advisor_trust_text(a: Dictionary) -> String:
+	var k: int = Sim.Intel.knowledge(main.sim.state,"council")
+	if k >= Sim.Intel.TIERS[2]: return "%d / 100" % int(a.trust)
+	if k >= Sim.Intel.TIERS[1]: return Sim.Intel.trust_word(int(a.trust),"fr" if main.language == "fr" else "en")
+	return t("unknown","inconnue")
 
 func build_journal(parent: VBoxContainer) -> void:
 	var filter := OptionButton.new()
@@ -649,7 +721,9 @@ func buy_selected() -> void:
 
 func sell_selected() -> void:
 	if selected_partner() < 0: return
-	main.sim.command_trade_sell(selected_partner(),chosen(trade_inputs.sell_good),int(trade_inputs.sell.value))
+	var key := UI.selection(tables.demand)
+	if key == "": return
+	main.sim.command_trade_sell(selected_partner(),key,int(trade_inputs.sell.value))
 	main.update_economy()
 
 func smuggle_selected() -> void:
@@ -660,7 +734,7 @@ func refresh_trade() -> void:
 	var sim = main.sim
 	if sim == null or trade_inputs.is_empty(): return
 	var market: Dictionary = Market.ensure(sim.state)
-	for box in [trade_inputs.sell_good,trade_inputs.smuggle_good]:
+	for box in [trade_inputs.smuggle_good]:
 		for i in box.item_count:
 			box.set_item_text(i,resource_name(str(box.get_item_metadata(i))))
 	var active: bool = sim.state.status == "active"
@@ -687,14 +761,22 @@ func refresh_trade() -> void:
 		var price: int = int(partner.offer[good].price)
 		summaries.buy.text = t("Total %s, paid now. Arrival in %d days; %d %% risk of trouble on the way.","Total %s, payé tout de suite. Arrivée dans %d jours ; %d %% de risque d’incident en route.") % [money(price*lots),Market.travel_days(partner),Market.risk(partner)]
 	actions.buy.disabled = not active or not post or partner.is_empty() or good == "" or not partner.offer.has(good) or int(partner.offer.get(good,{}).get("lots",0)) <= 0 or treasury < int(partner.offer.get(good,{}).get("price",1 << 30))
-	var sell_good := chosen(trade_inputs.sell_good)
+	var demands: Array = []
+	if not partner.is_empty():
+		for key in partner.get("demand",{}):
+			demands.append([key,resource_name(str(key)),"%d / %d" % [Market.demand_left(partner,str(key)),int(partner.demand[key].units)],money(Market.export_price(partner,str(key))),str(int(sim.ledger.amount(str(key))/1000))])
+	UI.fill(tables.demand,demands)
+	var sell_good := UI.selection(tables.demand)
 	var units: int = int(trade_inputs.sell.value)
-	var in_stock: int = int(sim.ledger.amount(sell_good)/1000)
+	var in_stock: int = int(sim.ledger.amount(sell_good)/1000) if sell_good != "" else 0
+	var left: int = Market.demand_left(partner,sell_good) if not partner.is_empty() and sell_good != "" else 0
 	if partner.is_empty():
 		summaries.sell.text = t("Select a bastion first.","Choisissez d’abord un bastion.")
+	elif sell_good == "":
+		summaries.sell.text = t("Select a demand. Demands change with the bastion's offer. Filling a whole demand raises its trust by 5; a part, by its share.","Choisissez une demande. Les demandes changent avec l’offre du bastion. Remplir toute une demande augmente sa confiance de 5 ; une partie, de sa part.")
 	else:
-		summaries.sell.text = t("%s in stock. %s per unit, paid when the caravan arrives (%d days).","%s en réserve. %s l’unité, payé à l’arrivée de la caravane (%d jours).") % [quantity(sell_good,sim.ledger.amount(sell_good)),money(Market.export_price(partner,sell_good)),Market.travel_days(partner)]
-	actions.sell.disabled = not active or not post or partner.is_empty() or in_stock < units
+		summaries.sell.text = t("%d still wanted, %d in stock. %s for %d units, paid when the caravan arrives (%d days); %d %% risk of trouble on the way.","Encore %d demandés, %d en réserve. %s pour %d unités, payé à l’arrivée de la caravane (%d jours) ; %d %% de risque d’incident en route.") % [left,in_stock,money(Market.export_price(partner,sell_good)*mini(units,left)),mini(units,left),Market.travel_days(partner),Market.risk(partner)]
+	actions.sell.disabled = not active or not post or partner.is_empty() or sell_good == "" or in_stock < 1 or left < 1
 	var smuggle_good := chosen(trade_inputs.smuggle_good)
 	var den: bool = sim.smugglers_open()
 	var smuggle_price: int = Market.smuggler_lot_price(sim.state,smuggle_good)
@@ -717,6 +799,7 @@ func transaction_name(key: String) -> String:
 		"tax": return t("Taxes","Impôts")
 		"wages": return t("Wages","Salaires")
 		"construction_wage": return t("Construction wages","Salaires de chantier")
+		"intel": return t("Informants","Informateurs")
 		"expedition_wages": return t("Expedition pay","Rémunération d’expédition")
 		"expedition_reserve": return t("Expedition reservation","Réservation d’expédition")
 		"expedition_refund": return t("Expedition refund","Remboursement d’expédition")
@@ -734,10 +817,11 @@ func update_politics() -> void:
 	var texts := Sim.Events.texts()
 	for a in Sim.Events.advisors(sim):
 		var leaning := Sim.Events.say(texts.leanings.get(str(a.leaning),{}),main.language)
-		council.append([a.id,a.name,leaning,"%d / 100" % int(a.trust)])
+		council.append([a.id,a.name,leaning,advisor_trust_text(a)])
 	var selected := UI.selection(tables.council)
 	UI.fill(tables.council,council,(str(council[0][0]) if not council.is_empty() else "") if selected == "" else selected)
 	refresh_councillor_detail()
+	update_intel()
 	var b: Dictionary = Sim.Burners.ensure(sim.state)
 	var relation := int(b.relation)
 	var refusal := maxi(0,relation-30)
@@ -824,7 +908,7 @@ func refresh_councillor_detail() -> void:
 	var id := UI.selection(tables.council)
 	for advisor in Sim.Events.advisors(main.sim):
 		if str(advisor.id) == id:
-			summary("councillor",Sim.Events.advisor_line(advisor,main.language))
+			summary("councillor",Sim.Events.advisor_line(advisor,main.language,advisor_trust_text(advisor)))
 			return
 	summary("councillor",t("Select a councillor.","Sélectionnez un conseiller."))
 

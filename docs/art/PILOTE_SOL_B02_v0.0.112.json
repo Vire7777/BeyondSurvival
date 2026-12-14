@@ -1,0 +1,85 @@
+{
+  "version": "0.0.112",
+  "method": "ImageGen puis recadrage des sprites sur les anciens canevas dans Godot",
+  "b02": [
+    {
+      "canvas": [
+        500,
+        272
+      ],
+      "file": "b02_l1.png",
+      "source_bounds": [
+        370,
+        33,
+        922,
+        854
+      ],
+      "target_bounds": [
+        112,
+        11,
+        276,
+        251
+      ],
+      "source": "exec-4743fa5a-ce2a-49f1-86ba-2199bbd6c236.png",
+      "source_sha256": "037c0b4865391aba642274456ce514a96fb66749d937af6b6b65aeb274f7d349",
+      "output_sha256": "60a2b71a2d8a6a2e18354f91e25882e821fda394f9051245c886ba454ffa2aad"
+    },
+    {
+      "canvas": [
+        500,
+        390
+      ],
+      "file": "b02_l2.png",
+      "source_bounds": [
+        188,
+        26,
+        1038,
+        1046
+      ],
+      "target_bounds": [
+        68,
+        12,
+        363,
+        368
+      ],
+      "source": "exec-05b6dfd1-522f-4ff1-bd66-acefaa8c0470.png",
+      "source_sha256": "966179eaa09eaf0a74f16afabbcaedaf442074161357cd87129a4e7c17d7ca30",
+      "output_sha256": "17e69267b29be9a5f879fbcc015ba635b4b3699ad27256732a91e8a484532bd1"
+    },
+    {
+      "canvas": [
+        500,
+        470
+      ],
+      "file": "b02_l3.png",
+      "source_bounds": [
+        43,
+        26,
+        1199,
+        1180
+      ],
+      "target_bounds": [
+        29,
+        12,
+        442,
+        449
+      ],
+      "source": "exec-754354ba-1b66-401a-a6b7-5c168eeba124.png",
+      "source_sha256": "16f405ab6271f580f9ddbb06b4835a82da1772efaa20b6c686443a8e6b44b4f8",
+      "output_sha256": "f4f12ab165d6d816440c54c14a3d856613553c52e1a3835743909efd34bdf168"
+    }
+  ],
+  "terrain": {
+    "source": "exec-7390375c-e03e-43e3-a4a3-d9050c263ccb.png",
+    "source_sha256": "d085aa104fe6f2a69b8f223211fcdc94be48548c106f3f9678cf5baff249e42f",
+    "rgb_shift": [
+      16,
+      14,
+      16
+    ],
+    "outputs": {
+      "game/art/environment/ash/ash_field.jpg": "31ad1702a076ebd809431fa6dd0c524a712e5a024506a2743d34cfc33524b911",
+      "game/art/environment/ash_ground.jpg": "2e2ef486425fb23dbe90217ccfad11f1a4a5415d232351b1d7490f4bfbb8f3d5"
+    }
+  }
+}

@@ -1,0 +1,793 @@
+{
+  "version": "0.0.120",
+  "method": "Built-in ImageGen, alignment to original transparent canvas in Godot",
+  "buildings": {
+    "B01": {
+      "prompts": [
+        "Precisely retouch the FIRST image, the original SOUPIR Council House B01 level 1 sprite. The SECOND and THIRD images are material and texture references ONLY (workers’ housing B02 and Expedition Yard B20). Return exactly one retouched building on an alpha-transparent canvas, full isolated subject with clear padding. Lock the target’s geometric silhouette, true screen-facing diagonal axes ±26.565 degrees, exact camera, all architecture, position and relative size of stairs, roof tiers, doors and flags, building width and height, footprint and proportions. Preserve the genuine civic seal motif and placement, warm restrained amber windows, dark reddish civic cloth. Keep the compact low deep civic hall, one tall chimney at upper left, squat rectangular roof monitor exactly in place, the timber civic banner with its existing pale seal on the corner, left window bank and the wide stairs on the right face. The task is a material and fine-detail pass only: make wood grain, patched corrugated iron, reclaimed steel straps/rivets, cracks and concrete edges clearer at small sprite scale. Add deposits of dry volcanic grey ash on every up-facing roof, step, landing, ledge, metal duct and canvas fold with windward accumulation, as on the two references, leaving architectural joins readable. Post-apocalyptic industrial material, grey-brown metal, soot, salvage, matte patina. Maintain the target's subdued palette and detached contact baseline. No background, no detached ground, no loose objects, no people, no greenery, no snow, no new architecture, no crop, no extra windows, no outlined look, no new writing or logos.",
+        "Precisely retouch the FIRST image, the original SOUPIR Council House B01 level 2 sprite. The SECOND and THIRD images are material and texture references ONLY (workers’ housing B02 and Expedition Yard B20). Return exactly one retouched building on an alpha-transparent canvas, full isolated subject with clear padding. Lock the target’s geometric silhouette, true screen-facing diagonal axes ±26.565 degrees, exact camera, all architecture, position and relative size of stairs, roof tiers, doors and flags, building width and height, footprint and proportions. Preserve the genuine civic seal motif and placement, warm restrained amber windows, dark reddish civic cloth. Keep the deep second-height clerestory, exactly two vents in their current locations, left cylindrical tank and curved duct, the three existing civic cloth signs and doorway and steps on the right face. The task is a material and fine-detail pass only: make wood grain, patched corrugated iron, reclaimed steel straps/rivets, cracks and concrete edges clearer at small sprite scale. Add deposits of dry volcanic grey ash on every up-facing roof, step, landing, ledge, metal duct and canvas fold with windward accumulation, as on the two references, leaving architectural joins readable. Post-apocalyptic industrial material, grey-brown metal, soot, salvage, matte patina. Maintain the target's subdued palette and detached contact baseline. No background, no detached ground, no loose objects, no people, no greenery, no snow, no new architecture, no crop, no extra windows, no outlined look, no new writing or logos.",
+        "Precisely retouch the FIRST image, the original SOUPIR Council House B01 level 3 sprite. The SECOND and THIRD images are material and texture references ONLY (workers’ housing B02 and Expedition Yard B20). Return exactly one retouched building on an alpha-transparent canvas, full isolated subject with clear padding. Lock the target’s geometric silhouette, true screen-facing diagonal axes ±26.565 degrees, exact camera, all architecture, position and relative size of stairs, roof tiers, doors and flags, building width and height, footprint and proportions. Preserve the genuine civic seal motif and placement, warm restrained amber windows, dark reddish civic cloth. Keep the wide heavy civic entrance on the right with its broad stair and two low fire bowls, the left broad service wing, stepped roofs, clerestory, chimneys, large worn civic banners and existing silhouette. The task is a material and fine-detail pass only: make wood grain, patched corrugated iron, reclaimed steel straps/rivets, cracks and concrete edges clearer at small sprite scale. Add deposits of dry volcanic grey ash on every up-facing roof, step, landing, ledge, metal duct and canvas fold with windward accumulation, as on the two references, leaving architectural joins readable. Post-apocalyptic industrial material, grey-brown metal, soot, salvage, matte patina. Maintain the target's subdued palette and detached contact baseline. No background, no detached ground, no loose objects, no people, no greenery, no snow, no new architecture, no crop, no extra windows, no outlined look, no new writing or logos."
+      ],
+      "levels": [
+        {
+          "aspect_delta": 0.00148707389613345,
+          "canvas": [
+            500,
+            227
+          ],
+          "file": "b01_l1.png",
+          "original_sha256": "9ec15db3589699231de18f79e3fae03e4a3b3bc21c5447354b9d1c82aa8d74d5",
+          "output_sha256": "176cff83b80f9de23b1f79cb522b4663a54f4d882185433ef5902a322e45b31e",
+          "silhouette_overlap": 0.979982432619851,
+          "source": "exec-535699b4-e8de-4acf-8801-da57402e3ba2.png",
+          "source_bounds": [
+            363,
+            30,
+            1105,
+            806
+          ],
+          "source_sha256": "241c27d4a34cddd3628e59f3404f843681b8153e996bb4e4dd0cf18742a0cdb8",
+          "target_bounds": [
+            109,
+            11,
+            282,
+            206
+          ]
+        },
+        {
+          "aspect_delta": 0.00547730362808019,
+          "canvas": [
+            500,
+            302
+          ],
+          "file": "b01_l2.png",
+          "original_sha256": "9e44229bb3bbb7f16eb37a28460df9b0d3250cfc71fd066517521740e7fb786d",
+          "output_sha256": "d392f1ebf7c134e2bf94c371ffacb413419fbd8ada8b252a3d6be46a2a399f14",
+          "silhouette_overlap": 0.984849764861592,
+          "source": "exec-8e3559d1-3bd1-46e2-990e-ab58dedac1fb.png",
+          "source_bounds": [
+            198,
+            25,
+            1187,
+            904
+          ],
+          "source_sha256": "1fb16956d5f143d985255c01efa7be7e58590d9de1e551104b2c48fb12960909",
+          "target_bounds": [
+            64,
+            11,
+            371,
+            281
+          ]
+        },
+        {
+          "aspect_delta": 0.00111089622789995,
+          "canvas": [
+            500,
+            356
+          ],
+          "file": "b01_l3.png",
+          "original_sha256": "a0ec86a686f093d612344537cb632356b60ded2ad6d72270301ebc330d375609",
+          "output_sha256": "a5f261ea3aa1a1a753e62121298c92474610203adbbcb60b125114d7c900c449",
+          "silhouette_overlap": 0.993049971811721,
+          "source": "exec-af18ea07-c49a-40af-a0d5-f22ee311fc2d.png",
+          "source_bounds": [
+            66,
+            27,
+            1322,
+            986
+          ],
+          "source_sha256": "83966feff0ecc2f34b3101b7044c62d7f6ddb3651246ceb22d31c921e35a9add",
+          "target_bounds": [
+            25,
+            11,
+            451,
+            336
+          ]
+        }
+      ]
+    },
+    "B03": {
+      "prompts": [
+        "Edit FIRST image only, B03 level 1, an affluent residence in industrial post-collapse SOUPIR. Second and third images (B01 and B02 game sprites) are material references only. Return ONE isolated sprite on transparent alpha, no background. Important visible material change: deliberately add clearly visible fine, DRY grey-ash deposits across the actual entire upward-facing surfaces, including fresh-looking powder gathered in uneven accumulations in the corrugation, streaks and small piles at the foot of the roof vent, pale dirty dust in the exposed textile folds not mere highlights, grey ash banked along the outer edges of each terrace, patchy sooty powder on every exterior stair tread, and powder caught on rail caps and the top of the old tank and pipe elbows. Make these ash patches unmistakable in the small game sprite like the dust on B01 and B02 roofs. Preserve full exact original architecture and silhouette, original two building faces and all ±26.565° ground axes, layout, scale and vertical dimensions. Keep the boxy roof vent, vertical ornamental panels, single balcony canopy and lower entrance canopy, two stone steps, lamp pair, muted red banner and exact location and width of all windows and tank. Sharpen fine material texture of riveted plates, aged wood and chipped stone. Recovered ornamental elements and old reddish fabric; warm amber lamps, matte dust, keep windows readable. No additional structures, bases, objects, greenery, steam, snowfall, frost or haze. Outer alpha is completely clear with no differently colored pixels outside the outline. Keep the entire object and flag uninterrupted.",
+        "Edit FIRST image only, B03 level 2, an affluent residence in industrial post-collapse SOUPIR. Second and third images (B01 and B02 game sprites) are material references only. Return ONE isolated sprite on transparent alpha, no background. Important visible material change: deliberately add clearly visible fine, DRY grey-ash deposits across the actual entire upward-facing surfaces, including fresh-looking powder gathered in uneven accumulations in the corrugation, streaks and small piles at the foot of the roof vent, pale dirty dust in the exposed textile folds not mere highlights, grey ash banked along the outer edges of each terrace, patchy sooty powder on every exterior stair tread, and powder caught on rail caps and the top of the old tank and pipe elbows. Make these ash patches unmistakable in the small game sprite like the dust on B01 and B02 roofs. Preserve full exact original architecture and silhouette, original two building faces and all ±26.565° ground axes, layout, scale and vertical dimensions. Keep the box vent and two upper and middle draped awnings, the front arched porch hood, three ascending steps, tall arched amber windows and original two banners; keep the tank height and chimney. Sharpen fine material texture of riveted plates, aged wood and chipped stone. Recovered ornamental elements and old reddish fabric; warm amber lamps, matte dust, keep windows readable. No additional structures, bases, objects, greenery, steam, snowfall, frost or haze. Outer alpha is completely clear with no differently colored pixels outside the outline. Keep the entire object and flag uninterrupted.",
+        "Edit FIRST image only, B03 level 3, an affluent residence in industrial post-collapse SOUPIR. Second and third images (B01 and B02 game sprites) are material references only. Return ONE isolated sprite on transparent alpha, no background. Important visible material change: deliberately add clearly visible fine, DRY grey-ash deposits across the actual entire upward-facing surfaces, including fresh-looking powder gathered in uneven accumulations in the corrugation, streaks and small piles at the foot of the roof vent, pale dirty dust in the exposed textile folds not mere highlights, grey ash banked along the outer edges of each terrace, patchy sooty powder on every exterior stair tread, and powder caught on rail caps and the top of the old tank and pipe elbows. Make these ash patches unmistakable in the small game sprite like the dust on B01 and B02 roofs. Preserve full exact original architecture and silhouette, original two building faces and all ±26.565° ground axes, layout, scale and vertical dimensions. Keep the top ash-dusted glazed lantern roof, its raised central vent, the small original flag on its pole, two lions beside the original civic-size doorway, all three cloth hangings, repairs, terraces, levels and attached pipework. Sharpen fine material texture of riveted plates, aged wood and chipped stone. Recovered ornamental elements and old reddish fabric; warm amber lamps, matte dust, keep windows readable. No additional structures, bases, objects, greenery, steam, snowfall, frost or haze. Outer alpha is completely clear with no differently colored pixels outside the outline. Keep the entire object and flag uninterrupted."
+      ],
+      "levels": [
+        {
+          "aspect_delta": 0.00064630459710191,
+          "canvas": [
+            500,
+            307
+          ],
+          "file": "b03_l1.png",
+          "original_sha256": "5521268e5d73b7c453e3f08c75644d820303a2fb4599a58aca11b83c998ac275",
+          "output_sha256": "b340247713eafd7a8ad16ddc57ac4a653b602a7031b2909a113de804afea9ae6",
+          "silhouette_overlap": 0.985187040449398,
+          "source": "exec-99748a52-3d59-447b-a0d1-015f22beec52.png",
+          "source_bounds": [
+            362,
+            28,
+            845,
+            905
+          ],
+          "source_sha256": "98e291ab351c648d52f51fd3864c2030350b13873318843a912e12a8ca888df5",
+          "target_bounds": [
+            117,
+            12,
+            265,
+            284
+          ]
+        },
+        {
+          "aspect_delta": 0.00587392550143284,
+          "canvas": [
+            500,
+            380
+          ],
+          "file": "b03_l2.png",
+          "original_sha256": "1fb2e71c058c8147a350ecaa0c016eeb7ab1655a3c7517e40cb47c1b90c9d1e9",
+          "output_sha256": "25d5949793df572651aab2ab93c9297ebdf83f43e445b249f0d798f9ca8cb1c8",
+          "silhouette_overlap": 0.98197634038871,
+          "source": "exec-1386339b-eb39-44c6-9087-60577dda85bc.png",
+          "source_bounds": [
+            205,
+            27,
+            1003,
+            1047
+          ],
+          "source_sha256": "3495d11a024db48d6689efe459c24ac46ff736ae843a8dc18010748eb4a564ae",
+          "target_bounds": [
+            80,
+            12,
+            340,
+            357
+          ]
+        },
+        {
+          "aspect_delta": 0.00499290000458075,
+          "canvas": [
+            500,
+            441
+          ],
+          "file": "b03_l3.png",
+          "original_sha256": "d377ef00ed6896a9ffa989251b134458072002eb6971caabcb54d0a52dd37188",
+          "output_sha256": "d906deb45c037ff250563c049d46f6428e9aaf26f2413ff6097ec3b29f59ae1a",
+          "silhouette_overlap": 0.975235204855842,
+          "source": "exec-229d54bd-e183-4331-9963-e198de7ddec6.png",
+          "source_bounds": [
+            107,
+            9,
+            1097,
+            1149
+          ],
+          "source_sha256": "5bc146f4d3f171bc098b643c8f747227c9acaeb5235b6df1de22c9c62938cd08",
+          "target_bounds": [
+            50,
+            11,
+            399,
+            420
+          ]
+        }
+      ]
+    },
+    "B06": {
+      "prompts": [
+        "Edit the FIRST image, a finished transparent 3-sprite game sheet for the exact existing SOUPIR water point B06. It is the only target. SECOND image is a style/material reference B02. The output is the same transparent board, left to right with same three levels and exact relative positions, silhouettes, axonometric orientations, footprints, aspect ratios and dimensions. Each full silhouette must stay isolated from the next by a generous empty alpha gap, with no cast shadows or backdrop. Do a close, precise new material pass like B02: higher micro-detail on the recovered timber, weathered corrugated metal, rusty banded tanks, vertical filters, valves and pale concrete, keep current warm lights. Sharpen readability of the original pipes, poles and railings. Add visible dry grey volcanic ash on the fabric awnings of all three levels, ridge seams, up-facing corrugation, steps and platforms, tank shoulders, tops of the lateral horizontal pipes and concrete rim of basins; retain darker sliding channels in the texture and clear silhouettes for the metalwork. This is post-apocalyptic salvaged industrial material with dusty warm grey and rust, no snow. Preserve every functional piece, especially the small exposed utility tank and canvas roof L1, high round cistern and stairs L2, cistern network and existing basin and elevated platforms L3. Preserve the warm lighting and the existing water channels. No shape edits, no palette change beyond ash, no new architecture, flags, objects, text, frame or decoration. No ground or haze. Return exactly one straight landscape sheet with a truly transparent alpha channel and three clean silhouettes."
+      ],
+      "levels": [
+        {
+          "aspect_delta": 0.0134068980222826,
+          "canvas": [
+            500,
+            415
+          ],
+          "file": "b06_l1.png",
+          "original_sha256": "a42cd93f97659dbf14cced0dc3f5a8c9b3c13dcf97f513dfab6a5c85ea53e6ae",
+          "output_sha256": "22a32b90849c99a02298bc9174ae5bd6fb9ea28bc0a9d58ea484747c89f6a5f0",
+          "silhouette_overlap": 0.973518839705402,
+          "source": "exec-47d908aa-4830-44d1-80fa-3da8aade1140.png",
+          "source_bounds": [
+            0,
+            0,
+            386,
+            507
+          ],
+          "source_sha256": "ffb429c611bd3151a87561b95f4b5c44ed84306d9e55cf5f2460a80023c15032",
+          "target_bounds": [
+            102,
+            11,
+            296,
+            394
+          ],
+          "sheet_bounds": [
+            67,
+            295,
+            386,
+            507
+          ],
+          "sheet_sha256": "ccee9a46e0d9b65a7fb62551decd9c0b55f97cb65bdf453ecff262bbdfb96cf2"
+        },
+        {
+          "aspect_delta": 0.00592153960029607,
+          "canvas": [
+            500,
+            477
+          ],
+          "file": "b06_l2.png",
+          "original_sha256": "d666896ae74eb68ddbec3eb3cee2e80cc7bf61583c9a2ae962e0df7ec36f24bc",
+          "output_sha256": "c5fe984543d1ed0d4a41b41152d3456f1f26c68bd9c86d10ea12a520fb106d17",
+          "silhouette_overlap": 0.97221869645237,
+          "source": "exec-47d908aa-4830-44d1-80fa-3da8aade1140.png",
+          "source_bounds": [
+            0,
+            0,
+            504,
+            588
+          ],
+          "source_sha256": "74212bb8cf45a3968beaaf72593c06fb6c9673c016bc41b9e085539de5548e29",
+          "target_bounds": [
+            57,
+            13,
+            386,
+            453
+          ],
+          "sheet_bounds": [
+            510,
+            217,
+            504,
+            588
+          ],
+          "sheet_sha256": "ccee9a46e0d9b65a7fb62551decd9c0b55f97cb65bdf453ecff262bbdfb96cf2"
+        },
+        {
+          "aspect_delta": 0.00681353622530079,
+          "canvas": [
+            500,
+            596
+          ],
+          "file": "b06_l3.png",
+          "original_sha256": "80dafed65724f75cbaff971159908ae64ff0c829d16d9c2a6e9f0132d59901b5",
+          "output_sha256": "bf861fecb40cd535a2d24cfe4174f947ff8c9176f5f5b60a9435d43159be3c97",
+          "silhouette_overlap": 0.963583611134572,
+          "source": "exec-47d908aa-4830-44d1-80fa-3da8aade1140.png",
+          "source_bounds": [
+            0,
+            0,
+            620,
+            740
+          ],
+          "source_sha256": "e8608c865518e7630d232ae43026cf81923672017641e0074abeb6fe40e05a2c",
+          "target_bounds": [
+            12,
+            13,
+            476,
+            572
+          ],
+          "sheet_bounds": [
+            1076,
+            65,
+            620,
+            740
+          ],
+          "sheet_sha256": "ccee9a46e0d9b65a7fb62551decd9c0b55f97cb65bdf453ecff262bbdfb96cf2"
+        }
+      ]
+    },
+    "B07": {
+      "prompts": [
+        "Precisely retouch the FIRST image, the original fully transparent three-sprite board of B07, SOUPIR water filtration works, with levels 1, 2, 3 from left to right. Second reference is ONLY a material and fine-texture reference, the B02. Preserve exact shapes, dimensions, positions, true axonometric orientations of each existing building, proportions, roof lines, warm windows, and all functional parts. Fix the silhouette of the L1 low shelter with round rear-right tank and barrels, L2 long pumped filter house with three vertical filters and the stairs to the raised platform, and L3 the deeper multi-roof works with the rare large side industrial fan, complex high pipe arches, rows of settling cylinders, right tank and broad exterior stair. This is surface material only: sharpen micro-details of reused timber, rusty riveted metal, old reclaimed stone and fabric to be legible at gameplay size; increase visible fine dry grey-brown volcanic ash deposition on all roofs and awnings, pipes and tank shoulders, upper steps and landings, raised platforms and cap rails; irregular pale concentrations of powder in creases, against lips and on tops plus dark wear channels. Dry fallout ash like B02, no snow or haze. Sober post-apocalyptic salvaged industrial aesthetic, unchanged warm lights, no extra objects, background, decoration, vegetation, text or cast shadows. Produce ONE wide transparent source sheet, exactly three complete, detached, clean alpha silhouettes in original order with padding and empty columns dividing them. Retouch all three existing levels on their own geometry."
+      ],
+      "levels": [
+        {
+          "aspect_delta": 0.0289855072463768,
+          "canvas": [
+            500,
+            231
+          ],
+          "file": "b07_l1.png",
+          "original_sha256": "6e7878a77b7d22f211331b59a03951151bf96ecb70ea7b0f31e356c106005b88",
+          "output_sha256": "7af6c576f5b58d96abfbee136d9249656dc842ace2f8e511466c271abe421352",
+          "silhouette_overlap": 0.965913125813706,
+          "source": "exec-1d7a11db-4c97-4b4d-b3f8-1bb34fa5c432.png",
+          "source_bounds": [
+            0,
+            0,
+            420,
+            315
+          ],
+          "source_sha256": "a49f7a93b5481d23d24a0e80406025eda1ad956c56a3f30105e162a6aafe2b16",
+          "target_bounds": [
+            112,
+            20,
+            276,
+            201
+          ],
+          "sheet_bounds": [
+            83,
+            374,
+            420,
+            315
+          ],
+          "sheet_sha256": "387f668139d37265de94e5a98ea56d1186716f99737fdc592418c47979879f3a"
+        },
+        {
+          "aspect_delta": 0.0210438754210842,
+          "canvas": [
+            500,
+            359
+          ],
+          "file": "b07_l2.png",
+          "original_sha256": "518532498287a33c293d49823d8104ba5d9278c888fc8641537090d2bcc58807",
+          "output_sha256": "d7721fb08ee0904aab1e44f0de38b4a3b4f3cb24c64485475eaf7e65b521af81",
+          "silhouette_overlap": 0.979556564470986,
+          "source": "exec-1d7a11db-4c97-4b4d-b3f8-1bb34fa5c432.png",
+          "source_bounds": [
+            0,
+            0,
+            583,
+            508
+          ],
+          "source_sha256": "21f410a40a553b7bc5627a5e548f5dd392ef77922791b911183cd5d5a7022140",
+          "target_bounds": [
+            59,
+            23,
+            381,
+            325
+          ],
+          "sheet_bounds": [
+            588,
+            181,
+            583,
+            508
+          ],
+          "sheet_sha256": "387f668139d37265de94e5a98ea56d1186716f99737fdc592418c47979879f3a"
+        },
+        {
+          "aspect_delta": 0.0222395630120951,
+          "canvas": [
+            500,
+            442
+          ],
+          "file": "b07_l3.png",
+          "original_sha256": "67f4584c4cbf4a94af516a1c7ed074563e6b8142aa8e60dc3f2360b609ff8927",
+          "output_sha256": "2434470c7005a9000d3b12a7188b305e601da2dd0b98aecab9ec01dae9ab200e",
+          "silhouette_overlap": 0.969082189297427,
+          "source": "exec-1d7a11db-4c97-4b4d-b3f8-1bb34fa5c432.png",
+          "source_bounds": [
+            0,
+            0,
+            716,
+            616
+          ],
+          "source_sha256": "890877641544d67cf19de37275b025a5d13350d05ad82fc4f8d1c7f48ef52378",
+          "target_bounds": [
+            17,
+            39,
+            466,
+            392
+          ],
+          "sheet_bounds": [
+            1254,
+            75,
+            716,
+            616
+          ],
+          "sheet_sha256": "387f668139d37265de94e5a98ea56d1186716f99737fdc592418c47979879f3a"
+        }
+      ]
+    },
+    "B08": {
+      "prompts": [
+        "Precisely retouch the FIRST image, the original fully transparent three-sprite board of B08, SOUPIR provision stores, with levels 1, 2, 3 from left to right. Second reference is ONLY a material and fine-texture reference, the B02. Preserve exact shapes, dimensions, positions, true axonometric orientations of each existing building, proportions, roof lines, warm windows, and all functional parts. Keep the L1 low shed, stacked provisions and open shelving under a torn awning; the L2 gabled industrial warehouse with crates and stacked sacks, open shelving, corrugated door and attached tank; the L3 ramp into the open loading bay, side canopy, stairs and continuous platform, cargo stacks and existing painted cloth symbol. Retain the original low thin contact pads and their exact outlines. This is surface material only: sharpen micro-details of reused timber, rusty riveted metal, old reclaimed stone and fabric to be legible at gameplay size; increase visible fine dry grey-brown volcanic ash deposition on all roofs and awnings, pipes and tank shoulders, upper steps and landings, raised platforms and cap rails; irregular pale concentrations of powder in creases, against lips and on tops plus dark wear channels. Dry fallout ash like B02, no snow or haze. Sober post-apocalyptic salvaged industrial aesthetic, unchanged warm lights, no extra objects, background, decoration, vegetation, text or cast shadows. Produce ONE wide transparent source sheet, exactly three complete, detached, clean alpha silhouettes in original order with padding and empty columns dividing them. Retouch all three existing levels on their own geometry."
+      ],
+      "levels": [
+        {
+          "aspect_delta": 0.0100263852242743,
+          "canvas": [
+            500,
+            262
+          ],
+          "file": "b08_l1.png",
+          "original_sha256": "e86c3c059aa8a85bdb8a5126b245ad4c9c19c32741f394dfffe42c4bab4f8ff5",
+          "output_sha256": "e36c6a7593353ee3b0df608ab4f250b54376adb918100b0581068d6abb19e3d7",
+          "silhouette_overlap": 0.983306957986625,
+          "source": "exec-fe3b31ff-df0f-4058-a944-5e5a6024ddbd.png",
+          "source_bounds": [
+            0,
+            0,
+            469,
+            379
+          ],
+          "source_sha256": "89b7a00b93e27d6bde4d798e0120feec9f6da8e1a5779bac7da97a932a89f62a",
+          "target_bounds": [
+            110,
+            28,
+            280,
+            224
+          ],
+          "sheet_bounds": [
+            57,
+            248,
+            469,
+            379
+          ],
+          "sheet_sha256": "358603749913827f13a51de6dd21354c9b789e35cbb0d5ba3c1af6ec3952cbe8"
+        },
+        {
+          "aspect_delta": 0.00742951485902965,
+          "canvas": [
+            500,
+            334
+          ],
+          "file": "b08_l2.png",
+          "original_sha256": "c3c1ddabbcfa9c5a0ed72c8db361792f51a57052eecc232f56875f69310816a2",
+          "output_sha256": "41654688060ea63d20e8ee939302766a9ffc07a238e75e45f89d28b769c7ab15",
+          "silhouette_overlap": 0.97595598634954,
+          "source": "exec-fe3b31ff-df0f-4058-a944-5e5a6024ddbd.png",
+          "source_bounds": [
+            0,
+            0,
+            638,
+            496
+          ],
+          "source_sha256": "a9c96826004ea573182bba9a9b43170846bb699f5966e9c38739674acf143666",
+          "target_bounds": [
+            59,
+            30,
+            381,
+            294
+          ],
+          "sheet_bounds": [
+            609,
+            129,
+            638,
+            496
+          ],
+          "sheet_sha256": "358603749913827f13a51de6dd21354c9b789e35cbb0d5ba3c1af6ec3952cbe8"
+        },
+        {
+          "aspect_delta": 0.000116552632146938,
+          "canvas": [
+            500,
+            410
+          ],
+          "file": "b08_l3.png",
+          "original_sha256": "be5c9306af8b2209c9c96fcfdc01d1a6b36aae21e3cdf7edd3e44d77d8a236c6",
+          "output_sha256": "5788de0d38043c0da83420c262fa458f1dbf8dec648b0588f937fe7accf5a153",
+          "silhouette_overlap": 0.973044617556546,
+          "source": "exec-fe3b31ff-df0f-4058-a944-5e5a6024ddbd.png",
+          "source_bounds": [
+            0,
+            0,
+            733,
+            535
+          ],
+          "source_sha256": "b285eb8a4486fb92d638c9c72a6f7d6fd593cf42276cf9babe476134027ca248",
+          "target_bounds": [
+            33,
+            78,
+            433,
+            316
+          ],
+          "sheet_bounds": [
+            1334,
+            93,
+            733,
+            535
+          ],
+          "sheet_sha256": "358603749913827f13a51de6dd21354c9b789e35cbb0d5ba3c1af6ec3952cbe8"
+        }
+      ]
+    },
+    "B09": {
+      "prompts": [
+        "Precisely retouch the FIRST image, the original fully transparent three-sprite board of B09, SOUPIR insect breeding works, with levels 1, 2, 3 from left to right. Second reference is ONLY a material and fine-texture reference, the B02. Preserve exact shapes, dimensions, positions, true axonometric orientations of each existing building, proportions, roof lines, warm windows, and all functional parts. Keep each silhouette: the L1 low heated shed with brazier, one white smoke plume from its chimney, brood shelves and canopy; the L2 longer stacked workshop with the left furnace and pipe, single plume, brood trays and two fabric shelters; the L3 staggered high industrial workshop with two narrow steam or smoke plumes, raised walkway and stairs, roof tank, covered brood racks. Keep every chimney and original plume at precisely its original position, color and size; white steam above chimneys and dry gray ash settled below are different materials. Do not remove smoke or replace the warm brood racks with plants. This is surface material only: sharpen micro-details of reused timber, rusty riveted metal, old reclaimed stone and fabric to be legible at gameplay size; increase visible fine dry grey-brown volcanic ash deposition on all roofs and awnings, pipes and tank shoulders, upper steps and landings, raised platforms and cap rails; irregular pale concentrations of powder in creases, against lips and on tops plus dark wear channels. Dry fallout ash like B02, no snow or haze. Sober post-apocalyptic salvaged industrial aesthetic, unchanged warm lights, no extra objects, background, decoration, vegetation, text or cast shadows. Produce ONE wide transparent source sheet, exactly three complete, detached, clean alpha silhouettes in original order with padding and empty columns dividing them. Retouch all three existing levels on their own geometry."
+      ],
+      "levels": [
+        {
+          "aspect_delta": 0.0459275122791499,
+          "canvas": [
+            500,
+            239
+          ],
+          "file": "b09_l1.png",
+          "original_sha256": "bf848c018c863e37028e154534f3aabc113e41b3d32191a867b4ca9eeff70e22",
+          "output_sha256": "ea6e5b9a0a19c509ed99c0b0ed5986b689f73950c52c119725037f0455f52ca0",
+          "silhouette_overlap": 0.925459267096278,
+          "source": "exec-6b3de9fd-6796-4830-a27c-665daeb41e17.png",
+          "source_bounds": [
+            0,
+            0,
+            414,
+            323
+          ],
+          "source_sha256": "9830d25e59b2232bbd2f4e9c11431bbb6fd3708e7ebac8eb4d22f4fca080827d",
+          "target_bounds": [
+            117,
+            31,
+            266,
+            198
+          ],
+          "sheet_bounds": [
+            81,
+            368,
+            414,
+            323
+          ],
+          "sheet_sha256": "b3d5ff7614a82e66ca8bcf0149ce9082dd5055f1c0c548b12f70dbc55aa3c9db"
+        },
+        {
+          "aspect_delta": 0.00492324561403512,
+          "canvas": [
+            500,
+            344
+          ],
+          "file": "b09_l2.png",
+          "original_sha256": "1dac42f96542840bfcf47b3f55a22567d75c63f697a0ed4d8edee268ff35606f",
+          "output_sha256": "32f1bd7cd809f021faaed3faa7fa9997377055e9cc2f615ec4aad8255fefef9f",
+          "silhouette_overlap": 0.977786056266126,
+          "source": "exec-6b3de9fd-6796-4830-a27c-665daeb41e17.png",
+          "source_bounds": [
+            0,
+            0,
+            601,
+            475
+          ],
+          "source_sha256": "8fca9aa5d1b61a865f1a6535039daa9327482ba9deab7a5869528171adcff3b8",
+          "target_bounds": [
+            58,
+            31,
+            384,
+            302
+          ],
+          "sheet_bounds": [
+            573,
+            215,
+            601,
+            475
+          ],
+          "sheet_sha256": "b3d5ff7614a82e66ca8bcf0149ce9082dd5055f1c0c548b12f70dbc55aa3c9db"
+        },
+        {
+          "aspect_delta": 0.0167272366972998,
+          "canvas": [
+            500,
+            427
+          ],
+          "file": "b09_l3.png",
+          "original_sha256": "6b8c02d2abbe3f7a15eef9458a209b0be85320b902ad40acd6a2e76a8f4ae5fd",
+          "output_sha256": "fdcaad9f35ac3c154657d1f8a1df2a7e52e16685579fe4fe7e02068c1f881268",
+          "silhouette_overlap": 0.947716375981497,
+          "source": "exec-6b3de9fd-6796-4830-a27c-665daeb41e17.png",
+          "source_bounds": [
+            0,
+            0,
+            718,
+            613
+          ],
+          "source_sha256": "f3b52f1f829d29b61f1c8e98a5116784a3c4c72742ac5e33d9e6443c6fe34150",
+          "target_bounds": [
+            18,
+            31,
+            461,
+            387
+          ],
+          "sheet_bounds": [
+            1258,
+            77,
+            718,
+            613
+          ],
+          "sheet_sha256": "b3d5ff7614a82e66ca8bcf0149ce9082dd5055f1c0c548b12f70dbc55aa3c9db"
+        }
+      ]
+    },
+    "B10": {
+      "prompts": [
+        "Precisely retouch the FIRST image, the original fully transparent three-sprite board of B10, SOUPIR communal kitchen, with levels 1, 2, 3 from left to right. Second reference is ONLY a material and fine-texture reference, the B02. Preserve exact shapes, dimensions, positions, true axonometric orientations of each existing building, proportions, roof lines, warm windows, and all functional parts. Keep the L1 open counter and stove beneath a broad sagging cloth canopy; the L2 longer two-roof kitchen with two front food counters, thin awnings, chimney, cistern, benches and warm clerestory; the L3 double chimneys, rear tanks, front serving stalls and three canopies, tank pipe, clear cooking equipment and the original narrow platform. Retain the exact thin contact slab. Preserve each chimney's original tiny steam plume and its position, while keeping all space outside the three tightly cut-out footprints and steam completely transparent and clear of clouds or lighting halo. Keep the cloth weave and layers of ash sitting in its sagging folds and on the upper side of every awning, ledge, bench, pipe and metal roof especially apparent. This is surface material only: sharpen micro-details of reused timber, rusty riveted metal, old reclaimed stone and fabric to be legible at gameplay size; increase visible fine dry grey-brown volcanic ash deposition on all roofs and awnings, pipes and tank shoulders, upper steps and landings, raised platforms and cap rails; irregular pale concentrations of powder in creases, against lips and on tops plus dark wear channels. Dry fallout ash like B02, no snow or haze. Sober post-apocalyptic salvaged industrial aesthetic, unchanged warm lights, no extra objects, background, decoration, vegetation, text or cast shadows. Produce ONE wide transparent source sheet, exactly three complete, detached, clean alpha silhouettes in original order with padding and empty columns dividing them. Retouch all three existing levels on their own geometry."
+      ],
+      "levels": [
+        {
+          "aspect_delta": 0.0359251591135648,
+          "canvas": [
+            500,
+            288
+          ],
+          "file": "b10_l1.png",
+          "original_sha256": "46fc27e969e4f1f9bb5485465c500989944afa6fcab1b2dc8b9a28e3d07e7bfd",
+          "output_sha256": "0abe642317d3858e2376383dec36a1b95fb93bf66145c5e8ab5af1a484f32aff",
+          "silhouette_overlap": 0.955743826988462,
+          "source": "exec-c65d2df1-421f-4019-ba5e-0059d1424259.png",
+          "source_bounds": [
+            0,
+            0,
+            428,
+            378
+          ],
+          "source_sha256": "a524e3866bce14dbfd1d71ac6323629f1212f74ac977cf437c29a8060f4fbb73",
+          "target_bounds": [
+            112,
+            43,
+            276,
+            235
+          ],
+          "sheet_bounds": [
+            70,
+            322,
+            428,
+            378
+          ],
+          "sheet_sha256": "38f4893a5b0a4ac2b1fd53bae4ef9ce3dd9f310c311637e595715f995123e40f"
+        },
+        {
+          "aspect_delta": 0.0328987722594903,
+          "canvas": [
+            500,
+            391
+          ],
+          "file": "b10_l2.png",
+          "original_sha256": "1452228c9a13c9e7db252d6e303c1183a41f40695c3382b6756f2b09f570f9b8",
+          "output_sha256": "d3cb8cc74ee372567f1f1af1110b61bce7361e0617f808d4a2a71e0ce093f123",
+          "silhouette_overlap": 0.934388764231696,
+          "source": "exec-c65d2df1-421f-4019-ba5e-0059d1424259.png",
+          "source_bounds": [
+            0,
+            0,
+            602,
+            542
+          ],
+          "source_sha256": "f516b26f55a72b7b9c1694b0bab108120e9052f118504c34e7f374c94de8d799",
+          "target_bounds": [
+            60,
+            48,
+            379,
+            330
+          ],
+          "sheet_bounds": [
+            562,
+            158,
+            602,
+            542
+          ],
+          "sheet_sha256": "38f4893a5b0a4ac2b1fd53bae4ef9ce3dd9f310c311637e595715f995123e40f"
+        },
+        {
+          "aspect_delta": 0.013845250039605,
+          "canvas": [
+            500,
+            455
+          ],
+          "file": "b10_l3.png",
+          "original_sha256": "95b24e501165f2e2dc274fc3c2ee298caaba011228930812995b2527ae2873e5",
+          "output_sha256": "e3ddba805ad3ca26f197d31d33c8b2eb02d739e8fc2f1fcaccd7f856ee369854",
+          "silhouette_overlap": 0.960036726517287,
+          "source": "exec-c65d2df1-421f-4019-ba5e-0059d1424259.png",
+          "source_bounds": [
+            0,
+            0,
+            727,
+            653
+          ],
+          "source_sha256": "18d79f97ed4c2e59b8bcc851df20dc3fd7303d47ec12a16485087786ac0c45eb",
+          "target_bounds": [
+            18,
+            32,
+            464,
+            411
+          ],
+          "sheet_bounds": [
+            1226,
+            52,
+            727,
+            653
+          ],
+          "sheet_sha256": "38f4893a5b0a4ac2b1fd53bae4ef9ce3dd9f310c311637e595715f995123e40f"
+        }
+      ]
+    },
+    "B11": {
+      "prompts": [
+        "Precisely retouch the FIRST image, the original fully transparent three-sprite board of B11, SOUPIR drying shed, with levels 1, 2, 3 from left to right. Second reference is ONLY a material and fine-texture reference, the B02. Preserve exact shapes, dimensions, positions, true axonometric orientations of each existing building, proportions, roof lines, warm windows, and all functional parts. Keep the original compact open L1 shelter with no chimney, sagging cloth roof, racks of hanging reclaimed produce and shelves; L2 toward the wall with broad corrugated roof, original one chimney, central roof vent, open doorway with trays and side louvres; L3 large two-stage warehouse with higher amber clerestory, round roof vents and existing high flue connected to thick salvage piping, exposed drying shelves. Preserve original smoke from the existing stacks without mist, halo or spill into the alpha background. Preserve all navigation axes, footprint and open areas within railings. This is surface material only: sharpen micro-details of reused timber, rusty riveted metal, old reclaimed stone and fabric to be legible at gameplay size; increase visible fine dry grey-brown volcanic ash deposition on all roofs and awnings, pipes and tank shoulders, upper steps and landings, raised platforms and cap rails; irregular pale concentrations of powder in creases, against lips and on tops plus dark wear channels. Dry fallout ash like B02, no snow or haze. Sober post-apocalyptic salvaged industrial aesthetic, unchanged warm lights, no extra objects, background, decoration, vegetation, text or cast shadows. Produce ONE wide transparent source sheet, exactly three complete, detached, clean alpha silhouettes in original order with padding and empty columns dividing them. Retouch all three existing levels on their own geometry."
+      ],
+      "levels": [
+        {
+          "aspect_delta": 0.0288842380052211,
+          "canvas": [
+            500,
+            237
+          ],
+          "file": "b11_l1.png",
+          "original_sha256": "6b1aac68aaba05e38ed339014c897d55fcb886b0f41a4e3e2150e477880ce6df",
+          "output_sha256": "91a15c2f03caa67ec215a3390d5f3c700478b7d78a5656f61464861f4dc8e221",
+          "silhouette_overlap": 0.954677158629945,
+          "source": "exec-f144e467-404b-4eb2-a53a-c5dee9c255d8.png",
+          "source_bounds": [
+            0,
+            0,
+            421,
+            322
+          ],
+          "source_sha256": "a8559b775f381f141268f7c2e7392a235a5f7499e6ddcc4f4cc768a2fcc86950",
+          "target_bounds": [
+            112,
+            23,
+            276,
+            205
+          ],
+          "sheet_bounds": [
+            84,
+            374,
+            421,
+            322
+          ],
+          "sheet_sha256": "7724ff6fb2869d5600030c7a0ff121bd440dbc7eb320eff3478b9a7d2c65ae6f"
+        },
+        {
+          "aspect_delta": 0.0239403943579524,
+          "canvas": [
+            500,
+            454
+          ],
+          "file": "b11_l2.png",
+          "original_sha256": "04935aadabf2f515d39b539e0da1a27edb58b8ae57bbb30f8f539a8b18189bd7",
+          "output_sha256": "9e35c86993c8067499bd1626a7e88f54987d6e3b2b89149a70d31a443405f811",
+          "silhouette_overlap": 0.973550689454263,
+          "source": "exec-f144e467-404b-4eb2-a53a-c5dee9c255d8.png",
+          "source_bounds": [
+            0,
+            0,
+            589,
+            613
+          ],
+          "source_sha256": "4be1d48174188d945cdde486476a9ef5efa71866fc9d79835c87cd4a3cc98825",
+          "target_bounds": [
+            60,
+            59,
+            379,
+            385
+          ],
+          "sheet_bounds": [
+            595,
+            83,
+            589,
+            613
+          ],
+          "sheet_sha256": "7724ff6fb2869d5600030c7a0ff121bd440dbc7eb320eff3478b9a7d2c65ae6f"
+        },
+        {
+          "aspect_delta": 0.0302378358750909,
+          "canvas": [
+            500,
+            430
+          ],
+          "file": "b11_l3.png",
+          "original_sha256": "f8c1a5fb51d8e26149b8b0acdaca4f7e71be91ea2695b808d88a7d2e15ba7314",
+          "output_sha256": "47bf5f57e149041a66b36bc069462fbefcec4da51d3593dd25ae38b853fe35ac",
+          "silhouette_overlap": 0.952472660517395,
+          "source": "exec-f144e467-404b-4eb2-a53a-c5dee9c255d8.png",
+          "source_bounds": [
+            0,
+            0,
+            634,
+            540
+          ],
+          "source_sha256": "2dec247971a05fb99f4e95e3410f259ef96716bd8113bd0b486c08649abb28a2",
+          "target_bounds": [
+            46,
+            81,
+            408,
+            337
+          ],
+          "sheet_bounds": [
+            1269,
+            155,
+            634,
+            540
+          ],
+          "sheet_sha256": "7724ff6fb2869d5600030c7a0ff121bd440dbc7eb320eff3478b9a7d2c65ae6f"
+        }
+      ]
+    }
+  },
+  "next_family": "B12"
+}

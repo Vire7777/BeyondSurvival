@@ -2880,6 +2880,52 @@
         }
       },
       "outcomes": {}
+    },
+    "advisor_plot": {
+      "title": {
+        "fr": "Un conseiller trahit",
+        "en": "An advisor betrays you"
+      },
+      "text": {
+        "fr": "Les preuves sont sur votre bureau : des lettres, des rendez-vous à la nuit tombée, des noms. {advisor}, qui siège à votre Conseil, s'est rangé{e} aux côtés de {faction}. {Il} vous donne toujours son avis en séance, sans rien laisser paraître.\n\nPersonne d'autre ne sait encore que vous savez. Que fait le dirigeant ?",
+        "en": "The evidence is on your desk: letters, meetings after dark, names. {advisor}, who sits on your Council, has sided with {faction}. {He} still gives you advice in session, without letting anything show.\n\nNo one else knows yet that you know. What does the leader do?"
+      },
+      "options": {
+        "exile": {
+          "fr": "L'exiler hors des murs",
+          "en": "Exile them beyond the walls"
+        },
+        "trial": {
+          "fr": "Un procès public, pour l'exemple",
+          "en": "A public trial, as an example"
+        },
+        "pardon": {
+          "fr": "Le convoquer et lui pardonner",
+          "en": "Summon them and forgive them"
+        },
+        "watch": {
+          "fr": "Ne rien dire, et laisser le piège se refermer",
+          "en": "Say nothing, and let the trap close"
+        }
+      },
+      "outcomes": {
+        "exiled": {
+          "fr": "{advisor} a quitté le bastion à l'aube, escorté jusqu'à la porte. Ses alliés ont perdu leur voix au Conseil.",
+          "en": "{advisor} left the bastion at dawn, escorted to the gate. Their allies have lost their voice on the Council."
+        },
+        "tried": {
+          "fr": "Le procès de {advisor} a rempli la place. La sentence a été dure, et le message clair. Les autres conseillers vous regardent désormais avec plus de crainte que de confiance.",
+          "en": "The trial of {advisor} filled the square. The sentence was harsh, and the message clear. The other advisors now look at you with more fear than trust."
+        },
+        "pardoned": {
+          "fr": "{advisor} est ressorti de votre bureau pâle et silencieux. Il reprendra sa place au Conseil. Reste à savoir si la gratitude durera.",
+          "en": "{advisor} left your office pale and silent. They will take their seat again. Whether gratitude lasts remains to be seen."
+        },
+        "watched": {
+          "fr": "Vous n'avez rien dit. Vos gardes fidèles savent maintenant qui surveiller. Si {advisor} et ses alliés passent à l'acte, ils seront attendus.",
+          "en": "You said nothing. Your loyal guards now know whom to watch. If {advisor} and their allies act, they will be expected."
+        }
+      }
     }
   },
   "services": {
@@ -3074,6 +3120,118 @@
     "people": {
       "fr": "le peuple",
       "en": "the people"
+    }
+  },
+  "endings": {
+    "revolution_people": {
+      "title": {
+        "fr": "Le peuple a repris le bastion",
+        "en": "The people took the bastion back"
+      },
+      "text": {
+        "fr": "La foule a franchi les portes de la maison du Conseil à l'aube. Personne n'a su dire qui avait crié le premier. Les gardes restés fidèles ont reculé marche après marche, puis ont jeté leurs armes.\n\nOn vous a laissé partir par la porte basse, avec un sac et une lampe. Derrière vous, les cloches sonnaient comme pour une fête. Demain, ils devront choisir quelqu'un d'autre pour trancher. Peut-être apprendront-ils ce que cela coûte.",
+        "en": "The crowd broke through the doors of the Council house at dawn. No one could say who had shouted first. The guards who stayed loyal fell back step by step, then threw down their weapons.\n\nThey let you leave by the low gate, with a bag and a lamp. Behind you the bells rang as if for a feast. Tomorrow they will have to choose someone else to decide. Perhaps they will learn what it costs."
+      }
+    },
+    "revolution_lower": {
+      "title": {
+        "fr": "Les quartiers bas se sont soulevés",
+        "en": "The lower districts rose"
+      },
+      "text": {
+        "fr": "Ceux d'en bas ont fini par monter. Ils ont arraché les grilles qui séparaient les rues, renversé les étals des quartiers hauts et marché sur le Conseil avec des barres de fer et des outils de chantier.\n\nVous aviez bâti un bastion à deux étages. Il n'en reste qu'un, et ce n'est plus le vôtre.",
+        "en": "Those below finally came up. They tore down the gates between the streets, overturned the stalls of the upper districts and marched on the Council with iron bars and site tools.\n\nYou built a bastion with two floors. Only one remains, and it is no longer yours."
+      }
+    },
+    "revolution_guard": {
+      "title": {
+        "fr": "La garde a pris le pouvoir",
+        "en": "The guard seized power"
+      },
+      "text": {
+        "fr": "Ce ne sont pas des émeutiers qui sont venus vous chercher, mais vos propres soldats, en rangs, sans un mot. Leur capitaine vous a remercié pour vos services et vous a annoncé que le bastion serait désormais tenu « avec discipline ».\n\nLes murs seront mieux gardés que jamais. Reste à savoir contre qui.",
+        "en": "It was not rioters who came for you, but your own soldiers, in ranks, without a word. Their captain thanked you for your service and announced that the bastion would now be held \"with discipline\".\n\nThe walls will be better guarded than ever. The question is against whom."
+      }
+    },
+    "revolution_mafia": {
+      "title": {
+        "fr": "La pègre a acheté le bastion",
+        "en": "The underworld bought the bastion"
+      },
+      "text": {
+        "fr": "Il n'y a pas eu de combat, ou presque. Un matin, les comptoirs, les entrepôts et la moitié des gardes obéissaient déjà à d'autres. Le notable qui vous avait proposé, autrefois, d'ouvrir un petit lieu de détente est venu s'asseoir dans votre fauteuil.\n\n« Rien ne change », a-t-il dit aux habitants. « Sauf les prix. »",
+        "en": "There was no fight, or almost none. One morning the counters, the warehouses and half the guards already answered to others. The notable who once offered to open a small place of leisure came and sat in your chair.\n\n\"Nothing changes,\" he told the residents. \"Except the prices.\""
+      }
+    },
+    "revolution_faith0": {
+      "title": {
+        "fr": "Le Cercle a pris le Conseil",
+        "en": "The Circle took the Council"
+      },
+      "text": {
+        "fr": "Ils sont entrés en respirant tous au même rythme, lentement, sans hâte. Les fidèles du Cercle ont entouré la maison du Conseil jusqu'à ce que plus personne n'ose en sortir.\n\nLe bastion respire désormais d'un seul souffle. Le vôtre n'en fait plus partie.",
+        "en": "They came in breathing in one rhythm, slowly, unhurried. The faithful of the Circle surrounded the Council house until no one dared leave it.\n\nThe bastion now breathes with a single breath. Yours is no longer part of it."
+      }
+    },
+    "revolution_faith1": {
+      "title": {
+        "fr": "Les Témoins de la Cendre ont pris le Conseil",
+        "en": "The Witnesses of the Ash took the Council"
+      },
+      "text": {
+        "fr": "Les Témoins ont lu les noms à voix haute sur la place, tous les noms des morts de votre règne, un par un, jusqu'à la nuit. Quand ils ont eu fini, la foule s'est tournée vers vous.\n\nVotre nom sera lu, lui aussi. Pas parmi ceux qu'on pleure.",
+        "en": "The Witnesses read the names aloud in the square, every name of the dead of your reign, one by one, until nightfall. When they were done, the crowd turned to you.\n\nYour name will be read too. Not among those who are mourned."
+      }
+    },
+    "revolution_faith2": {
+      "title": {
+        "fr": "Les Auditeurs du Bourdon ont pris le Conseil",
+        "en": "The Listeners of the Hum took the Council"
+      },
+      "text": {
+        "fr": "Les Auditeurs disaient depuis des jours que le Bourdon avait changé de note. Ce matin, ils ont annoncé qu'il réclamait un autre dirigeant, et assez d'habitants les ont crus.\n\nLe Bourdon vibre toujours sous le bastion. Il ne vous a jamais rien demandé.",
+        "en": "For days the Listeners had said the Hum had changed its note. This morning they announced that it demanded another leader, and enough residents believed them.\n\nThe Hum still vibrates under the bastion. It never asked you for anything."
+      }
+    },
+    "revolution_faith3": {
+      "title": {
+        "fr": "La Dernière Flamme a pris le Conseil",
+        "en": "The Last Flame took the Council"
+      },
+      "text": {
+        "fr": "Les porteurs de la Dernière Flamme ont allumé leurs feux à chaque carrefour, et le bastion entier a semblé brûler sans se consumer. Ils vous ont conduit jusqu'à la porte, entre deux rangées de torches.\n\nDehors, la forêt brûlée vous attend. Ils prient pour que vous y trouviez la lumière.",
+        "en": "The bearers of the Last Flame lit their fires at every crossroads, and the whole bastion seemed to burn without being consumed. They led you to the gate between two rows of torches.\n\nOutside, the burnt forest waits for you. They pray you find the light there."
+      }
+    },
+    "burners": {
+      "title": {
+        "fr": "Les Brûleurs ont pris le bastion",
+        "en": "The Burners took the bastion"
+      },
+      "text": {
+        "fr": "Le convoi est arrivé sans s'annoncer. Les lance-flammes ont léché les murs, puis la porte a cédé. Ceux qui se sont battus sont morts les premiers ; les autres ont été comptés, triés, emmenés.\n\nDemain, les Brûleurs passeront devant un autre bastion. On y racontera ce qu'il advient de ceux qui les déçoivent.",
+        "en": "The convoy arrived unannounced. The flamethrowers licked the walls, then the gate gave way. Those who fought died first; the others were counted, sorted, taken away.\n\nTomorrow the Burners will pass another bastion. There they will tell what becomes of those who disappoint them."
+      }
+    },
+    "abdication": {
+      "title": {
+        "fr": "Vous avez abdiqué",
+        "en": "You abdicated"
+      },
+      "text": {
+        "fr": "Vous avez posé le sceau du Conseil sur la table et vous êtes sorti sans vous retourner. Certains conseillers ont paru soulagés, d'autres effrayés.\n\nLe bastion continuera sans vous, ou ne continuera pas. Ce n'est plus votre décision.",
+        "en": "You laid the Council's seal on the table and walked out without looking back. Some advisors looked relieved, others frightened.\n\nThe bastion will go on without you, or it will not. It is no longer your decision."
+      }
+    },
+    "default": {
+      "title": {
+        "fr": "Vous avez perdu le pouvoir",
+        "en": "You have lost power"
+      },
+      "text": {
+        "fr": "Un matin, plus personne n'est venu prendre vos ordres. Les conseillers parlaient à voix basse et se taisaient quand vous entriez.\n\nLe bastion ne vous appartient plus. Il continue sans vous.",
+        "en": "One morning, no one came for your orders. The advisors spoke in low voices and fell silent when you came in.\n\nThe bastion is no longer yours. It goes on without you."
+      }
     }
   }
 }

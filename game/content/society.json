@@ -1205,6 +1205,20 @@
       "ignore": {
         "power": -1
       }
+    },
+    "advisor_plot": {
+      "exile": {
+        "power": 3
+      },
+      "trial": {
+        "power": 8
+      },
+      "pardon": {
+        "power": -4
+      },
+      "watch": {
+        "power": 2
+      }
     }
   }
 }

@@ -28,6 +28,13 @@ func run() -> void:
 	main.management.open_economy(0)
 	check(main.side_panel.visible and main.tabs.current_tab == 5,"stocks shortcut opens economy")
 	check(UI.selection(main.management.tables.stocks) == Sim.WATER,"water selected first")
+	await process_frame
+	var detail := main.side_panel.get_global_rect() as Rect2
+	var resources := main.resources_panel.get_global_rect() as Rect2
+	var dock := main.bottom_panel.get_global_rect() as Rect2
+	check(is_equal_approx(detail.position.x,resources.position.x) and is_equal_approx(detail.end.x,resources.end.x),"management spans the same width as the resource HUD")
+	check(detail.position.y >= resources.end.y and detail.end.y <= dock.position.y,"management fits between the resource HUD and dock")
+	check(not main.map_navigation.is_visible_in_tree(),"management leaves only the HUD and dock above the map")
 	main.open_storage_policy()
 	await process_frame
 	check(main.action_panel.visible and main.action_commit.is_visible_in_tree(),"storage confirmation stays visible")
@@ -104,15 +111,31 @@ func run() -> void:
 	check(opinion != null and main.event_advice.text.contains(opinion.get_text(2)),"default council opinion shows its full reason")
 	main.event_advice_shown = false
 	main.select_event_choice("walls")
+	var decision_height: float = main.event_panel.size.y
 	check(sim.economy.balance("public") == funds,"selecting a choice does not apply its effects")
 	main.event_confirm.pressed.emit()
 	check(Sim.Events.pending(sim).is_empty() and sim.economy.balance("public") == funds-1000,"confirmation applies the real decision")
 	check(main.event_panel.visible and main.event_body.is_visible_in_tree(),"decision result appears")
+	check(not main.event_options.is_visible_in_tree(),"result hides the decision section")
+	await process_frame
+	await process_frame
+	check(main.event_panel.size.y < decision_height,"a short result uses a compact report")
 	main.close_event_outcome()
 	check(not main.event_panel.visible,"result can be dismissed")
+	# Intelligence page: every target listed, advisor trust hidden without informants.
+	main.management.open_politics(6)
+	main.management.update_intel()
+	check(main.management.tables.intel.get_root().get_child_count() == main.sim.Intel.targets(main.sim.state).size(),"the intelligence page lists every target")
+	check(main.management.advisor_trust_text(main.sim.state.council.advisors[0]) in ["unknown","inconnue"],"advisor trust is hidden without informants")
+	main.sim.state.intel.knowledge.council = 80.0
+	check(main.management.advisor_trust_text(main.sim.state.council.advisors[0]).ends_with("/ 100"),"informants reveal the advisors' trust")
+	main.sim.state.intel.knowledge.council = 0.0
 	sim.lose_power("burners")
 	main.refresh(false)
 	check(main.defeat_panel.visible and main.speed == 0,"defeat report pauses the game")
+	check(main.defeat_title.text == "Les Brûleurs ont pris le bastion" or main.defeat_title.text == "The Burners took the bastion","the end screen names who took the bastion")
+	check(main.defeat_story.text.length() > 120 and not "{" in main.defeat_story.text,"the end screen tells the fall")
+	check(("Règne de" in main.defeat_report.text or "Reign of" in main.defeat_report.text) and main.defeat_report.text.count("\n") >= 6,"the end screen sums up the reign")
 	# A new bastion opens on the town with every screen closed.
 	main.defeat_dismissed = true
 	main.defeat_panel.hide()
@@ -132,6 +155,20 @@ func run() -> void:
 	main.refresh(false)
 	await process_frame
 	check(main.event_panel.visible and str(Sim.Events.pending(next).get("id","")) == "welcome","a new game opens on the welcome letter")
+	var letter: ScrollContainer = main.event_letter_scroll
+	check(letter.scroll_vertical == 0,"the welcome letter opens at the top")
+	var original_letter: String = main.event_body.text
+	main.event_body.text = (original_letter + "\n\n").repeat(3)
+	await process_frame
+	await process_frame
+	var letter_top: float = main.event_body.global_position.y
+	var choices_rect: Rect2 = main.event_choices.get_global_rect()
+	var confirm_rect: Rect2 = main.event_confirm.get_global_rect()
+	check(choices_rect.position.y >= letter.get_global_rect().end.y and main.get_global_rect().encloses(confirm_rect),"choices and confirmation are visible below the letter")
+	letter.scroll_vertical = int(letter.get_v_scroll_bar().max_value)
+	await process_frame
+	check(letter.scroll_vertical > 0 and main.event_body.global_position.y < letter_top,"a long letter can scroll")
+	check(choices_rect.is_equal_approx(main.event_choices.get_global_rect()) and confirm_rect.is_equal_approx(main.event_confirm.get_global_rect()),"scrolling moves only the letter, leaving decisions in place")
 	main.choose_event("reports")
 	await process_frame
 	check(not main.event_panel.visible and main.side_panel.visible and main.tabs.current_tab == 0,"the welcome leads to the reports")
