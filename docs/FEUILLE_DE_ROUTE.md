@@ -46,7 +46,7 @@ Fait en 0.0.125 : un événement pour chaque créature du bestiaire de SOUPIR, d
 
 Fait en 0.0.129 : la Racine patiente (dons, recrues, attentats, prévision, arrestation).
 
-Fait en 0.0.140-0.0.143 : comprendre ce qui se passe (causes du soutien, fiche d'habitant, alertes, lettre de la semaine). Fait en 0.0.144 : la recherche (arbre, chercheurs, bâtiments verrouillés, plans d'expédition). Fait en 0.0.145 : nuit et lampadaires, événements visibles sur la carte, icônes d’état. Fait en 0.0.146 : retouches d’interface (fiche de bâtiment, jauges d’impôt et de prélèvement, avis des conseillers) et arrivée visible des migrants.
+Fait en 0.0.140-0.0.143 : comprendre ce qui se passe (causes du soutien, fiche d'habitant, alertes, lettre de la semaine). Fait en 0.0.144 : la recherche (arbre, chercheurs, bâtiments verrouillés, plans d'expédition). Fait en 0.0.145 : nuit et lampadaires, événements visibles sur la carte, icônes d’état. Fait en 0.0.146 : retouches d’interface (fiche de bâtiment, jauges d’impôt et de prélèvement, avis des conseillers) et arrivée visible des migrants. Fait en 0.0.147 : fiche de bâtiment complète, retours de menus, rations expliquées, avis des conseillers plus personnels. Fait en 0.0.148 : retouches d’interface (version, rations, organisations, renseignement, expéditions).
 
 1. **Bâtiments, camion, traces dans la cendre** : en cours.
 2. **Scénarios** : jouer chacun et ajuster ses chiffres ; puis S07, S09, S15 quand la recherche, les élections et les pactes existeront.

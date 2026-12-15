@@ -81,7 +81,7 @@ func build_overview(parent: VBoxContainer) -> void:
 	var columns := UI.row(situation)
 	var left := UI.column(columns,1.35)
 	var reserves := summaries_for(left,"supply",t("Reserves and production","Réserves et production"))
-	UI.button(reserves,t("Open public stocks","Voir les stocks publics"),open_economy.bind(0),true)
+	UI.button(reserves,t("Open public stocks","Voir les stocks publics"),open_economy.bind(0))
 	var treasury := summaries_for(left,"balance",t("Council treasury","Trésor du Conseil"))
 	UI.button(treasury,t("Open the accounts","Voir les comptes"),open_economy.bind(1))
 	var right := UI.column(columns)
@@ -123,7 +123,7 @@ func build_people(parent: VBoxContainer) -> void:
 	summaries["person_status"] = UI.label(dossier,"",14,Menu.MUTED)
 	metric_row(dossier,[["health",t("Health","Santé")],["satiety",t("Satiety","Satiété")],["hydration",t("Hydration","Hydratation")],["energy",t("Energy","Énergie")]])
 	var links := UI.flow(dossier)
-	actions["locate_person"] = UI.button(links,t("Locate","Localiser"),main.locate_resident,true)
+	actions["locate_person"] = UI.button(links,t("Locate","Localiser"),main.locate_resident)
 	actions["person_work"] = UI.button(links,t("Open workplace","Voir le lieu de travail"),main.open_resident_work)
 	main.dismiss_button = UI.button(links,t("Dismiss worker","Licencier"),main.ask_dismiss_worker)
 	main.dismiss_button.modulate = UI.DANGER
@@ -278,7 +278,7 @@ func build_economy(parent: VBoxContainer) -> Array:
 	filter.item_selected.connect(func(i: int):
 		stock_filter = i
 		refresh_stock_rows())
-	UI.button(tools,t("Manage storage","Gérer le stockage"),main.open_storage_policy,true)
+	UI.button(tools,t("Manage storage","Gérer le stockage"),main.open_storage_policy)
 	var stock_columns := UI.row(reserves)
 	var stocks := UI.card(UI.column(stock_columns,1.8),t("Public stocks","Stocks publics"))
 	table_for(stocks,"stocks",[t("Resource","Ressource"),t("In stock","En réserve"),t("Daily inflow","Entrées hier"),t("Daily outflow","Sorties hier"),t("Days of reserve","Jours de réserve")],330).item_selected.connect(refresh_stock_detail)
@@ -391,9 +391,12 @@ func build_intel(page: VBoxContainer) -> void:
 	trade_inputs["intel"] = box
 	actions["intel"] = UI.button(row,t("Set the budget","Fixer le budget"),set_intel_budget,true)
 	summaries["intel_cost"] = UI.label(card,"")
-	# With full knowledge of the Patient Root, the guards can raid it.
-	actions["root_arrest"] = UI.button(UI.row(card),t("Arrest the Patient Root","Arrêter la Racine patiente"),order_root_arrest)
-	summaries_for(UI.column(columns),"intel_report",t("Report","Rapport"),true)
+	var report := summaries_for(UI.column(columns),"intel_report",t("Report","Rapport"),true)
+	# With full knowledge of the Patient Root, the guards can raid it: the order
+	# sits under the Root's report, at the bottom right.
+	var arrest_row := UI.row(report)
+	arrest_row.alignment = BoxContainer.ALIGNMENT_END
+	actions["root_arrest"] = UI.button(arrest_row,t("Arrest the Patient Root","Arrêter la Racine patiente"),order_root_arrest)
 
 func set_intel_budget() -> void:
 	var target := UI.selection(tables.intel)
@@ -424,6 +427,7 @@ func update_intel() -> void:
 
 func refresh_intel_report() -> void:
 	var target := UI.selection(tables.intel)
+	actions.root_arrest.visible = target == "root"
 	if target == "":
 		summary("intel_report",t("Select a target.","Choisissez une cible."))
 		return
@@ -504,9 +508,14 @@ func build_expeditions(parent: VBoxContainer) -> void:
 		var key: String = "active" if i == 0 else "reports"
 		var card := UI.card(UI.column(columns,1.65),t("Active missions","Missions en cours") if i == 0 else t("Completed missions","Missions terminées"))
 		table_for(card,key,[t("Mission","Mission"),t("Destination","Destination"),t("Return","Retour")],285).item_selected.connect(refresh_expedition_detail.bind(key))
-		var detail := summaries_for(UI.column(columns),key,t("Selected mission","Mission sélectionnée"),true)
-		UI.button(detail,t("Locate destination","Localiser la destination"),locate_expedition.bind(key))
-		UI.button(detail,t("Choose a destination","Choisir une destination"),main.begin_world_contract,true)
+		var side := UI.column(columns)
+		var detail := summaries_for(side,key,t("Selected mission","Mission sélectionnée"),true)
+		# Locating only makes sense once a mission is selected.
+		actions["locate_"+key] = UI.button(detail,t("Locate destination","Localiser la destination"),locate_expedition.bind(key))
+		actions["locate_"+key].visible = false
+		# A new expedition starts from the active missions only, under their detail.
+		if i == 0:
+			actions["create_expedition"] = UI.button(side,t("Create expedition","Créer une expédition"),main.begin_world_contract,true)
 
 func open_economy(page: int) -> void:
 	main.open_tab(5)
@@ -955,7 +964,7 @@ func build_army(page: VBoxContainer) -> void:
 	var right := UI.column(columns)
 	summaries_for(right,"army",t("Strength of the bastion","Forces du bastion"))
 	var militia := UI.card(right,t("Militia","Milice"))
-	UI.label(militia,t("When the bastion is attacked, every able adult goes to the walls (force 0.5 each, far weaker than a soldier). The workshops stand still that day. While the order stands, opinion slowly drops: people do not like the idea of fighting without knowing how. A last resort.","Quand le bastion est attaqué, tous les adultes valides montent aux murs (force 0,5 chacun, bien moins qu’un soldat). Les ateliers s’arrêtent ce jour-là. Tant que l’ordre est donné, l’opinion baisse doucement : personne n’aime l’idée d’aller se battre sans savoir comment. Un dernier recours."))
+	UI.label(militia,t("When the bastion is attacked, every able adult goes to the walls (far weaker than a soldier). The workshops stand still that day. While the order stands, opinion slowly drops: people do not like the idea of fighting without knowing how. A last resort.","Quand le bastion est attaqué, tous les adultes valides montent aux murs (bien moins forts qu’un soldat). Les ateliers s’arrêtent ce jour-là. Tant que l’ordre est donné, l’opinion baisse doucement : personne n’aime l’idée d’aller se battre sans savoir comment. Un dernier recours."))
 	var check := CheckButton.new()
 	check.text = t("Raise the militia in an attack","Lever la milice en cas d’attaque")
 	check.toggled.connect(func(on: bool): main.sim.command_militia(on))
@@ -1155,6 +1164,7 @@ func update_expeditions() -> void:
 
 func refresh_expedition_detail(key: String) -> void:
 	var report: Dictionary = expedition_reports.get(UI.selection(tables[key]),{})
+	actions["locate_"+key].visible = not report.is_empty()
 	if report.is_empty():
 		summary(key,t("No mission to show.","Aucune mission à afficher."))
 		return

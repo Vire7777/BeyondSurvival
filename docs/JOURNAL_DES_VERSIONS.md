@@ -1068,3 +1068,25 @@ Toutes les sources de SOUPIR comptent : romans, The Bastion, In Search of Haven 
 - Correction : l'alerte « bâtiment en ruine » ne se déclenchait jamais (l'état était lu sur une échelle de 0 à 1 au lieu de 0 à 100).
 - Textes traduits en espagnol et en hongrois.
 - Nouveau test `arrival_smoke` (30 vérifications) ; tests `army_smoke` et `ui_smoke` complétés.
+
+# Version 0.0.148 — retouches d'interface (menus, rations, organisations, renseignement, expéditions)
+
+- **Menus d'accueil** : le numéro de version n'apparaît plus que sur l'écran d'accueil.
+- **Rations** : les textes ne donnent plus de valeurs chiffrées d'opinion, seulement l'effet en mots (la durée des vivres reste).
+- **Organisations** : seules les organisations implantées dans le bastion apparaissent ; sans aucune, une phrase dit qu'il n'y a personne à taxer.
+- **Renseignement** : « Arrêter la Racine patiente » n'apparaît qu'avec la Racine sélectionnée, en bas à droite sous le rapport.
+- **Boutons secondaires** : « Voir les stocks publics » (Vue d'ensemble), « Localiser » (Population) et « Gérer le stockage » (Économie) prennent le style de « Voir les comptes ».
+- **Expéditions** : « Localiser la destination » n'apparaît qu'avec une mission sélectionnée ; « Choisir une destination » devient « Créer une expédition », sous le cadre de la mission sélectionnée, et seulement dans l'onglet En cours.
+- Traductions espagnole et hongroise ; tests `arrival_smoke` (51 vérifications) et `menu_smoke` complétés.
+
+# Version 0.0.147 — fiche de bâtiment complète, retours de menus, rations expliquées, avis des conseillers
+
+- **Fiche de bâtiment** : elle reprend tout ce que l'écran Bâtiments montre pour le bâtiment (localiser, Fonctionnement, Rapport, amélioration, prêt d'ouvriers, mutation, démolition). Les commandes de l'écran Bâtiments sont déplacées dans la fiche tant qu'elle est ouverte, puis rendues : l'écran Bâtiments ne change pas. Le bouton « Gérer ce bâtiment » disparaît.
+- **Menus d'accueil** : le retour est partout un petit bouton « ‹ RETOUR » en bas à gauche (nouvelle partie, scénarios, fiche de scénario, paramètres, crédits) ; « Commencer ce scénario » passe en bas à droite.
+- **Rations** : chaque taux explique son effet sur l'opinion et la santé, et la durée des vivres à ce taux (même réserve que l'en-tête). La phrase « Distribution quotidienne théorique » disparaît. **La ration à 125 % donne désormais +2 points d'opinion par jour** au lieu de +1.
+- **Avis des conseillers** : la lettre a la taille de son texte. Nouveaux sujets (faim, soif, malades, expéditions, science, bâtiment souhaité) et convictions qui se contredisent d'un conseiller à l'autre (impôt, porte ouverte ou fermée, laisser le Bourdon nous porter). « Nous nous portons bien » quand rien ne presse.
+- **Organisations** : la phrase « Ce prélèvement coûte à lui seul… » disparaît ; seule reste l'évolution de la relation.
+- **Milice** : le texte ne donne plus la force chiffrée, seulement « bien moins forts qu'un soldat ».
+- **Brûleurs** : la confirmation du refus du tribut donne aussi la relation en mots.
+- Textes traduits en espagnol et en hongrois.
+- Tests : `arrival_smoke` (41 vérifications) et `menu_smoke` complétés.

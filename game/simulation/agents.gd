@@ -587,7 +587,9 @@ func close_day(p: Dictionary) -> void:
 	# Missing quarter-portions out of the eight expected per day (two full meals).
 	var shortage: int = 8-clampi(int(p.get("demography_quarters",4*int(p.get("demography_meals",0)))),0,8)
 	# Each part is recorded under its own cause (support.gd).
-	Support.change(p,1 if shortage == 0 else -maxi(1,int(round(float(shortage)*float(p.ration_sensitivity)/2.0))),"food")
+	# A generous ration (125 %, ten quarters a day) is appreciated: +2 instead of +1.
+	var fed_gain: int = 2 if int(p.get("food_received_today",0)) >= 10 else 1
+	Support.change(p,fed_gain if shortage == 0 else -maxi(1,int(round(float(shortage)*float(p.ration_sensitivity)/2.0))),"food")
 	if int(p.health) < 50:
 		Support.change(p,-2,"health")
 	if p.has("aspiration"):

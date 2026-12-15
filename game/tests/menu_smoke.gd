@@ -16,6 +16,18 @@ func run() -> void:
 	root.add_child(main)
 	await process_frame
 	check(is_instance_valid(main.startup_menu),"title")
+	# Every page puts a small "‹ back" in the footer, as on the bastion setup (2026-12-15).
+	for page in [main.show_modes,main.show_scenarios,main.show_start_settings,main.show_credits]:
+		page.call()
+		check(main.menu_footer.find_child("MenuBack",true,false) != null,"small back button in the footer")
+		check(main.menu_footer.find_child("FrontVersion",true,false) == null,"no version number on sub-menus")
+		var stray := false
+		for c in main.menu_column.get_children():
+			if c is Button and (c.text.contains("←") or c.text.contains("‹")): stray = true
+		check(not stray,"no big back button left in the page")
+	main.show_scenario_brief("S01")
+	check(main.menu_footer.find_child("MenuBack",true,false) != null,"scenario brief: back in the footer")
+	check(main.menu_footer.find_child("FrontVersion",true,false) == null,"scenario brief: no version number")
 	main.show_modes()
 	main.begin_sandbox()
 	main.setup_name.text = "Test Bastion"

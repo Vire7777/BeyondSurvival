@@ -142,6 +142,11 @@ var building_inspector: PanelContainer
 var inspector_title: Label
 var inspector_text: Label
 var inspected_building: String = ""
+# The Buildings screen's detail controls (card, Operations/Report pages, Demolish)
+# move into the sheet while it is open, then go back: one set of controls, two hosts.
+var building_card: Control
+var inspector_host: VBoxContainer
+var borrowed_controls: Array = []
 var defeat_continue: Button
 var parcel_panel: PanelContainer
 var parcel_title: Label
@@ -157,6 +162,8 @@ var action_title: Label
 var action_commit: Button
 var action_callback: Callable
 var action_is_wide := false
+# A dialog that sizes itself on its text (the councillors' views), 0 when unused.
+var action_fit_height: float = 0.0
 var action_previous_speed := 0
 var tax_draft_edited := false
 var defeat_dismissed := false
@@ -194,6 +201,7 @@ var project_label: Label
 var project_accept: Button
 var project_refuse: Button
 var org_policy_controls: Dictionary = {}
+var org_none_label: Label
 var menu_buttons: Dictionary = {}
 # Presentation-only state. Intentionally outside save-game and simulation state.
 var evolution_art = EvolutionArt.new()
@@ -342,7 +350,9 @@ func menu_page(heading: String, home: bool = false, setup_stage: int = 0) -> voi
 	menu_footer.add_theme_constant_override("separation",4)
 	root.add_child(menu_footer)
 	if setup_stage == 0:
-		menu_footer.add_child(FrontStyle.label("BEYOND SURVIVAL   ·   "+FRONT_VERSION,13,FrontStyle.MUTED))
+		var version_line := FrontStyle.label("BEYOND SURVIVAL   ·   "+FRONT_VERSION,13,FrontStyle.MUTED)
+		version_line.name = "FrontVersion"
+		menu_footer.add_child(version_line)
 
 func build_home_layout() -> void:
 	var screen_border := Panel.new()
@@ -497,7 +507,7 @@ func show_modes() -> void:
 	menu_column.add_child(FrontStyle.label(tr2("Take charge of a bastion and govern without a scripted deadline.","Prenez la tête d’un bastion et gouvernez sans échéance imposée."),16,FrontStyle.MUTED))
 	menu_action(tr2("Scenarios","Scénarios"),show_scenarios,false,"journal")
 	menu_column.add_child(FrontStyle.label(tr2("Discover the challenges of Beyond Survival.","Découvrez les défis de Beyond Survival."),16,FrontStyle.MUTED))
-	menu_action(tr2("‹ Main menu","‹ Menu principal"),show_start_menu)
+	menu_back(show_start_menu)
 
 func begin_debug() -> void:
 	var candidate = Simulation.new()
@@ -523,7 +533,7 @@ func show_scenarios() -> void:
 	for row in SCENARIOS:
 		if str(row[0]) in made: continue
 		menu_action(str(row[0])+"  /  "+tr2(str(row[1]),str(row[2]))+"  —  "+tr2("planned","prévu"),show_scenario_details.bind(row))
-	menu_action(tr2("← Back","← Retour"),show_modes)
+	menu_back(show_modes)
 
 func show_scenario_brief(id: String) -> void:
 	var spec: Dictionary = Simulation.Scenario.find(id)
@@ -539,8 +549,8 @@ func show_scenario_brief(id: String) -> void:
 		menu_column.add_child(make_label("☆  "+Simulation.Scenario.say(o.text,language),16,MenuStyle.MUTED))
 	var start: Dictionary = spec.get("start",{})
 	menu_column.add_child(make_label(tr2("%d residents · difficulty %s","%d habitants · difficulté %s") % [int(start.get("population",50)),difficulty_name(str(start.get("difficulty","normal"))).to_lower()],15,MenuStyle.MUTED))
-	menu_action(tr2("Begin this scenario →","Commencer ce scénario →"),begin_scenario.bind(id),true)
-	menu_action(tr2("← Scenario archive","← Archives des scénarios"),show_scenarios)
+	var actions := menu_back(show_scenarios)
+	menu_control(actions,tr2("BEGIN THIS SCENARIO  ›","COMMENCER CE SCÉNARIO  ›"),begin_scenario.bind(id),true)
 
 func begin_scenario(id: String) -> void:
 	var options: Dictionary = Simulation.Scenario.start_options(id)
@@ -556,7 +566,7 @@ func show_scenario_details(row: Array) -> void:
 	menu_column.add_child(make_label(tr2("Scenario rules and victory conditions are not implemented yet.","Les règles et conditions de victoire de ce scénario ne sont pas encore implémentées."),16,MenuStyle.MUTED))
 	var unavailable := menu_action(tr2("Scenario unavailable","Scénario indisponible"),func(): pass)
 	unavailable.disabled = true
-	menu_action(tr2("← Scenario archive","← Archives des scénarios"),show_scenarios)
+	menu_back(show_scenarios)
 
 func menu_field(label_text: String, hint: String, roll: Callable) -> LineEdit:
 	menu_column.add_child(FrontStyle.label(label_text,15))
@@ -692,6 +702,22 @@ func setup_action_bar() -> HBoxContainer:
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation",10)
 	menu_footer.add_child(actions)
+	return actions
+
+# Every front-menu page puts a small "‹ BACK" at the bottom left, as on the
+# bastion setup; a page may add its main action on the right of the returned bar.
+func menu_back(action: Callable) -> HBoxContainer:
+	var actions := setup_action_bar()
+	# Sub-menus show no version line: only the home screen carries it.
+	var version_line := menu_footer.get_node_or_null("FrontVersion")
+	if version_line != null:
+		menu_footer.remove_child(version_line)
+		version_line.queue_free()
+	menu_footer.move_child(menu_error,0)
+	menu_footer.move_child(actions,1)
+	var back := menu_control(actions,tr2("‹  BACK","‹  RETOUR"),action)
+	back.name = "MenuBack"
+	menu_spacer(actions)
 	return actions
 
 func menu_spacer(parent: Control) -> void:
@@ -1006,7 +1032,7 @@ func show_start_settings() -> void:
 		show_start_settings())
 	add_volume_sliders(menu_column)
 	menu_action(tr2("Credits","Crédits"),show_credits)
-	menu_action(tr2("← Back","← Retour"),show_start_menu)
+	menu_back(show_start_menu)
 
 func add_language_picker(parent: Control, on_selected: Callable) -> void:
 	var line := BastionUI.row(parent)
@@ -1070,7 +1096,7 @@ func show_credits() -> void:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_theme_font_size_override("font_size",12)
 	menu_column.add_child(text)
-	menu_action(tr2("← Back","← Retour"),show_start_settings)
+	menu_back(show_start_settings)
 
 func show_encyclopedia() -> void:
 	if is_instance_valid(encyclopedia_overlay):
@@ -1350,7 +1376,7 @@ func build_ui() -> void:
 	demolish_button = make_button(buildings,tr2("Demolish","Démolir"),ask_demolish)
 	demolish_button.add_theme_color_override("font_color",Color("e5a69a"))
 	gate_pose_button = make_button(buildings,tr2("Open gate (visual)","Ouvrir la porte (visuel)"),toggle_gate_pose)
-	var building_card := BastionUI.card(buildings,tr2("Building details","Fiche du bâtiment"))
+	building_card = BastionUI.card(buildings,tr2("Building details","Fiche du bâtiment"))
 	var building_top := BastionUI.row(building_card)
 	building_art = TextureRect.new()
 	building_art.custom_minimum_size = Vector2(150,108)
@@ -1438,6 +1464,7 @@ func build_ui() -> void:
 	ration_choice.custom_minimum_size.y = 40
 	for q in range(6):
 		ration_choice.add_item("%d %%" % (q*25),q)
+		ration_choice.set_item_tooltip(q,ration_effect(q))
 	ration_choice.item_selected.connect(change_ration)
 	politics[0].add_child(ration_choice)
 	ration_label = BastionUI.label(politics[0],"",14,MUTED)
@@ -1455,6 +1482,8 @@ func build_ui() -> void:
 	org_policy_controls.clear()
 	var note2 := BastionUI.label(politics[2],tr2("The Council’s stance and the share of their weekly profit it takes. Each choice moves how the organization regards the Council.","L’attitude du Conseil et la part de leur bénéfice hebdomadaire qu’il prélève. Chaque choix change le regard que l’organisation porte sur le Conseil."),14,MUTED)
 	note2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	org_none_label = BastionUI.label(politics[2],tr2("No organization has settled in the bastion yet: there is no one to tax.","Aucune organisation ne s’est encore implantée dans le bastion : il n’y a personne à taxer."),14)
+	org_none_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for org in Management.ORGS:
 		var box := BastionUI.card(politics[2])
 		var organization := BastionUI.heading(box,management.org_name(org),19)
@@ -1471,7 +1500,7 @@ func build_ui() -> void:
 		box.add_child(levy)
 		var effect := BastionUI.label(box,"",14)
 		effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		org_policy_controls[org] = [control,levy,organization,effect]
+		org_policy_controls[org] = [control,levy,organization,effect,box.get_parent()]
 		control.item_selected.connect(set_org_control.bind(org))
 		levy.value_changed.connect(func(v: int): set_org_levy(float(v),org))
 	project_label = BastionUI.label(politics[3],"")
@@ -1646,7 +1675,9 @@ func adapt_layout() -> void:
 	if objective_label.visible: alert_height += 40.0+18.0*float(objective_label.text.count("\n")+1)
 	place_hud(alerts_panel,Rect2(w-alert_w-16,detail_top,alert_w,alert_height))
 	var alerts_shown: bool = view_mode != 0 and not parcel_panel.visible and alert_height > 0.0
-	place_hud(building_inspector,Rect2(w-alert_w-16,detail_top+(alert_height+10.0 if alerts_shown else 0.0),alert_w,0))
+	var sheet_w: float = minf(420.0,w*0.48)
+	var sheet_top: float = detail_top+(alert_height+10.0 if alerts_shown else 0.0)
+	place_hud(building_inspector,Rect2(w-sheet_w-16,sheet_top,sheet_w,maxf(200.0,h-sheet_top-75.0)))
 	place_hud(parcel_panel,Rect2(w-contextual_w-16,detail_top,contextual_w,0))
 	var settings_w: float = minf(790.0,w-32.0)
 	var settings_h := minf(520.0,h-40.0)
@@ -1661,6 +1692,9 @@ func adapt_layout() -> void:
 	place_hud(defeat_panel,Rect2((w-defeat_w)*0.5,(h-defeat_h)*0.5,defeat_w,defeat_h))
 	var action_w := minf(850.0 if action_is_wide else 670.0,w-32.0)
 	var action_h := minf(630.0 if action_is_wide else 265.0,h-40.0)
+	if action_fit_height > 0.0:
+		action_w = minf(640.0,w-32.0)
+		action_h = minf(action_fit_height,h-40.0)
 	place_hud(action_panel,Rect2((w-action_w)*0.5,(h-action_h)*0.5,action_w,action_h))
 	update_overlay_visibility()
 
@@ -1689,12 +1723,10 @@ func build_map_cards() -> void:
 	inspector_title.clip_text = true
 	inspector_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	BastionUI.button(sheet_head,"×",close_inspector)
-	inspector_text = BastionUI.label(sheet,"",14)
+	inspector_host = BastionUI.column(BastionUI.scroll(sheet))
+	inspector_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inspector_text = BastionUI.label(inspector_host,"",14)
 	inspector_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	BastionUI.button(sheet,tr2("Manage this building","Gérer ce bâtiment"),func():
-		var id: String = inspected_building
-		close_inspector()
-		select_building(id),true)
 	building_inspector.hide()
 	parcel_panel = hud_panel("ParcelInspector")
 	var box := BastionUI.column(parcel_panel)
@@ -1795,6 +1827,7 @@ func update_menu_buttons() -> void:
 
 func open_tab(index: int) -> void:
 	inspected_building = ""
+	return_building_controls()
 	settings_panel.hide()
 	parcel_panel.hide()
 	expedition_panel.hide()
@@ -1831,6 +1864,7 @@ func show_tab(index: int) -> void:
 
 func close_details() -> void:
 	inspected_building = ""
+	return_building_controls()
 	side_panel.hide()
 	parcel_panel.hide()
 	if is_instance_valid(expedition_panel):
@@ -2036,6 +2070,22 @@ func map_fit() -> void:
 		1: strategic_view.fit_map()
 		2: map_view.fit_map()
 
+# What each public ration means for opinion, health and the food stock.
+func ration_effect(quarters: int, alive: int = -1) -> String:
+	var text: String = ""
+	match quarters:
+		0: text = tr2("No meals served. Hunger kills within days and opinion collapses.","Aucun repas servi. La faim tue en quelques jours et l’opinion s’effondre.")
+		1: text = tr2("A mouthful per meal. Hunger sets in fast, health suffers and opinion falls sharply.","Une bouchée par repas. La faim s’installe vite, la santé souffre et l’opinion chute fortement.")
+		2: text = tr2("Half rations. People go hungry; their health and opinion drop clearly.","Demi-ration. Les gens ont faim ; leur santé et leur opinion baissent nettement.")
+		3: text = tr2("Reduced rations. Saves a quarter of the food, but opinion slips every day.","Ration réduite. Économise un quart des vivres, mais l’opinion s’effrite chaque jour.")
+		4: text = tr2("Full rations. Everyone eats their fill and opinion rises slowly.","Ration complète. Chacun mange à sa faim et l’opinion monte doucement.")
+		5: text = tr2("Generous rations. Residents appreciate it and opinion rises faster, but the food goes 25 % faster.","Ration généreuse. Les habitants l’apprécient et l’opinion monte plus vite, mais les vivres partent 25 % plus vite.")
+	if alive > 0 and quarters > 0:
+		# Same reserve as the header (raw and cooked food), at this ration's pace.
+		var days: float = float(sim.supply_report().food_days)*4.0/float(quarters)
+		text += "\n"+tr2("At this ration, the food in stock lasts about %s days.","À cette ration, les vivres en stock durent environ %s jours.") % management.number(days)
+	return text
+
 func change_ration(index: int) -> void:
 	if sim.command_ration(ration_choice.get_item_id(index)):
 		refresh(false)
@@ -2169,7 +2219,7 @@ func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	update_inspector()
 	ration_choice.select(int(snapshot.ration))
 	ration_choice.disabled = snapshot.status != "active"
-	ration_label.text = tr2("Expected daily distribution: ","Distribution quotidienne théorique : ")+"%.1f" % (float(summary.alive)*int(snapshot.ration)*2.0/4.0)+tr2(" portions."," portions.")
+	ration_label.text = ration_effect(int(snapshot.ration),int(summary.alive))
 	var leader: Dictionary = snapshot.get("player",{})
 	var traits: Array[String] = []
 	for id in leader.get("leader_traits",[]):
@@ -2515,8 +2565,6 @@ func org_levy_effect(org: String, control: int, levy: int) -> String:
 	var target: float = clampf(50.0+(control-2)*18.0-levy*0.25,0.0,100.0)
 	var now: float = float(sim.state.economy.relations[org])
 	var lines: Array[String] = []
-	if levy == 0: lines.append(tr2("No levy: they keep all their profit, and the Council earns nothing from them.","Aucun prélèvement : ils gardent tout leur bénéfice, et le Conseil n’en tire rien."))
-	else: lines.append(tr2("The Council takes %d %% of their profit every seventh day. This levy alone costs %s point(s) of goodwill.","Le Conseil prend %d %% de leur bénéfice tous les sept jours. Ce prélèvement coûte à lui seul %s point(s) de bienveillance.") % [levy,management.number(levy*0.25)])
 	var w_now: String = relation_word(now)
 	var w_target: String = relation_word(target)
 	if absf(target-now) < 1.0: lines.append(tr2("Their relation stays %s.","Leur relation reste %s.") % w_now)
@@ -2687,13 +2735,19 @@ func update_economy() -> void:
 	refresh_burners()
 	refresh_council()
 	refresh_event()
+	var orgs_here := 0
 	for org in org_policy_controls:
+		# Only an organization already settled in the bastion can be taxed.
+		var here: bool = sim.economy.active(org)
+		org_policy_controls[org][4].visible = here
+		if here: orgs_here += 1
 		var pol: Dictionary = sim.state.economy.policies[org]
 		org_policy_controls[org][0].select(int(pol.control))
 		if not org_policy_controls[org][1].dragging: org_policy_controls[org][1].set_value_no_signal(int(pol.levy))
 		org_policy_controls[org][1].editable = sim.state.status == "active"
 		org_policy_controls[org][2].text = management.org_name(org)+" · "+relation_word(float(sim.state.economy.relations[org]))
 		org_policy_controls[org][3].text = org_levy_effect(org,int(pol.control),int(pol.levy))
+	org_none_label.visible = orgs_here == 0
 	import_toggle.set_pressed_no_signal(bool(sim.state.industrial_supply.enabled))
 	import_toggle.disabled = sim.state.status != "active"
 
@@ -2761,17 +2815,38 @@ func inspect_building(id: String) -> void:
 	inspected_building = id
 	selected_building = id
 	selected_resident = ""
+	borrow_building_controls()
 	map_view.selected_id = ""
 	map_view.selected_building = id
 	map_view.queue_redraw()
 	strategic_view.set_selection(id)
+	update_building()
 	update_inspector()
 	update_overlay_visibility()
 	update_building_sound()
 	adapt_layout()
 
+# Moves the Buildings screen's detail controls into the sheet (and back), so the
+# sheet offers the same operations, report, upgrade and demolition.
+func borrow_building_controls() -> void:
+	if not borrowed_controls.is_empty(): return
+	for node in [building_card,building_detail_pages,demolish_button]:
+		if not is_instance_valid(node): continue
+		borrowed_controls.append([node,node.get_parent(),node.get_index()])
+		node.reparent(inspector_host,false)
+	if is_instance_valid(building_preview_button): building_preview_button.hide()
+
+func return_building_controls() -> void:
+	for i in range(borrowed_controls.size()-1,-1,-1):
+		var row: Array = borrowed_controls[i]
+		if not is_instance_valid(row[0]) or not is_instance_valid(row[1]): continue
+		row[0].reparent(row[1],false)
+		row[1].move_child(row[0],mini(int(row[2]),row[1].get_child_count()-1))
+	borrowed_controls.clear()
+
 func close_inspector() -> void:
 	inspected_building = ""
+	return_building_controls()
 	selected_building = ""
 	map_view.selected_building = ""
 	map_view.queue_redraw()
@@ -2794,30 +2869,22 @@ func update_inspector() -> void:
 		return
 	inspector_title.text = building_name(id)
 	var lines: Array[String] = []
-	lines.append(tr2("Level %d · condition %d %%","Niveau %d · état %d %%") % [int(b.level),int(round(float(b.get("condition",100.0))))])
 	if b.has("site"):
 		lines.append(tr2("Under construction: %d / %d person-days (%d builders yesterday)","En chantier : %d / %d journées de travail (%d ouvriers hier)") % [int(b.site.done),int(b.site.work),int(b.site.get("crew",0))])
 	elif b.has("upgrade"):
 		lines.append(tr2("Upgrade works: %d / %d person-days","Travaux d’amélioration : %d / %d journées de travail") % [int(b.upgrade.done),int(b.upgrade.work)])
 	var jobs: int = 0
 	var working: int = 0
-	var residents: int = 0
-	var inside: int = 0
 	for p in sim.state.residents:
 		if not p.alive: continue
 		if p.work_id == b.id:
 			jobs += 1
 			if p.activity == "work" and str(p.get("inside_id","")) == b.id: working += 1
-		if p.home_id == b.id: residents += 1
-		if str(p.get("inside_id","")) == b.id: inside += 1
 	var capacity: int = sim.agents.total_jobs(b)
 	if capacity > 0:
 		lines.append(tr2("Staff: %d / %d posts · %d at work now","Personnel : %d / %d postes · %d au travail") % [jobs,capacity,working])
 		var vacant: int = sim.agents.vacant_total(b)
 		if vacant > 0: lines.append(tr2("Vacant posts: %d","Postes vacants : %d") % vacant)
-	var housing: int = sim.agents.resident_capacity(b)
-	if housing > 0: lines.append(tr2("Housing: %d / %d","Logement : %d / %d") % [residents,housing])
-	lines.append(tr2("Inside now: %d","À l’intérieur : %d") % inside)
 	var owner: String = sim.economy.owner(str(b.definition_id))
 	lines.append(tr2("Run by the Council","Géré par le Conseil") if owner == "public" else tr2("Run privately","Géré par le privé"))
 	var upkeep: Dictionary = sim.state.maintenance.last.get(b.id,{})
@@ -2827,6 +2894,7 @@ func update_inspector() -> void:
 
 func select_building(id: String) -> void:
 	inspected_building = ""
+	return_building_controls()
 	silent_building = ""
 	lab_parcel = ""
 	reveal_selection()
@@ -2921,6 +2989,7 @@ func open_action(title: String, button_title: String, wide: bool = false) -> VBo
 	action_commit.modulate = Color.WHITE
 	action_callback = Callable()
 	action_is_wide = wide
+	action_fit_height = 0.0
 	action_panel.show()
 	adapt_layout()
 	return action_body
@@ -2935,9 +3004,15 @@ func close_action() -> void:
 func show_councillor_advice(advisor: Dictionary) -> void:
 	var name: String = str(advisor.name)
 	var title: String = (tr2("%s’s view","L’avis d’%s") if language == "fr" and name.left(1).to_lower() in ["a","e","i","o","u","y","é","è"] else tr2("%s’s view","L’avis de %s")) % name
-	var body := open_action(title,tr2("Thank you","Merci"),true)
-	var note := BastionUI.label(BastionUI.card(body,"",true),AdvisorCounsel.text(self,advisor),15,Color("3a2a1e"))
+	var body := open_action(title,tr2("Thank you","Merci"))
+	var advice: String = AdvisorCounsel.text(self,advisor)
+	var note := BastionUI.label(BastionUI.card(body,"",true),advice,15,Color("3a2a1e"))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# The letter is as tall as its text: title, rules and buttons take about 190 px.
+	var font: Font = note.get_theme_font("font")
+	var text_h: float = font.get_multiline_string_size(advice,HORIZONTAL_ALIGNMENT_LEFT,640.0-110.0,15).y
+	action_fit_height = text_h+200.0
+	adapt_layout()
 	action_callback = func(): pass
 
 func confirm_action(title: String,message: String,button_title: String,action: Callable,destructive: bool = false) -> void:
@@ -2962,7 +3037,7 @@ func ask_tribute(accept: bool) -> void:
 		confirm_action(tr2("Confirm the tribute","Confirmer la livraison"),tr2("The Burners will take the eligible residents and goods available. The households affected will lose support.","Les Brûleurs emporteront les habitants et les biens disponibles. Le soutien des foyers touchés baissera."),tr2("Deliver the tribute","Livrer le tribut"),answer_burners.bind(true))
 	else:
 		var relation := maxi(0,int(b.relation)-30)
-		var message := tr2("Relation with the Burners: %d → %d.","Relation avec les Brûleurs : %d → %d.") % [int(b.relation),relation]
+		var message := tr2("Relation with the Burners: %s → %s.","Relation avec les Brûleurs : %s → %s.") % [management.burner_word(int(b.relation)),management.burner_word(relation)]
 		if relation < Simulation.Burners.CHAOTIC:
 			message += " "+tr2("Their next visit will be an assault.","Leur prochaine visite sera un assaut.")
 		confirm_action(tr2("Confirm refusal","Confirmer le refus"),message,tr2("Refuse the tribute","Refuser le tribut"),answer_burners.bind(false),true)

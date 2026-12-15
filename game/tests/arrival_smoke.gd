@@ -8,6 +8,7 @@ extends "res://tests/test_base.gd"
 const Agents = preload("res://simulation/agents.gd")
 const Outfits = preload("res://presentation/resident_outfits.gd")
 const Counsel = preload("res://presentation/advisor_counsel.gd")
+const UI = preload("res://presentation/bastion_ui.gd")
 
 func run_test() -> void:
 	call_deferred("run")
@@ -113,5 +114,69 @@ func run() -> void:
 	check(Counsel.text(main,military) != Counsel.text(main,merchant),"a merchant would not say the same")
 	main.show_councillor_advice(advisors[0])
 	check(main.action_panel.visible and main.action_title.text.contains(str(advisors[0].name)),"the view opens in a letter")
+	check(main.action_panel.size.y < 600.0 and main.action_panel.size.y >= 250.0,"the letter is as tall as its text (%d px)" % int(main.action_panel.size.y))
 	main.close_action()
+	var faith: Dictionary = military.duplicate(true)
+	faith.leaning = "faith"
+	var stances: Array = []
+	for adv in [military,merchant,faith]:
+		for w in Counsel.ranked(main,adv): stances.append(str(w[0]))
+	check(Counsel.weight(merchant,"tax_low") > 0 and Counsel.weight(merchant,"tax_high") < 0 and Counsel.weight(military,"tax_high") > 0,"merchant and soldier disagree on the tax")
+	check(Counsel.weight(faith,"fate") > 0 and Counsel.weight({"leaning":"pragmatist","traits":[]},"fate") < 0,"the faithful would let the Bourdon carry us, the pragmatist would not")
+
+	# --- Building sheet with its own operations ---------------------------------------------
+	var house: Dictionary = {}
+	for b in sim.state.map.buildings:
+		if str(b.definition_id) == "B07": house = b
+	main.close_details()
+	main.event_panel.hide()
+	main.defeat_panel.hide()
+	main.settings_panel.hide()
+	main.inspect_building(str(house.id))
+	await process_frame
+	check(main.building_inspector.visible and not main.side_panel.visible,"a building opens its sheet, not the Buildings screen")
+	check(main.building_detail_pages.get_parent() == main.inspector_host and main.demolish_button.get_parent() == main.inspector_host,"the sheet carries the operations, report and demolition")
+	check(main.building_card.get_parent() == main.inspector_host,"the sheet carries the locate button and the picture")
+	main.inspect_building(str(house.id))
+	check(not main.building_inspector.visible and main.building_detail_pages.get_parent() != main.inspector_host,"closing the sheet gives the controls back to the Buildings screen")
+	main.select_building(str(house.id))
+	check(main.side_panel.visible and main.building_detail_pages.is_visible_in_tree(),"the Buildings screen still shows the same details")
+	main.close_details()
+
+	# --- Rations explained ----------------------------------------------------------------
+	check(main.ration_effect(5).contains("opinion") and main.ration_effect(1).contains("opinion"),"each ration says what it does to opinion")
+	var exact := false
+	for q in range(6):
+		if main.ration_effect(q).contains("points"): exact = true
+	check(not exact,"the ration texts give no exact opinion values")
+
+	# --- Organizations, intelligence, expeditions -------------------------------------------
+	main.refresh(false)
+	var orgs_shown := 0
+	for org in main.org_policy_controls:
+		if main.org_policy_controls[org][4].visible != sim.economy.active(org): orgs_shown = -99
+		elif sim.economy.active(org): orgs_shown += 1
+	check(orgs_shown >= 0,"only the organizations settled in the bastion can be taxed")
+	check(main.org_none_label.visible == (orgs_shown == 0),"an empty bastion says there is no one to tax")
+	var m = main.management
+	m.update_intel()
+	check(UI.selection(m.tables.intel) != "root" and not m.actions.root_arrest.visible,"the arrest order is hidden until the Root is selected")
+	UI.select(m.tables.intel,"root")
+	m.refresh_intel_report()
+	check(m.actions.root_arrest.visible,"selecting the Root shows the arrest order")
+	check(m.actions.root_arrest.get_parent().get_parent() == m.summaries.intel_report.get_parent(),"the arrest order sits under the Root's report")
+	m.tables.active.deselect_all()
+	m.refresh_expedition_detail("active")
+	check(not m.actions.locate_active.visible,"locating a destination waits for a selected mission")
+	check(m.actions.create_expedition.text.contains("expédition") or m.actions.create_expedition.text.contains("expedition"),"the order is called Create expedition")
+	var side: Node = m.actions.create_expedition.get_parent()
+	check(side.is_ancestor_of(m.summaries.active) and m.actions.create_expedition.get_index() == side.get_child_count()-1,"Create expedition sits under the selected mission")
+	check(not side.is_ancestor_of(m.summaries.reports),"no Create expedition in the history")
+	check(not main.ration_label.text.contains("Distribution quotidienne"),"the ration text explains, it does not repeat the figure")
+	var fed: Dictionary = sim.state.residents.filter(func(p): return p.alive and int(p.age) >= 18)[0]
+	var support_before: float = float(fed.support)
+	fed.demography_quarters = 8
+	fed.food_received_today = 10
+	sim.agents.close_day(fed)
+	check(float(fed.support) - support_before >= 1.5,"a generous ration earns two points a day")
 	finish()
