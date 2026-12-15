@@ -261,6 +261,10 @@ func _ready() -> void:
 	audio = AudioDirector.new()
 	audio.name = "Audio"
 	add_child(audio)
+	# Touch screens: long press for tooltips (2026-12-15).
+	var touch_tips = preload("res://presentation/touch_tooltip.gd").new()
+	touch_tips.name = "TouchTooltip"
+	add_child(touch_tips)
 	make_theme()
 	if not evolution_art.load_catalog():
 		push_warning("Evolution art catalogue incomplete")

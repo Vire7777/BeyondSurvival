@@ -1,4 +1,6 @@
 extends Control
+const TouchPinch = preload("res://presentation/touch_pinch.gd")
+var pinch := TouchPinch.new()
 const Locale = preload("res://presentation/localization.gd")
 const Perimeter = preload("res://presentation/perimeter.gd")
 ## Single true overhead strategic map of the authoritative local grid.
@@ -393,6 +395,19 @@ func select_at(p: Vector2) -> void:
 			return
 
 func _gui_input(event: InputEvent) -> void:
+	# Pinch with two fingers to zoom; a pinch never counts as a tap or a drag.
+	var pinch_factor: float = pinch.feed(event)
+	if pinch_factor != 1.0:
+		zoom_by(pinch_factor)
+	if pinch.active() or pinch_factor != 1.0:
+		dragging = false
+		accept_event()
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and pinch.used:
+		dragging = false
+		pinch.used = false
+		accept_event()
+		return
 	if event is InputEventMouseButton:
 		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			zoom_by(1.14 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0/1.14)

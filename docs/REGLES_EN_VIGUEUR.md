@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.153** (15 décembre 2026).
+Version du jeu : **0.0.154** (15 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -50,6 +50,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 
 ### Interfaces en partie
 
+- **Écrans tactiles** (téléphone, tablette) : un doigt qui glisse déplace la carte (Bastion, Plan, Région), deux doigts qui s'écartent ou se rapprochent zooment ; un pincement ne compte jamais comme un appui. Un appui long (un peu plus d'une demi-seconde, doigt immobile) affiche l'infobulle de ce qui est sous le doigt, sans l'activer ; elle reste deux secondes et demie après que le doigt se lève. Sur un téléphone (diagonale de moins de 7,5 pouces), textes et boutons sont agrandis de 35 % ; sur une petite tablette (moins de 10,5 pouces), de 15 %.
 - Le sélecteur de langue des options propose l’anglais, le français, le hongrois et l’espagnol. Le jeu mémorise le choix sur cet appareil.
 - Le **bandeau permanent** présente l’eau potable et les vivres en jours de réserve, le trésor, les habitants, le soutien estimé, le bois, le métal, la pierre, le combustible et les pièces mécaniques. Une alerte de réserve ouvre les stocks. Une alerte de tribut ouvre les Brûleurs dans Politiques.
 - Les **écrans de gestion** s’ouvrent depuis le bandeau inférieur ; un second appui sur le même bouton (Bâtiments compris) referme l’écran. Bastion, Plan et Région ont leurs propres commandes de vue.

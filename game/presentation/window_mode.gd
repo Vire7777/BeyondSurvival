@@ -18,6 +18,19 @@ func _ready() -> void:
 	# has its own button: on the web the game starts in its page.
 	if fullscreen and not OS.has_feature("web"):
 		apply()
+	# Phones and small tablets: larger text and buttons (2026-12-15).
+	if OS.has_feature("mobile"):
+		var dpi: float = float(DisplayServer.screen_get_dpi())
+		var pixels: Vector2 = Vector2(DisplayServer.screen_get_size())
+		if dpi > 0.0:
+			get_tree().root.content_scale_factor = ui_scale_for(pixels.length()/dpi)
+
+# How much to enlarge the interface for a screen of this diagonal (inches): the game
+# is laid out for a computer screen, about 1280 x 800 points.
+static func ui_scale_for(diagonal: float) -> float:
+	if diagonal < 7.5: return 1.35   # phone
+	if diagonal < 10.5: return 1.15  # small tablet
+	return 1.0
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:

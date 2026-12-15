@@ -79,3 +79,27 @@ Ouvrir `exports/web/index.html` en double-cliquant ne marche pas : le navigateur
 Double-cliquez plutôt sur **`tester_web.bat`**, à la racine du dépôt : il lance un petit serveur local et ouvre le jeu dans le navigateur. Fermez sa fenêtre noire pour l'arrêter.
 
 Sur itch.io, ce problème n'existe pas.
+
+## Version Android
+
+Le projet a un préréglage **Android** (Projet → Exporter). Godot connaît déjà le JDK 17 (`C:\Games\jdk-17.0.20.101-hotspot`) et le SDK Android (`%LOCALAPPDATA%\Android\Sdk`) : Éditeur → Paramètres de l'éditeur → Export → Android.
+
+- Identifiant : `com.soupir.beyondsurvival`. Architecture : `arm64-v8a` (tous les téléphones récents). Écran en paysage, plein écran.
+- **Code de version** : un entier à augmenter à chaque APK publié (154 pour la 0.0.154), et **nom de version** = numéro du jeu.
+- La compression de textures ETC2/ASTC est activée dans le projet : Android l'exige.
+
+En ligne de commande, depuis le dossier `game` :
+
+```powershell
+& "$env:USERPROFILE\Desktop\Godot_v4.7.2-stable_win64.exe" --headless --path . --export-debug "Android" ..\exports\android\SOUPIR_Beyond_Survival_2D.apk
+```
+
+Cet APK est signé avec la **clé de test** de Godot : il s'installe sur un téléphone (autoriser les « sources inconnues ») ou sur itch.io, mais pas sur le Google Play Store. Pour une vraie publication, créer une clé personnelle une seule fois :
+
+```powershell
+& "C:\Games\jdk-17.0.20.101-hotspot\bin\keytool.exe" -genkeypair -v -keystore soupir-release.keystore -alias soupir -keyalg RSA -keysize 2048 -validity 10000
+```
+
+puis l'indiquer dans le préréglage (Keystore → Release, alias, mot de passe) et exporter avec `--export-release`. **Garder cette clé et son mot de passe hors du dépôt git, en lieu sûr** : sans elle, plus aucune mise à jour possible sur le Play Store. Le Play Store demande un `.aab` (cocher « Use Gradle Build » et installer le modèle de build Android).
+
+Pour tester sans téléphone : l'émulateur Pixel 3a d'Android Studio fait tourner l'APK (il traduit l'ARM), puis `adb install -r` sur le fichier.

@@ -1097,6 +1097,13 @@ Toutes les sources de SOUPIR comptent : romans, The Bastion, In Search of Haven 
 - Au crépuscule, des allumeurs partent des résidences, empruntent les rues, allument les lampes une à une puis rentrent. Leur apparence est tirée chaque soir parmi les personnages existants, sans effet sur la population ou les stocks.
 - Les tournées et la lumière suivent l’horloge de la partie. Les lampes s’éteignent progressivement à l’aube.
 
+# Version 0.0.154 — commandes tactiles
+
+- Pincer à deux doigts zoome sur le Bastion, le Plan et la Région ; glisser d'un doigt déplace la carte (comme la souris).
+- Un appui long affiche l'infobulle de ce qui est sous le doigt (rations, impôt, jauges…) sans activer le bouton.
+- Sur téléphone et petite tablette, l'interface est agrandie (×1,35 et ×1,15) selon la taille réelle de l'écran.
+- Nouveau test `touch_smoke` (13 vérifications).
+
 # Version 0.0.153 — flocons en points, cendre à la vitesse du jeu
 
 - Les traînées disparaissent : les flocons de cendre sont de simples points, le vent se voit à leur dérive.

@@ -1,4 +1,6 @@
 extends Control
+const TouchPinch = preload("res://presentation/touch_pinch.gd")
+var pinch := TouchPinch.new()
 ## Regional map: deterministic biomes and selection routed to the expedition sidebar.
 const Locale = preload("res://presentation/localization.gd")
 signal bastion_requested
@@ -282,6 +284,19 @@ func select_at(p: Vector2) -> void:
 	contract_requested.emit(coord)
 
 func _gui_input(event: InputEvent) -> void:
+	# Pinch with two fingers to zoom; a pinch never counts as a tap or a drag.
+	var pinch_factor: float = pinch.feed(event)
+	if pinch_factor != 1.0:
+		zoom_by(pinch_factor)
+	if pinch.active() or pinch_factor != 1.0:
+		dragging = false
+		accept_event()
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed and pinch.used:
+		dragging = false
+		pinch.used = false
+		accept_event()
+		return
 	if event is InputEventMouseButton:
 		if event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 			var coord: Vector2i = surface_coord_at((event.position-draw_origin)/maxf(draw_scale,0.001))
