@@ -13,6 +13,8 @@ extends RefCounted
 # out: a few members and a little money always remain, and it starts again.
 # events.gd delegates its three letters (strike, foiled strike, raid); texts live in
 # content/events.json.
+const Support = preload("res://simulation/support.gd")
+const Locale = preload("res://presentation/localization.gd")
 
 const Beliefs = preload("res://simulation/beliefs.gd")
 const Army = preload("res://simulation/army.gd")
@@ -372,22 +374,27 @@ static func next_queued(sim) -> String:
 
 # How the informants word an action ("close the forge"); empty target: kind only.
 static func action_text(sim, kind: String, target: Dictionary, lang: String) -> String:
-	var fr: bool = lang == "fr"
 	var place: String = ""
 	if target.has("place"):
 		var b: Dictionary = sim.catalog.data.buildings.get(str(target.place),{})
-		place = str(b.get(lang,b.get("en","")))
+		place = Locale.localized(b,lang)
 	var stock: String = ""
 	if target.has("stock"):
 		var t: Dictionary = load("res://simulation/events.gd").texts().get("stocks",{}).get(str(target.stock),{})
-		stock = str(t.get(lang,t.get("en","")))
+		stock = Locale.localized(t,lang)
 	match kind:
-		"close": return ("faire fermer %s" % place if place != "" else "faire fermer un atelier") if fr else ("shut down %s" % place if place != "" else "shut down a workplace")
-		"damage": return ("saboter %s" % place if place != "" else "saboter un atelier") if fr else ("sabotage %s" % place if place != "" else "sabotage a workplace")
-		"destroy": return ("détruire %s" % place if place != "" else "détruire un bâtiment") if fr else ("destroy %s" % place if place != "" else "destroy a building")
-		"stores": return ("détruire nos réserves de %s" % stock if stock != "" else "détruire une partie de nos réserves") if fr else ("destroy our stores of %s" % stock if stock != "" else "destroy part of our stores")
-		"kill": return ("tuer des habitants à %s" % place if place != "" else "tuer des habitants") if fr else ("kill residents at %s" % place if place != "" else "kill residents")
-		"advisor": return ("assassiner le conseiller %s" % str(target.advisor_name) if target.has("advisor_name") else "assassiner un conseiller") if fr else ("murder advisor %s" % str(target.advisor_name) if target.has("advisor_name") else "murder an advisor")
+		"close":
+			return Locale.text(lang,"shut down %s","faire fermer %s") % place if place != "" else Locale.text(lang,"shut down a workplace","faire fermer un atelier")
+		"damage":
+			return Locale.text(lang,"sabotage %s","saboter %s") % place if place != "" else Locale.text(lang,"sabotage a workplace","saboter un atelier")
+		"destroy":
+			return Locale.text(lang,"destroy %s","détruire %s") % place if place != "" else Locale.text(lang,"destroy a building","détruire un bâtiment")
+		"stores":
+			return Locale.text(lang,"destroy our stores of %s","détruire nos réserves de %s") % stock if stock != "" else Locale.text(lang,"destroy part of our stores","détruire une partie de nos réserves")
+		"kill":
+			return Locale.text(lang,"kill residents at %s","tuer des habitants à %s") % place if place != "" else Locale.text(lang,"kill residents","tuer des habitants")
+		"advisor":
+			return Locale.text(lang,"murder advisor %s","assassiner le conseiller %s") % str(target.advisor_name) if target.has("advisor_name") else Locale.text(lang,"murder an advisor","assassiner un conseiller")
 	return kind
 
 # --- Arrest ----------------------------------------------------------------------------
@@ -482,7 +489,7 @@ static func note(sim, key: String, values: Dictionary) -> void:
 
 static func shift(people: Array, amount: int) -> void:
 	for p in people:
-		if p.alive: p.support = clampi(int(p.support)+amount,0,100)
+		if p.alive: Support.change(p,amount)
 
 static func raise_knowledge(sim, amount: float) -> void:
 	var k: Dictionary = Intel.ensure(sim.state).knowledge

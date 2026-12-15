@@ -1,0 +1,551 @@
+{
+  "open_at_start": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "B09",
+    "B10",
+    "B15",
+    "B20",
+    "B36",
+    "B41",
+    "B16"
+  ],
+  "science": {
+    "B01": [
+      8,
+      8,
+      8
+    ],
+    "B33": [
+      1,
+      2,
+      4
+    ],
+    "B34": [
+      2,
+      5,
+      9
+    ],
+    "B35": [
+      5,
+      12,
+      24
+    ]
+  },
+  "plans": {
+    "dig": 0.2,
+    "scout": 0.08,
+    "points": 25
+  },
+  "domains": {
+    "survival": {
+      "fr": "Survie",
+      "en": "Survival",
+      "es": "Supervivencia",
+      "hu": "Túlélés"
+    },
+    "craft": {
+      "fr": "Artisanat",
+      "en": "Crafts",
+      "es": "Artesanía",
+      "hu": "Kézművesség"
+    },
+    "health": {
+      "fr": "Santé",
+      "en": "Health",
+      "es": "Salud",
+      "hu": "Egészség"
+    },
+    "defence": {
+      "fr": "Défense",
+      "en": "Defence",
+      "es": "Defensa",
+      "hu": "Védelem"
+    },
+    "knowledge": {
+      "fr": "Savoir et société",
+      "en": "Knowledge and society",
+      "es": "Saber y sociedad",
+      "hu": "Tudás és társadalom"
+    },
+    "outside": {
+      "fr": "Extérieur",
+      "en": "The outside",
+      "es": "El exterior",
+      "hu": "A külvilág"
+    }
+  },
+  "technologies": {
+    "T03": {
+      "domain": "survival",
+      "cost": 40,
+      "requires": [],
+      "unlocks": [
+        "B11",
+        "B08:3"
+      ],
+      "name": {
+        "fr": "Réserves et conservation",
+        "en": "Stores and preservation",
+        "es": "Reservas y conservación",
+        "hu": "Tartalékolás és tartósítás"
+      },
+      "text": {
+        "fr": "Sécher et garder ce que l'on récolte : ouvre le séchoir et le niveau 3 de l'entrepôt.",
+        "en": "Drying and keeping what we gather: opens the drying house and warehouse level 3.",
+        "es": "Secar y guardar lo que se recoge: abre el secadero y el nivel 3 del almacén.",
+        "hu": "Szárítani és megőrizni, amit begyűjtünk: megnyitja a szárítót és a raktár 3. szintjét."
+      }
+    },
+    "T02": {
+      "domain": "survival",
+      "cost": 60,
+      "requires": [],
+      "unlocks": [
+        "B06:3",
+        "B07:3"
+      ],
+      "name": {
+        "fr": "Hygiène de l'eau",
+        "en": "Water hygiene",
+        "es": "Higiene del agua",
+        "hu": "Vízhigiénia"
+      },
+      "text": {
+        "fr": "Puiser et filtrer sans s'empoisonner : niveau 3 du point d'eau et de la filtration.",
+        "en": "Drawing and filtering without poisoning ourselves: level 3 of the water point and the filtration.",
+        "es": "Sacar y filtrar agua sin envenenarse: nivel 3 del punto de agua y de la filtración.",
+        "hu": "Vizet meríteni és szűrni mérgezés nélkül: a vízvételi hely és a szűrő 3. szintje."
+      }
+    },
+    "T08": {
+      "domain": "survival",
+      "cost": 60,
+      "requires": [],
+      "unlocks": [
+        "B10:3",
+        "B29"
+      ],
+      "name": {
+        "fr": "Préparation des Rondes et insectes",
+        "en": "Preparing Rondes and insects",
+        "es": "Preparación de Rondes e insectos",
+        "hu": "Rondék és rovarok elkészítése"
+      },
+      "text": {
+        "fr": "Mieux cuisiner ce que l'on a : niveau 3 du restaurant commun et cantine associative.",
+        "en": "Cooking better what we have: common restaurant level 3 and the community canteen.",
+        "es": "Cocinar mejor lo que tenemos: nivel 3 del restaurante común y comedor asociativo.",
+        "hu": "Jobban főzni, amink van: a közös étterem 3. szintje és a közösségi menza."
+      }
+    },
+    "T07": {
+      "domain": "survival",
+      "cost": 80,
+      "requires": [
+        "T03"
+      ],
+      "unlocks": [
+        "B09:3"
+      ],
+      "name": {
+        "fr": "Élevage amélioré",
+        "en": "Improved breeding",
+        "es": "Cría mejorada",
+        "hu": "Fejlett tenyésztés"
+      },
+      "text": {
+        "fr": "Des couvées plus sûres et plus nombreuses : niveau 3 de la manufacture d'insectes.",
+        "en": "Safer, larger broods: insect manufactory level 3.",
+        "es": "Puestas más seguras y numerosas: nivel 3 de la manufactura de insectos.",
+        "hu": "Biztonságosabb, nagyobb fiasítás: a rovarmanufaktúra 3. szintje."
+      }
+    },
+    "T37": {
+      "domain": "survival",
+      "cost": 200,
+      "requires": [
+        "T07",
+        "T27"
+      ],
+      "unlocks": [
+        "B39"
+      ],
+      "name": {
+        "fr": "Culture protégée de racines",
+        "en": "Sheltered root growing",
+        "es": "Cultivo protegido de raíces",
+        "hu": "Védett gyökértermesztés"
+      },
+      "text": {
+        "fr": "Faire pousser sans que le mycélium reprenne tout : ouvre le jardin protégé de racines.",
+        "en": "Growing things without the mycelium taking it all back: opens the sheltered root garden.",
+        "es": "Cultivar sin que el micelio lo recupere todo: abre el jardín protegido de raíces.",
+        "hu": "Termeszteni úgy, hogy a micélium ne vegyen vissza mindent: megnyitja a védett gyökérkertet."
+      }
+    },
+    "T09": {
+      "domain": "craft",
+      "cost": 40,
+      "requires": [],
+      "unlocks": [
+        "B13"
+      ],
+      "name": {
+        "fr": "Travail du bois",
+        "en": "Woodworking",
+        "es": "Carpintería",
+        "hu": "Fafeldolgozás"
+      },
+      "text": {
+        "fr": "Planches, manches et meubles : ouvre l'atelier bois.",
+        "en": "Planks, handles and furniture: opens the wood workshop.",
+        "es": "Tablas, mangos y muebles: abre el taller de madera.",
+        "hu": "Deszkák, nyelek és bútorok: megnyitja a famegmunkáló műhelyt."
+      }
+    },
+    "T10": {
+      "domain": "craft",
+      "cost": 60,
+      "requires": [],
+      "unlocks": [
+        "B12"
+      ],
+      "name": {
+        "fr": "Métallurgie",
+        "en": "Metallurgy",
+        "es": "Metalurgia",
+        "hu": "Kohászat"
+      },
+      "text": {
+        "fr": "Refondre la ferraille en outils : ouvre la forge.",
+        "en": "Recasting scrap into tools: opens the forge.",
+        "es": "Refundir la chatarra en herramientas: abre la forja.",
+        "hu": "A vasat szerszámmá önteni: megnyitja a kovácsműhelyt."
+      }
+    },
+    "T11": {
+      "domain": "craft",
+      "cost": 80,
+      "requires": [],
+      "unlocks": [
+        "B14"
+      ],
+      "name": {
+        "fr": "Traitement du mycélium",
+        "en": "Mycelium processing",
+        "es": "Tratamiento del micelio",
+        "hu": "Micéliumfeldolgozás"
+      },
+      "text": {
+        "fr": "Presser et sécher le mycélium en plaques : ouvre l'atelier mycélium.",
+        "en": "Pressing and drying mycelium into boards: opens the mycelium workshop.",
+        "es": "Prensar y secar el micelio en placas: abre el taller de micelio.",
+        "hu": "A micéliumot lapokká préselni és szárítani: megnyitja a micéliumműhelyt."
+      }
+    },
+    "T14": {
+      "domain": "craft",
+      "cost": 80,
+      "requires": [
+        "T10"
+      ],
+      "unlocks": [
+        "B16:3"
+      ],
+      "name": {
+        "fr": "Mécanique de récupération",
+        "en": "Salvage mechanics",
+        "es": "Mecánica de recuperación",
+        "hu": "Roncsmechanika"
+      },
+      "text": {
+        "fr": "Remettre en marche ce que l'on trouve : niveau 3 de l'atelier de réparation.",
+        "en": "Getting found things running again: repair workshop level 3.",
+        "es": "Volver a poner en marcha lo que se encuentra: nivel 3 del taller de reparación.",
+        "hu": "Újra működésbe hozni, amit találunk: a javítóműhely 3. szintje."
+      }
+    },
+    "T05": {
+      "domain": "craft",
+      "cost": 60,
+      "requires": [],
+      "unlocks": [
+        "B02:3",
+        "B03:3",
+        "B15:3"
+      ],
+      "name": {
+        "fr": "Techniques de construction",
+        "en": "Building techniques",
+        "es": "Técnicas de construcción",
+        "hu": "Építési technikák"
+      },
+      "text": {
+        "fr": "Bâtir plus haut et plus solide : niveau 3 des logements et de l'atelier polyvalent.",
+        "en": "Building higher and sturdier: level 3 of housing and the general workshop.",
+        "es": "Construir más alto y más sólido: nivel 3 de las viviendas y del taller polivalente.",
+        "hu": "Magasabbra és szilárdabban építeni: a lakások és az általános műhely 3. szintje."
+      }
+    },
+    "T36": {
+      "domain": "craft",
+      "cost": 120,
+      "requires": [
+        "T05"
+      ],
+      "unlocks": [
+        "B38"
+      ],
+      "name": {
+        "fr": "Gestion des réserves et entretien",
+        "en": "Stores and upkeep management",
+        "es": "Gestión de reservas y mantenimiento",
+        "hu": "Készlet- és karbantartás-kezelés"
+      },
+      "text": {
+        "fr": "Mettre en commun et entretenir : ouvre la coopérative.",
+        "en": "Pooling and maintaining: opens the cooperative.",
+        "es": "Poner en común y mantener: abre la cooperativa.",
+        "hu": "Közösbe tenni és karbantartani: megnyitja a szövetkezetet."
+      }
+    },
+    "T16": {
+      "domain": "health",
+      "cost": 40,
+      "requires": [],
+      "unlocks": [
+        "B17"
+      ],
+      "name": {
+        "fr": "Soins structurés",
+        "en": "Organised care",
+        "es": "Cuidados organizados",
+        "hu": "Szervezett ápolás"
+      },
+      "text": {
+        "fr": "Des soignants, des lits, des règles : ouvre le dispensaire.",
+        "en": "Carers, beds, rules: opens the dispensary.",
+        "es": "Cuidadores, camas, reglas: abre el dispensario.",
+        "hu": "Ápolók, ágyak, szabályok: megnyitja a rendelőt."
+      }
+    },
+    "T17": {
+      "domain": "health",
+      "cost": 100,
+      "requires": [
+        "T16"
+      ],
+      "unlocks": [
+        "B18"
+      ],
+      "name": {
+        "fr": "Pharmacologie appliquée",
+        "en": "Applied pharmacology",
+        "es": "Farmacología aplicada",
+        "hu": "Alkalmazott gyógyszertan"
+      },
+      "text": {
+        "fr": "Des remèdes tirés des plantes et du mycélium : ouvre la pharmacie.",
+        "en": "Remedies drawn from plants and mycelium: opens the pharmacy.",
+        "es": "Remedios sacados de plantas y micelio: abre la farmacia.",
+        "hu": "Növényekből és micéliumból nyert szerek: megnyitja a gyógyszertárat."
+      }
+    },
+    "T19": {
+      "domain": "defence",
+      "cost": 60,
+      "requires": [],
+      "unlocks": [
+        "B21"
+      ],
+      "name": {
+        "fr": "Formation de la garde",
+        "en": "Training the guard",
+        "es": "Formación de la guardia",
+        "hu": "Az őrség kiképzése"
+      },
+      "text": {
+        "fr": "Des soldats, pas seulement des gardiens : ouvre la caserne.",
+        "en": "Soldiers, not just watchmen: opens the barracks.",
+        "es": "Soldados, no solo vigilantes: abre el cuartel.",
+        "hu": "Katonák, nem csak őrök: megnyitja a laktanyát."
+      }
+    },
+    "T18": {
+      "domain": "defence",
+      "cost": 100,
+      "requires": [
+        "T05"
+      ],
+      "unlocks": [
+        "B22"
+      ],
+      "name": {
+        "fr": "Fortifications",
+        "en": "Fortifications",
+        "es": "Fortificaciones",
+        "hu": "Erődítések"
+      },
+      "text": {
+        "fr": "Tenir les murs : ouvre les tours de guet.",
+        "en": "Holding the walls: opens the watchtowers.",
+        "es": "Defender las murallas: abre las torres de vigilancia.",
+        "hu": "Megtartani a falakat: megnyitja az őrtornyokat."
+      }
+    },
+    "T25": {
+      "domain": "knowledge",
+      "cost": 40,
+      "requires": [],
+      "unlocks": [
+        "B33",
+        "B34"
+      ],
+      "name": {
+        "fr": "Transmission du savoir",
+        "en": "Passing on knowledge",
+        "es": "Transmisión del saber",
+        "hu": "A tudás átadása"
+      },
+      "text": {
+        "fr": "Apprendre aux enfants et garder les livres : ouvre l'école et la bibliothèque.",
+        "en": "Teaching the children and keeping the books: opens the school and the library.",
+        "es": "Enseñar a los niños y guardar los libros: abre la escuela y la biblioteca.",
+        "hu": "Tanítani a gyerekeket és megőrizni a könyveket: megnyitja az iskolát és a könyvtárat."
+      }
+    },
+    "T27": {
+      "domain": "knowledge",
+      "cost": 100,
+      "requires": [
+        "T25"
+      ],
+      "unlocks": [
+        "B35"
+      ],
+      "name": {
+        "fr": "Recherche structurée",
+        "en": "Structured research",
+        "es": "Investigación estructurada",
+        "hu": "Szervezett kutatás"
+      },
+      "text": {
+        "fr": "Chercher avec méthode : ouvre le laboratoire, qui fait avancer la recherche bien plus vite.",
+        "en": "Searching with method: opens the laboratory, which speeds research up a lot.",
+        "es": "Investigar con método: abre el laboratorio, que acelera mucho la investigación.",
+        "hu": "Módszeresen kutatni: megnyitja a laboratóriumot, amely jóval gyorsítja a kutatást."
+      }
+    },
+    "T23": {
+      "domain": "knowledge",
+      "cost": 60,
+      "requires": [],
+      "unlocks": [
+        "B40",
+        "B44"
+      ],
+      "name": {
+        "fr": "Registres et ordre public",
+        "en": "Records and public order",
+        "es": "Registros y orden público",
+        "hu": "Nyilvántartás és közrend"
+      },
+      "text": {
+        "fr": "Juger et punir selon des règles écrites : ouvre le lieu de justice et la potence.",
+        "en": "Judging and punishing by written rules: opens the court and the gallows.",
+        "es": "Juzgar y castigar según reglas escritas: abre el lugar de justicia y la horca.",
+        "hu": "Írott szabályok szerint ítélni és büntetni: megnyitja a bíróságot és az akasztófát."
+      }
+    },
+    "T34": {
+      "domain": "knowledge",
+      "cost": 60,
+      "requires": [],
+      "unlocks": [
+        "B32",
+        "B42"
+      ],
+      "name": {
+        "fr": "Institutions culturelles",
+        "en": "Cultural institutions",
+        "es": "Instituciones culturales",
+        "hu": "Kulturális intézmények"
+      },
+      "text": {
+        "fr": "Un lieu pour l'art et pour se rassembler : ouvre l'atelier artistique et la place publique.",
+        "en": "A place for art and for gathering: opens the art studio and the public square.",
+        "es": "Un lugar para el arte y para reunirse: abre el taller artístico y la plaza pública.",
+        "hu": "Hely a művészetnek és a gyülekezésnek: megnyitja a művészműhelyt és a közteret."
+      }
+    },
+    "T24": {
+      "domain": "outside",
+      "cost": 60,
+      "requires": [],
+      "unlocks": [
+        "B19"
+      ],
+      "name": {
+        "fr": "Organisation des échanges",
+        "en": "Organising trade",
+        "es": "Organización del comercio",
+        "hu": "A kereskedelem szervezése"
+      },
+      "text": {
+        "fr": "Des étals et des prix connus : ouvre le marché.",
+        "en": "Stalls and known prices: opens the market.",
+        "es": "Puestos y precios conocidos: abre el mercado.",
+        "hu": "Standok és ismert árak: megnyitja a piacot."
+      }
+    },
+    "T35": {
+      "domain": "outside",
+      "cost": 120,
+      "requires": [
+        "T24"
+      ],
+      "unlocks": [
+        "B37"
+      ],
+      "name": {
+        "fr": "Réseaux de crédit",
+        "en": "Credit networks",
+        "es": "Redes de crédito",
+        "hu": "Hitelhálózatok"
+      },
+      "text": {
+        "fr": "Prêter et emprunter entre habitants : ouvre le réseau de crédit.",
+        "en": "Lending and borrowing between residents: opens the credit network.",
+        "es": "Prestar y pedir prestado entre habitantes: abre la red de crédito.",
+        "hu": "Kölcsönadni és kölcsönvenni a lakók között: megnyitja a hitelhálózatot."
+      }
+    },
+    "T21": {
+      "domain": "outside",
+      "cost": 60,
+      "requires": [],
+      "unlocks": [
+        "B20:3"
+      ],
+      "name": {
+        "fr": "Cartographie",
+        "en": "Cartography",
+        "es": "Cartografía",
+        "hu": "Térképészet"
+      },
+      "text": {
+        "fr": "Des cartes fiables pour partir plus loin : niveau 3 de la cour des expéditions.",
+        "en": "Reliable maps to go further: expedition yard level 3.",
+        "es": "Mapas fiables para ir más lejos: nivel 3 del patio de expediciones.",
+        "hu": "Megbízható térképek a távolabbi utakhoz: az expedíciós udvar 3. szintje."
+      }
+    }
+  }
+}

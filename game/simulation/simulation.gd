@@ -1,4 +1,5 @@
 extends RefCounted
+const Support = preload("res://simulation/support.gd")
 const BastionSetup = preload("res://simulation/bastion_setup.gd")
 const LeaderProfiles = preload("res://simulation/leader_profiles.gd")
 const Catalog = preload("res://simulation/catalog.gd")
@@ -13,6 +14,7 @@ var production
 const Maintenance = preload("res://simulation/maintenance.gd")
 const IndustrialSupply = preload("res://simulation/industrial_supply.gd")
 const Construction = preload("res://simulation/construction.gd")
+const Research = preload("res://simulation/research.gd")
 const Burners = preload("res://simulation/burners.gd")
 const Events = preload("res://simulation/events.gd")
 const Revolution = preload("res://simulation/revolution.gd")
@@ -86,7 +88,7 @@ func new_game(seed_value: int, options: Dictionary = {}) -> bool:
 	industrial_supply = IndustrialSupply.new(state)
 	# At least four guards man the gate from the first day (decision 2026-12-13),
 	# taken from non-vital jobs when the adults are too few.
-	Army.recruit(self,maxi(0,START_GUARDS-Army.soldiers(self).size()))
+	Army.recruit(self,maxi(0,START_GUARDS-Army.soldiers(self).size()),true)
 	if not options.is_empty():
 		state.game_setup = options.duplicate(true)
 		if configured_start:
@@ -105,6 +107,7 @@ func new_game(seed_value: int, options: Dictionary = {}) -> bool:
 	state.rng = {"generation":{"seed":str(gen.seed),"state":str(gen.state)},"population":{"seed":str(pop.seed),"state":str(pop.state)}}
 	visual_paths.clear()
 	Aspirations.start(state,economy,ledger,agents) # every adult starts with an aspiration
+	Research.setup(state)
 	log_fact("start",{"population":state.residents.size()})
 	# A new game from the menu opens on the welcome letter (no tutorial).
 	# A scenario opens on its own briefing instead.
@@ -269,7 +272,14 @@ func command_event_council() -> bool:
 	return Events.let_council_decide(self)
 
 func player_may_build(definition_id: String) -> bool:
-	return Events.player_may_build(self,definition_id)
+	return Events.player_may_build(self,definition_id) and Research.allows(state,definition_id)
+
+# The technology the researchers work on; "" pauses research.
+func command_research(id: String) -> bool:
+	if state.status != "active" or not Research.choose(state,id): return false
+	Research.spend_banked(self)
+	log_fact("research_chosen",{"id":id})
+	return true
 
 # The Council's answer to the Burners' demand: hand over the tribute or refuse it.
 # After a won scenario: keep playing freely.
@@ -383,6 +393,7 @@ func command_build(definition_id: String, parcel_id: String, level: int = 1) -> 
 func command_upgrade(id: String) -> bool:
 	var b: Dictionary = agents.building_by_id(id)
 	if state.status != "active" or not Construction.can_upgrade(b): return false
+	if not Research.allows(state,str(b.definition_id),int(b.level)+1): return false
 	var c: Dictionary = Construction.upgrade_cost(str(b.definition_id),int(b.level))
 	for key in ["R01","R02","R03"]:
 		if ledger.amount(key) < int(c[key]): return false
@@ -566,6 +577,7 @@ func step() -> bool:
 		visual_paths[p.id] = result.steps
 		agents.decay(p)
 	var hourly: Dictionary = production.record(live,agents,d)
+	Research.hourly(self,hourly,d)
 	production.close_day(ledger,d,false,hourly,true)
 	if h == 16: production.publish_art(d) # the artists' shift ends at 17 h
 	for p in live:
@@ -573,6 +585,7 @@ func step() -> bool:
 			var venue: Dictionary = agents.building_by_id(p.inside_id)
 			if not venue.is_empty() and p.pos == venue.entry: economy.settle_visit(p,venue,d)
 	for p in live:
+		Agents.settle_newcomer(p)
 		if p.activity == "work" and p.work_id != "" and p.inside_id == p.work_id and int(agents.building_by_id(p.work_id).get("closed_until",0)) <= d:
 			p.work_hours_today = int(p.work_hours_today)+1
 		var meal: String = str(plans[p.id].meal)
@@ -639,6 +652,8 @@ func step() -> bool:
 		maintenance.close_day(production,ledger,economy,d)
 		economy.pay_day(agents,ledger)
 		Construction.daily(self,d)
+		Research.daily(self,d)
+		Army.daily(self)
 		state.production.hours.clear()
 		state.production.service_slots = {} # unused places of the day are lost
 		industrial_supply.close_day(production,ledger,economy,agents,d)
@@ -646,6 +661,7 @@ func step() -> bool:
 		for p in state.residents:
 			if p.alive:
 				agents.close_day(p)
+		Support.close_day(state,d)
 		var life: Dictionary = agents.age_and_births(economy,d)
 		for born_id in life.born:
 			log_fact("birth",{"id":born_id,"name":agents.person(born_id).name})
@@ -665,6 +681,7 @@ func step() -> bool:
 		RootCult.daily(self,d)
 		Revolution.daily(self,d)
 		Events.daily(self,d)
+		Support.weekly(self,d)
 		Scenario.daily(self,d)
 		count_reign("",{})
 		state.reign.peak = maxi(int(state.reign.peak),int(overview().alive))

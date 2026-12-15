@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.138** (14 décembre 2026).
+Version du jeu : **0.0.146** (15 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -40,11 +40,21 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - **S13 Le Grand Désert** : explorer toute la carte de la région avant le jour 180.
   - **S14 Le Dernier Tribut** : Brûleurs hostiles dès le départ (relation 25). Repousser deux assauts avant le jour 150.
 
+### Comprendre ce qui se passe
+
+- **Causes du soutien** : chaque variation du soutien d'un habitant est enregistrée avec sa cause : repas complets ou manqués, mauvaise santé, envies satisfaites ou contrariées, impôt, eau de mycélium, tribut aux Brûleurs, identité du bastion, soulèvement, ou la décision d'un événement (nommée). Code : `game/simulation/support.gd`.
+- **Jauge du soutien** : son survol donne les causes des 7 derniers jours, en points par adulte, la plus forte d'abord ; sous la valeur, l'évolution sur une semaine (▲, ▼ ou =).
+- **Fiche d'un habitant** : « Ce qui lui pèse » (sans logement, faim, soif, mauvaise santé, épuisement, sans travail, ne trouve pas ce qu'il désire, économise pour une envie, hostile au dirigeant) et les causes de son soutien sur sa dernière semaine.
+- **À surveiller** : en plus des réserves et du tribut, au plus quatre alertes avant la crise, chacune ouvrant l'écran où agir : colère d'au moins 25 sur 100, soutien en baisse d'au moins 3 points en une semaine (avec sa cause principale), bâtiment sous 40 % d'état, au moins 5 habitants sans logement.
+- **Bilan de la semaine** : tous les 7 jours, le jeune homme du Conseil écrit une lettre rédigée en phrases, dont le ton suit la situation : la population (arrivées, naissances, départs, morts et leur cause), le trésor (de « fond à vue d'œil » à « se porte à merveille »), le soutien (part des adultes qui soutiennent le dirigeant, dite en mots : « près de deux personnes sur trois »), ce qui a réjoui les habitants et ce qui mérite un coup d'œil, les réserves d'eau et de vivres (largement suffisantes, assez hautes, faibles, critiques), puis le point à surveiller. Elle attend derrière toute autre lettre.
+
 ### Interfaces en partie
 
 - Le sélecteur de langue des options propose l’anglais, le français, le hongrois et l’espagnol. Le jeu mémorise le choix sur cet appareil.
 - Le **bandeau permanent** présente l’eau potable et les vivres en jours de réserve, le trésor, les habitants, le soutien estimé, le bois, le métal, la pierre, le combustible et les pièces mécaniques. Une alerte de réserve ouvre les stocks. Une alerte de tribut ouvre les Brûleurs dans Politiques.
-- Les **écrans de gestion** s’ouvrent depuis le bandeau inférieur. Bastion, Plan et Région ont leurs propres commandes de vue. Une parcelle sélectionnée sur le Plan ouvre une fiche qui mène au catalogue ou aux chantiers.
+- Les **écrans de gestion** s’ouvrent depuis le bandeau inférieur ; un second appui sur le même bouton (Bâtiments compris) referme l’écran. Bastion, Plan et Région ont leurs propres commandes de vue.
+- **Fiche de bâtiment** : un clic sur un bâtiment de la carte (Bastion ou Plan) ouvre sa fiche à droite, sous « À surveiller », sans ouvrir l’écran Bâtiments : niveau, état, personnel, postes vacants, logement, présents, gestion (Conseil ou privé), entretien incomplet. Un second clic sur le bâtiment, la croix ou un bouton du bandeau inférieur la referme. « Gérer ce bâtiment » ouvre l’écran Bâtiments sur lui. Le son du bâtiment joue tant que sa fiche est ouverte.
+- **Expéditions** : la mission sélectionnée s’affiche dans le même cadre (papier) dans les onglets En cours et Historique. Une parcelle sélectionnée sur le Plan ouvre une fiche qui mène au catalogue ou aux chantiers.
 - Les **registres** permettent de sélectionner un habitant, un établissement, un stock, une expédition, un partenaire ou un fait du journal. Les filtres et sous-sections donnent accès aux détails et aux commandes correspondantes.
 - **Projets et promesses** réunit les échéances et les chantiers actifs. Une entrée ouvre directement le tribut, le projet de l’organisation, la fiche de construction ou le chantier concerné. Dans le **Journal**, les faits associés à une action renvoient à leur écran de gestion.
 - Lors d’un **événement**, le joueur confirme son choix ou délègue au Conseil. La partie reste en pause pendant la décision. Le refus et la livraison du tribut demandent également confirmation.
@@ -76,6 +86,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Destructions et sorties** :
   - la mort d'un habitant fait disparaître son argent ;
   - restent volontairement en place : l'argent des émigrants, celui des habitants livrés aux Brûleurs, les achats à l'extérieur et le coût d'achat de la contrebande.
+- **Arrivée à l'écran** : chaque nouvel arrivant (immigration ou famille admise par un événement) remonte à pied la fin du chemin extérieur, celui des camions, jusqu'à la porte, qui s'ouvre à son passage ; une famille marche en file. Il porte des habits de sans-abri (un enfant, des habits d'enfant) jusqu'à sa première heure de travail ; un enfant les quitte en entrant dans un logement. Une partie chargée ne rejoue pas les arrivées déjà faites.
 - **Immigration** : 0 à 3 adultes par jour, sans condition de lit ni de stock. Ils arrivent avec 3 à 17 j environ. Sans lit, ils sont sans-abri jusqu'à ce qu'on construise du logement. Une fois le **relais des Passeurs (B41)** construit, le joueur fixe un quota d'arrivées par jour, de 0 (immigration fermée) à 3. Il peut le construire dès le début pour faire venir les habitants à son rythme.
 - **Émigration** : un habitant en grande détresse (faim et soif) peut partir de lui-même (3 % de chances par jour). Avec le relais, le joueur peut aussi ouvrir l'**émigration organisée** : chaque jour, 0 à 2 adultes mécontents (satisfaction sous 50) partent, les plus mécontents d'abord. Leur argent quitte le bastion avec eux. Quand le dernier adulte d'un foyer part (de lui-même ou par l'émigration organisée), il emmène les enfants du foyer ; tant qu'un adulte reste, les enfants restent. Un enfant parti en expédition à ce moment-là (récolte de rondes) part à son retour, avec sa paie d'expédition.
 - **Partage dans le foyer** : au-delà de 35 j, un habitant donne le surplus aux membres de son foyer qui en ont moins, à parts égales, chacun jusqu'à 35 j. Si tout le foyer est déjà au-dessus, ou si l'habitant vit seul, il garde son argent.
@@ -88,9 +99,11 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
   - la mafia paie ceux de B28, B30, B31, B43 et B45 ;
   - chaque culte paie ceux de son lieu (B24 à B27) ;
   - la maison des assemblées (B23) est payée à parts égales par les quatre cultes.
-- **Impôt sur le revenu** : choisi par le joueur, de 0 à 80 % (20 % au départ), dans l'onglet Politiques. Il est prélevé sur chaque salaire.
-  - **Effet sur l'opinion des travailleurs adultes** : neutre à 20 %. Chaque point d'impôt en dessous de 20 % rapporte +0,03 point d'opinion par jour, chaque point au-dessus en coûte autant. Exemples : +0,6 par jour à 0 %, −0,6 à 40 %, −1,8 à 80 %.
+- **Impôt sur le revenu** : choisi par le joueur, de 0 à **50 %** (20 % au départ), dans l'onglet Politiques. Il est prélevé sur chaque salaire.
+  - **Réglage** : une jauge colorée, verte avec un visage content vers 0 %, rouge avec un visage fâché vers 50 %. Un trait blanc marque le taux en vigueur. Avant d'appliquer, le jeu affiche l'effet attendu : points d'opinion gagnés ou perdus par salarié et par semaine, et recette estimée d'après les salaires de la veille.
+  - **Effet sur l'opinion des travailleurs adultes** : neutre à 20 %. Chaque point d'impôt en dessous de 20 % rapporte +0,03 point d'opinion par jour, chaque point au-dessus en coûte autant. Exemples : +0,6 par jour à 0 %, −0,6 à 40 %, −0,9 à 50 %.
   - **Risque** : un impôt bas peut vider le trésor ; c'est au joueur de l'équilibrer.
+- **Pègre et cultes** (Politiques → Organisations) : pour chacun, une attitude du Conseil (intraitable, stricte, neutre, tolérante, coopérative) et un prélèvement de 0 à 50 % de leur bénéfice, pris tous les sept jours. Le prélèvement se règle sur la même jauge colorée que l'impôt. Leur relation avec le Conseil glisse d'un demi-point par jour vers 50 + 18 par cran d'attitude au-dessus de neutre (− 18 en dessous) − un quart de point par point de prélèvement. Sous la jauge, le jeu dit ce que coûte le prélèvement en bienveillance et vers quoi la relation va glisser ; la relation s'affiche en mots (cordiale, bonne, correcte, tendue, hostile).
 - **Ponction sur les factions** : le Conseil peut prélever chaque semaine une part (0 à 50 %) du bénéfice net de la mafia ou d'un culte, au prix de leur mécontentement. L'argent que le Conseil leur verse lui-même ne compte pas dans ce bénéfice.
 
 ## 5. Aspirations
@@ -188,6 +201,24 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Mode debug** : construction gratuite et immédiate.
 - **Entretien** : les bâtiments s'usent ; l'atelier polyvalent (B15) les entretient avec des pièces mécaniques. Sans lui, la production commence à baisser vers le jour 60.
 
+### Recherche
+
+- **Au départ**, seul le strict nécessaire se construit : logements populaires et aisés, point d'eau, filtration, entrepôt, manufacture d'insectes, restaurant commun, atelier polyvalent, cour des expéditions, comptoir, atelier de réparation, relais des Passeurs (et la Maison du Conseil, la porte et l'enceinte). Tout le reste, et le niveau 3 des bâtiments de départ, demande une technologie. Le niveau 2 reste libre.
+- **Arbre** : 22 technologies en six domaines (survie, artisanat, santé, défense, savoir et société, extérieur), tirées du catalogue T01-T37 du GDD. Certaines ont des prérequis (la mécanique de récupération après la métallurgie, le laboratoire après la transmission du savoir…). Coûts : 40 à 200 points. Données : `game/content/research.json`, code : `game/simulation/research.gd`.
+- **Le joueur choisit** une technologie à la fois (onglet Bâtiments → Recherche) ; il peut la mettre en pause, les points acquis restent.
+- **Points de science, à chaque heure travaillée** : comme la production des autres bâtiments, les points tombent pendant que le personnel travaille, au prorata de ses heures et de l'état du bâtiment. Pour une journée complète : la Maison du Conseil 8 (ses commis étudient un peu, environ 4 points par jour en pratique) ; l'école 1, 2 ou 4 ; la bibliothèque 2, 5 ou 9 ; le laboratoire 5, 12 ou 24 selon le niveau. Le soir, le bilan retient les points de la journée par bâtiment.
+- **Plans d'expédition** : une fouille réussie a 20 % de chances, une reconnaissance réussie 8 %, de rapporter des plans : 25 points pour la recherche en cours, gardés pour la suivante s'il n'y en a pas.
+- **Découverte** : une lettre l'annonce et dit ce qu'elle ouvre ; le bâtiment coûte toujours ses matériaux et ses ouvriers.
+- **Bâtiments des cultes et de la pègre** : hors recherche, ils viennent toujours des événements. Les organisations qui construisent elles-mêmes n'ont pas besoin de la recherche du Conseil.
+- **Départs à 75 et 100 habitants** : les technologies des bâtiments déjà debout sont connues. En mode debug, tout est ouvert.
+
+### La carte, de jour et de nuit
+
+- **Nuit** : la carte du bastion s'assombrit de 18 h à 20 h et s'éclaircit de 5 h à 6 h 30. Les fenêtres éclairées font partie des images des bâtiments et ne changent pas.
+- **Lampadaires** : il n'y a pas d'électricité. Des lampadaires à huile sont répartis le long des rues (au moins trois cases entre deux). À 18 h 36, deux allumeurs partent de la porte, chacun vers une moitié de la ville, et allument les lampes une par une, au plus près d'abord. Tout est allumé avant 21 h 30. Chaque lampe s'éteint au matin, entre 4 h 24 et 6 h 48, quand son huile est épuisée : l'heure change d'une lampe et d'une nuit à l'autre. C'est de l'affichage : la simulation n'en dépend pas.
+- **Événements sur la carte** : un losange orange « ! » qui pulse au-dessus du bâtiment dont parle l'événement en attente ; un losange gris « × » au-dessus d'un bâtiment fermé par un événement, jusqu'à sa réouverture.
+- **Icônes d'état** : une pastille au-dessus d'un habitant qui va mal, dans cet ordre de priorité : soif (bleue), faim (orange), maladie (rouge), adulte sans logement (grise), colère (soutien sous 20, rouge). On peut les masquer dans Options ; le choix est gardé d'une partie à l'autre.
+
 ## 10. Démographie (1 an = 30 jours)
 
 - **Âges** : un anniversaire par an. Un enfant devient apprenti à 12 ans et cherche du travail à 18.
@@ -206,16 +237,16 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Réponse** : le Conseil a 3 jours pour répondre, dans l'onglet Politiques. Ne pas répondre vaut refus.
   - **Livrer** : partent les plus jeunes des enfants, des jeunes femmes et des jeunes hommes demandés, et l'adulte le plus âgé comme accompagnateur. Un tribut complet donne +15 de relation, un tribut incomplet −15. Tout le bastion perd du soutien, et les familles concernées beaucoup plus.
   - **Refuser** : −30 de relation.
-- **Relation** (0 à 100, 50 au départ) : cordiale à partir de 60, tendue de 35 à 59, hostile de 15 à 34, chaotique en dessous de 15.
+- **Relation** (0 à 100, 50 au départ) : cordiale à partir de 60, tendue de 35 à 59, hostile de 15 à 34, chaotique en dessous de 15. Le joueur ne voit que le mot (cordiale, tendue…), jamais le chiffre, y compris pour ce que deviendrait la relation selon la réponse au tribut.
 - **Assaut** : quand la relation est chaotique, la visite suivante est un assaut.
   - **Attaque** : 30, plus 1 par tranche de 6 jours écoulés, plus 2 par visite.
   - Le combat se règle comme toute bataille (§ 11 bis). Assaut **repoussé** : relation remise à 30. **Tenu au prix fort** : relation à 20 et un tiers des stocks de vivres, de carburant et de métal pillé. **Submergé** : la partie est perdue.
 
 ## 11 bis. Armée et combat
 
-- **Soldats** : les habitants en poste de garde, dans la porte et caserne (B04), la caserne (B21) et la tour de guet (B22), 5 à 12 postes selon le niveau. Le Conseil les paie. Les postes vides se remplissent avec les chômeurs ; on peut aussi **recruter tout de suite** (Politiques → Armée), en prenant d'abord les chômeurs, puis les employés des bâtiments publics non vitaux (jamais l'eau, les vivres, l'entretien ni le dispensaire).
+- **Soldats** : les habitants en poste de garde, dans la porte et caserne (B04), la caserne (B21) et la tour de guet (B22), 5 à 12 postes selon le niveau. Le Conseil les paie. Les postes vides se remplissent avec les chômeurs ; on peut aussi **recruter tout de suite** (Politiques → Armée), **uniquement parmi les chômeurs** : au plus le plus petit des deux nombres, postes de garde libres et chômeurs. La garnison de départ peut, elle, prendre des employés des bâtiments publics non vitaux.
 - **Force d'un soldat** : 3 (4 dans un bastion militaire), multipliée par son entraînement (maîtrise de garde : 0,6 pour une recrue, jusqu'à 1,5 pour l'élite ; elle s'acquiert en service et à la caserne), puis ×1,5 avec une arme et ×1,25 avec une armure. Les armes (R12) et les armures (R13) de la forge sont réparties dans l'ordre entre les soldats. Une armure réduit de moitié le risque de mourir au combat.
-- **Milice** : un ordre donné à l'avance. Quand le bastion est attaqué, tous les adultes valides (18 à 59 ans, santé d'au moins 50) montent aux murs, avec une force de **0,5** chacun, bien moins qu'un soldat. Les ateliers s'arrêtent ce jour-là.
+- **Milice** : un ordre donné à l'avance. Quand le bastion est attaqué, tous les adultes valides (18 à 59 ans, santé d'au moins 50) montent aux murs, avec une force de **0,5** chacun, bien moins qu'un soldat. Les ateliers s'arrêtent ce jour-là. **Tant que l'ordre est donné**, ces adultes perdent 0,25 point d'opinion par jour (un point tous les quatre jours) : personne n'aime l'idée de se battre sans savoir comment. C'est un dernier recours.
 - **Fortifications** : 6 par niveau de tour (B22), 5 par niveau de porte (B04), 4 par niveau de caserne (B21) et 4 par niveau d'enceinte (B05).
 - **La bataille**, en trois phases, avec un rapport (Politiques → Armée) :
   1. **Les murs** : les fortifications émoussent l'attaque de fortifications ÷ (fortifications + attaque), au plus 60 %.
@@ -237,6 +268,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Fréquence** : un événement tous les 3 à 6 jours (premier vers le jour 5 à 8), tiré parmi ceux dont les conditions sont réunies ; jamais plus d'un en attente. Le jeu se met en pause à son arrivée et le temps ne peut pas reprendre avant la décision. Le résultat de certains choix (chasse, enquête, carte…) s'affiche ensuite.
 - **Le Conseil** : 6 conseillers tirés au hasard en début de partie, chacun avec une orientation (humaniste, pragmatique, militariste, marchand, traditionaliste, proche de la pègre, fervent d'un culte) et deux traits. Ce ne sont pas des habitants. Plusieurs peuvent partager la même orientation.
 - **Choix offerts** : les choix propres à l'événement, plus « Demander l'avis des conseillers » (une fois : chaque conseiller indique son choix et sa raison, puis le joueur choisit) et « Laisser les conseillers choisir » (le choix majoritaire est appliqué ; égalité départagée par la confiance). La demande de maison des assemblées et l'ultimatum des habitants n'offrent que les deux réponses du dirigeant.
+- **Avis général** : dans Politiques → Conseil, le bouton « Demander son avis sur le bastion » donne, pour le conseiller sélectionné, une lettre avec les deux choses qu'il ferait ensuite. Il regarde tout le bastion (vivres, eau, trésor, soutien et colère, sans-abri, Brûleurs, soldats, postes vacants et chômeurs, bâtiments en ruine, recherche, pègre, cultes) et classe ces sujets selon son orientation et ses traits : un militariste parle d'abord de sécurité et d'ordre, un marchand d'argent. Il ne conseille jamais ce que son orientation rejette. Le ton dépend de sa confiance. La lettre ne change rien au jeu.
 - **Confiance** : quand le dirigeant tranche lui-même, chaque conseiller dont l'avis est suivi gagne 2 points de confiance, les autres en perdent 2 (0 à 100, 50 au départ). Elle n'a pas encore d'autre effet.
 - **Lois** : certains événements fixent une loi durable, affichée dans l'onglet Politiques : prostitution (tolérée, légale, interdite), cultes (libres, un seul officiel, interdits), pègre (tolérée, combattue, acceptée), arrivants d'autres origines (accueillis, refoulés, quarantaine pour tous), eau de mycélium (aucune règle, réservée aux soins, vente tolérée, distribuée par le dispensaire), coupe des Rondes (âge minimum). Une loi qui ferme un lieu le garde fermé tant qu'elle est en vigueur.
 - **Effets** : ils passent par les systèmes du jeu (soutien des habitants, argent, stocks, politiques, bâtiments). Événements actuels :
@@ -328,7 +360,7 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 ## 12 quater. Son et musique
 
 - Sons et musiques repris de The Bastion (58 fichiers, `game/audio/`), avec leurs usages dans `game/content/audio.json` et leurs crédits dans `docs/CREDITS_AUDIO.md` et dans le jeu (Options → Crédits).
-- **Musique selon l'état du bastion** : menu ; jour ; nuit (20 h – 6 h) ; tension (moins de 5 jours d'eau ou de vivres, Brûleurs méfiants) ; crise (moins de 2 jours, Brûleurs hostiles, Bourdon emballé) ; deuil (3 morts ou plus d'un coup, pendant 2 min 30) ; défaite.
+- **Musique selon l'état du bastion** : menu ; jour ; nuit (20 h – 6 h) ; tension (moins de 5 jours d'eau ou de vivres, Brûleurs méfiants) ; crise (moins de 2 jours, Brûleurs hostiles, Bourdon emballé) ; deuil (3 morts ou plus d'un coup, pendant 2 min 30) ; défaite. Chaque ambiance a sa liste de morceaux (2 à 6, un seul pour le deuil) : un changement d'ambiance enchaîne sur un morceau tiré au hasard, et un morceau terminé laisse la place à un autre de la même ambiance.
 - **Le Bourdon** vibre en fond : il se tait pendant l'événement du silence, accélère quand il s'emballe, ralentit quand il ralentit. Le vent de cendre souffle avec la cendre affichée, plus fort pendant une tempête.
 - **Ambiance du bâtiment ouvert** : boucle et petits sons ponctuels (bar, tripot, ateliers, restaurant, entrepôt, caserne, cour des expéditions, maison des assemblées, salle du Cercle, dispensaire, logements…). On ne les entend que lorsque le joueur a cliqué sur le bâtiment et tant que sa fiche est ouverte ; un bâtiment commandé dont la fiche s'ouvre d'elle-même reste muet, comme tout chantier. Commander un bâtiment ne joue aucun son. Fermer la fiche, changer d'onglet ou ouvrir un autre bâtiment coupe aussitôt la boucle et les sons ponctuels en cours, même en pause.
 - **Musique et sons séparés** : la musique, les sons d'ambiance (Bourdon, vent, bâtiments) et les effets passent chacun par leur propre canal (bus Music, Ambience, Effects). Un son ne coupe ni ne remplace jamais la musique.
@@ -427,7 +459,7 @@ Un culte caché qui veut que le mycélium reprenne tout. Il est là dès le prem
 
 ## 13. Pas encore implémenté (prévu)
 
-- **Scénarios S07 Le Bastion des savants, S09 La République, S15 La Grande Alliance** : ils attendent la recherche, les élections et les pactes entre bastions.
+- **Scénarios S07 Le Bastion des savants, S09 La République, S15 La Grande Alliance** : ils attendent les élections et les pactes entre bastions (la recherche existe depuis 0.0.144).
 
 - **Équilibrage** : identités, révolution, Brûleurs, armée, complots et renseignement mesurés sur de longues parties (plus tard).
 - **Sauvegardes** : aucune compatibilité avec les anciennes sauvegardes avant la version 1.0.0.

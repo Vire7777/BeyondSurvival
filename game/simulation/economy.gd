@@ -422,7 +422,7 @@ func religious_shortfall(p: Dictionary, faith: int, due: int, paid: int, agents)
 # Income tax (decision 2026-12-11): the player chooses the rate, in whole percent from
 # 0 to 80. A high tax makes the taxed residents a little less content, a low one a
 # little more; TAX_NEUTRAL is the rate with no effect on opinion.
-const TAX_MAX := 80
+const TAX_MAX := 50
 const TAX_DEFAULT := 20
 const TAX_NEUTRAL := 20
 func tax_percent() -> int:

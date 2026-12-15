@@ -8,6 +8,7 @@ extends RefCounted
 const Burners = preload("res://simulation/burners.gd")
 const Revolution = preload("res://simulation/revolution.gd")
 const ExternalMarket = preload("res://simulation/external_market.gd")
+const Locale = preload("res://presentation/localization.gd")
 
 const MAX_BUDGET := 10 # jetons a day for the most detailed reports
 const TIERS := [25,50,75,100]
@@ -84,7 +85,7 @@ static func errors(state: Dictionary) -> Array[String]:
 # --- Reports ---------------------------------------------------------------------------
 
 static func say2(lang: String, en: String, fr: String) -> String:
-	return fr if lang == "fr" else en
+	return Locale.text(lang,en,fr)
 
 static func band(value: float, lang: String) -> String:
 	if value < 20.0: return say2(lang,"very weak","très faible")
@@ -116,7 +117,7 @@ static func trust_word(trust: int, lang: String) -> String:
 
 static func faction_name(id: String, lang: String) -> String:
 	var t: Dictionary = load("res://simulation/events.gd").texts().get("factions",{}).get(id,{})
-	return str(t.get(lang,t.get("en",id)))
+	return Locale.localized(t,lang,id)
 
 # What the informants have found on a target, more detailed with knowledge.
 static func report(sim, target: String, lang: String) -> Array:

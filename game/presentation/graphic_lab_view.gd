@@ -7,6 +7,7 @@ const TruckRoute = preload("res://presentation/bastion_truck_route.gd")
 const Footprints = preload("res://presentation/ash_footprints.gd")
 const ResidentOutfits = preload("res://presentation/resident_outfits.gd")
 const Events = preload("res://simulation/events.gd")
+const NightLights = preload("res://presentation/night_lights.gd")
 const LAB_ZOOM: float = 0.96
 const INNER_ZOOM_MIN: float = 0.96
 const INNER_ZOOM_MAX: float = 5.7
@@ -69,6 +70,14 @@ var faded_buildings: Dictionary = {}
 var selected_bounds: Rect2 = Rect2()
 var gate_open: bool = false
 var fog_enabled: bool = true
+# Night, lamps, event markers and residents' status icons (decision 2026-12-15).
+var night := NightLights.new()
+var clock_base: int = 12
+var clock_hour: float = 12.0
+var clock_day: int = 0
+var event_marks: Dictionary = {} # building id -> "event" | "closed"
+var status_icons_enabled: bool = true
+var icon_requests: Array = []
 
 
 func _ready() -> void:
@@ -144,8 +153,17 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 	super.set_data(state,building_definitions,movement,reset)
 	resident_outfits.set_buildings(world.get("buildings", []))
 	ash_storm = Events.ash_storm_active(state)
+	clock_base = int(state.get("tick",12))%24
+	clock_day = int(state.get("tick",0))/24
+	clock_hour = float(clock_base)
+	event_marks = marks_for(state)
 	if reset:
 		footprints.clear_all()
+		# A loaded game does not replay arrivals already made.
+		arrivals_seen.clear()
+		arrival_walkers.clear()
+		for p in state.residents:
+			if bool(p.get("newcomer",false)): arrivals_seen[str(p.id)] = true
 		begin_walking_hour(state,movement)
 	if changed:
 		geometry_key = key
@@ -189,7 +207,56 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 		fit_map()
 
 func begin_walking_hour(state: Dictionary, movement: Dictionary) -> void:
+	add_arrivals(state)
 	add_walks(state,movement)
+
+# --- Newcomers come up the outer path (2026-12-15) ------------------------------------------
+# A newcomer is placed by the simulation at the gate. On screen he first walks the last
+# stretch of the outer path (the one the expedition trucks take), the gate opens as he
+# passes, then he goes on with his first trips inside. A family walks in single file.
+var arrivals_seen: Dictionary = {}
+var arrival_walkers: Dictionary = {}
+var arrival_gate := Vector2.ZERO
+const ARRIVAL_LENGTH := 12.0 # cells of outer path walked before the gate
+
+func add_arrivals(state: Dictionary) -> void:
+	var tick: int = int(state.get("tick",0))
+	var gate_cell: Array = state.map.gate
+	arrival_gate = Vector2(float(gate_cell[0]),float(gate_cell[1]))
+	var normal: Vector2i = truck_route.exit_normal(state.map,Vector2i(arrival_gate))
+	var index := 0
+	for p in state.residents:
+		if not bool(p.get("newcomer",false)) or arrivals_seen.has(str(p.id)): continue
+		arrivals_seen[str(p.id)] = true
+		if normal == Vector2i.ZERO or not p.alive or str(p.get("presence","resident")) != "resident": continue
+		if int(p.get("arrived_tick",-100)) < tick-3: continue
+		walks[str(p.id)] = {"route":approach_route(Vector2(normal),index),"pos":0.0}
+		arrival_walkers[str(p.id)] = true
+		index += 1
+
+# The outer path, cell by cell, from far out to the gate; the n-th walker starts a little
+# further out and a little to the side, so that a family does not walk as one body.
+func approach_route(normal: Vector2, index: int) -> Array:
+	var side := Vector2(-normal.y,normal.x)
+	var lane: float = (float(index%3)-1.0)*0.18
+	var bends: Array = [arrival_gate+normal*(ARRIVAL_LENGTH+index*0.9)-side*0.20,arrival_gate+normal*9.0-side*0.34,arrival_gate+normal*5.0+side*0.31,arrival_gate+normal*2.0,arrival_gate]
+	var out: Array = []
+	for i in range(bends.size()-1):
+		var a: Vector2 = bends[i]+side*lane*(1.0 if i < bends.size()-2 else 0.0)
+		var b: Vector2 = bends[i+1]+side*lane*(1.0 if i+1 < bends.size()-2 else 0.0)
+		var steps: int = maxi(1,ceili(a.distance_to(b)))
+		for k in range(steps): out.append(a.lerp(b,float(k)/steps))
+	out.append(arrival_gate)
+	return out
+
+# The gate stands open while a newcomer walks through it.
+func arrivals_at_gate() -> bool:
+	for id in arrival_walkers.keys():
+		if not walking(id):
+			arrival_walkers.erase(id)
+			continue
+		if walk_point(walks[id]).distance_to(arrival_gate) < 1.6: return true
+	return false
 
 # Footprints follow the figure as it actually walks on screen.
 func walked(id: String, route: Array, from: float, to: float) -> void:
@@ -202,6 +269,8 @@ func walked(id: String, route: Array, from: float, to: float) -> void:
 
 func advance_clock(hours: float, phase: float, storm: bool) -> void:
 	walk(hours)
+	clock_hour = float(clock_base)+clampf(phase,0.0,1.0)
+	if NightLights.darkness(clock_hour) > 0.0: queue_redraw()
 	if hours <= 0.0 or not ash_world.available:
 		return
 	footprints.advance(hours,phase,storm)
@@ -408,6 +477,7 @@ func cache_geometry() -> void:
 		return
 	var n: int = int(world["size"])
 	var reserved: Dictionary = {}
+	var road_cells: Array = []
 	var visual_cells: Dictionary = build_visual_cells()
 	for p in world.parcels:
 		for dy in range(2):
@@ -417,6 +487,7 @@ func cache_geometry() -> void:
 		for x in range(n):
 			var kind: String = tile_at(x,y)
 			var visual_kind: String = kind if kind != "outside" else ("wall" if visual_cells.has(Vector2i(x,y)) else "outside")
+			if kind == "road": road_cells.append(Vector2i(x,y))
 			if kind in ["road","gate"]:
 				var rp: Vector2 = rough_point(x,y)
 				road_points.append(rp)
@@ -444,6 +515,11 @@ func cache_geometry() -> void:
 			if kind == "ground" and not reserved.has(Vector2i(x,y)) and posmod(x*17+y*29+geometry_key,11) < 3:
 				var prop_pos: Vector2 = iso(x,y)+Vector2(float(posmod(x*17+y*3,11)-5),float(posmod(x*13+y*7,7)-3))
 				static_items.append({"kind":"prop","pos":prop_pos,"depth":float(x+y)+0.1,"variant":posmod(x*7+y*11+geometry_key,6)})
+	var gate: Array = world.get("gate",[0,0])
+	night.setup(road_cells,Vector2i(int(gate[0]),int(gate[1])),geometry_key)
+	for li in night.lamps.size():
+		var c: Vector2i = night.lamps[li].cell
+		static_items.append({"kind":"lamp","pos":iso(c.x,c.y)+Vector2(15,5),"depth":float(c.x+c.y)+0.3,"index":li})
 	for b in world.buildings:
 		if b.get("perimeter_tower",false):
 			continue
@@ -534,7 +610,7 @@ func _draw() -> void:
 		if item.kind == "environment":
 			var defense_id: String = str(item.get("defense_id",""))
 			if not defense_id.is_empty():
-				item = ash_world.resolved_item(item,visual_level(defense_id),gate_open or truck_route.gate_in_use())
+				item = ash_world.resolved_item(item,visual_level(defense_id),gate_open or truck_route.gate_in_use() or arrivals_at_gate())
 			var bounds: Rect2 = item.rect
 			if view_rect.intersects(bounds):
 				items.append(item)
@@ -568,6 +644,7 @@ func _draw() -> void:
 	hit_stack.clear()
 	hit_people.clear()
 	hit_buildings.clear()
+	icon_requests.clear()
 	drawn_residents = 0
 	drawn_environment = 0
 	for item in items:
@@ -602,11 +679,13 @@ func _draw() -> void:
 					var h: float = w*float(tex.get_height())/float(tex.get_width())
 					draw_texture_rect(tex,Rect2(position-Vector2(w*0.5,h*0.88),Vector2(w,h)),false)
 			"building_art": paint_building(position,item.data)
+			"lamp": paint_lamp(position,int(item.index))
 			"person_art": paint_resident(position,item.data,int(item.index))
 			"truck":
 				var width: float = truck_route.sprite_width()
 				draw_texture_rect(shadow_art,Rect2(position-Vector2(width*0.52,width*0.23),Vector2(width*1.04,width*0.52)),false,Color(1,1,1,0.60))
 				truck_route.paint(self,position,item.direction)
+	paint_night(view_rect,items)
 	if labels_enabled:
 		for item in static_items:
 			var defense_id: String = str(item.get("defense_id",""))
@@ -711,6 +790,89 @@ func paint_resident(pos: Vector2,p: Dictionary,idx: int) -> void:
 	draw_texture_rect(tex,rect,false)
 	drawn_residents += 1
 	hit_stack.append({"kind":"resident","id":str(p.id),"rect":rect})
+	if status_icons_enabled:
+		var worry: String = status_of(p)
+		if worry != "": icon_requests.append([Vector2(pos.x,rect.position.y-5.0),worry])
+
+# --- Night, lamps, event markers, status icons (2026-12-15) ---------------------------
+
+func paint_lamp(pos: Vector2, index: int) -> void:
+	var lit: bool = index < night.lamps.size() and night.is_lit(index,clock_hour,clock_day)
+	draw_line(pos,pos+Vector2(0,-30),Color("2b2622"),2.2,true)
+	draw_line(pos+Vector2(0,-30),pos+Vector2(5,-30),Color("2b2622"),1.6,true)
+	draw_circle(pos,2.6,Color(0.16,0.14,0.12,0.6))
+	var lantern := Rect2(pos+Vector2(2.6,-30),Vector2(4.8,6.0))
+	draw_rect(lantern,Color("f3c26b") if lit else Color("4a4036"))
+	draw_rect(lantern,Color("1d1a17"),false,1.0)
+
+# The buildings an event is about right now, and the ones it closed.
+func marks_for(state: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	var day: int = int(state.get("tick",0))/24
+	for b in state.get("map",{}).get("buildings",[]):
+		if not b.has("site") and int(b.get("closed_until",0)) > day and int(b.get("closed_until",0)) < 100000:
+			out[str(b.id)] = "closed"
+	var pending: Dictionary = state.get("events",{}).get("pending",{})
+	if not pending.is_empty():
+		var data: Dictionary = pending.get("data",{})
+		var target: String = str(data.get("target",""))
+		if target == "" and data.has("place"):
+			for b in state.map.buildings:
+				if str(b.definition_id) == str(data.place) and not b.has("site"):
+					target = str(b.id)
+					break
+		if target != "": out[target] = "event"
+	return out
+
+# What shows above a resident: the most pressing trouble, or nothing.
+static func status_of(p: Dictionary) -> String:
+	if not p.get("alive",true) or str(p.get("presence","resident")) != "resident": return ""
+	if int(p.get("hydration",100)) < 25: return "thirst"
+	if int(p.get("satiety",100)) < 25: return "hunger"
+	if int(p.get("health",100)) < 45: return "sick"
+	if str(p.get("home_id","x")) == "" and int(p.get("age",0)) >= 18: return "homeless"
+	if int(p.get("support",50)) < 20: return "angry"
+	return ""
+
+const ICONS := {"thirst":["~",Color("5b8fc4")],"hunger":["o",Color("c98a3b")],"sick":["+",Color("b94a48")],"homeless":["^",Color("8a7f72")],"angry":["!",Color("c0392b")]}
+
+func paint_night(view_rect: Rect2, items: Array) -> void:
+	var dark: float = NightLights.darkness(clock_hour)
+	if dark > 0.0:
+		draw_rect(view_rect.grow(40.0),Color(0.035,0.045,0.11,dark))
+		for item in items:
+			if str(item.kind) != "lamp" or not night.is_lit(int(item.index),clock_hour,clock_day): continue
+			var head: Vector2 = item.pos+Vector2(5,-27)
+			var strength: float = dark/NightLights.MAX_DARKNESS
+			for ring in [[46.0,0.05],[30.0,0.07],[18.0,0.10],[9.0,0.16]]:
+				draw_circle(head+Vector2(0,ring[0]*0.35),ring[0],Color(1.0,0.74,0.38,ring[1]*strength))
+			draw_circle(head,2.4,Color(1.0,0.86,0.55,0.95))
+		for lighter in night.lighters_at(clock_hour):
+			var at: Vector2 = iso(lighter.cell.x,lighter.cell.y)+Vector2(9,4)
+			draw_line(at,at+Vector2(0,-13),Color("1b1816"),3.0,true)
+			draw_circle(at+Vector2(0,-15),2.6,Color("1b1816"))
+			draw_line(at+Vector2(2,-11),at+Vector2(7,-29),Color("3a3029"),1.2,true)
+			draw_circle(at+Vector2(7,-29),1.8 if lighter.lighting else 1.2,Color("ffcf73"))
+	# Event markers stay readable by night: a pulsing sign above the building concerned.
+	var pulse: float = 0.6+0.4*sin(float(Time.get_ticks_msec())/260.0)
+	for item in items:
+		if str(item.kind) != "building_art": continue
+		var mark: String = str(event_marks.get(str(item.data.id),""))
+		if mark == "": continue
+		var top: Vector2 = Vector2(item.pos.x,building_bounds(item.pos,item.data).position.y-16.0)
+		var colour: Color = Color(0.93,0.55,0.18,0.55+0.4*pulse) if mark == "event" else Color(0.55,0.52,0.48,0.9)
+		draw_colored_polygon(PackedVector2Array([top+Vector2(0,-11),top+Vector2(10,0),top+Vector2(0,11),top+Vector2(-10,0)]),colour)
+		var font: Font = ThemeDB.fallback_font
+		var glyph: String = "!" if mark == "event" else "×"
+		draw_string(font,top+Vector2(-3.5 if mark == "event" else -4.5,5.5),glyph,HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("1d1a17"))
+	if status_icons_enabled:
+		var font: Font = ThemeDB.fallback_font
+		for req in icon_requests:
+			var icon: Array = ICONS.get(str(req[1]),["?",Color.WHITE])
+			var at: Vector2 = req[0]
+			draw_circle(at,5.2,Color(0.09,0.085,0.075,0.82))
+			draw_circle(at,4.4,icon[1])
+			draw_string(font,at+Vector2(-2.6,3.4),str(icon[0]),HORIZONTAL_ALIGNMENT_LEFT,-1,9,Color("f4ead8"))
 
 func select_at(point: Vector2) -> void:
 	if not lab_enabled or not art_ready:

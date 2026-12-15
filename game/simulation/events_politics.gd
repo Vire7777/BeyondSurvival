@@ -5,6 +5,7 @@ extends RefCounted
 # pushes the hidden axes of the society (Society.push_choice, called by events.gd).
 # events.gd delegates weight, prepare, options and apply for these ids.
 # Texts live in content/events.json like the others.
+const Support = preload("res://simulation/support.gd")
 
 const Agents = preload("res://simulation/agents.gd")
 const Society = preload("res://simulation/society.gd")
@@ -705,7 +706,7 @@ static func person(sim, id: String) -> Dictionary:
 
 static func shift(people: Array, amount: int) -> void:
 	for p in people:
-		if p.alive: p.support = clampi(int(p.support)+amount,0,100)
+		if p.alive: Support.change(p,amount)
 
 static func workers_at(sim, definition_id: String) -> Array:
 	var ids: Dictionary = {}

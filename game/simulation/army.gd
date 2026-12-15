@@ -19,6 +19,7 @@ extends RefCounted
 
 const Society = preload("res://simulation/society.gd")
 const Mastery = preload("res://simulation/mastery.gd")
+const Support = preload("res://simulation/support.gd")
 const WEAPONS := "R12"
 const ARMOUR := "R13"
 const GUARD_BUILDINGS := ["B04","B21","B22"]
@@ -128,6 +129,18 @@ static func battle(sim, day: int, enemy: String, attack: int, rng: RandomNumberG
 	if a.reports.size() > 10: a.reports.pop_front()
 	return report
 
+# While the militia is ordered, the adults who would have to fight grumble (2026-12-15):
+# nobody likes the idea of going to the walls without knowing how to fight. A quarter of a
+# point a day, applied as it reaches whole points. A last resort, then.
+const MILITIA_MOOD := 25 # hundredths of a point a day
+static func daily(sim) -> void:
+	if not bool(ensure(sim.state).militia): return
+	for p in militia_pool(sim):
+		var mood: int = int(p.get("militia_mood",0))+MILITIA_MOOD
+		if mood >= 100:
+			Support.change(p,-int(mood/100),"militia")
+		p.militia_mood = mood % 100
+
 # A militia day: the adults who went to the walls do not work.
 static func at_the_walls(state: Dictionary, p: Dictionary, day: int) -> bool:
 	return int(ensure(state).militia_day) == day and p.occupation_id != "guard"
@@ -142,14 +155,25 @@ static func open_posts(sim) -> int:
 	for b in guard_posts(sim): n += int(sim.agents.vacancies(b).get("guard",0))
 	return n
 
-# Moves up to count residents into vacant guard posts: the unemployed first, then the
-# least experienced workers of non-vital public buildings, the most staffed first.
-static func recruit(sim, count: int) -> int:
+# The unemployed adults who could take up a guard post.
+static func unemployed(sim) -> Array:
+	var out: Array = sim.state.residents.filter(func(p): return p.alive and p.presence == "resident" and int(p.age) >= 18 and p.work_id == "" and str(p.get("site_id","")) == "")
+	out.sort_custom(func(x,y): return str(x.id) < str(y.id))
+	return out
+
+# How many the player can recruit now (2026-12-15): no more than the unemployed, and no
+# more than the open guard posts.
+static func recruitable(sim) -> int:
+	return mini(open_posts(sim),unemployed(sim).size())
+
+# Moves up to count residents into vacant guard posts. The player recruits only among the
+# unemployed (2026-12-15); the starting garrison (from_jobs) may also take the least
+# needed workers of non-vital public buildings, the most staffed first.
+static func recruit(sim, count: int, from_jobs: bool = false) -> int:
 	var moved: int = 0
 	for b in guard_posts(sim):
 		var room: int = int(sim.agents.vacancies(b).get("guard",0))
-		var candidates: Array = sim.state.residents.filter(func(p): return p.alive and p.presence == "resident" and int(p.age) >= 18 and p.work_id == "" and str(p.get("site_id","")) == "")
-		candidates.sort_custom(func(x,y): return str(x.id) < str(y.id))
+		var candidates: Array = unemployed(sim)
 		for p in candidates:
 			if moved >= count or room <= 0: break
 			p.work_id = b.id
@@ -157,7 +181,7 @@ static func recruit(sim, count: int) -> int:
 			p.activity = "travel"
 			room -= 1
 			moved += 1
-		while moved < count and room > 0:
+		while from_jobs and moved < count and room > 0:
 			var donor: Dictionary = donor_building(sim)
 			if donor.is_empty(): break
 			var n: int = sim.agents.transfer(donor.id,b.id,mini(count-moved,room))

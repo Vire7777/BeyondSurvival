@@ -989,3 +989,82 @@ Toutes les sources de SOUPIR comptent : romans, The Bastion, In Search of Haven 
 - Une sélection faite par le jeu (reconstruction d'un tableau, lien vers une fiche) ne compte plus comme un clic, dans tous les tableaux des écrans de gestion.
 - Le test `building_sound_smoke` le vérifie.
 
+# Version 0.0.139 — plus de musiques
+
+- 14 nouveaux morceaux : 12 de Tsorthan Grove et *Horror Atmosphere* de Juhani Junkala (CC0), *Aftermath* d'Oldcornist (licence libre de droits). Crédités dans le jeu et dans `docs/CREDITS_AUDIO.md`.
+- Chaque ambiance a maintenant sa liste de morceaux, tirés au hasard ; à la fin d'un morceau, un autre de la même ambiance enchaîne.
+
+| Ambiance | Morceaux |
+|---|---|
+| Menu | Title, Aftermath |
+| Jour | Empty City, The World Fell Silent, Outpost, Safe Space, Daydream, Lights |
+| Nuit | Cavern, Echoes of Yesterday, Osmotic Memory, Iridescent Deep |
+| Tension | Ghost Piano, Confined Spaces, Laboratory X11, Dirty Rain |
+| Crise | Insistent, Gates to Infinity |
+| Deuil | Bleeding Out |
+| Défaite | Shadows, Horror Atmosphere |
+
+# Version 0.0.140 — comprendre ce qui se passe
+
+- Chaque variation du soutien est enregistrée avec sa cause (repas, santé, envies, impôt, tribut, identité, soulèvement, décisions d'événements).
+- Le survol de la jauge du soutien donne les causes de la semaine ; sous la valeur, l'évolution sur sept jours.
+- La fiche d'un habitant dit ce qui lui pèse et ce qui a fait bouger son soutien.
+- Nouvelles alertes avant la crise : colère, soutien en baisse, bâtiment en ruine, sans-abri. Un clic ouvre l'écran où agir.
+- Tous les sept jours, une lettre du Conseil fait le bilan de la semaine.
+- Nouveau test `readability_smoke`.
+
+# Version 0.0.141 — traductions du jeu
+
+- Les scénarios, les événements, les rapports et les écrans de gestion utilisent la langue sélectionnée.
+- Les données de référence des bâtiments et des métiers de l’encyclopédie sont disponibles en français, en anglais, en hongrois et en espagnol.
+- Le test du menu vérifie l’archive des scénarios dans les quatre langues et le changement de langue pendant une lettre.
+
+# Version 0.0.142 — une lettre de la semaine rédigée
+
+- Le bilan de la semaine est écrit en phrases plutôt qu'en chiffres : ton qui suit la population, cause des morts, trésor décrit en mots, part des habitants qui soutiennent le dirigeant, ce qui les a réjouis et ce qui mérite un coup d'œil, niveau des réserves.
+- La lettre se termine par « Je reste à votre disposition, mon dirigeant » (ou « ma dirigeante »).
+
+# Version 0.0.143 — la lettre de la semaine en espagnol et en hongrois
+
+- La lettre de la semaine, les causes du soutien, la fiche des habitants et les alertes sont traduites en espagnol et en hongrois.
+- La lettre est construite en phrases entières (plus de morceaux de phrase), pour que chaque langue puisse les tourner à sa façon.
+- Les textes du rapport d'armée et du bilan d'assaut, qui manquaient, sont traduits aussi.
+- Le test `readability_smoke` vérifie que la lettre est entièrement traduite dans les deux langues.
+
+# Version 0.0.144 — la recherche
+
+- Au départ, seul le strict nécessaire se construit ; les autres bâtiments et le niveau 3 des bâtiments de départ demandent une technologie.
+- 22 technologies en six domaines, avec prérequis (`content/research.json`).
+- Points de science chaque soir : Maison du Conseil, école, bibliothèque et laboratoire, selon le travail réel de leur personnel.
+- Les fouilles et reconnaissances peuvent rapporter des plans (25 points).
+- Nouvelle page Bâtiments → Recherche ; les bâtiments verrouillés sont grisés dans le catalogue et disent quelle recherche les ouvre ; une lettre annonce chaque découverte.
+- Textes traduits en espagnol et en hongrois.
+- Nouveau test `research_smoke`.
+
+
+# Version 0.0.145 — science à l'heure, nuit et lampadaires, événements sur la carte, icônes d'état
+
+- **Recherche** : les points de science tombent à chaque heure travaillée, comme la production des autres bâtiments, et non plus le soir. La Maison du Conseil est passée à 8 points pour une journée complète, pour garder environ 4 points par jour avec les heures réelles de ses commis.
+- **Atelier de réparation (B16)** ouvert dès le départ ; la mécanique de récupération (T14) ouvre maintenant son niveau 3.
+- **Nuit** : la carte s'assombrit au crépuscule et s'éclaircit à l'aube. Les fenêtres des bâtiments restent telles quelles.
+- **Lampadaires à huile** le long des rues : deux allumeurs partent de la porte à la tombée du jour et les allument un par un ; chaque lampe s'éteint au matin à un moment un peu différent, faute d'huile (`presentation/night_lights.gd`).
+- **Événements sur la carte** : un « ! » orange au-dessus du bâtiment dont parle l'événement en attente, un « × » gris au-dessus d'un bâtiment fermé par un événement.
+- **Icônes d'état** au-dessus des habitants (soif, faim, maladie, sans logement, colère), masquables dans Options et gardées d'une partie à l'autre.
+- Textes traduits en espagnol et en hongrois.
+- Nouveau test `night_smoke` (25 vérifications).
+
+# Version 0.0.146 — fiche de bâtiment, jauges d'impôt et de prélèvement, avis des conseillers, arrivée des migrants
+
+- **Bouton Bâtiments** : un second appui referme l'écran, comme les autres boutons du bandeau.
+- **Fiche de bâtiment** : un clic sur un bâtiment de la carte ouvre une fiche à droite, sous « À surveiller » (niveau, état, personnel, postes vacants, logement, présents, gestion), au lieu de l'écran Bâtiments. Un second clic, la croix ou un bouton du bandeau la referme ; « Gérer ce bâtiment » ouvre l'écran complet. Le son du bâtiment joue tant que la fiche est ouverte.
+- **Expéditions** : la mission sélectionnée a le même cadre dans En cours et dans Historique.
+- **Impôt** : plafonné à 50 % (au lieu de 80 %). Il se règle sur une jauge verte puis rouge, avec un visage content et un visage fâché ; avant d'appliquer, le jeu donne l'effet attendu sur l'opinion par semaine et la recette estimée.
+- **Pègre et cultes** : chaque organisation a sa carte, avec son attitude, une jauge de prélèvement et l'effet attendu sur sa relation, affichée en mots.
+- **Brûleurs** : la relation ne s'affiche plus qu'en mots, y compris pour ce que deviendrait la relation selon la réponse au tribut.
+- **Conseil** : nouveau bouton « Demander son avis sur le bastion ». Le conseiller sélectionné écrit les deux choses qu'il ferait ensuite, selon l'état du bastion, son orientation et ses traits (`presentation/advisor_counsel.gd`).
+- **Milice** : tant que l'ordre est donné, les adultes concernés perdent 0,25 point d'opinion par jour (nouvelle cause de soutien « Ordre de milice »).
+- **Recrutement** : seulement parmi les chômeurs, au plus le nombre de postes de garde libres ou de chômeurs.
+- **Arrivée des migrants** : les nouveaux arrivants remontent le chemin extérieur jusqu'à la porte, qui s'ouvre à leur passage. Ils portent des habits de sans-abri (ou d'enfant) jusqu'à leur première heure de travail.
+- Correction : l'alerte « bâtiment en ruine » ne se déclenchait jamais (l'état était lu sur une échelle de 0 à 1 au lieu de 0 à 100).
+- Textes traduits en espagnol et en hongrois.
+- Nouveau test `arrival_smoke` (30 vérifications) ; tests `army_smoke` et `ui_smoke` complétés.

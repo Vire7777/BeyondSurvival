@@ -36,7 +36,7 @@ func run_test() -> void:
 	# Income tax is the player's choice (0 to 80 %), with an effect on opinion.
 	check(sim.economy.tax_percent() == 20,"default income tax 20 %")
 	check(sim.command_tax(35) and sim.economy.tax_percent() == 35,"player sets the tax to 35 %")
-	check(not sim.command_tax(81) and sim.economy.tax_percent() == 35,"tax above 80 % refused")
+	check(not sim.command_tax(51) and sim.economy.tax_percent() == 35,"tax above 50 % refused")
 	check(sim.economy.tax_mood() < 0,"a high tax lowers opinion")
 	sim.command_tax(5)
 	check(sim.economy.tax_mood() > 0,"a low tax raises opinion")
@@ -322,6 +322,8 @@ func run_test() -> void:
 	for parcel in build_sim.state.map.parcels:
 		if build_sim.can_construct_at("B12",str(parcel.id)): free_plot = str(parcel.id); break
 	var wood: int = build_sim.ledger.amount("R01")
+	check(build_sim.command_build("B12",free_plot) == "","the forge waits for metallurgy (research, 2026-12-14)")
+	build_sim.state.research.done.append("T10")
 	var site_id: String = build_sim.command_build("B12",free_plot)
 	var site: Dictionary = build_sim.agents.building_by_id(site_id)
 	check(site_id != "" and site.has("site") and build_sim.ledger.amount("R01") == wood-25000,"building opens a site and takes the materials")
@@ -732,7 +734,7 @@ func run_test() -> void:
 	ev_sim.new_game(711,{"mode":"sandbox","population":50,"difficulty":"normal"})
 	var Events = Simulation.Events
 	check(Events.advisors(ev_sim).size() == 6,"the Council has six advisors")
-	check(not ev_sim.player_may_build("B31") and not ev_sim.player_may_build("B23") and ev_sim.player_may_build("B12"),"faction buildings are event-only")
+	check(not ev_sim.player_may_build("B31") and not ev_sim.player_may_build("B23") and ev_sim.player_may_build("B15"),"faction buildings are event-only")
 	var ev_count: int = 0
 	for ev_h in range(24*40):
 		ev_sim.step()

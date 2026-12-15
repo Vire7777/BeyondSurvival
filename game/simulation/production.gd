@@ -71,7 +71,7 @@ func record(live: Array, agents, day: int) -> Dictionary:
 		present[b.id] = int(present.get(b.id,0))+1
 		var efficiency: float = multiplier(p,role)
 		Mastery.learn(p,role)
-		if b.definition_id in ORDER or b.definition_id in ["B17","B32","B30","B31","B43","B23","B24","B25","B26","B27","B36","B28"]:
+		if b.definition_id in ORDER or b.definition_id in ["B17","B32","B30","B31","B43","B23","B24","B25","B26","B27","B36","B28","B33","B34","B35","B01"]:
 			state.production.hours[b.id] = float(state.production.hours.get(b.id,0.0))+efficiency
 			hourly[b.id] = float(hourly.get(b.id,0.0))+efficiency
 		# Art studio: each artist hour adds the artist's quality to the day's works.

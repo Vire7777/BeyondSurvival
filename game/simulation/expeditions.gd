@@ -258,6 +258,7 @@ static func settle(sim) -> void:
 		sim.log_fact("expedition_return",e.completed.back())
 		if lair == "found": Bestiary.rescue(sim,str(job.key),cell,rng)
 		if job.mission == "rondes" and not survivors.is_empty(): Bestiary.discover(sim,"ronde")
+		if success and not survivors.is_empty(): sim.Research.expedition_find(sim,str(job.mission),rng)
 
 static func collect(sim, cell: Dictionary, keys: Array, budget: float, loot: Dictionary, losses: Dictionary) -> void:
 	for k in keys:

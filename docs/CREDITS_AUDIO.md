@@ -36,15 +36,29 @@ Sons et musiques du jeu, dans `game/audio/`. La plupart viennent de *SOUPIR : Th
 | `insect-hatchery.ogg` | Pile of Bugs | TravieDoodle | CC0 1.0 | https://freesound.org/people/TravieDoodle/sounds/634746/ | Conversion to OGG; original supplied with intermediate name |
 | `jail-cell.ogg` | Porte cachot+prison.wav | Krinkron | CC BY 3.0 | https://freesound.org/people/Krinkron/sounds/167071/ | converted to OGG |
 | `listeners-radio.mp3` | cw_7mhz1_small.wav | tkzic | CC BY 4.0 | https://freesound.org/people/tkzic/sounds/258097/ | converted to MP3 |
+| `music-aftermath.mp3` | Aftermath | Oldcornist | Royalty-free (Oldcornist licence) | https://oldcornist.itch.io/aftermath | converted from WAV to MP3 |
 | `music-bleeding-out.ogg` | Bleeding out | Brandon Morris | CC0 1.0 | https://opengameart.org/content/bleeding-out | original OGG/selected track |
 | `music-cavern.ogg` | Dark Cavern Ambient | Paul Wortmann | CC0 1.0 | https://opengameart.org/content/dark-cavern-ambient | original OGG |
+| `music-confined-spaces.ogg` | Confined Spaces A (loop) | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/confined-spaces |  |
+| `music-daydream.mp3` | Daydream | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/daydream-0 | converted from FLAC to MP3 |
+| `music-dirty-rain.mp3` | Dirty Rain (loop) | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/the-world-fell-silent | converted from FLAC to MP3 |
+| `music-echoes-of-yesterday.mp3` | Echoes of Yesterday (loop) | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/echoes-of-yesterday | converted from FLAC to MP3 |
 | `music-empty-city.ogg` | EmptyCity: Background Music | yd | CC0 1.0 | https://opengameart.org/content/emptycity-background-music | original OGG |
+| `music-gates-to-infinity.ogg` | Gates to Infinity (loop) | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/gates-to-infinity |  |
 | `music-ghost-piano.ogg` | Dark environment / Horror games (GoshtPiano2) | KiluaBoy | CC0 1.0 | https://opengameart.org/content/dark-environment-horror-games | original OGG |
 | `music-healer-ritual.ogg` | didgeridoo-and-shaker-and-shamanic-drum-low-a-key.m4a | nomadape | CC BY 3.0 | https://freesound.org/s/444928/ | Converted from original sound to Vorbis OGG 44.1kHz; stereo preserved where present, otherwise mono. |
 | `music-insistent.ogg` | Insistent: background loop | yd | CC0 1.0 | https://opengameart.org/content/insistent-background-loop | original OGG |
+| `music-iridescent-deep.ogg` | Iridescent Deep (loop) | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/iridescent-deep |  |
+| `music-laboratory-x11.mp3` | Laboratory X11 (loop) | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/laboratory-x11 | converted from FLAC to MP3 |
+| `music-lights.mp3` | Lights (loop) | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/lights | converted from FLAC to MP3 |
+| `music-osmotic-memory.mp3` | Osmotic Memory | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/osmotic-memory | converted from FLAC to MP3 |
+| `music-outpost.mp3` | Outpost (loop) | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/the-world-fell-silent | converted from FLAC to MP3 |
+| `music-safe-space.mp3` | Safe Space (loop) | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/safe-space-0 | converted from FLAC to MP3 |
 | `music-shadows.ogg` | When the Shadows Gather | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/when-the-shadows-gather | original OGG |
 | `music-title.ogg` | Tragic ambient main menu | Brandon Morris | CC0 1.0 | https://opengameart.org/content/tragic-ambient-main-menu | original OGG |
 | `music-upper-organ.ogg` | titanic-philharmonie-organ-loin-du-bal | Ohrwurm | CC0 1.0 | https://freesound.org/people/Ohrwurm/sounds/76904/ | Vorbis OGG 44.1 kHz; input trimmed from 0 s to 244.0 s (original 244.0 s). Mechanical 1910s Welte organ plays public-domain Loin du bal by Ernest Gillet; occasional upper district music, non-looping |
+| `music-wastelands.ogg` | Horror Atmosphere (Post Apocalyptic Wastelands) | Juhani Junkala (SubspaceAudio) | CC0 1.0 | https://opengameart.org/content/horror-atmosphere |  |
+| `music-world-fell-silent.mp3` | The World Fell Silent (loop) | Tsorthan Grove | CC0 1.0 | https://opengameart.org/content/the-world-fell-silent | converted from FLAC to MP3 |
 | `ronde-burst.mp3` | Water Explosion | Sheyvan | CC0 1.0 | https://freesound.org/people/Sheyvan/sounds/519008/ | converted to MP3 |
 | `spot-art-chisel.mp3` | hammer_3rhythm.flac | ignotus | CC BY 4.0 | https://freesound.org/people/ignotus/sounds/84420/ | converted from FLAC to MP3 |
 | `spot-art-piton.mp3` | Pounding a Piton - Rock Climbing | DeqstersLab | CC BY 4.0 | https://freesound.org/people/DeqstersLab/sounds/738167/ | re-encoded MP3 |

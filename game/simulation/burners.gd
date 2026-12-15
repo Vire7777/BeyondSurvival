@@ -11,6 +11,7 @@ extends RefCounted
 #
 # Relation 0 to 100: 60 and above cordial, 35 to 59 tense, 15 to 34 hostile, below 15
 # chaotic. Every amount is whole; all draws come from the saved random state.
+const Support = preload("res://simulation/support.gd")
 
 const RELATION_START := 50
 const CHAOTIC := 15
@@ -137,7 +138,7 @@ static func answer(sim, accept: bool) -> bool:
 		if qty > 0: sim.ledger.apply({key:-qty},"burner_tribute","public")
 	var grief: int = 2*int(d.children)+int(asked.women)+int(asked.men)
 	for p in living(sim):
-		p.support = clampi(int(p.support)-(grief*4 if families.has(p.household_id) else grief),0,100)
+		Support.change(p,-(grief*4 if families.has(p.household_id) else grief),"tribute")
 	b.relation = mini(100,int(b.relation)+(15 if full else -15))
 	sim.agents.reconcile()
 	sim.log_fact("burner_tribute",{"taken":taken.map(func(p): return p.id),"full":full,"relation":int(b.relation)})

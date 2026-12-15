@@ -8,6 +8,7 @@ extends RefCounted
 # Ignifères, Cendriers, Verriers, Voilards, the White Death and the Hum.
 # events.gd delegates weight, prepare, options and apply for these ids; texts live in
 # content/events.json like the others.
+const Support = preload("res://simulation/support.gd")
 
 const Agents = preload("res://simulation/agents.gd")
 const RAW := "R05.raw"
@@ -324,7 +325,7 @@ static func kill(sim, p: Dictionary, cause: String) -> void:
 
 static func shift(people: Array, amount: int) -> void:
 	for p in people:
-		if p.alive: p.support = clampi(int(p.support)+amount,0,100)
+		if p.alive: Support.change(p,amount)
 
 static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> void:
 	var rng := rng_for(sim,"%s%d" % [id,day])

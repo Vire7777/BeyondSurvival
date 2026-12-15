@@ -53,6 +53,8 @@ func _ready() -> void:
 	ensure_buses()
 	music_a = add_player("music")
 	music_b = add_player("music")
+	music_a.finished.connect(music_finished.bind(music_a))
+	music_b.finished.connect(music_finished.bind(music_b))
 	music_current = music_a
 	bed = add_player("ambience")
 	wind = add_player("ambience")
@@ -127,10 +129,24 @@ func set_volume(kind: String, value: float) -> void:
 
 # --- Music ------------------------------------------------------------------
 
-func play_music(mood: String) -> void:
-	var sound: String = str(table.get("music",{}).get(mood,""))
-	if sound == "" or sound == music_name: return
-	var s: AudioStream = stream(sound,true)
+# Each mood has a playlist (decision 2026-12-14): a mood change crossfades to one of
+# its tracks at random; when a track ends, another track of the same mood follows.
+var music_mood: String = ""
+
+func mood_tracks(mood: String) -> Array:
+	var entry = table.get("music",{}).get(mood,[])
+	return entry if entry is Array else ([entry] if str(entry) != "" else [])
+
+func play_music(mood: String, next_track: bool = false) -> void:
+	if not next_track and mood == music_mood and music_current.playing: return
+	var tracks: Array = mood_tracks(mood)
+	if tracks.is_empty(): return
+	music_mood = mood
+	if not next_track and music_name in tracks and music_current.playing: return
+	var choices: Array = tracks.filter(func(t): return str(t) != music_name)
+	if choices.is_empty(): choices = tracks
+	var sound: String = str(choices[rng.randi_range(0,choices.size()-1)])
+	var s: AudioStream = stream(sound,false)
 	if s == null: return
 	music_name = sound
 	var next: AudioStreamPlayer = music_b if music_current == music_a else music_a
@@ -138,6 +154,11 @@ func play_music(mood: String) -> void:
 	next.volume_db = -80.0
 	next.play()
 	music_current = next
+
+# A track that ends hands over to another track of the same mood.
+func music_finished(player: AudioStreamPlayer) -> void:
+	if player != music_current or music_mood == "": return
+	play_music(music_mood,true)
 
 func play_menu() -> void:
 	play_music("menu")

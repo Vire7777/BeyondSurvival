@@ -40,11 +40,11 @@ static func find(id: String) -> Dictionary:
 	return {}
 
 static func say(entry, lang: String) -> String:
-	if entry is Dictionary: return str(entry.get(lang,entry.get("fr","")))
+	if entry is Dictionary: return Locale.localized(entry,lang)
 	return str(entry)
 
 static func say2(lang: String, en: String, fr: String) -> String:
-	return fr if lang == "fr" else en
+	return Locale.text(lang,en,fr)
 
 # The scenario of this run, or {} (sandbox, debug, or won and continued freely).
 static func current(state: Dictionary) -> Dictionary:

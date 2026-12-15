@@ -17,6 +17,7 @@ var category: int = 1
 var descriptions: Dictionary = {}
 var evolution_art: EvolutionArt
 var building_reference: Dictionary = {}
+var building_reference_text: Dictionary = {}
 var job_reference: Dictionary = {}
 var query: LineEdit
 var listing: ItemList
@@ -39,6 +40,7 @@ func setup(language: String, data: Dictionary, shared_art: EvolutionArt = null, 
 	theme = MenuStyle.create_theme()
 	job_reference = JSON.parse_string(FileAccess.get_file_as_string("res://encyclopedia/job_reference.json"))
 	building_reference = JSON.parse_string(FileAccess.get_file_as_string("res://encyclopedia/building_reference.json"))
+	building_reference_text = JSON.parse_string(FileAccess.get_file_as_string("res://encyclopedia/building_reference_text.json"))
 	descriptions = JSON.parse_string(FileAccess.get_file_as_string("res://encyclopedia/descriptions.json"))
 	evolution_art = shared_art
 	if evolution_art == null:
@@ -72,7 +74,7 @@ func setup(language: String, data: Dictionary, shared_art: EvolutionArt = null, 
 		add_entry(5,Locale.localized(d,lang,id),body)
 		entries.back()["group"] = "jobs"
 		entries.back()["wages"] = wages
-		entries.back()["job_reference"] = job_reference.jobs.get(id,"")
+		entries.back()["job_reference"] = local(job_reference.jobs.get(id,{}))
 	for id in data.get("skills",{}):
 		add_entry(5,Locale.localized(data.skills[id],lang,id),str(words.get("skill."+id+".description",tr2("Skill","Compétence"))))
 		entries.back()["group"] = "skills"
@@ -82,7 +84,7 @@ func setup(language: String, data: Dictionary, shared_art: EvolutionArt = null, 
 		var body: String = describe("buildings",id)
 		var refs: Array = building_reference.get(id,[])
 		if not refs.is_empty():
-			body += "\n\n"+Locale.text(lang,str(refs[0].function))
+			body += "\n\n"+reference_text(refs[0].function)
 		add_entry(6,str(id)+" — "+Locale.localized(d,lang,id),body)
 		entries.back()["building_id"] = id
 		entries.back()["group"] = building_group(id)
@@ -220,7 +222,7 @@ func show_entry(index: int) -> void:
 	if not str(entry.get("job_reference","")).is_empty():
 		detail.add_child(MenuStyle.heading(tr2("Workplaces & core skills","Lieux de travail et compétences dominantes"),24))
 		label(str(entry.job_reference))
-		label(tr2("GDD design reference • original French text.","Référentiel de conception du GDD."),14)
+		label(tr2("Game design reference.","Référentiel de conception du jeu."),14)
 	if entry.has("skill_domain"):
 		var domains := {"physical":tr2("Physical","Physique"),"survival":tr2("Survival","Survie"),"practical":tr2("Practical","Pratique"),"social":tr2("Mental & social","Mentale et sociale")}
 		label(tr2("Domain: ","Domaine : ")+str(domains.get(entry.skill_domain,"—")))
@@ -278,6 +280,10 @@ func row(table: GridContainer, title: String, values: Array) -> void:
 		table.add_child(panel)
 		panel.add_child(cell_label(str(value)))
 
+func reference_text(value: String) -> String:
+	var translation: Dictionary = building_reference_text.get(value,{})
+	return Locale.localized(translation,lang,value)
+
 func show_levels(id: String) -> void:
 	detail.add_child(MenuStyle.heading(tr2("Architectural evolution","Évolution architecturale"),26))
 	var levels: Array = evolution_art.entries.get(id,{}).get("levels",[])
@@ -304,7 +310,7 @@ func show_levels(id: String) -> void:
 		column.add_child(cell_label(Locale.localized(stage,lang)))
 	if levels.is_empty():
 		label(tr2("Illustrations not yet available.","Illustrations non encore disponibles."),14)
-	label(tr2("Design reference • Source values may differ from the current simulation. Original French source text is retained.","Référentiel de conception • Les valeurs peuvent différer de la simulation actuelle."),14)
+	label(tr2("Design reference • Source values may differ from the current simulation.","Référentiel de conception • Les valeurs peuvent différer de la simulation actuelle."),14)
 	if refs.is_empty():
 		return
 	var table := GridContainer.new()
@@ -329,5 +335,6 @@ func show_levels(id: String) -> void:
 			row(table,tr2("Level","Niveau"),[1,2,3])
 		var values: Array = []
 		for ref in refs:
-			values.append(ref.get(field[1],"—"))
+			var value = ref.get(field[1],"—")
+			values.append(reference_text(value) if value is String else value)
 		row(table,str(field[0]),values)

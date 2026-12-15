@@ -26,6 +26,10 @@ var catalog_page_text: Label
 var catalog_previous: Button
 var catalog_next: Button
 var catalog_buttons: Dictionary = {}
+var research_selected: String = "" # research page (2026-12-14)
+var research_detail: Label
+var research_summary: Label
+var research_button: Button
 var metrics: Dictionary = {}
 var tables: Dictionary = {}
 var summaries: Dictionary = {}
@@ -136,7 +140,7 @@ func build_people(parent: VBoxContainer) -> void:
 	actions["relay"] = UI.button(relay,t("Open relay controls","Ouvrir les réglages du relais"),main.open_relay,true)
 
 func build_buildings(parent: VBoxContainer) -> Array:
-	building_pages = UI.pages(parent,[t("Catalogue","Catalogue"),t("Buildings in service","Bâtiments en service"),t("Sites and clearing","Chantiers et défrichage")])
+	building_pages = UI.pages(parent,[t("Catalogue","Catalogue"),t("Buildings in service","Bâtiments en service"),t("Sites and clearing","Chantiers et défrichage"),t("Research","Recherche")])
 	var catalogue := UI.view(building_pages,0)
 	var controls := UI.row(catalogue)
 	catalog_search = LineEdit.new()
@@ -176,7 +180,92 @@ func build_buildings(parent: VBoxContainer) -> Array:
 	var sites := UI.card(UI.column(sites_columns,1.35),t("Construction and upgrades","Construction et améliorations"))
 	table_for(sites,"sites",[t("Building","Bâtiment"),t("Work done","Avancement"),t("Builders","Ouvriers")],280).item_selected.connect(func(): open_selected_building("sites"))
 	var clearing := UI.card(UI.column(sites_columns),t("Clear land inside the walls","Défricher dans l’enceinte"))
+	# Research (2026-12-14): the tree, the technology in progress and where points come from.
+	var research_columns := UI.row(UI.view(building_pages,3))
+	var tree_card := UI.card(UI.column(research_columns,1.35),t("Technologies","Technologies"))
+	var research_table := table_for(tree_card,"research",[t("Technology","Technologie"),t("Domain","Domaine"),t("Progress","Avancement"),t("Status","État")],330)
+	research_table.set_column_expand_ratio(0,3)
+	research_table.item_selected.connect(func():
+		var item: TreeItem = research_table.get_selected()
+		if item == null: return
+		research_selected = str(item.get_metadata(0))
+		update_research())
+	var research_side := UI.card(UI.column(research_columns),t("Researchers","Chercheurs"))
+	research_summary = UI.label(research_side,"",14)
+	research_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	research_detail = UI.label(research_side,"",14,Menu.MUTED)
+	research_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	research_button = UI.button(research_side,"",func():
+		var sim = main.sim
+		var r: Dictionary = Sim.Research.ensure(sim.state)
+		if research_selected == str(r.current): sim.command_research("")
+		else: sim.command_research(research_selected)
+		update_research(),true)
 	return [catalog_detail,service,clearing]
+
+func research_name(id: String) -> String:
+	return main.Locale.localized(Sim.Research.techs().get(id,{}).get("name",{}),main.language,id)
+
+func update_research() -> void:
+	if not is_instance_valid(research_summary): return
+	var sim = main.sim
+	var R = Sim.Research
+	var r: Dictionary = R.ensure(sim.state)
+	var techs: Dictionary = R.techs()
+	var domains: Dictionary = R.content().get("domains",{})
+	var rows: Array = []
+	var order: Array = techs.keys()
+	order.sort_custom(func(a,b):
+		var ka: int = 0 if R.known(sim.state,a) else (1 if R.available(sim.state,a) else 2)
+		var kb: int = 0 if R.known(sim.state,b) else (1 if R.available(sim.state,b) else 2)
+		if ka != kb: return ka > kb
+		return int(techs[a].cost) < int(techs[b].cost))
+	for id in order:
+		var tech: Dictionary = techs[id]
+		var status: String
+		if R.known(sim.state,id): status = t("Known","Connue")
+		elif id == str(r.current): status = t("In progress","En cours")
+		elif R.available(sim.state,id): status = t("Available","Disponible")
+		else: status = t("Locked","Verrouillée")
+		var done: String = "—" if R.known(sim.state,id) else "%d / %d" % [int(R.progress(sim.state,id)),int(tech.cost)]
+		rows.append([id,research_name(id),main.Locale.localized(domains.get(str(tech.domain),{}),main.language,str(tech.domain)),done,status])
+	if research_selected == "" or not techs.has(research_selected):
+		research_selected = str(r.current) if str(r.current) != "" else ("" if order.is_empty() else str(order[0]))
+	UI.fill(tables.research,rows,research_selected)
+	# Where points come from.
+	var lines: Array[String] = []
+	var current: String = str(r.current)
+	if current == "": lines.append(t("No research under way: choose a technology.","Aucune recherche en cours : choisissez une technologie."))
+	else:
+		var left: int = R.days_left(sim.state,current)
+		lines.append(t("In progress: %s · %d / %d points","En cours : %s · %d / %d points") % [research_name(current),int(R.progress(sim.state,current)),int(techs[current].cost)]+("" if left < 0 else t(" · about %d day(s) left"," · environ %d jour(s) restant(s)") % left))
+	lines.append(t("Points yesterday: %s","Points d’hier : %s") % number(float(r.get("points_yesterday",0.0))))
+	var sources: Dictionary = r.get("sources",{})
+	for bid in sources:
+		lines.append("· %s : %s" % [main.building_name(str(bid)),number(float(sources[bid]))])
+	if float(r.get("banked",0.0)) > 0.0:
+		lines.append(t("Plans waiting for a research: %d points","Plans en attente d’une recherche : %d points") % int(r.banked))
+	research_summary.text = "\n".join(lines)
+	# The selected technology.
+	if not techs.has(research_selected):
+		research_detail.text = ""
+		research_button.hide()
+		return
+	var tech: Dictionary = techs[research_selected]
+	var needs: Array[String] = []
+	for req in tech.requires:
+		needs.append(research_name(str(req))+(" ✓" if R.known(sim.state,str(req)) else ""))
+	var opens: Array[String] = []
+	for u in tech.unlocks:
+		var parts: PackedStringArray = str(u).split(":")
+		var title: String = sim.catalog.label("buildings",parts[0],main.language)
+		opens.append(title if parts.size() == 1 else t("%s level %s","%s niveau %s") % [title,parts[1]])
+	var text: Array[String] = [research_name(research_selected),main.Locale.localized(tech.get("text",{}),main.language,""),t("Cost: %d points","Coût : %d points") % int(tech.cost),t("Opens: ","Ouvre : ")+", ".join(opens)]
+	if not needs.is_empty(): text.append(t("Requires: ","Prérequis : ")+", ".join(needs))
+	research_detail.text = "\n".join(text)
+	research_button.visible = not R.known(sim.state,research_selected)
+	research_button.disabled = not R.available(sim.state,research_selected) and research_selected != current
+	research_button.text = t("Pause this research","Mettre cette recherche en pause") if research_selected == current else t("Research this","Lancer cette recherche")
 
 func build_economy(parent: VBoxContainer) -> Array:
 	economy_pages = UI.pages(parent,[t("Reserves","Réserves"),t("Treasury","Trésor"),t("External trade","Commerce extérieur")])
@@ -257,6 +346,7 @@ func build_politics(parent: VBoxContainer) -> Array:
 	summaries_for(council_side,"councillor",t("Selected councillor","Conseiller sélectionné"),true)
 	var council_note := UI.card(council_side,t("Consulting the Council","Consulter le Conseil"))
 	UI.label(council_note,t("For eligible decisions, ask the councillors for advice or let their majority decide.","Pour les décisions éligibles, demandez l’avis des conseillers ou laissez la majorité trancher."))
+	actions["councillor_advice"] = UI.button(council_note,t("Ask for their view of the bastion","Demander son avis sur le bastion"),ask_councillor_advice,true)
 	var orgs := UI.row(UI.view(politics_pages,3))
 	var org_controls := UI.card(UI.column(orgs,1.55),t("Underworld and public faiths","Pègre et cultes publics"))
 	var projects := UI.card(UI.column(orgs),t("Project submitted to the Council","Projet soumis au Conseil"))
@@ -338,13 +428,13 @@ func refresh_intel_report() -> void:
 		summary("intel_report",t("Select a target.","Choisissez une cible."))
 		return
 	if not trade_inputs.intel.has_focus(): trade_inputs.intel.set_value_no_signal(Sim.Intel.budget(main.sim.state,target))
-	summary("intel_report",intel_name(target)+"\n\n"+"\n".join(Sim.Intel.report(main.sim,target,"fr" if main.language == "fr" else "en")))
+	summary("intel_report",intel_name(target)+"\n\n"+"\n".join(Sim.Intel.report(main.sim,target,main.language)))
 
 # What the leader knows of an advisor's trust: nothing without informants.
 func advisor_trust_text(a: Dictionary) -> String:
 	var k: int = Sim.Intel.knowledge(main.sim.state,"council")
 	if k >= Sim.Intel.TIERS[2]: return "%d / 100" % int(a.trust)
-	if k >= Sim.Intel.TIERS[1]: return Sim.Intel.trust_word(int(a.trust),"fr" if main.language == "fr" else "en")
+	if k >= Sim.Intel.TIERS[1]: return Sim.Intel.trust_word(int(a.trust),main.language)
 	return t("unknown","inconnue")
 
 func build_journal(parent: VBoxContainer) -> void:
@@ -414,7 +504,7 @@ func build_expeditions(parent: VBoxContainer) -> void:
 		var key: String = "active" if i == 0 else "reports"
 		var card := UI.card(UI.column(columns,1.65),t("Active missions","Missions en cours") if i == 0 else t("Completed missions","Missions terminées"))
 		table_for(card,key,[t("Mission","Mission"),t("Destination","Destination"),t("Return","Retour")],285).item_selected.connect(refresh_expedition_detail.bind(key))
-		var detail := summaries_for(UI.column(columns),key,t("Selected mission","Mission sélectionnée"),i == 1)
+		var detail := summaries_for(UI.column(columns),key,t("Selected mission","Mission sélectionnée"),true)
 		UI.button(detail,t("Locate destination","Localiser la destination"),locate_expedition.bind(key))
 		UI.button(detail,t("Choose a destination","Choisir une destination"),main.begin_world_contract,true)
 
@@ -590,6 +680,10 @@ func refresh_catalogue() -> void:
 		choice.toggle_mode = true
 		choice.clip_text = true
 		choice.tooltip_text = choice.text
+		var need: String = Sim.Research.needed_for(id)
+		if need != "" and not Sim.Research.allows(main.sim.state,id):
+			image.modulate = Color(1,1,1,0.45)
+			choice.tooltip_text += "\n"+t("Research needed: ","Recherche nécessaire : ")+research_name(need)
 		catalog_buttons[id] = choice
 	select_blueprint()
 
@@ -613,6 +707,7 @@ func update_buildings() -> void:
 	UI.fill(tables.buildings,opened,main.selected_building)
 	UI.fill(tables.sites,sites)
 	select_blueprint()
+	update_research()
 
 func resource_name(id: String) -> String:
 	var title: String = main.sim.catalog.label("resources",id,main.language)
@@ -818,7 +913,7 @@ func update_politics() -> void:
 	var sim = main.sim
 	var lines: Array = Sim.Events.law_lines(sim,main.language)
 	lines.push_front(t("Ronde cutters: ages %d to 19.","Coupe des Rondes : de %d à 19 ans.") % Sim.Expeditions.rondes_min_age(sim.state))
-	lines.push_front("\n".join(Sim.Revolution.lines(sim.state,"en" if main.language != "fr" else "fr")))
+	lines.push_front("\n".join(Sim.Revolution.lines(sim.state,main.language)))
 	summary("laws","\n\n".join(lines))
 	var identities: Array = Sim.Events.Society.lines(sim.state,main.language)
 	summary("identities",t("No distinct identity has emerged yet.","Aucune identité distincte n’a encore émergé.") if identities.is_empty() else "\n\n".join(identities))
@@ -834,9 +929,17 @@ func update_politics() -> void:
 	var b: Dictionary = Sim.Burners.ensure(sim.state)
 	var relation := int(b.relation)
 	var refusal := maxi(0,relation-30)
-	var refusal_text := t("Refusal: %d / 100. The next visit will be an assault.","Refus : %d / 100. La prochaine visite sera un assaut.") if refusal < Sim.Burners.CHAOTIC else t("Refusal: %d / 100.","Refus : %d / 100.")
+	var refusal_text := t("Refusal: %s. The next visit will be an assault.","Refus : %s. La prochaine visite sera un assaut.") if refusal < Sim.Burners.CHAOTIC else t("Refusal: %s.","Refus : %s.")
 	update_army()
-	summary("tribute",t("No tribute awaiting a response.","Aucun tribut en attente.") if b.demand.is_empty() else t("Complete tribute: %d / 100.\nPartial tribute: %d / 100.\n","Tribut complet : %d / 100.\nTribut incomplet : %d / 100.\n") % [mini(100,relation+15),maxi(0,relation-15)]+(refusal_text % refusal))
+	summary("tribute",t("No tribute awaiting a response.","Aucun tribut en attente.") if b.demand.is_empty() else t("What each answer would make of our relation.\nComplete tribute: %s.\nPartial tribute: %s.\n","Ce que chaque réponse ferait de notre relation.\nTribut complet : %s.\nTribut incomplet : %s.\n") % [burner_word(mini(100,relation+15)),burner_word(maxi(0,relation-15))]+(refusal_text % burner_word(refusal)))
+
+# The Burners' mood in a word: the leader never reads their relation as a figure.
+func burner_word(r: int) -> String:
+	match Sim.Burners.mood(r):
+		"cordial": return t("cordial","cordiale")
+		"tense": return t("tense","tendue")
+		"hostile": return t("hostile","hostile")
+	return t("chaotic","chaotique")
 
 # --- Army ---------------------------------------------------------------------------------
 
@@ -852,7 +955,7 @@ func build_army(page: VBoxContainer) -> void:
 	var right := UI.column(columns)
 	summaries_for(right,"army",t("Strength of the bastion","Forces du bastion"))
 	var militia := UI.card(right,t("Militia","Milice"))
-	UI.label(militia,t("When the bastion is attacked, every able adult goes to the walls (force 0.5 each, far weaker than a soldier). The workshops stand still that day.","Quand le bastion est attaqué, tous les adultes valides montent aux murs (force 0,5 chacun, bien moins qu’un soldat). Les ateliers s’arrêtent ce jour-là."))
+	UI.label(militia,t("When the bastion is attacked, every able adult goes to the walls (force 0.5 each, far weaker than a soldier). The workshops stand still that day. While the order stands, opinion slowly drops: people do not like the idea of fighting without knowing how. A last resort.","Quand le bastion est attaqué, tous les adultes valides montent aux murs (force 0,5 chacun, bien moins qu’un soldat). Les ateliers s’arrêtent ce jour-là. Tant que l’ordre est donné, l’opinion baisse doucement : personne n’aime l’idée d’aller se battre sans savoir comment. Un dernier recours."))
 	var check := CheckButton.new()
 	check.text = t("Raise the militia in an attack","Lever la milice en cas d’attaque")
 	check.toggled.connect(func(on: bool): main.sim.command_militia(on))
@@ -880,8 +983,16 @@ func update_army() -> void:
 		rows.append([p.id,p.name,post,ranks[Mastery.rank_for(p,"guard")],", ".join(gear) if not gear.is_empty() else "—",number(snappedf(Army.soldier_force(sim,p,kit.get(p.id,{})),0.1))])
 	UI.fill(tables.soldiers,rows)
 	var posts: int = Army.open_posts(sim)
-	summaries.recruit.text = t("%d guard posts open. Recruits come from the unemployed, then from non-vital public jobs.","%d postes de garde libres. Les recrues viennent des chômeurs, puis des emplois publics non vitaux.") % posts if posts > 0 else t("No guard post open: build or upgrade a tower, a barracks or the gate.","Aucun poste de garde libre : construisez ou améliorez une tour, une caserne ou la porte.")
-	actions.recruit.disabled = posts <= 0 or sim.state.status != "active"
+	var idle: int = Army.unemployed(sim).size()
+	var can: int = Army.recruitable(sim)
+	if posts <= 0:
+		summaries.recruit.text = t("No guard post open: build or upgrade a tower, a barracks or the gate.","Aucun poste de garde libre : construisez ou améliorez une tour, une caserne ou la porte.")
+	elif idle <= 0:
+		summaries.recruit.text = t("%d guard posts open, but nobody is unemployed: recruits only come from the unemployed. Open immigration or free some workers.","%d postes de garde libres, mais aucun chômeur : les recrues ne viennent que des chômeurs. Ouvre l’immigration ou libère des travailleurs.") % posts
+	else:
+		summaries.recruit.text = t("%d guard posts open, %d unemployed: up to %d recruits.","%d postes de garde libres, %d chômeurs : jusqu’à %d recrues.") % [posts,idle,can]
+	trade_inputs.recruit.max_value = maxi(1,can)
+	actions.recruit.disabled = can <= 0 or sim.state.status != "active"
 	var weapons: int = int(sim.ledger.amount(Army.WEAPONS)/1000)
 	var armour: int = int(sim.ledger.amount(Army.ARMOUR)/1000)
 	var soldiers: int = Army.soldiers(sim).size()
@@ -913,13 +1024,24 @@ Milice disponible : %d adultes (force %d)") % [soldiers,weapons,armour,Army.fort
 2. La mêlée : %d soldats (force %d), milice %d (force %d), défense %d.
 3. Le bilan : %d soldats et %d miliciens morts, porte et enceinte −%d.") % [int(r.day)+1,enemy,result,int(r.attack),int(r.fortifications),int(r.reaching),int(r.soldiers),int(r.army),int(r.militia),int(r.militia_force),int(r.defence),int(r.dead_soldiers),int(r.dead_militia),int(r.damage)])
 
+# The selected councillor's general view of the bastion and what he would do next.
+func ask_councillor_advice() -> void:
+	var id := UI.selection(tables.council)
+	for advisor in Sim.Events.advisors(main.sim):
+		if str(advisor.id) == id:
+			main.show_councillor_advice(advisor)
+			return
+
 func refresh_councillor_detail() -> void:
 	var id := UI.selection(tables.council)
 	for advisor in Sim.Events.advisors(main.sim):
 		if str(advisor.id) == id:
 			summary("councillor",Sim.Events.advisor_line(advisor,main.language,advisor_trust_text(advisor)))
+			actions.councillor_advice.disabled = false
+			actions.councillor_advice.text = t("Ask %s for their view of the bastion","Demander à %s son avis sur le bastion") % str(advisor.name).get_slice(" ",0)
 			return
 	summary("councillor",t("Select a councillor.","Sélectionnez un conseiller."))
+	actions.councillor_advice.disabled = true
 
 func update_journal() -> void:
 	var history: Array = main.sim.state.history
@@ -942,7 +1064,7 @@ func update_journal() -> void:
 func fact_category(kind: String) -> int:
 	if kind in ["day","ration","tax","caravan","caravan_arrived","loan","storage_overflow"]: return 1
 	if kind in ["start","death","birth","immigration","emigration","dismissal","immigration_quota","emigration_policy"]: return 2
-	if kind.begins_with("construction") or kind.begins_with("upgrade") or kind.begins_with("clearing") or kind in ["build","demolish","site_crew"]: return 3
+	if kind.begins_with("construction") or kind.begins_with("upgrade") or kind.begins_with("clearing") or kind.begins_with("research") or kind in ["build","demolish","site_crew"]: return 3
 	if kind.begins_with("expedition"): return 4
 	if kind.begins_with("burner") or kind.begins_with("event") or kind.begins_with("promise") or kind in ["policy","regime","defeat"]: return 5
 	return 0

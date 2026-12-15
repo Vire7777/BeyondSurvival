@@ -3550,6 +3550,44 @@
           "en": "The fallen guards are buried. The Patient Root goes to ground and will take up its work again, slowly."
         }
       }
+    },
+    "weekly": {
+      "title": {
+        "fr": "Bilan de la semaine",
+        "en": "The week in review",
+        "es": "Balance de la semana",
+        "hu": "A hét összefoglalója"
+      },
+      "text": {
+        "fr": "",
+        "en": ""
+      },
+      "options": {},
+      "outcomes": {
+        "report": {
+          "fr": "Bilan de la semaine.",
+          "en": "The week in review."
+        }
+      }
+    },
+    "research": {
+      "title": {
+        "fr": "Une découverte",
+        "en": "A discovery",
+        "es": "Un descubrimiento",
+        "hu": "Egy felfedezés"
+      },
+      "text": {
+        "fr": "",
+        "en": ""
+      },
+      "options": {},
+      "outcomes": {
+        "done": {
+          "fr": "Une découverte.",
+          "en": "A discovery."
+        }
+      }
     }
   },
   "services": {

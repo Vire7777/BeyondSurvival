@@ -276,14 +276,36 @@ func run() -> void:
 	var center := Vector2(float(b.pos[0])+0.5,float(b.pos[1])+0.5)
 	var plan_point: Vector2 = main.strategic_view.to_screen(center)
 	main.strategic_view.select_at(plan_point)
-	if main.selected_building != str(b.id) or not main.side_panel.visible:
-		printerr("FAIL plan building click")
+	# A click shows the building's sheet on the right, not the Buildings screen (2026-12-15).
+	if main.selected_building != str(b.id) or main.side_panel.visible or not main.building_inspector.visible or main.inspector_title.text == "":
+		printerr("FAIL plan building click shows the building sheet")
 		quit(1)
 		return
+	main.strategic_view.select_at(plan_point)
+	if main.building_inspector.visible or main.selected_building != "":
+		printerr("FAIL a second click closes the building sheet")
+		quit(1)
+		return
+	main.strategic_view.select_at(plan_point)
+	main.show_tab(1)
+	if main.building_inspector.visible:
+		printerr("FAIL a bottom button closes the building sheet")
+		quit(1)
+		return
+	main.close_details()
+	main.show_tab(4)
+	main.show_tab(4)
+	if main.side_panel.visible:
+		printerr("FAIL a second press on Buildings closes the screen")
+		quit(1)
+		return
+	print("PASS building sheet and Buildings toggle")
+	main.select_building(str(b.id))
 	if main.construction_controls.visible or main.place_preview_button.visible or not main.demolish_button.visible or not main.building_label.visible:
 		printerr("FAIL building inspection controls")
 		quit(1)
 		return
+	main.close_details()
 	main.show_tab(4)
 	if not main.selected_building.is_empty() or not main.construction_controls.visible or not main.place_preview_button.visible or main.demolish_button.visible or main.building_label.visible:
 		printerr("FAIL construction catalogue controls")

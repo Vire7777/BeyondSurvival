@@ -1,5 +1,6 @@
 extends RefCounted
 ## Persistent residents, households and exclusive hourly activities.
+const Support = preload("res://simulation/support.gd")
 const Beliefs = preload("res://simulation/beliefs.gd")
 const Mastery = preload("res://simulation/mastery.gd")
 const BastionSetup = preload("res://simulation/bastion_setup.gd")
@@ -585,23 +586,23 @@ func close_day(p: Dictionary) -> void:
 	p.satisfaction = clampi(int(round(float(p.satisfaction)*0.55+float(target)*0.45)),0,100)
 	# Missing quarter-portions out of the eight expected per day (two full meals).
 	var shortage: int = 8-clampi(int(p.get("demography_quarters",4*int(p.get("demography_meals",0)))),0,8)
-	var change: int = 1 if shortage == 0 else -maxi(1,int(round(float(shortage)*float(p.ration_sensitivity)/2.0)))
+	# Each part is recorded under its own cause (support.gd).
+	Support.change(p,1 if shortage == 0 else -maxi(1,int(round(float(shortage)*float(p.ration_sensitivity)/2.0))),"food")
 	if int(p.health) < 50:
-		change -= 2
+		Support.change(p,-2,"health")
 	if p.has("aspiration"):
 		var opinion: float = float(p.aspiration.get("opinion",50.0))
 		var previous: float = float(p.aspiration.get("applied_opinion",50.0))
 		var delta: int = int(opinion-previous)
-		change += delta
+		Support.change(p,delta,"aspiration")
 		p.aspiration.applied_opinion = previous+delta
 	# Income tax: residents who earn a wage feel the rate chosen by the player. The
 	# effect is kept in hundredths of a point and applied as it reaches whole points.
 	if p.work_id != "" and int(p.age) >= 18:
 		var percent: int = int(state.economy.get("tax_percent",20))
 		var mood: int = int(p.get("tax_mood",0)) + (20-percent)*3
-		change += int(mood/100)
+		Support.change(p,int(mood/100),"tax")
 		p.tax_mood = mood % 100
-	p.support = clampi(int(p.support)+change,0,100)
 	p.food_received_today = 0
 	p.missed_food_today = 0
 	p.work_hours_today = 0
@@ -653,6 +654,7 @@ func immigrate(economy, day_index: int) -> int:
 		var hh: Dictionary = {"id":"household_%02d" % index,"name":FAMILY_NAMES[rng.randi_range(0,FAMILY_NAMES.size()-1)],"home_id":"","class":"popular","members":[]}
 		state.households.append(hh)
 		var p: Dictionary = _add_person(hh,{"id":"","entry":state.map.gate},rng.randi_range(18,65),rng)
+		mark_newcomer(p)
 		var roll: int = rng.randi_range(1,100)
 		var rank: int = 0 if roll<=30 else (1 if roll<=65 else (2 if roll<=85 else (3 if roll<=95 else 4)))
 		Mastery.seed_history(p,domains,rng,rank)
@@ -671,6 +673,19 @@ func immigrate(economy, day_index: int) -> int:
 	reconcile()
 	return count
 
+# Newcomers (2026-12-15) are seen walking up the outer path to the gate, dressed in rags,
+# until an adult has done a first hour of work and a child has entered a home.
+func mark_newcomer(p: Dictionary) -> void:
+	p.newcomer = true
+	p.arrived_tick = int(state.get("tick",0))
+
+static func settle_newcomer(p: Dictionary) -> void:
+	if not p.has("newcomer"): return
+	if int(p.age) >= 18:
+		if p.activity == "work" and p.work_id != "" and p.inside_id == p.work_id: p.erase("newcomer")
+	elif str(p.home_id) != "" and p.inside_id == p.home_id:
+		p.erase("newcomer")
+
 # A family of refugees admitted by the Council (event): adults of 18-50 with a few
 # tokens, children of 2-15. They arrive at the gate like other newcomers.
 func admit_family(economy, adult_count: int, child_count: int, rng: RandomNumberGenerator) -> Array:
@@ -681,6 +696,7 @@ func admit_family(economy, adult_count: int, child_count: int, rng: RandomNumber
 	for i in range(adult_count+child_count):
 		var age: int = rng.randi_range(18,50) if i < adult_count else rng.randi_range(2,15)
 		var p: Dictionary = _add_person(hh,{"id":"","entry":state.map.gate},age,rng)
+		mark_newcomer(p)
 		Mastery.seed_history(p,["official"],rng)
 		p.economic_traits = {}
 		for key in ["alcohol","gambling","risk","brothel","culture","thrift","fervor"]:

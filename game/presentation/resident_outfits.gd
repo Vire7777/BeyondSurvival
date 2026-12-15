@@ -17,6 +17,9 @@ func outfit_for(resident: Dictionary) -> String:
 	var age := int(resident.age)
 	if age < 12:
 		return "child"
+	# Newcomers keep the rags of the road until their first hour of work (2026-12-15).
+	if bool(resident.get("newcomer", false)):
+		return "homeless" if age >= 18 else "child"
 	if age < 18:
 		return "apprentice"
 	if str(resident.get("home_id", "")) == "":

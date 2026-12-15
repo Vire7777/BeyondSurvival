@@ -19,7 +19,7 @@ func _initialize() -> void:
 	var table: Dictionary = director.table
 	check(not table.is_empty(),"the audio table loads")
 	var used: Array = []
-	used.append_array(table.music.values())
+	for tracks in table.music.values(): used.append_array(tracks if tracks is Array else [tracks])
 	used.append_array(table.fx.values())
 	used.append(table.bed)
 	used.append(table.wind)
@@ -44,7 +44,7 @@ func _initialize() -> void:
 	sim.new_game(721,{"mode":"sandbox","population":50,"difficulty":"normal"})
 	var before: String = JSON.stringify(sim.state)
 	director.update_game(sim,sim.supply_report(),"",true)
-	check(director.music_name == str(table.music.day) or director.music_name == str(table.music.night) or director.music_name == str(table.music.tension),"a calm bastion plays a calm track")
+	check(director.music_name in table.music.day or director.music_name in table.music.night or director.music_name in table.music.tension,"a calm bastion plays a calm track")
 	for kind in ["music","ambience","effects"]: check(AudioServer.get_bus_index(director.BUSES[kind]) >= 0,"a bus of its own: "+kind)
 	check(director.music_a.bus == "Music" and director.music_b.bus == "Music","the music plays on the music bus")
 	check(director.ambience.bus == "Ambience" and director.bed.bus == "Ambience" and director.wind.bus == "Ambience","ambiences play on their own bus")
@@ -76,11 +76,19 @@ func _initialize() -> void:
 	check(not is_instance_valid(anvil) or not anvil.playing,"closing the forge stops its anvil")
 	sim.state.hum = {"mode":"fast","until":sim.day()+5}
 	director.update_game(sim,sim.supply_report(),"",false)
-	check(director.music_name == str(table.music.crisis) and director.bed_pitch > 1.0,"a racing Hum brings the crisis music and a faster Hum")
+	check(director.music_name in table.music.crisis and director.bed_pitch > 1.0,"a racing Hum brings the crisis music and a faster Hum")
 	sim.state.erase("hum")
 	sim.state.status = "defeat"
 	director.update_game(sim,sim.supply_report(),"",false)
-	check(director.music_name == str(table.music.defeat),"a lost bastion plays the defeat music")
+	check(director.music_name in table.music.defeat,"a lost bastion plays the defeat music")
+	# Playlists (2026-12-14): a finished track hands over to another of the same mood.
+	var playing_before: String = director.music_name
+	director.music_finished(director.music_current)
+	check(director.music_name in table.music.defeat and director.music_name != playing_before and director.music_current.playing,"a finished track is followed by another track of the same mood")
+	director.play_music("defeat")
+	check(director.music_name in table.music.defeat,"staying in a mood keeps its playlist")
+	for mood in ["menu","day","night","tension","crisis","defeat"]:
+		check(table.music[mood] is Array and table.music[mood].size() >= 2,"several tracks for the mood: "+mood)
 	sim.state.status = "active"
 	sim.state.erase("hum")
 	check(JSON.stringify(sim.state).length() > 0 and before.length() > 0,"the director only reads the simulation")

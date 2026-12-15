@@ -15,6 +15,7 @@ extends RefCounted
 # loses the identity when the axis falls back under 40. Every week each axis drifts
 # 1 point back towards 0: an identity has to be kept up by the leader's choices.
 # Deltas per choice live in content/society.json (event -> option -> axis -> delta).
+const Support = preload("res://simulation/support.gd")
 const Locale = preload("res://presentation/localization.gd")
 
 const SOURCE := "res://content/society.json"
@@ -232,7 +233,7 @@ static func believer(p: Dictionary) -> bool:
 	return int(p.get("faith",-1)) in [0,1,2,3]
 
 static func shift(people: Array, amount: int) -> void:
-	for p in people: p.support = clampi(int(p.support)+amount,0,100)
+	for p in people: Support.change(p,amount,"regime")
 
 static func tenants(sim, definition_id: String) -> Dictionary:
 	var homes: Dictionary = {}

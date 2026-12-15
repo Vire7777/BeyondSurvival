@@ -3,6 +3,8 @@ const LeaderProfiles = preload("res://simulation/leader_profiles.gd")
 const MenuStyle = preload("res://presentation/menu_style.gd")
 const FrontStyle = preload("res://presentation/front_menu_style.gd")
 const BastionUI = preload("res://presentation/bastion_ui.gd")
+const ImpactGauge = preload("res://presentation/impact_gauge.gd")
+const AdvisorCounsel = preload("res://presentation/advisor_counsel.gd")
 const Locale = preload("res://presentation/localization.gd")
 const Management = preload("res://presentation/bastion_management.gd")
 const ProfessionalMastery = preload("res://simulation/production.gd")
@@ -90,7 +92,8 @@ var person_career: Label
 var dismiss_button: Button
 var seed_input: LineEdit
 var ration_choice: OptionButton
-var tax_spin: SpinBox
+var tax_spin: ImpactGauge
+var tax_effect: Label
 var burner_label: Label
 var event_panel: PanelContainer
 var event_title: Label
@@ -127,10 +130,18 @@ var mini_panel: PanelContainer
 var map_navigation: PanelContainer
 var alerts_panel: PanelContainer
 var supply_alert: Button
+var watch_alerts: Array[Button] = [] # early warnings (readability, 2026-12-14)
+var watch_actions: Array[Callable] = []
 var tribute_alert: Button
 var objective_heading: Label
 var objective_label: Label
 var watch_heading: Label
+# The building sheet on the right of the map (2026-12-15): a click on a building shows its
+# characteristics there, under the watch list, without opening the Buildings screen.
+var building_inspector: PanelContainer
+var inspector_title: Label
+var inspector_text: Label
+var inspected_building: String = ""
 var defeat_continue: Button
 var parcel_panel: PanelContainer
 var parcel_title: Label
@@ -491,7 +502,7 @@ func show_modes() -> void:
 func begin_debug() -> void:
 	var candidate = Simulation.new()
 	if not candidate.new_game(2026,{"mode":"debug","population":60,"difficulty":"normal","bastion_name":"DEBUG","leader_name":"Debug","age":35,"gender":"male","background":"gatherer"}):
-		menu_error.text = Locale.text(language,candidate.last_error)
+		menu_error.text = Locale.error_message(language,candidate.last_error)
 		return
 	enter_game(candidate)
 	set_view_mode(2)
@@ -960,14 +971,14 @@ func start_configured_game() -> void:
 	var options: Dictionary = setup_draft.duplicate(true)
 	options.erase("seed")
 	if not candidate.new_game(value,options):
-		menu_error.text = Locale.text(language,candidate.last_error)
+		menu_error.text = Locale.error_message(language,candidate.last_error)
 		return
 	enter_game(candidate)
 
 func menu_load() -> void:
 	var candidate = saves.load_game()
 	if candidate == null:
-		menu_error.text = Locale.text(language,saves.error)
+		menu_error.text = Locale.error_message(language,saves.error)
 		return
 	enter_game(candidate)
 
@@ -1037,6 +1048,16 @@ func add_volume_sliders(parent: Control) -> void:
 	full.button_pressed = WindowMode.is_fullscreen()
 	full.toggled.connect(func(on: bool): WindowMode.set_fullscreen(on))
 	parent.add_child(full)
+	var icons := CheckButton.new()
+	icons.name = "StatusIcons"
+	icons.text = tr2("Residents' status icons (hunger, thirst, illness, no home, anger)","Icônes d’état des habitants (faim, soif, maladie, sans logement, colère)")
+	icons.button_pressed = WindowMode.status_icons
+	icons.toggled.connect(func(on: bool):
+		WindowMode.set_status_icons(on)
+		if is_instance_valid(map_view):
+			map_view.status_icons_enabled = on
+			map_view.queue_redraw())
+	parent.add_child(icons)
 
 func show_credits() -> void:
 	menu_page(tr2("Credits","Crédits"))
@@ -1179,8 +1200,9 @@ func build_ui() -> void:
 	map_view.preview_buildings = lab_previews.values()
 	map_view.gate_open = gate_open
 	map_view.fog_enabled = fog_enabled
+	map_view.status_icons_enabled = WindowMode.status_icons
 	map_view.resident_selected.connect(select_resident)
-	map_view.building_selected.connect(select_building)
+	map_view.building_selected.connect(inspect_building)
 	ui_root.add_child(map_view)
 	map_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map_view.set_lab_enabled(lab_mode)
@@ -1195,7 +1217,7 @@ func build_ui() -> void:
 	strategic_view.visual_levels = visual_levels
 	strategic_view.demolished = demolished
 	strategic_view.preview_buildings = lab_previews.values()
-	strategic_view.building_selected.connect(select_building)
+	strategic_view.building_selected.connect(inspect_building)
 	strategic_view.parcel_selected.connect(select_parcel)
 	ui_root.add_child(strategic_view)
 	strategic_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1419,37 +1441,39 @@ func build_ui() -> void:
 	ration_choice.item_selected.connect(change_ration)
 	politics[0].add_child(ration_choice)
 	ration_label = BastionUI.label(politics[0],"",14,MUTED)
-	BastionUI.label(politics[1],tr2("Share of each wage paid to the Council. The effect on opinion is neutral at 20%.","Part de chaque salaire versée au Conseil. À 20 %, l’effet sur l’opinion est neutre."))
-	tax_spin = SpinBox.new()
-	tax_spin.min_value = 0
-	tax_spin.max_value = 80
-	tax_spin.step = 1
-	tax_spin.suffix = "%"
-	tax_spin.value_changed.connect(func(_value): tax_draft_edited = true)
+	var note1 := BastionUI.label(politics[1],tr2("Share of each wage paid to the Council, from 0 to 50 %. Move the marker, read the expected effect, then apply. The white notch is the rate in force.","Part de chaque salaire versée au Conseil, de 0 à 50 %. Déplace le curseur, lis l’effet attendu, puis applique. Le trait blanc est le taux en vigueur."),14,MUTED)
+	note1.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tax_spin = ImpactGauge.new()
+	tax_spin.max_value = Simulation.Economy.TAX_MAX
+	tax_spin.value_changed.connect(func(_value):
+		tax_draft_edited = true
+		update_tax_effect())
 	politics[1].add_child(tax_spin)
+	tax_effect = BastionUI.label(politics[1],"",14)
+	tax_effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	BastionUI.button(politics[1],tr2("Apply tax rate","Appliquer le taux"),func(): change_tax(tax_spin.value),true)
 	org_policy_controls.clear()
-	var organization_grid := GridContainer.new()
-	organization_grid.columns = 3
-	politics[2].add_child(organization_grid)
-	for heading in [tr2("Organization","Organisation"),tr2("Council stance","Attitude du Conseil"),tr2("Levy","Prélèvement")]:
-		BastionUI.label(organization_grid,heading,13,ACCENT)
+	var note2 := BastionUI.label(politics[2],tr2("The Council’s stance and the share of their weekly profit it takes. Each choice moves how the organization regards the Council.","L’attitude du Conseil et la part de leur bénéfice hebdomadaire qu’il prélève. Chaque choix change le regard que l’organisation porte sur le Conseil."),14,MUTED)
+	note2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for org in Management.ORGS:
-		var organization := BastionUI.label(organization_grid,management.org_name(org),14)
+		var box := BastionUI.card(politics[2])
+		var organization := BastionUI.heading(box,management.org_name(org),19)
+		var line := BastionUI.row(box)
+		BastionUI.label(line,tr2("Stance","Attitude"),14,MUTED)
 		var control := OptionButton.new()
 		control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		for title in [tr2("Unyielding","Intraitable"),tr2("Strict","Stricte"),tr2("Neutral","Neutre"),tr2("Tolerant","Tolérante"),tr2("Cooperative","Coopérative")]:
 			control.add_item(title)
-		organization_grid.add_child(control)
-		var levy := SpinBox.new()
-		levy.min_value = 0
+		line.add_child(control)
+		BastionUI.label(box,tr2("Levy on their profit","Prélèvement sur leur bénéfice"),14,MUTED)
+		var levy := ImpactGauge.new()
 		levy.max_value = 50
-		levy.step = 1
-		levy.suffix = "%"
-		organization_grid.add_child(levy)
-		org_policy_controls[org] = [control,levy,organization]
+		box.add_child(levy)
+		var effect := BastionUI.label(box,"",14)
+		effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		org_policy_controls[org] = [control,levy,organization,effect]
 		control.item_selected.connect(set_org_control.bind(org))
-		levy.value_changed.connect(set_org_levy.bind(org))
+		levy.value_changed.connect(func(v: int): set_org_levy(float(v),org))
 	project_label = BastionUI.label(politics[3],"")
 	var decisions := BastionUI.flow(politics[3])
 	project_accept = BastionUI.button(decisions,tr2("Approve project","Autoriser le projet"),resolve_org_project.bind(true),true)
@@ -1617,8 +1641,12 @@ func adapt_layout() -> void:
 	place_hud(expedition_panel,Rect2(w-contextual_w-16,detail_top,contextual_w,maxf(160.0,h-detail_top-75.0)))
 	var alert_w: float = minf(310.0,w*0.45)
 	var alert_height := (59.0 if watch_heading.visible else 0.0)+(53.0 if supply_alert.visible else 0.0)+(40.0 if tribute_alert.visible else 0.0)
+	for b in watch_alerts:
+		if b.visible: alert_height += 40.0
 	if objective_label.visible: alert_height += 40.0+18.0*float(objective_label.text.count("\n")+1)
 	place_hud(alerts_panel,Rect2(w-alert_w-16,detail_top,alert_w,alert_height))
+	var alerts_shown: bool = view_mode != 0 and not parcel_panel.visible and alert_height > 0.0
+	place_hud(building_inspector,Rect2(w-alert_w-16,detail_top+(alert_height+10.0 if alerts_shown else 0.0),alert_w,0))
 	place_hud(parcel_panel,Rect2(w-contextual_w-16,detail_top,contextual_w,0))
 	var settings_w: float = minf(790.0,w-32.0)
 	var settings_h := minf(520.0,h-40.0)
@@ -1645,7 +1673,29 @@ func build_map_cards() -> void:
 	watch_heading = BastionUI.heading(alerts,tr2("Watch list","À surveiller"),22)
 	supply_alert = alert_button(alerts,management.open_economy.bind(0))
 	tribute_alert = alert_button(alerts,management.open_politics.bind(4))
+	watch_alerts.clear()
+	watch_actions.clear()
+	for i in range(4):
+		watch_actions.append(Callable())
+		watch_alerts.append(alert_button(alerts,func():
+			if watch_actions[i].is_valid(): watch_actions[i].call()))
+		watch_alerts[i].hide()
 	alerts_panel.hide()
+	building_inspector = hud_panel("BuildingInspector")
+	var sheet := BastionUI.column(building_inspector)
+	var sheet_head := BastionUI.row(sheet)
+	inspector_title = BastionUI.heading(sheet_head,"",21)
+	inspector_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inspector_title.clip_text = true
+	inspector_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	BastionUI.button(sheet_head,"×",close_inspector)
+	inspector_text = BastionUI.label(sheet,"",14)
+	inspector_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	BastionUI.button(sheet,tr2("Manage this building","Gérer ce bâtiment"),func():
+		var id: String = inspected_building
+		close_inspector()
+		select_building(id),true)
+	building_inspector.hide()
 	parcel_panel = hud_panel("ParcelInspector")
 	var box := BastionUI.column(parcel_panel)
 	var heading := BastionUI.row(box)
@@ -1690,8 +1740,40 @@ func update_map_alerts(report: Dictionary) -> void:
 	objective_label.text = "\n".join(objectives)
 	objective_label.visible = not objectives.is_empty()
 	objective_heading.visible = objective_label.visible
-	watch_heading.visible = supply_alert.visible or tribute_alert.visible
+	var early: Array = early_warnings()
+	for i in watch_alerts.size():
+		watch_alerts[i].visible = i < early.size()
+		if i < early.size():
+			watch_alerts[i].text = str(early[i][0])
+			watch_alerts[i].tooltip_text = str(early[i][0])
+			watch_actions[i] = early[i][1]
+	watch_heading.visible = supply_alert.visible or tribute_alert.visible or not early.is_empty()
 	adapt_layout()
+
+# Warnings before a crisis (readability, 2026-12-14): each line opens the screen where
+# the player can act. At most four, the most urgent first.
+func early_warnings() -> Array:
+	var out: Array = []
+	var r: Dictionary = sim.state.get("revolution",{})
+	if int(r.get("anger",0)) >= 25:
+		out.append([tr2("Anger is rising: %d / 100","La colère monte : %d / 100") % int(r.anger),management.open_politics.bind(2)])
+	var trend: Array = Simulation.Support.trend(sim.state)
+	if not trend.is_empty() and float(trend[1])-float(trend[0]) <= -3.0:
+		var causes: Array = Simulation.Support.bastion_causes(sim.state,7).filter(func(c): return float(c[1]) < 0.0)
+		var why: String = "" if causes.is_empty() else " · "+support_cause_label(str(causes[0][0]))
+		out.append([tr2("Support falling: %s this week","Soutien en baisse : %s cette semaine") % signed(float(trend[1])-float(trend[0]))+why,open_tab.bind(0)])
+	var worn: Array = []
+	for b in sim.state.map.buildings:
+		if not b.has("site") and float(b.get("condition",100.0)) < 40.0: worn.append(b)
+	if not worn.is_empty():
+		worn.sort_custom(func(a,b): return float(a.condition) < float(b.condition))
+		out.append([tr2("%d building(s) falling apart · %s %d %%","%d bâtiment(s) en ruine · %s %d %%") % [worn.size(),building_name(str(worn[0].id)),int(float(worn[0].condition))],select_building.bind(str(worn[0].id))])
+	var homeless: int = int(sim.overview().homeless)
+	if homeless >= 5:
+		out.append([tr2("%d residents without a home","%d habitants sans logement") % homeless,func():
+			open_tab(1)
+			BastionUI.activate(management.people_pages,1)])
+	return out.slice(0,4)
 
 func update_overlay_visibility() -> void:
 	if not is_instance_valid(overlay_shade) or not is_instance_valid(defeat_panel) or not is_instance_valid(action_panel):
@@ -1701,7 +1783,9 @@ func update_overlay_visibility() -> void:
 	var canvas_visible: bool = not side_panel.visible and not modal
 	mini_panel.visible = canvas_visible and view_mode != 2 and size.x >= (960.0 if view_mode == 0 else 690.0)
 	map_navigation.visible = canvas_visible
-	alerts_panel.visible = canvas_visible and view_mode != 0 and not parcel_panel.visible and (supply_alert.visible or tribute_alert.visible or objective_label.visible)
+	alerts_panel.visible = canvas_visible and view_mode != 0 and not parcel_panel.visible and (supply_alert.visible or tribute_alert.visible or objective_label.visible or watch_heading.visible)
+	if is_instance_valid(building_inspector):
+		building_inspector.visible = canvas_visible and view_mode != 0 and inspected_building != ""
 	if not canvas_visible:
 		parcel_panel.hide()
 
@@ -1710,6 +1794,7 @@ func update_menu_buttons() -> void:
 		menu_buttons[key].set_pressed_no_signal(side_panel.visible and tabs.current_tab == int(key))
 
 func open_tab(index: int) -> void:
+	inspected_building = ""
 	settings_panel.hide()
 	parcel_panel.hide()
 	expedition_panel.hide()
@@ -1724,6 +1809,9 @@ func open_tab(index: int) -> void:
 		update_expedition_log()
 
 func show_tab(index: int) -> void:
+	if index == 4 and side_panel.visible and tabs.current_tab == 4:
+		close_details()
+		return
 	if index == 4:
 		if view_mode == 0: set_view_mode(1)
 		selected_building = ""
@@ -1742,6 +1830,7 @@ func show_tab(index: int) -> void:
 		open_tab(index)
 
 func close_details() -> void:
+	inspected_building = ""
 	side_panel.hide()
 	parcel_panel.hide()
 	if is_instance_valid(expedition_panel):
@@ -1960,7 +2049,7 @@ func save_current() -> void:
 		audio.fx("save")
 		status_label.text = tr2("Saved (one slot + previous backup).","Sauvegarde enregistrée (un emplacement + copie précédente).")
 	else:
-		status_label.text = tr2("Save error: ","Erreur de sauvegarde : ")+saves.error
+		status_label.text = tr2("Save error: ","Erreur de sauvegarde : ")+Locale.error_message(language,saves.error)
 
 func ask_load() -> void:
 	confirm_action(tr2("Load the saved game?","Charger la sauvegarde ?"),tr2("The current unsaved progress will be replaced.","La progression actuelle non sauvegardée sera remplacée."),tr2("Load","Charger"),load_current)
@@ -1984,14 +2073,14 @@ func generate_from_input() -> void:
 		return
 	var candidate = Simulation.new()
 	if not candidate.new_game(value):
-		status_label.text = candidate.last_error
+		status_label.text = Locale.error_message(language,candidate.last_error)
 		return
 	install_sim(candidate)
 
 func load_current() -> void:
 	var candidate = saves.load_game()
 	if candidate == null:
-		status_label.text = tr2("Load error: ","Erreur de chargement : ")+saves.error
+		status_label.text = tr2("Load error: ","Erreur de chargement : ")+Locale.error_message(language,saves.error)
 		return
 	install_sim(candidate)
 	status_label.text = tr2("Save loaded.","Sauvegarde chargée.")
@@ -2065,11 +2154,19 @@ func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	metrics.money.text = str(summary.public_money)
 	resource_details.money.text = tr2("Public tokens","Jetons publics")
 	metrics.support.text = "%d %%" % int(summary.support)
-	resource_details.support.text = tr2("Estimated","Estimation")
+	var trend: Array = Simulation.Support.trend(sim.state)
+	if trend.is_empty():
+		resource_details.support.text = tr2("Estimated","Estimation")
+	else:
+		var moved: float = float(trend[1])-float(trend[0])
+		resource_details.support.text = ("▲ " if moved >= 0.5 else ("▼ " if moved <= -0.5 else "= "))+tr2("%s in a week","%s en une semaine") % signed(moved)
+		resource_details.support.add_theme_color_override("font_color",BastionUI.WARN if moved <= -3.0 else MUTED)
+	metrics.support.get_parent().tooltip_text = support_tooltip()
 	for id in Management.MATERIALS:
 		metrics[id].text = management.quantity(id,sim.ledger.amount(id))
 	management.update_overview(summary,supply)
 	update_map_alerts(supply)
+	update_inspector()
 	ration_choice.select(int(snapshot.ration))
 	ration_choice.disabled = snapshot.status != "active"
 	ration_label.text = tr2("Expected daily distribution: ","Distribution quotidienne théorique : ")+"%.1f" % (float(summary.alive)*int(snapshot.ration)*2.0/4.0)+tr2(" portions."," portions.")
@@ -2145,7 +2242,8 @@ func refresh_burners() -> void:
 	var moods: Dictionary = {"cordial":tr2("cordial","cordiale"),"tense":tr2("tense","tendue"),"hostile":tr2("hostile","hostile"),"chaotic":tr2("chaotic: an assault is coming","chaotique : un assaut se prépare")}
 	BastionUI.show_card(tribute_request.get_parent(),not b.demand.is_empty())
 	BastionUI.show_card(tribute_gifts.get_parent(),not b.demand.is_empty())
-	var lines: Array[String] = [tr2("Relation: %d/100 (%s)","Relation : %d/100 (%s)") % [int(b.relation),moods[Simulation.Burners.mood(int(b.relation))]]]
+	# Only a word: the leader does not know the Burners' mind to the point (2026-12-15).
+	var lines: Array[String] = [tr2("Relation: %s","Relation : %s") % moods[Simulation.Burners.mood(int(b.relation))]]
 	lines.append(tr2("Defence of the bastion: %d","Défense du bastion : %d") % Simulation.Burners.defence(sim))
 	var d: Dictionary = b.demand
 	if d.is_empty():
@@ -2237,7 +2335,8 @@ func refresh_event() -> void:
 			event_majority.hide()
 			event_reading_heading.text = tr2("Report","Rapport")
 			event_body.show()
-			event_body.text = result
+			event_body.text = weekly_text() if str(report.get("event","")) == "weekly" else (discovery_text(str(report.get("values",{}).get("id",""))) if str(report.get("event","")) == "research" else result)
+			if str(report.get("event","")) == "weekly": event_reading_heading.text = tr2("Letter from the Council","Lettre du Conseil")
 			event_letter_scroll.scroll_vertical = 0
 			event_advice.hide()
 			event_impact.hide()
@@ -2378,6 +2477,55 @@ func refresh_council() -> void:
 func answer_burners(accept: bool) -> void:
 	if sim.command_burner_tribute(accept): refresh(false)
 
+# What the drafted tax will do (2026-12-15): opinion of each wage earner per day and
+# per week, and the yield estimated from yesterday's wages.
+func update_tax_effect() -> void:
+	if tax_effect == null or sim == null: return
+	var p: int = tax_spin.value
+	var per_day: float = float((Simulation.Economy.TAX_NEUTRAL-p)*3)/100.0
+	var lines: Array[String] = []
+	if per_day > 0.0:
+		lines.append(tr2("Opinion: each wage earner gains about %s point(s) a week. The coffers fill slowly.","Opinion : chaque salarié gagne environ %s point(s) par semaine. Les caisses se remplissent lentement.") % management.number(per_day*7.0))
+	elif per_day == 0.0:
+		lines.append(tr2("Opinion: neutral, nobody complains about this rate.","Opinion : neutre, personne ne se plaint de ce taux."))
+	else:
+		var weekly: float = -per_day*7.0
+		var mood: String = tr2("grumbling","quelques grognements") if p <= 30 else (tr2("open discontent","un mécontentement franc") if p <= 40 else tr2("anger, and the risk of unrest","de la colère, et un risque de troubles"))
+		lines.append(tr2("Opinion: each wage earner loses about %s point(s) a week: %s.","Opinion : chaque salarié perd environ %s point(s) par semaine : %s.") % [management.number(weekly),mood])
+	var history: Array = sim.state.economy.get("audit_history",[])
+	if not history.is_empty():
+		var wages: float = float(history.back().get("wages_paid",0))
+		lines.append(tr2("Expected yield: about %s a day (from yesterday’s wages).","Recette attendue : environ %s par jour (d’après les salaires d’hier).") % management.money(int(wages*p/100.0)))
+	var now: int = sim.economy.tax_percent()
+	if p != now:
+		lines.append(tr2("Not applied yet: the rate in force is %d %%.","Pas encore appliqué : le taux en vigueur est de %d %%.") % now)
+	tax_effect.text = "\n".join(lines)
+	tax_effect.modulate = BastionUI.GOOD if per_day >= 0.0 else (BastionUI.WARN if p <= 35 else BastionUI.DANGER)
+
+func relation_word(r: float) -> String:
+	if r >= 75.0: return tr2("cordial","cordiale")
+	if r >= 55.0: return tr2("good","bonne")
+	if r >= 40.0: return tr2("fair","correcte")
+	if r >= 25.0: return tr2("strained","tendue")
+	return tr2("hostile","hostile")
+
+# Where the relation of an organization drifts with this stance and levy (economy.gd:
+# 50 + (stance-2)*18 - levy/4, half a point a day).
+func org_levy_effect(org: String, control: int, levy: int) -> String:
+	var target: float = clampf(50.0+(control-2)*18.0-levy*0.25,0.0,100.0)
+	var now: float = float(sim.state.economy.relations[org])
+	var lines: Array[String] = []
+	if levy == 0: lines.append(tr2("No levy: they keep all their profit, and the Council earns nothing from them.","Aucun prélèvement : ils gardent tout leur bénéfice, et le Conseil n’en tire rien."))
+	else: lines.append(tr2("The Council takes %d %% of their profit every seventh day. This levy alone costs %s point(s) of goodwill.","Le Conseil prend %d %% de leur bénéfice tous les sept jours. Ce prélèvement coûte à lui seul %s point(s) de bienveillance.") % [levy,management.number(levy*0.25)])
+	var w_now: String = relation_word(now)
+	var w_target: String = relation_word(target)
+	if absf(target-now) < 1.0: lines.append(tr2("Their relation stays %s.","Leur relation reste %s.") % w_now)
+	elif w_now == w_target and target > now: lines.append(tr2("Their relation will warm a little, while staying %s.","Leur relation va se réchauffer un peu, tout en restant %s.") % w_now)
+	elif w_now == w_target: lines.append(tr2("Their relation will cool a little, while staying %s.","Leur relation va se dégrader un peu, tout en restant %s.") % w_now)
+	elif target > now: lines.append(tr2("Their relation will slowly improve: %s, towards %s.","Leur relation va lentement s’améliorer : %s, vers %s.") % [w_now,w_target])
+	else: lines.append(tr2("Their relation will slowly sour: %s, towards %s.","Leur relation va lentement se dégrader : %s, vers %s.") % [w_now,w_target])
+	return "\n".join(lines)
+
 func change_tax(value: float) -> void:
 	tax_draft_edited = false
 	if sim.command_tax(int(value)): refresh(false)
@@ -2460,6 +2608,9 @@ func update_upgrade_controls(b: Dictionary) -> void:
 	var enough: bool = sim.ledger.amount("R01") >= int(c.R01) and sim.ledger.amount("R02") >= int(c.R02) and sim.ledger.amount("R03") >= int(c.R03)
 	upgrade_button.text = tr2("Upgrade","Améliorer") if enough else tr2("Not enough materials","Matériaux insuffisants")
 	upgrade_button.disabled = not enough or sim.state.status != "active"
+	if not Simulation.Research.allows(sim.state,str(b.definition_id),int(b.level)+1):
+		upgrade_button.disabled = true
+		upgrade_button.text = tr2("Research needed: ","Recherche nécessaire : ")+management.research_name(Simulation.Research.needed_for(str(b.definition_id),int(b.level)+1))
 
 func change_site_crew(value: float) -> void:
 	var lent: int = sim.command_site_crew(selected_building,int(value))
@@ -2528,16 +2679,21 @@ func update_economy() -> void:
 			project_label.text += "\n"+tr2("The organization demands an answer before day ","L'organisation exige une réponse avant le jour ")+str(int(request.deadline))
 		else:
 			project_label.text += "\n"+tr2("We believe this investment could benefit the bastion.","Nous pensons que cet investissement pourrait profiter au bastion.")
-	if not tax_draft_edited and not tax_spin.get_line_edit().has_focus():
-		tax_spin.set_value_no_signal(float(sim.economy.tax_percent()))
+	if not tax_draft_edited and not tax_spin.dragging:
+		tax_spin.set_value_no_signal(sim.economy.tax_percent())
+	tax_spin.set_applied(sim.economy.tax_percent())
+	tax_spin.editable = sim.state.status == "active"
+	update_tax_effect()
 	refresh_burners()
 	refresh_council()
 	refresh_event()
 	for org in org_policy_controls:
 		var pol: Dictionary = sim.state.economy.policies[org]
 		org_policy_controls[org][0].select(int(pol.control))
-		org_policy_controls[org][1].set_value_no_signal(float(pol.levy))
-		org_policy_controls[org][2].text = management.org_name(org)+" · %d / 100" % int(sim.state.economy.relations[org])
+		if not org_policy_controls[org][1].dragging: org_policy_controls[org][1].set_value_no_signal(int(pol.levy))
+		org_policy_controls[org][1].editable = sim.state.status == "active"
+		org_policy_controls[org][2].text = management.org_name(org)+" · "+relation_word(float(sim.state.economy.relations[org]))
+		org_policy_controls[org][3].text = org_levy_effect(org,int(pol.control),int(pol.levy))
 	import_toggle.set_pressed_no_signal(bool(sim.state.industrial_supply.enabled))
 	import_toggle.disabled = sim.state.status != "active"
 
@@ -2591,7 +2747,86 @@ func select_parcel(id: String) -> void:
 	update_building()
 	update_person()
 
+# A click on a building of the map: its sheet on the right; a second click closes it.
+func inspect_building(id: String) -> void:
+	if id == "" or (inspected_building == id and building_inspector.visible):
+		close_inspector()
+		return
+	if side_panel.visible:
+		select_building(id)
+		return
+	silent_building = ""
+	lab_parcel = ""
+	parcel_panel.hide()
+	inspected_building = id
+	selected_building = id
+	selected_resident = ""
+	map_view.selected_id = ""
+	map_view.selected_building = id
+	map_view.queue_redraw()
+	strategic_view.set_selection(id)
+	update_inspector()
+	update_overlay_visibility()
+	update_building_sound()
+	adapt_layout()
+
+func close_inspector() -> void:
+	inspected_building = ""
+	selected_building = ""
+	map_view.selected_building = ""
+	map_view.queue_redraw()
+	strategic_view.set_selection("")
+	update_overlay_visibility()
+	update_building_sound()
+
+func update_inspector() -> void:
+	if inspected_building == "" or not is_instance_valid(building_inspector): return
+	var id: String = inspected_building
+	var b: Dictionary = sim.agents.building_by_id(id)
+	if b.is_empty():
+		var defense: Dictionary = map_view.ash_world.defenses.get(id,{})
+		if defense.is_empty():
+			close_inspector()
+			return
+		var level: int = clampi(int(visual_levels.get(id,1)),1,3)
+		inspector_title.text = map_view.ash_world.defense_name(id,language,level)
+		inspector_text.text = tr2("Part of the bastion’s defences.","Élément des défenses du bastion.")
+		return
+	inspector_title.text = building_name(id)
+	var lines: Array[String] = []
+	lines.append(tr2("Level %d · condition %d %%","Niveau %d · état %d %%") % [int(b.level),int(round(float(b.get("condition",100.0))))])
+	if b.has("site"):
+		lines.append(tr2("Under construction: %d / %d person-days (%d builders yesterday)","En chantier : %d / %d journées de travail (%d ouvriers hier)") % [int(b.site.done),int(b.site.work),int(b.site.get("crew",0))])
+	elif b.has("upgrade"):
+		lines.append(tr2("Upgrade works: %d / %d person-days","Travaux d’amélioration : %d / %d journées de travail") % [int(b.upgrade.done),int(b.upgrade.work)])
+	var jobs: int = 0
+	var working: int = 0
+	var residents: int = 0
+	var inside: int = 0
+	for p in sim.state.residents:
+		if not p.alive: continue
+		if p.work_id == b.id:
+			jobs += 1
+			if p.activity == "work" and str(p.get("inside_id","")) == b.id: working += 1
+		if p.home_id == b.id: residents += 1
+		if str(p.get("inside_id","")) == b.id: inside += 1
+	var capacity: int = sim.agents.total_jobs(b)
+	if capacity > 0:
+		lines.append(tr2("Staff: %d / %d posts · %d at work now","Personnel : %d / %d postes · %d au travail") % [jobs,capacity,working])
+		var vacant: int = sim.agents.vacant_total(b)
+		if vacant > 0: lines.append(tr2("Vacant posts: %d","Postes vacants : %d") % vacant)
+	var housing: int = sim.agents.resident_capacity(b)
+	if housing > 0: lines.append(tr2("Housing: %d / %d","Logement : %d / %d") % [residents,housing])
+	lines.append(tr2("Inside now: %d","À l’intérieur : %d") % inside)
+	var owner: String = sim.economy.owner(str(b.definition_id))
+	lines.append(tr2("Run by the Council","Géré par le Conseil") if owner == "public" else tr2("Run privately","Géré par le privé"))
+	var upkeep: Dictionary = sim.state.maintenance.last.get(b.id,{})
+	if not upkeep.is_empty() and int(upkeep.required) > 0 and int(upkeep.used) < int(upkeep.required):
+		lines.append(tr2("Maintenance short of parts yesterday","Entretien incomplet hier, faute de pièces"))
+	inspector_text.text = "\n".join(lines)
+
 func select_building(id: String) -> void:
+	inspected_building = ""
 	silent_building = ""
 	lab_parcel = ""
 	reveal_selection()
@@ -2696,6 +2931,14 @@ func close_action() -> void:
 	set_speed(action_previous_speed)
 	# Keep the fields alive until a just-confirmed callback has read them.
 	update_overlay_visibility()
+
+func show_councillor_advice(advisor: Dictionary) -> void:
+	var name: String = str(advisor.name)
+	var title: String = (tr2("%s’s view","L’avis d’%s") if language == "fr" and name.left(1).to_lower() in ["a","e","i","o","u","y","é","è"] else tr2("%s’s view","L’avis de %s")) % name
+	var body := open_action(title,tr2("Thank you","Merci"),true)
+	var note := BastionUI.label(BastionUI.card(body,"",true),AdvisorCounsel.text(self,advisor),15,Color("3a2a1e"))
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	action_callback = func(): pass
 
 func confirm_action(title: String,message: String,button_title: String,action: Callable,destructive: bool = false) -> void:
 	var body := open_action(title,button_title)
@@ -2831,6 +3074,13 @@ func update_person() -> void:
 			people_in_household = hh.members.size()
 			break
 	var text_lines: Array[String] = [tr2("Est. satisfaction: ","Satisfaction estimée : ")+"%d%%" % int(p.satisfaction),tr2("Est. support: ","Soutien estimé : ")+"%d%%" % int(p.support),tr2("Household tokens: ","Jetons du ménage : ")+ ("%d" % (sim.economy.household_balance(p.household_id)/100.0)),tr2("Personal tokens: ","Jetons personnels : ")+ ("%d" % (sim.economy.balance(p.id)/100.0)),tr2("Household members: ","Membres du ménage : ")+str(people_in_household),tr2("Home: ","Logement : ")+building_name(p.home_id),tr2("Work: ","Travail : ")+building_name(p.work_id),tr2("Destination: ","Destination : ")+building_name(p.target_id),tr2("Last ration: ","Dernière ration : ")+"%d" % (float(p.last_ration)/4.0),str(p.id)]
+	var worries: Array[String] = person_worries(p)
+	text_lines.insert(2,tr2("What weighs on them: ","Ce qui lui pèse : ")+(", ".join(worries) if not worries.is_empty() else tr2("nothing in particular","rien de particulier")))
+	var moved: Array[String] = []
+	for row in Simulation.Support.person_causes(p).slice(0,4):
+		moved.append("%s %+d" % [support_cause_label(str(row[0])),int(row[1])])
+	if not moved.is_empty():
+		text_lines.insert(3,tr2("Support this week: ","Soutien cette semaine : ")+", ".join(moved))
 	person_label.text = "\n".join(text_lines)
 	text_lines.clear()
 	text_lines.append(tr2("Daily wage entitlement: ","Salaire journalier théorique : ")+"%d" % (sim.economy.wage(p)/100.0))
@@ -2864,9 +3114,17 @@ func update_person() -> void:
 	person_career.text = "\n".join(text_lines)
 	text_lines.clear()
 	var traits: Dictionary = p.get("economic_traits",{})
-	var trait_names: Dictionary = {"alcohol":"Alcool","gambling":"Jeu","risk":"Risque","brothel":"Maison de passe","culture":"Culture","thrift":"Épargne","fervor":"Ferveur"}
+	var trait_names: Dictionary = {
+		"alcohol": tr2("Alcohol","Alcool"),
+		"gambling": tr2("Gambling","Jeu"),
+		"risk": tr2("Risk","Risque"),
+		"brothel": tr2("Brothel","Maison de passe"),
+		"culture": tr2("Culture","Culture"),
+		"thrift": tr2("Thrift","Épargne"),
+		"fervor": tr2("Fervor","Ferveur"),
+	}
 	for key in traits:
-		text_lines.append("%s: %d%%" % [str(trait_names.get(key,key)) if language == "fr" else str(key),roundi(float(traits[key])*100)])
+		text_lines.append("%s: %d%%" % [str(trait_names.get(key,key)),roundi(float(traits[key])*100)])
 	# Hidden affiliations are deliberately not exposed to the leader.
 	var flows: Dictionary = sim.state.economy.get("account_flows",{}).get(p.id,{})
 	text_lines.append(tr2("Personal recorded inflows / outflows: ","Entrées / sorties personnelles enregistrées : ")+"%d / %d" % [float(flows.get("in",0))/100.0,float(flows.get("out",0))/100.0])
@@ -2998,6 +3256,9 @@ func update_art_controls() -> void:
 			place_preview_button.disabled = available_construction_plot().is_empty()
 			if place_preview_button.disabled:
 				lab_status.text += "\n"+tr2("No free plot. Demolish a building first.","Aucune parcelle libre. Démolis d’abord un bâtiment.")
+	elif not Simulation.Research.allows(sim.state,lab_type):
+		place_preview_button.disabled = true
+		lab_status.text += "\n"+tr2("Research needed: ","Recherche nécessaire : ")+management.research_name(Simulation.Research.needed_for(lab_type))
 	elif not sim.player_may_build(lab_type):
 		place_preview_button.disabled = true
 		lab_status.text += "\n"+(tr2("Unlocked by the faithful's request: not yet.","Débloquée par la demande des fidèles : pas encore.") if lab_type == "B23" else tr2("Only through events: the faiths and the mafia bring these buildings themselves.","Seulement par événement : les cultes et la pègre apportent eux-mêmes ces bâtiments."))
@@ -3175,6 +3436,7 @@ var silent_building: String = "" # opened by an order, not by a click: no sound
 # its details open by themselves after an order, nor while it is still a site.
 func update_building_sound() -> void:
 	var key: String = selected_building if side_panel.visible and tabs.current_tab == 4 and selected_building != silent_building else ""
+	if key == "" and inspected_building != "" and is_instance_valid(building_inspector) and building_inspector.visible: key = inspected_building
 	var b: Dictionary = {} if key == "" else sim.agents.building_by_id(key)
 	if b.has("site"): key = ""
 	if key == heard_key: return
@@ -3299,6 +3561,227 @@ func update_building() -> void:
 func update_journal() -> void:
 	management.update_journal()
 
+func signed(value: float) -> String:
+	var text: String = "%+.1f" % value
+	return text if language == "en" else text.replace(".",",")
+
+# The letter announcing a discovery (research, 2026-12-14).
+func discovery_text(id: String) -> String:
+	var tech: Dictionary = Simulation.Research.techs().get(id,{})
+	if tech.is_empty(): return ""
+	var opens: Array[String] = []
+	for u in tech.unlocks:
+		var parts: PackedStringArray = str(u).split(":")
+		var title: String = sim.catalog.label("buildings",parts[0],language)
+		opens.append(title if parts.size() == 1 else tr2("%s level %s","%s niveau %s") % [title,parts[1]])
+	var lines: Array[String] = [tr2("Our researchers have succeeded: %s.","Nos chercheurs ont abouti : %s.") % management.research_name(id),Locale.localized(tech.get("text",{}),language,""),tr2("We can now build: %s. It will still take materials and hands.","Nous pouvons désormais construire : %s. Il faudra encore des matériaux et des bras.") % join_words(opens),tr2("Remember to give our researchers their next subject.","Pensez à donner à nos chercheurs leur prochain sujet.")]
+	return "\n\n".join(lines)
+
+# The weekly letter of the Council's young aide (readability, 2026-12-14).
+func weekly_text() -> String:
+	var w: Dictionary = sim.state.get("weekly_report",{})
+	if w.is_empty(): return ""
+	var a: Dictionary = w.from
+	var b: Dictionary = w.to
+	var female: bool = str(sim.state.get("player",{}).get("gender","male")) == "female"
+	var lines: Array[String] = [tr2("Leader, here is how the week went.",("Chère dirigeante" if female else "Cher dirigeant")+", voici comment s’est passée la semaine.")]
+	# People: the mood of the sentence follows the population. Whole clauses only, so
+	# that every language can translate them.
+	var grew: int = int(b.alive)-int(a.alive)
+	var came: int = int(b.arrivals)-int(a.arrivals)
+	var born: int = int(b.births)-int(a.births)
+	var left: int = int(b.departures)-int(a.departures)
+	var people: String
+	if grew > 0: people = tr2("Hurrah, our population has grown, proof that people like us.","Hourra, notre population a augmenté, ce qui prouve que les gens nous aiment.")
+	elif grew < 0: people = tr2("Alas, our population has shrunk.","Hélas, notre population a diminué.")
+	else: people = tr2("Our population has held steady.","Notre population est restée stable.")
+	var good: Array[String] = []
+	if came == 1: good.append(tr2("we welcomed one newcomer","nous avons accueilli un nouvel arrivant"))
+	elif came > 1: good.append(tr2("we welcomed %d newcomers","nous avons accueilli %d nouveaux arrivants") % came)
+	if born == 1: good.append(tr2("we celebrated one birth","nous avons célébré une naissance"))
+	elif born > 1: good.append(tr2("we celebrated %d births","nous avons célébré %d naissances") % born)
+	var bad: Array[String] = []
+	var dead: String = death_phrase(a.get("death_causes",{}),b.get("death_causes",{}),int(b.deaths)-int(a.deaths))
+	if dead != "": bad.append(dead)
+	if left == 1: bad.append(tr2("one resident left us","un habitant nous a quittés"))
+	elif left > 1: bad.append(tr2("%d residents left us","%d habitants nous ont quittés") % left)
+	var told: String = join_words(good)
+	if not bad.is_empty():
+		told = (tr2("%s, but %s","%s, mais %s") % [told,join_words(bad)]) if told != "" else join_words(bad)
+	if told != "": people += " "+told.left(1).to_upper()+told.substr(1)+"."
+	lines.append(people)
+	# Treasury.
+	var m0: int = int(a.money)
+	var m1: int = int(b.money)
+	var rate: float = float(m1-m0)/maxf(1.0,absf(float(m0)))
+	if rate > 0.10: lines.append(tr2("The treasury is doing very well, clearly up from %d to %d tokens.","Le trésor se porte à merveille, en nette hausse, passant de %d à %d jetons.") % [m0,m1])
+	elif rate > 0.02: lines.append(tr2("The treasury is doing well, up from %d to %d tokens.","Le trésor se porte bien, en hausse, passant de %d à %d jetons.") % [m0,m1])
+	elif m1 > m0: lines.append(tr2("The treasury is doing well, very slightly up from %d to %d tokens.","Le trésor se porte bien, en très légère hausse, passant de %d à %d jetons.") % [m0,m1])
+	elif m1 == m0: lines.append(tr2("The treasury has not moved: %d tokens.","Le trésor n’a pas bougé : %d jetons.") % m1)
+	elif rate > -0.02: lines.append(tr2("The treasury is very slightly down, from %d to %d tokens.","Le trésor est en très légère baisse, passant de %d à %d jetons.") % [m0,m1])
+	elif rate > -0.10: lines.append(tr2("The treasury is running down, from %d to %d tokens.","Le trésor s’essouffle, passant de %d à %d jetons.") % [m0,m1])
+	else: lines.append(tr2("The treasury is melting away, from %d to %d tokens.","Le trésor fond à vue d’œil, passant de %d à %d jetons.") % [m0,m1])
+	# Support, told as a share of the adults who like the leader.
+	var s0: int = int(a.support)
+	var s1: int = int(b.support)
+	var fans: float = float(b.get("fans",0.0))
+	var trend: String = tr2("Our support is rising.","Notre soutien est en hausse.") if s1 > s0 else (tr2("Our support is falling.","Notre soutien est en baisse.") if s1 < s0 else tr2("Our support is unchanged.","Notre soutien n’a pas changé."))
+	if fans >= 0.25:
+		var liked: String = tr2("%s like you as much as I do.","%s vous aiment autant que je le fais moi-même.") % share_words(fans)
+		trend += " "+liked.left(1).to_upper()+liked.substr(1)
+	else: trend += " "+tr2("Few still like you as I do.","Bien peu vous aiment encore comme je le fais.")
+	lines.append(trend)
+	# What moved opinion.
+	var pleased: Array[String] = []
+	var watch: Array[String] = []
+	for row in w.get("causes",[]):
+		if float(row[1]) >= 0.0: pleased.append(cause_words(str(row[0])))
+		else: watch.append(cause_words(str(row[0])))
+	if not pleased.is_empty(): lines.append(tr2("What pleased our citizens most: %s.","Ce qui a le plus réjoui nos concitoyens : %s.") % join_words(pleased))
+	if not watch.is_empty(): lines.append(tr2("What I noticed, and you should look into: %s.","Ce que j’ai relevé, et sur quoi vous devriez jeter un œil : %s.") % join_words(watch))
+	# Reserves.
+	var supply: Dictionary = sim.supply_report()
+	var water: float = float(supply.get("water_days",0.0))
+	var food: float = float(supply.get("food_days",0.0))
+	var wl: int = reserve_level(water)
+	var fl: int = reserve_level(food)
+	if wl == fl:
+		lines.append(tr2("Our reserves are %s, for water (%s) as for food (%s).","Nos réserves sont %s, pour l’eau (%s) comme pour la nourriture (%s).") % [reserve_words(wl),days_words(water),days_words(food)])
+	elif fl < wl:
+		lines.append(tr2("Reserves are %s for water (%s) but %s for food (%s).","Les réserves sont %s pour l’eau (%s) mais %s pour la nourriture (%s).") % [reserve_words(wl),days_words(water),reserve_words(fl),days_words(food)])
+	else:
+		lines.append(tr2("Reserves are %s for food (%s) but %s for water (%s).","Les réserves sont %s pour la nourriture (%s) mais %s pour l’eau (%s).") % [reserve_words(fl),days_words(food),reserve_words(wl),days_words(water)])
+	var worries: Array = early_warnings()
+	if minf(water,food) < 5.0:
+		lines.append(tr2("Above all, watch our reserves: below five days, the slightest setback becomes a famine.","Surveillez avant tout nos réserves : sous cinq jours, le moindre accroc devient une disette."))
+	elif not worries.is_empty():
+		lines.append(tr2("I would also keep an eye on this: %s.","Je garderais aussi un œil sur ceci : %s.") % str(worries[0][0]).to_lower())
+	lines.append(tr2("I remain at your service, Leader.","Je reste à votre disposition, "+("ma dirigeante." if female else "mon dirigeant.")))
+	return "\n\n".join(lines)
+
+func death_phrase(before: Dictionary, after: Dictionary, total: int) -> String:
+	if total <= 0: return ""
+	var parts: Array = []
+	for cause in after:
+		var n: int = int(after[cause])-int(before.get(cause,0))
+		if n > 0: parts.append([n,str(cause)])
+	parts.sort_custom(func(x,y): return int(x[0]) > int(y[0]))
+	if total == 1:
+		if parts.is_empty(): return tr2("we mourn one death","nous avons à déplorer un mort")
+		return tr2("we mourn one death, a sad victim %s","nous avons à déplorer un mort, une triste victime %s") % death_cause_words(str(parts[0][1]))
+	var detail: Array[String] = []
+	for x in parts: detail.append(tr2("%d %s","%d %s") % [int(x[0]),death_cause_words(str(x[1]))])
+	if detail.is_empty(): return tr2("we mourn %d deaths","nous avons à déplorer %d morts") % total
+	return tr2("we mourn %d deaths (%s)","nous avons à déplorer %d morts (%s)") % [total,join_words(detail)]
+
+
+func death_cause_words(cause: String) -> String:
+	match cause:
+		"hunger": return tr2("of hunger","de la faim")
+		"thirst": return tr2("of thirst","de la soif")
+		"mixed": return tr2("of hunger and thirst","de la faim et de la soif")
+		"old_age": return tr2("of old age","de la vieillesse")
+		"untreated": return tr2("of an untreated illness","d’une maladie mal soignée")
+		"burner_assault": return tr2("of the Burners","des Brûleurs")
+		"crocheuses": return tr2("of the Crocheuses","des Crocheuses")
+		"revolution": return tr2("of the unrest","des troubles")
+		"execution": return tr2("of an execution","d’une exécution")
+		"rondes", "ronde": return tr2("of the Rondes","des Rondes")
+		"root_attack", "root_operation", "root_raid": return tr2("of the Patient Root","de la Racine patiente")
+	return tr2("of misfortune","du malheur")
+
+func cause_words(key: String) -> String:
+	if key.begins_with("event:"):
+		return tr2("your decision on “%s”","votre décision sur « %s »") % event_name(key.substr(6))
+	match key:
+		"food": return tr2("meals","les repas")
+		"health": return tr2("poor health","la mauvaise santé")
+		"aspiration": return tr2("our citizens' wishes","les envies de nos concitoyens")
+		"tax": return tr2("the tax","l’impôt")
+		"militia": return tr2("the militia orders","l’ordre de milice")
+		"drugs": return tr2("mycelium water","l’eau de mycélium")
+		"tribute": return tr2("the tribute to the Burners","le tribut aux Brûleurs")
+		"regime": return tr2("the bastion's identity","l’identité du bastion")
+		"revolt": return tr2("the uprising","le soulèvement")
+	return tr2("various small things","divers petits riens")
+
+func share_words(f: float) -> String:
+	if f >= 0.9: return tr2("almost all our citizens","presque tous nos concitoyens")
+	if f >= 0.72: return tr2("nearly three in four","près de trois personnes sur quatre")
+	if f >= 0.6: return tr2("nearly two in three","près de deux personnes sur trois")
+	if f >= 0.52: return tr2("more than half of them","plus de la moitié d’entre eux")
+	if f >= 0.45: return tr2("about half of them","environ la moitié d’entre eux")
+	if f >= 0.3: return tr2("one person in three","une personne sur trois")
+	return tr2("one person in four","une personne sur quatre")
+
+func reserve_level(days: float) -> int:
+	if days >= 10.0: return 3
+	if days >= 5.0: return 2
+	if days >= 2.0: return 1
+	return 0
+
+func reserve_words(level: int) -> String:
+	match level:
+		3: return tr2("comfortable","largement suffisantes")
+		2: return tr2("still high enough","toujours assez hautes")
+		1: return tr2("low","faibles")
+	return tr2("critical","critiques")
+
+func days_words(days: float) -> String:
+	var n: String = management.number(days)
+	if days < 5.0: return tr2("only %s days","%s jours seulement") % n
+	return tr2("nearly %s days","près de %s jours") % n
+
+func join_words(items: Array) -> String:
+	if items.is_empty(): return ""
+	if items.size() == 1: return str(items[0])
+	var head: Array = items.slice(0,items.size()-1)
+	return ", ".join(head.map(func(x): return str(x)))+tr2(" and "," et ")+str(items[-1])
+
+
+# What a resident lacks right now (readability, 2026-12-14).
+func person_worries(p: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	if not p.get("alive",false) or str(p.get("presence","resident")) != "resident": return out
+	if str(p.get("home_id","")) == "": out.append(tr2("no home","sans logement"))
+	if int(p.get("satiety",100)) < 30: out.append(tr2("hungry","faim"))
+	if int(p.get("hydration",100)) < 30: out.append(tr2("thirsty","soif"))
+	if int(p.get("health",100)) < 50: out.append(tr2("poor health","mauvaise santé"))
+	if int(p.get("energy",100)) < 15: out.append(tr2("exhausted","épuisement"))
+	if int(p.get("age",0)) >= 18 and str(p.get("work_id","")) == "" and str(p.get("occupation_id","")) == "unemployed": out.append(tr2("no work","sans travail"))
+	var a: Dictionary = p.get("aspiration",{})
+	match str(a.get("last_status","")):
+		"unavailable": out.append(tr2("cannot find what they want in the bastion","ne trouve pas ce qu’il désire dans le bastion"))
+		"cash": out.append(tr2("saving up for a wish","économise pour une envie"))
+	if int(p.get("support",50)) < 30: out.append(tr2("hostile to the leader","hostile au dirigeant"))
+	return out
+
+# Why support moved over the last week (readability, 2026-12-14): the causes recorded
+# by simulation/support.gd, in points per adult, largest first.
+func support_tooltip() -> String:
+	var causes: Array = Simulation.Support.bastion_causes(sim.state,7)
+	var lines: Array[String] = [tr2("Support: the last 7 days, in points per adult","Soutien : les 7 derniers jours, en points par adulte")]
+	if causes.is_empty():
+		lines.append(tr2("Nothing has moved it yet.","Rien ne l’a encore fait bouger."))
+	for row in causes.slice(0,8):
+		lines.append("%s  %s" % [signed(float(row[1])),support_cause_label(str(row[0]))])
+	return "\n".join(lines)
+
+func support_cause_label(key: String) -> String:
+	if key.begins_with("event:"):
+		return tr2("Decision: ","Décision : ")+event_name(key.substr(6))
+	match key:
+		"food": return tr2("Meals (full or missing)","Repas (complets ou manqués)")
+		"health": return tr2("Poor health","Mauvaise santé")
+		"aspiration": return tr2("Wishes fulfilled or thwarted","Envies satisfaites ou contrariées")
+		"tax": return tr2("Income tax","Impôt sur le revenu")
+		"militia": return tr2("Militia orders","Ordre de milice")
+		"drugs": return tr2("Mycelium water","Eau de mycélium")
+		"tribute": return tr2("Tribute to the Burners","Tribut aux Brûleurs")
+		"regime": return tr2("The bastion's identity","Identité du bastion")
+		"revolt": return tr2("Uprising","Soulèvement")
+	return tr2("Other","Autre")
+
 func event_name(id: String) -> String:
 	return Simulation.Events.say(Simulation.Events.texts().events.get(id,{}).get("title",{}),language)
 
@@ -3318,6 +3801,12 @@ func journal_entry(entry: Dictionary) -> String:
 			return tr2("New encyclopedia entry · %s","Nouvelle fiche dans l’encyclopédie · %s") % EncyclopediaCatalog.local(EncyclopediaCatalog.creature(str(data.get("creature",""))).get("names",{}),language)
 		"event_outcome":
 			return tr2("Outcome reported · %s","Résultat consigné · %s") % event_name(str(data.get("event","")))
+		"research_done":
+			return tr2("Discovery · %s","Découverte · %s") % management.research_name(str(data.get("id","")))
+		"research_chosen":
+			return tr2("Research started · %s","Recherche lancée · %s") % management.research_name(str(data.get("id",""))) if str(data.get("id","")) != "" else tr2("Research paused","Recherche en pause")
+		"research_plans":
+			return tr2("Plans brought back by an expedition · +%d research points","Plans rapportés par une expédition · +%d points de recherche") % int(data.get("points",0))
 		"construction_started", "upgrade_started":
 			return tr2("Work started · %s","Travaux commencés · %s") % evolution_art.name_for(str(data.get("definition_id","")),int(data.get("level",1)),language)
 		"expedition_return":

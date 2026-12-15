@@ -1,13 +1,41 @@
 {
   "_doc": "Sounds and music, mostly taken from The Bastion. music = mood tracks; bed = the Hum under the colony view; buildings = ambience heard while a building is selected (loop + occasional spots); fx = one-shot effects. Credits must stay complete for every file in res://audio. facts = a sound for what the simulation records (deaths, births, Burner convoy and assault, raids, Ronde bursts); event_sounds = a sound when a given event opens (an angry crowd for unrest, a faith's own sound for its events); ui = button clicks.",
   "music": {
-    "menu": "music-title",
-    "day": "music-empty-city",
-    "night": "music-cavern",
-    "tension": "music-ghost-piano",
-    "crisis": "music-insistent",
-    "mourning": "music-bleeding-out",
-    "defeat": "music-shadows"
+    "menu": [
+      "music-title",
+      "music-aftermath"
+    ],
+    "day": [
+      "music-empty-city",
+      "music-world-fell-silent",
+      "music-outpost",
+      "music-safe-space",
+      "music-daydream",
+      "music-lights"
+    ],
+    "night": [
+      "music-cavern",
+      "music-echoes-of-yesterday",
+      "music-osmotic-memory",
+      "music-iridescent-deep"
+    ],
+    "tension": [
+      "music-ghost-piano",
+      "music-confined-spaces",
+      "music-laboratory-x11",
+      "music-dirty-rain"
+    ],
+    "crisis": [
+      "music-insistent",
+      "music-gates-to-infinity"
+    ],
+    "mourning": [
+      "music-bleeding-out"
+    ],
+    "defeat": [
+      "music-shadows",
+      "music-wastelands"
+    ]
   },
   "bed": "bourdon-vibration",
   "wind": "ash-storm-wind",
@@ -529,6 +557,15 @@
       "adaptation": "converted to MP3"
     },
     {
+      "file": "music-aftermath",
+      "title": "Aftermath",
+      "author": "Oldcornist",
+      "license": "Royalty-free (Oldcornist licence)",
+      "url": "https://oldcornist.itch.io/aftermath",
+      "license_url": "https://oldcornist.itch.io/aftermath",
+      "adaptation": "converted from WAV to MP3"
+    },
+    {
       "file": "music-bleeding-out",
       "title": "Bleeding out",
       "author": "Brandon Morris",
@@ -547,6 +584,42 @@
       "adaptation": "original OGG"
     },
     {
+      "file": "music-confined-spaces",
+      "title": "Confined Spaces A (loop)",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/confined-spaces",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": ""
+    },
+    {
+      "file": "music-daydream",
+      "title": "Daydream",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/daydream-0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted from FLAC to MP3"
+    },
+    {
+      "file": "music-dirty-rain",
+      "title": "Dirty Rain (loop)",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/the-world-fell-silent",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted from FLAC to MP3"
+    },
+    {
+      "file": "music-echoes-of-yesterday",
+      "title": "Echoes of Yesterday (loop)",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/echoes-of-yesterday",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted from FLAC to MP3"
+    },
+    {
       "file": "music-empty-city",
       "title": "EmptyCity: Background Music",
       "author": "yd",
@@ -554,6 +627,15 @@
       "url": "https://opengameart.org/content/emptycity-background-music",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "adaptation": "original OGG"
+    },
+    {
+      "file": "music-gates-to-infinity",
+      "title": "Gates to Infinity (loop)",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/gates-to-infinity",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": ""
     },
     {
       "file": "music-ghost-piano",
@@ -583,6 +665,60 @@
       "adaptation": "original OGG"
     },
     {
+      "file": "music-iridescent-deep",
+      "title": "Iridescent Deep (loop)",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/iridescent-deep",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": ""
+    },
+    {
+      "file": "music-laboratory-x11",
+      "title": "Laboratory X11 (loop)",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/laboratory-x11",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted from FLAC to MP3"
+    },
+    {
+      "file": "music-lights",
+      "title": "Lights (loop)",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/lights",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted from FLAC to MP3"
+    },
+    {
+      "file": "music-osmotic-memory",
+      "title": "Osmotic Memory",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/osmotic-memory",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted from FLAC to MP3"
+    },
+    {
+      "file": "music-outpost",
+      "title": "Outpost (loop)",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/the-world-fell-silent",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted from FLAC to MP3"
+    },
+    {
+      "file": "music-safe-space",
+      "title": "Safe Space (loop)",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/safe-space-0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted from FLAC to MP3"
+    },
+    {
       "file": "music-shadows",
       "title": "When the Shadows Gather",
       "author": "Tsorthan Grove",
@@ -608,6 +744,24 @@
       "url": "https://freesound.org/people/Ohrwurm/sounds/76904/",
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "adaptation": "Vorbis OGG 44.1 kHz; input trimmed from 0 s to 244.0 s (original 244.0 s). Mechanical 1910s Welte organ plays public-domain Loin du bal by Ernest Gillet; occasional upper district music, non-looping"
+    },
+    {
+      "file": "music-wastelands",
+      "title": "Horror Atmosphere (Post Apocalyptic Wastelands)",
+      "author": "Juhani Junkala (SubspaceAudio)",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/horror-atmosphere",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": ""
+    },
+    {
+      "file": "music-world-fell-silent",
+      "title": "The World Fell Silent (loop)",
+      "author": "Tsorthan Grove",
+      "license": "CC0 1.0",
+      "url": "https://opengameart.org/content/the-world-fell-silent",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "adaptation": "converted from FLAC to MP3"
     },
     {
       "file": "ronde-burst",

@@ -5,11 +5,15 @@ extends Node
 const SETTINGS_PATH := "user://display.cfg"
 
 var fullscreen: bool = false
+# Icons above residents (hunger, thirst, illness, no home, anger), kept between
+# sessions; the player can hide them (decision 2026-12-15).
+var status_icons: bool = true
 
 func _ready() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
 		fullscreen = bool(cfg.get_value("display","fullscreen",false))
+		status_icons = bool(cfg.get_value("display","status_icons",true))
 	# A browser only allows full screen after a click or a key press, and itch.io
 	# has its own button: on the web the game starts in its page.
 	if fullscreen and not OS.has_feature("web"):
@@ -30,8 +34,16 @@ func is_fullscreen() -> bool:
 func set_fullscreen(value: bool) -> void:
 	fullscreen = value
 	apply()
+	save()
+
+func set_status_icons(value: bool) -> void:
+	status_icons = value
+	save()
+
+func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("display","fullscreen",fullscreen)
+	cfg.set_value("display","status_icons",status_icons)
 	cfg.save(SETTINGS_PATH)
 
 func apply() -> void:

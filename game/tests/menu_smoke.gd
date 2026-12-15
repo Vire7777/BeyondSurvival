@@ -33,6 +33,22 @@ func run() -> void:
 	check(main.setup_leader.text == "Test Leader" and main.setup_age.value == 42,"back navigation preserves leader")
 	main.show_scenarios()
 	check(main.SCENARIOS.size() == 15 and main.Simulation.Scenario.all().size() == 12,"scenario catalogue")
+	var scenario_titles := {"en":"The announced war","fr":"La Guerre annoncée","hu":"A bejelentett háború","es":"La guerra anunciada"}
+	for lang in scenario_titles:
+		main.language = lang
+		main.show_scenarios()
+		var intro: Label = main.menu_column.get_child(0)
+		var first: Button = main.menu_column.get_child(1)
+		check(first.text.contains(scenario_titles[lang]),"scenario title in "+lang)
+		if lang == "hu":
+			check(intro.text.begins_with("Minden forgatókönyv"),"scenario archive introduction in Hungarian")
+		if lang == "es":
+			check(intro.text.begins_with("Cada escenario"),"scenario archive introduction in Spanish")
+		main.show_scenario_brief("S01")
+		if lang in ["hu","es"]:
+			var pitch: Label = main.menu_column.get_child(0)
+			var source: Dictionary = main.Simulation.Scenario.find("S01").pitch
+			check(pitch.text != source.en and pitch.text != source.fr,"scenario pitch in "+lang)
 	main.show_scenario_brief("S01")
 	main.begin_scenario("S01")
 	check(not main.setup_seed.editable and main.setup_population.disabled,"scenario seed and population locked")
@@ -40,7 +56,7 @@ func run() -> void:
 	main.advance_setup()
 	check(main.setup_draft.seed == "3101","scenario locks authoritative")
 	main.show_start_menu()
-	for lang in ["fr","en"]:
+	for lang in ["hu","es","fr","en"]:
 		main.language = lang
 		main.show_encyclopedia()
 		await process_frame
@@ -99,6 +115,11 @@ func run() -> void:
 	check(str(main.sim.Events.pending(main.sim).get("id","")) == "scenario_letter","scenario opens on its briefing")
 	main.refresh_event()
 	check(main.event_title.text != "" and main.event_body.text.length() > 200,"the briefing letter is shown")
+	var original_briefing: String = main.event_body.text
+	for language_and_title in [["hu","Üzenet a kapura szegezve"],["es","Un mensaje clavado en la puerta"]]:
+		main.set_game_language(language_and_title[0])
+		await process_frame
+		check(main.event_title.text == language_and_title[1] and main.event_body.text != original_briefing,"the current briefing changes language to "+language_and_title[0])
 	main.choose_event("read")
 	main.update_map_alerts(main.sim.supply_report())
 	check(main.objective_label.visible and main.objective_label.text.contains("90"),"objectives in sight")

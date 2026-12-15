@@ -8,6 +8,7 @@ extends RefCounted
 # All effects go through the normal systems: policies, money transfers, stocks,
 # residents' support (0-100), organisations and buildings.
 # Texts live in content/events.json; conditions and effects are below.
+const Support = preload("res://simulation/support.gd")
 const Locale = preload("res://presentation/localization.gd")
 
 const Agents = preload("res://simulation/agents.gd")
@@ -588,7 +589,9 @@ static func resolve(sim, option_id: String, by_council: bool = false) -> bool:
 	if chosen.is_empty(): return false
 	var day: int = sim.day()
 	ev.outcome = {}
+	Support.context = "event:"+str(p.id)
 	apply(sim,str(p.id),option_id,p.data,day)
+	Support.context = ""
 	Bestiary.discover_event(sim,str(p.id),option_id,p.data)
 	# Every choice also pushes the hidden orientation of the society.
 	Society.push_choice(sim,str(p.id),option_id,day)
@@ -1213,7 +1216,7 @@ static func faith_relations(sim, amount: float) -> void:
 
 static func shift(people: Array, amount: int) -> void:
 	for p in people:
-		if p.alive: p.support = clampi(int(p.support)+amount,0,100)
+		if p.alive: Support.change(p,amount)
 
 static func adults(sim) -> Array:
 	return sim.state.residents.filter(func(p): return p.alive and p.presence != "departed" and int(p.age) >= 18)
@@ -1456,7 +1459,7 @@ static func laws_daily(sim, day: int) -> void:
 			# A dose of mycelium water costs 2 tokens, taken every other day.
 			if (day+abs(str(p.id).hash()))%2 == 0 and sim.economy.balance(p.id) >= 200: sim.economy.transfer(p.id,seller,200,"mycelium_water")
 			if day % 5 == 0:
-				p.support = clampi(int(p.support)+1,0,100)
+				Support.change(p,1,"drugs")
 				p.health = maxi(1,int(p.health)-(1 if str(l.drugs) == "public" else 2))
 
 static func drug_users(sim) -> Array:

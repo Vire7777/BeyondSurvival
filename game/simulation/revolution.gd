@@ -15,6 +15,8 @@ extends RefCounted
 # disloyal soldiers join the other side. Loyal residents help, far more weakly.
 # If the defence holds, the leader stays, at a cost in lives and in freedom; if it
 # fails, the run ends and the defeat names who took power.
+const Support = preload("res://simulation/support.gd")
+const Locale = preload("res://presentation/localization.gd")
 
 const Society = preload("res://simulation/society.gd")
 const Army = preload("res://simulation/army.gd")
@@ -262,8 +264,8 @@ static func fight(sim, day: int, rebels: Array, faction: String) -> Dictionary:
 				p.work_id = ""
 				p.occupation_id = "unemployed"
 		for p in adults(sim):
-			if rebel_ids.has(p.id): p.support = maxi(0,int(p.support)-5)
-			elif int(p.support) >= LOYAL: p.support = mini(100,int(p.support)+3)
+			if rebel_ids.has(p.id): Support.change(p,-5,"revolt")
+			elif int(p.support) >= LOYAL: Support.change(p,3,"revolt")
 		r.anger = mini(int(r.anger),35)
 		r.stage = 1
 		r.repression = int(r.repression)+20
@@ -371,7 +373,7 @@ static func opt(id: String, tags: Dictionary) -> Dictionary:
 	return {"id":id,"tags":tags}
 
 static func shift(people: Array, amount: int) -> void:
-	for p in people: p.support = clampi(int(p.support)+amount,0,100)
+	for p in people: Support.change(p,amount)
 
 # Returns the outcome key to show (empty: none) and its values.
 static func apply(sim, id: String, option: String, day: int) -> Dictionary:
@@ -503,10 +505,11 @@ static func lines(state: Dictionary, lang: String) -> Array:
 	var r: Dictionary = ensure(state)
 	var names := {"calm":["Calm","Calme"],"murmurs":["Murmurs","Murmures"],"strikes":["Strikes","Grèves"],"riots":["Riots","Émeutes"],"insurrection":["Insurrection","Insurrection"]}
 	var pair: Array = names[STAGES[int(r.stage)]]
-	var out: Array = [("Social climate: " if lang == "en" else "Climat social : ")+str(pair[0] if lang == "en" else pair[1])]
+	var out: Array = [Locale.text(lang,"Social climate: ","Climat social : ")+Locale.text(lang,pair[0],pair[1])]
 	if not r.fights.is_empty():
 		var last: Dictionary = r.fights.back()
-		out.append(("Last uprising: day %d, %s" if lang == "en" else "Dernier soulèvement : jour %d, %s") % [int(last.day),("put down" if lang == "en" else "maté") if str(last.outcome) == "held" else ("victorious" if lang == "en" else "victorieux")])
+		var outcome := Locale.text(lang,"put down","maté") if str(last.outcome) == "held" else Locale.text(lang,"victorious","victorieux")
+		out.append(Locale.text(lang,"Last uprising: day %d, %s","Dernier soulèvement : jour %d, %s") % [int(last.day),outcome])
 	return out
 
 static func errors(state: Dictionary) -> Array[String]:

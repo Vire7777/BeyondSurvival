@@ -1404,79 +1404,79 @@
     },
     "R01": {
       "fr": "Bois (milli-u)",
-      "en": "Bois (1/1000 u)",
+      "en": "Wood (1/1000 u)",
       "capacity": 10000000,
       "initial": 120000
     },
     "R02": {
       "fr": "Métal (milli-u)",
-      "en": "Métal (1/1000 u)",
+      "en": "Metal (1/1000 u)",
       "capacity": 10000000,
       "initial": 80000
     },
     "R03": {
       "fr": "Pierre (milli-u)",
-      "en": "Pierre (1/1000 u)",
+      "en": "Stone (1/1000 u)",
       "capacity": 10000000,
       "initial": 100000
     },
     "R04": {
       "fr": "Carburant (milli-L)",
-      "en": "Carburant (1/1000 L)",
+      "en": "Fuel (1/1000 L)",
       "capacity": 10000000,
       "initial": 120000
     },
     "R05.raw": {
       "fr": "Nourriture (milli-kg)",
-      "en": "Nourriture (1/1000 kg)",
+      "en": "Food (1/1000 kg)",
       "capacity": 10000000,
       "initial": 60000
     },
     "R08": {
       "fr": "Mycélium (milli-kg)",
-      "en": "Mycélium (1/1000 kg)",
+      "en": "Mycelium (1/1000 kg)",
       "capacity": 10000000,
       "initial": 0
     },
     "R09": {
       "fr": "Vêtements (milli-u)",
-      "en": "Vêtements (1/1000 u)",
+      "en": "Clothing (1/1000 u)",
       "capacity": 10000000,
       "initial": 0
     },
     "R10": {
       "fr": "Médicaments (milli-dose)",
-      "en": "Médicaments (1/1000 dose)",
+      "en": "Medicine (1/1000 dose)",
       "capacity": 10000000,
       "initial": 0
     },
     "R11": {
       "fr": "Outils (milli-u)",
-      "en": "Outils (1/1000 u)",
+      "en": "Tools (1/1000 u)",
       "capacity": 10000000,
       "initial": 0
     },
     "R12": {
       "fr": "Armes (milli-u)",
-      "en": "Armes (1/1000 u)",
+      "en": "Weapons (1/1000 u)",
       "capacity": 10000000,
       "initial": 0
     },
     "R13": {
       "fr": "Armures (milli-u)",
-      "en": "Armures (1/1000 u)",
+      "en": "Armor (1/1000 u)",
       "capacity": 10000000,
       "initial": 0
     },
     "R14": {
       "fr": "Véhicules (milli-u)",
-      "en": "Véhicules (1/1000 u)",
+      "en": "Vehicles (1/1000 u)",
       "capacity": 10000000,
       "initial": 0
     },
     "R15": {
       "fr": "Pièces mécaniques (milli-u)",
-      "en": "Pièces mécaniques (1/1000 u)",
+      "en": "Mechanical parts (1/1000 u)",
       "capacity": 10000000,
       "initial": 5000
     },
@@ -1488,13 +1488,13 @@
     },
     "R18": {
       "fr": "Cuir (milli-kg)",
-      "en": "Cuir (1/1000 kg)",
+      "en": "Leather (1/1000 kg)",
       "capacity": 10000000,
       "initial": 0
     },
     "R19": {
       "fr": "Eau de mycélium (milli-L)",
-      "en": "Eau de mycélium (1/1000 L)",
+      "en": "Mycelium water (1/1000 L)",
       "capacity": 10000000,
       "initial": 0
     },

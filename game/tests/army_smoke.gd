@@ -147,13 +147,45 @@ func run_test() -> void:
 	var vital_before: Dictionary = {}
 	for q in sim.state.residents:
 		if q.alive and q.work_id != "": vital_before[q.id] = str(sim.agents.building_by_id(q.work_id).get("definition_id",""))
+	# Only the unemployed can be recruited (2026-12-15): first nobody, then three.
+	var idle: Array = Army.unemployed(sim)
+	for q in idle: q.work_id = "x"
+	check(Army.recruitable(sim) == 0 and sim.command_recruit(3) == 0,"no unemployed: nobody can be recruited")
+	for q in idle: q.work_id = ""
+	var freed: int = idle.size()
+	for q in sim.state.residents:
+		if freed >= 3: break
+		if q.alive and q.presence == "resident" and int(q.age) >= 18 and q.work_id != "" and not vital_before.get(q.id,"") in Army.VITAL+Army.GUARD_BUILDINGS:
+			if sim.dismiss_worker(q.id): freed += 1
+	var jobless: int = Army.unemployed(sim).size()
+	check(Army.recruitable(sim) == mini(5,jobless),"recruitable = fewer of open posts and unemployed (%d)" % Army.recruitable(sim))
 	check(sim.command_recruit(3) == 3,"three recruits")
 	var recruits: Array = Army.soldiers(sim)
 	check(recruits.size() == 3,"they serve in the tower")
 	for q in recruits:
-		check(not vital_before.get(q.id,"") in Army.VITAL,"a recruit never comes from a vital job")
+		check(vital_before.get(q.id,"") == "" or not vital_before.get(q.id,"") in Army.VITAL,"a recruit never comes from a vital job")
 	check(Army.open_posts(sim) == 2,"two posts left")
-	check(sim.command_recruit(10) <= 2,"never more recruits than posts")
+	var left: int = Army.unemployed(sim).size()
+	check(sim.command_recruit(10) == mini(2,left),"never more recruits than posts or unemployed")
+
+	# --- The militia costs a little opinion while it is ordered (2026-12-15) ------------------
+	sim = fresh(718)
+	var pool: Array = Army.militia_pool(sim)
+	var before: int = 0
+	for q in pool: before += int(q.support)
+	sim.command_militia(true)
+	for i in range(8): Army.daily(sim)
+	var after: int = 0
+	for q in pool: after += int(q.support)
+	check(after < before,"eight days of militia orders lower opinion (%d -> %d)" % [before,after])
+	check(before-after <= pool.size()*2+1,"but only a little (%d points for %d adults)" % [before-after,pool.size()])
+	sim.command_militia(false)
+	var calm: int = 0
+	for q in pool: calm += int(q.support)
+	for i in range(8): Army.daily(sim)
+	var calm_after: int = 0
+	for q in pool: calm_after += int(q.support)
+	check(calm_after == calm,"without militia orders, no such loss")
 	var issues: Array = sim.errors().filter(func(e): return not str(e).contains("footprint"))
 	check(issues.is_empty(),"no state errors: "+str(issues))
 	finish()
