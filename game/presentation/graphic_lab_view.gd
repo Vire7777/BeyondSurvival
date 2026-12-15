@@ -4,10 +4,27 @@ extends "res://presentation/town_view.gd"
 const Perimeter = preload("res://presentation/perimeter.gd")
 const AshEnvironment = preload("res://presentation/ash_environment.gd")
 const TruckRoute = preload("res://presentation/bastion_truck_route.gd")
+const BastionScenery = preload("res://presentation/bastion_scenery.gd")
 const Footprints = preload("res://presentation/ash_footprints.gd")
 const ResidentOutfits = preload("res://presentation/resident_outfits.gd")
 const Events = preload("res://simulation/events.gd")
 const NightLights = preload("res://presentation/night_lights.gd")
+const STREET_LAMP: Texture2D = preload("res://art/environment/street_lamp.png")
+const LAMP_REGION := Rect2(420,52,396,1180)
+const LAMP_SCALE := 0.027
+const LAMP_ORIGIN := Vector2(109,1113)*LAMP_SCALE
+const LAMP_FLAME := Vector2(5,-21)
+# Each anchor marks the centre of the ground footprint within the sprite crop.
+const SCENERY_ART := {
+	"salvage": {"texture":preload("res://art/environment/scenery/salvage.png"),"source":Vector2(1536,1024),
+		"region":Rect2(242,208,1070,668),"anchor":Vector2(0.52,0.73),"width":23.0,"shadow":Vector2(24,11)},
+	"generator": {"texture":preload("res://art/environment/scenery/generator.png"),"source":Vector2(1536,1024),
+		"region":Rect2(312,123,878,792),"anchor":Vector2(0.51,0.75),"width":18.0,"shadow":Vector2(18,9)},
+	"wreck": {"texture":preload("res://art/environment/scenery/wreck.png"),"source":Vector2(1774,887),
+		"region":Rect2(312,22,1138,850),"anchor":Vector2(0.51,0.82),"width":37.0,"shadow":Vector2(36,15)},
+	"shelter": {"texture":preload("res://art/environment/scenery/shelter.png"),"source":Vector2(1536,1024),
+		"region":Rect2(212,148,1105,768),"anchor":Vector2(0.51,0.77),"width":33.0,"shadow":Vector2(34,17)},
+}
 const LAB_ZOOM: float = 0.96
 const INNER_ZOOM_MIN: float = 0.96
 const INNER_ZOOM_MAX: float = 5.7
@@ -37,12 +54,12 @@ var building_masks: Dictionary = {}
 var site_masks: Array[Image] = []
 var upgrade_mask: Image
 var wall_art: Array = []
-var prop_art: Array = []
+var scenery := BastionScenery.new()
 var person_art: Array = []
 var resident_outfits := ResidentOutfits.new()
 var terrain_art: Texture2D
 var ash_surface: Sprite2D
-var truck_route: Node2D
+var truck_route: TruckRoute
 var footprints: MultiMeshInstance2D
 var shadow_art: Texture2D
 var gate_post_art: Texture2D
@@ -51,13 +68,18 @@ var geometry_key: int = 0
 var geometry_valid: bool = false
 var road_edges: Array = []
 var road_points: Array = []
-var roadside_props: Dictionary = {}
 var static_items: Array = []
 var tower_items: Array = []
 var tower_definitions: Dictionary = {}
 var hit_stack: Array = []
 var ash_clock: float = 0.0
 var ash_elapsed: float = 0.0
+# Distance the falling ash has travelled (screen pixels), integrated so a change of
+# wind never makes the flakes jump.
+var ash_flow := Vector2.ZERO
+var ash_weather: Dictionary = {"density":1.0,"wind":0.15}
+# Game speed (0 paused, 1, 4 or 16): the ash falls and blows at the pace of the game.
+var time_scale: float = 1.0
 var last_paint_ms: float = 0.0
 var drawn_residents: int = 0
 var ash_world = AshEnvironment.new()
@@ -72,6 +94,7 @@ var gate_open: bool = false
 var fog_enabled: bool = true
 # Night, lamps, event markers and residents' status icons (decision 2026-12-15).
 var night := NightLights.new()
+var lamp_glow := GradientTexture2D.new()
 var clock_base: int = 12
 var clock_hour: float = 12.0
 var clock_day: int = 0
@@ -82,6 +105,13 @@ var icon_requests: Array = []
 
 func _ready() -> void:
 	super._ready()
+	var glow := Gradient.new()
+	glow.offsets = PackedFloat32Array([0.0,0.26,0.60,1.0])
+	glow.colors = PackedColorArray([Color(1,1,1,1),Color(1,1,1,0.7),Color(1,1,1,0.19),Color(1,1,1,0)])
+	lamp_glow.gradient = glow
+	lamp_glow.fill = GradientTexture2D.FILL_RADIAL
+	lamp_glow.fill_from = Vector2(0.5,0.5)
+	lamp_glow.fill_to = Vector2(1.0,0.5)
 	focus_mode = Control.FOCUS_ALL
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	terrain_art = load(ART+"ash_ground.jpg") as Texture2D
@@ -122,7 +152,6 @@ func _ready() -> void:
 			variants.append(load(FALLBACK_DEFENSES+"wall_%s%d.png" % [side,i]) as Texture2D)
 		wall_art.append(variants)
 	for i in range(6):
-		prop_art.append(load(ART+"prop_%d.png" % i) as Texture2D)
 		var orientations: Array = []
 		for side in range(4):
 			var frames: Array = []
@@ -162,6 +191,7 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 		# A loaded game does not replay arrivals already made.
 		arrivals_seen.clear()
 		arrival_walkers.clear()
+		camped.clear()
 		for p in state.residents:
 			if bool(p.get("newcomer",false)): arrivals_seen[str(p.id)] = true
 		begin_walking_hour(state,movement)
@@ -171,15 +201,12 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 		cache_geometry()
 	else:
 		refresh_building_items()
+	night.prepare_evening(clock_day,world.buildings,people,clock_base >= NightLights.DUSK_START)
 	if ash_world.available:
-		var previous_route: int = truck_route.route_key
 		var yard_art: Dictionary = evolution_art.entries.get("B20",{}) if evolution_art != null else {}
 		truck_route.sync(state,geometry_key,yard_art,reset)
-		if changed or truck_route.route_key != previous_route:
-			roadside_props.clear()
-			for item in static_items:
-				if item.kind == "prop" and truck_route.crosses_prop(item.pos):
-					roadside_props[item.pos] = true
+	if scenery.sync(state,geometry_key,truck_route,changed):
+		refresh_scenery_items()
 	if changed:
 		tower_definitions = ash_world.defenses.duplicate(true)
 		tower_items = static_items.filter(func(item): return str(item.get("defense_id", "")).begins_with("tower_"))
@@ -209,6 +236,85 @@ func set_data(state: Dictionary, building_definitions: Dictionary, movement: Dic
 func begin_walking_hour(state: Dictionary, movement: Dictionary) -> void:
 	add_arrivals(state)
 	add_walks(state,movement)
+	add_camp_walks(state)
+
+# --- Families without a home sleep in their tent (2026-12-15) ------------------------------
+# The simulation gives no bed to a resident without a home: at bedtime he stays where
+# he is. On screen he walks back to his family's tent, sleeps inside, and walks out of
+# it in the morning. Presentation only: the tents exist only in the scenery.
+var camped: Dictionary = {} # resident id -> tent cell (Vector2i)
+
+func add_camp_walks(state: Dictionary) -> void:
+	for p in state.get("residents",[]):
+		var id := str(p.id)
+		if not p.alive or p.get("presence","resident") != "resident":
+			camped.erase(id)
+			continue
+		var tent = null
+		if str(p.home_id) == "":
+			tent = scenery.household_tents.get(str(p.household_id))
+		var asleep: bool = tent != null and str(p.get("activity","")) == "rest" and str(p.get("inside_id","")) == ""
+		if asleep:
+			if camped.get(id) == tent:
+				continue
+			var from: Vector2 = Vector2(camped[id]) if camped.has(id) else (walks[id].route.back() as Vector2 if walking(id) else Vector2(float(p.pos[0]),float(p.pos[1])))
+			var points := camp_route(from,tent)
+			if walking(id):
+				points.pop_front()
+				walks[id].route.append_array(points)
+			elif points.size() >= 2:
+				walks[id] = {"route":points,"pos":0.0}
+			camped[id] = tent
+		elif camped.has(id):
+			# Awake (or housed at last): leave the tent before the trips of this hour.
+			var tent_cell: Vector2i = camped[id]
+			camped.erase(id)
+			var start: Vector2 = (walks[id].route[0] as Vector2) if walking(id) else Vector2(float(p.pos[0]),float(p.pos[1]))
+			var back := camp_route(start,tent_cell)
+			back.reverse()
+			if walking(id):
+				back.pop_back()
+				back.append_array(walks[id].route)
+				walks[id] = {"route":back,"pos":0.0,"dist":float(walks[id].get("dist",0.0))}
+			elif back.size() >= 2:
+				walks[id] = {"route":back,"pos":0.0}
+
+# From a point to the tent along the streets, then onto the tent's ground.
+func camp_route(from: Vector2, tent: Vector2i) -> Array:
+	var streets = night.streets
+	var a := nearest_road(Vector2i(roundi(from.x),roundi(from.y)))
+	var b := nearest_road(tent)
+	var points: Array = [from]
+	if a != Vector2i(-1,-1) and b != Vector2i(-1,-1):
+		if not Vector2(a).is_equal_approx(from):
+			points.append(Vector2(a))
+		for cell in streets.path(a,b):
+			points.append(Vector2(float(cell[0]),float(cell[1])))
+	points.append(Vector2(tent))
+	return points
+
+func nearest_road(cell: Vector2i) -> Vector2i:
+	var roads: Dictionary = night.streets.roads
+	if roads.has(cell):
+		return cell
+	var best := Vector2i(-1,-1)
+	var best_d := 1 << 30
+	for radius in range(1,6):
+		for dy in range(-radius,radius+1):
+			for dx in range(-radius,radius+1):
+				var c := cell+Vector2i(dx,dy)
+				var d: int = dx*dx+dy*dy
+				if roads.has(c) and d < best_d:
+					best = c
+					best_d = d
+		if best != Vector2i(-1,-1):
+			return best
+	return best
+
+func resident_visible(p: Dictionary) -> bool:
+	if camped.has(str(p.id)) and not walking(str(p.id)):
+		return false
+	return super.resident_visible(p)
 
 # --- Newcomers come up the outer path (2026-12-15) ------------------------------------------
 # A newcomer is placed by the simulation at the gate. On screen he first walks the last
@@ -269,8 +375,10 @@ func walked(id: String, route: Array, from: float, to: float) -> void:
 
 func advance_clock(hours: float, phase: float, storm: bool) -> void:
 	walk(hours)
+	var previous := clock_hour
 	clock_hour = float(clock_base)+clampf(phase,0.0,1.0)
-	if NightLights.darkness(clock_hour) > 0.0: queue_redraw()
+	if clock_hour != previous and (clock_hour >= NightLights.DUSK_START or previous <= NightLights.OFF_LATEST):
+		queue_redraw()
 	if hours <= 0.0 or not ash_world.available:
 		return
 	footprints.advance(hours,phase,storm)
@@ -317,9 +425,14 @@ func _process(delta: float) -> void:
 			pan += direction.normalized()*320.0*delta
 			queue_redraw()
 	if lab_enabled and ash_enabled:
-		ash_clock = fmod(ash_clock+delta*(4.0 if ash_storm else 1.0),120.0)
+		ash_clock = fmod(ash_clock+delta*time_scale*(4.0 if ash_storm else 1.0),120.0)
+		ash_weather = NightLights.ash_weather(clock_day,clock_hour,geometry_key,ash_storm)
+		var wind: float = float(ash_weather.wind)
+		ash_flow += Vector2(wind*34.0+3.0,8.0+absf(wind)*2.5)*delta*time_scale*(2.6 if ash_storm else 1.0)
+		ash_flow = Vector2(fposmod(ash_flow.x,100000.0),fposmod(ash_flow.y,100000.0))
 		ash_elapsed += delta
-		if ash_elapsed >= 0.09:
+		# Faster game, smoother redraws so the flakes do not jump.
+		if ash_elapsed >= (0.09 if time_scale <= 1.0 else 0.033):
 			ash_elapsed = 0.0
 			queue_redraw()
 
@@ -465,6 +578,14 @@ func refresh_building_items() -> void:
 	append_previews()
 	order_static()
 
+func refresh_scenery_items() -> void:
+	static_items = static_items.filter(func(item): return item.kind != "scenery")
+	for object in scenery.items:
+		var cell: Vector2i = object.cell
+		static_items.append({"kind":"scenery","asset":object.asset,"cell":cell,
+			"pos":iso(cell.x,cell.y),"depth":float(cell.x+cell.y)+0.25})
+	order_static()
+
 func rough_point(x: int,y: int) -> Vector2:
 	# The tiny deterministic road-center offset is visual only, smaller than the road width.
 	return iso(x,y)+Vector2(float(posmod(x*31+y*11,9)-4),float(posmod(x*7+y*13,5)-2))
@@ -476,13 +597,8 @@ func cache_geometry() -> void:
 	if world.is_empty():
 		return
 	var n: int = int(world["size"])
-	var reserved: Dictionary = {}
 	var road_cells: Array = []
 	var visual_cells: Dictionary = build_visual_cells()
-	for p in world.parcels:
-		for dy in range(2):
-			for dx in range(2):
-				reserved[Vector2i(int(p.pos[0])+dx,int(p.pos[1])+dy)] = true
 	for y in range(n):
 		for x in range(n):
 			var kind: String = tile_at(x,y)
@@ -511,15 +627,10 @@ func cache_geometry() -> void:
 						static_items.append({"kind":"gate_post","pos":position+half,"depth":mx+my+0.46})
 					elif visual_kind != "outside":
 						static_items.append({"kind":"wall_art","pos":position,"depth":mx+my+float(x)*0.0001,"side":side,"variant":posmod(x*17+y*23+d.x*3+d.y,4)})
-			# Scatter a limited number of small nonblocking props away from routes and parcels.
-			if kind == "ground" and not reserved.has(Vector2i(x,y)) and posmod(x*17+y*29+geometry_key,11) < 3:
-				var prop_pos: Vector2 = iso(x,y)+Vector2(float(posmod(x*17+y*3,11)-5),float(posmod(x*13+y*7,7)-3))
-				static_items.append({"kind":"prop","pos":prop_pos,"depth":float(x+y)+0.1,"variant":posmod(x*7+y*11+geometry_key,6)})
-	var gate: Array = world.get("gate",[0,0])
-	night.setup(road_cells,Vector2i(int(gate[0]),int(gate[1])),geometry_key)
+	night.setup(world,road_cells,geometry_key)
 	for li in night.lamps.size():
-		var c: Vector2i = night.lamps[li].cell
-		static_items.append({"kind":"lamp","pos":iso(c.x,c.y)+Vector2(15,5),"depth":float(c.x+c.y)+0.3,"index":li})
+		var c := Vector2(night.lamps[li].cell)+NightLights.LAMP_OFFSET
+		static_items.append({"kind":"lamp","pos":iso(c.x,c.y),"depth":c.x+c.y,"index":li})
 	for b in world.buildings:
 		if b.get("perimeter_tower",false):
 			continue
@@ -604,8 +715,6 @@ func _draw() -> void:
 	for cached in static_items:
 		if cached.kind == "building_art" and demolished.has(str(cached.data.id)):
 			continue
-		if enhanced and cached.kind == "prop" and roadside_props.has(cached.pos):
-			continue
 		var item: Dictionary = cached
 		if item.kind == "environment":
 			var defense_id: String = str(item.get("defense_id",""))
@@ -616,6 +725,14 @@ func _draw() -> void:
 				items.append(item)
 		elif view_rect.grow(280.0).has_point(item.pos):
 			items.append(item)
+	for item in items:
+		if item.kind != "lamp":
+			continue
+		var strength := night.brightness(int(item.index),clock_hour,clock_day)
+		if strength > 0.0:
+			# Paint the pool on the ground, so walls, props and people occlude it.
+			var pool: Vector2 = item.pos+Vector2(LAMP_FLAME.x,0)
+			draw_texture_rect(lamp_glow,Rect2(pool-Vector2(42,22),Vector2(84,44)),false,Color(1,0.72,0.42,0.58*strength))
 	var moving_items: Array = []
 	for p in people:
 		if not resident_visible(p):
@@ -624,6 +741,11 @@ func _draw() -> void:
 		var xy: Vector2 = moving_cell(p)
 		var offset := resident_art_offset(idx)
 		moving_items.append({"kind":"person_art","depth":xy.x+xy.y+0.16+offset.y/HH,"pos":iso(xy.x,xy.y)+offset,"data":p,"index":idx,"stable_order":idx})
+	for lighter in night.lighters_at(clock_hour):
+		var cell: Vector2 = lighter.cell
+		var pos := iso(cell.x,cell.y)
+		if view_rect.grow(40).has_point(pos):
+			moving_items.append({"kind":"lamplighter","depth":cell.x+cell.y+0.16,"pos":pos,"data":lighter})
 	if enhanced and truck_route.travelling:
 		moving_items.append(truck_route.moving_item())
 	moving_items.sort_custom(_depth_less)
@@ -671,15 +793,10 @@ func _draw() -> void:
 					draw_texture_rect(tex,Rect2(position-Vector2(24,52),Vector2(48,62)),false)
 			"gate_post":
 				draw_texture_rect(gate_post_art,Rect2(position-Vector2(7,44),Vector2(14,48)),false)
-			"prop":
-				var tex: Texture2D = prop_art[int(item.variant)]
-				if tex != null:
-					var widths: Array[float] = [26.0,29.0,25.0,33.0,27.0,35.0]
-					var w: float = widths[int(item.variant)]
-					var h: float = w*float(tex.get_height())/float(tex.get_width())
-					draw_texture_rect(tex,Rect2(position-Vector2(w*0.5,h*0.88),Vector2(w,h)),false)
+			"scenery": paint_scenery(position,str(item.asset))
 			"building_art": paint_building(position,item.data)
 			"lamp": paint_lamp(position,int(item.index))
+			"lamplighter": paint_lamplighter(position,item.data)
 			"person_art": paint_resident(position,item.data,int(item.index))
 			"truck":
 				var width: float = truck_route.sprite_width()
@@ -717,11 +834,43 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if ash_enabled:
 		# A deliberately inexpensive atmosphere pass, independent from the simulation clock.
-		for i in range(192 if ash_storm else 96):
-			var px: float = fposmod(float(i*137)+ash_clock*(10.0+float(i%7)),maxf(size.x,1.0))
-			var py: float = fposmod(float(i*73)+ash_clock*(6.0+float(i%4)),maxf(size.y,1.0))
-			draw_circle(Vector2(px,py),0.6+float(i%3)*0.28,Color(0.75,0.73,0.69,0.15+float(i%4)*0.035))
+		paint_ash_fall()
 	last_paint_ms = float(Time.get_ticks_usec()-started)/1000.0
+
+# Falling ash: its density and wind change with the hours; an ash storm fills the air,
+# blurs the town under a grey veil and drives thick gusts across the screen.
+# A fixed pseudo-random value in [0,1) for each flake, so the flakes never line up.
+static func ash_noise(i: int, salt: float) -> float:
+	var v: float = sin(float(i)*12.9898+salt*78.233)*43758.5453
+	return v-floor(v)
+
+func paint_ash_fall() -> void:
+	var w: float = maxf(size.x,1.0)
+	var h: float = maxf(size.y,1.0)
+	var density: float = float(ash_weather.density)
+	if ash_storm:
+		var pulse: float = 0.5+0.5*sin(ash_clock*0.9)
+		draw_rect(Rect2(Vector2.ZERO,size),Color(0.46,0.43,0.39,0.30+0.08*pulse))
+		# Thick clouds of ash rolling with the wind hide whole parts of the town.
+		for i in range(22):
+			var speed: float = 0.5+ash_noise(i,1.0)*0.6
+			var cx: float = fposmod(ash_noise(i,2.0)*(w+500.0)+ash_flow.x*speed*0.9,w+500.0)-250.0
+			var cy: float = fposmod(ash_noise(i,3.0)*(h+360.0)+ash_flow.y*speed*0.4,h+360.0)-180.0
+			var r: float = 90.0+ash_noise(i,4.0)*140.0
+			var tone := Color(0.50+ash_noise(i,5.0)*0.12,0.47+ash_noise(i,5.0)*0.11,0.43+ash_noise(i,5.0)*0.1)
+			for ring in range(4):
+				tone.a = 0.085+0.045*ash_noise(i,6.0)
+				draw_circle(Vector2(cx+ring*r*0.18,cy-ring*r*0.07),r*(1.0-0.22*ring),tone)
+	var count: int = int(110.0*density)
+	var size_scale: float = 1.9 if ash_storm else 1.0
+	var alpha_scale: float = 1.8 if ash_storm else 1.0
+	# Round flakes only; the wind shows in how they drift, not in their shape.
+	for i in range(count):
+		var speed: float = 0.6+ash_noise(i,7.0)*0.8
+		var px: float = fposmod(ash_noise(i,8.0)*w+ash_flow.x*speed,w)
+		var py: float = fposmod(ash_noise(i,9.0)*h+ash_flow.y*speed,h)
+		var radius: float = (0.8+ash_noise(i,10.0)*1.0)*size_scale
+		draw_circle(Vector2(px,py),radius,Color(0.82,0.80,0.76,minf(0.7,(0.18+ash_noise(i,11.0)*0.16)*alpha_scale)))
 
 func paint_building(center: Vector2,b: Dictionary) -> void:
 	var id: String = str(b.definition_id)
@@ -773,12 +922,9 @@ func paint_resident(pos: Vector2,p: Dictionary,idx: int) -> void:
 		var b: Vector2 = cell_pos([route[j].x,route[j].y])
 		var delta: Vector2 = b-a
 		if not delta.is_zero_approx():
-			side = (1 if delta.x < 0.0 else 0)+(2 if delta.y < 0.0 else 0)
+			side = sprite_side(delta)
 		frame = 1+posmod(int(float(w.get("dist",t))*8.0),4)
-	var variant: int = posmod(idx,6)
-	var tex := resident_outfits.frame_for(p,side,frame)
-	if tex == null:
-		tex = person_art[variant][side][frame]
+	var tex := resident_frame(p,idx,side,frame)
 	var scale: float = RESIDENT_VISUAL_SCALE*resident_art_age_scale(int(p.age))
 	if tex == null:
 		draw_person(pos,p)
@@ -796,14 +942,53 @@ func paint_resident(pos: Vector2,p: Dictionary,idx: int) -> void:
 
 # --- Night, lamps, event markers, status icons (2026-12-15) ---------------------------
 
+static func sprite_side(direction: Vector2) -> int:
+	return int(direction.x < 0.0)+2*int(direction.y < 0.0)
+
+func resident_frame(actor: Dictionary, variant: int, side: int, frame: int) -> Texture2D:
+	var tex := resident_outfits.frame_for(actor,side,frame)
+	return tex if tex != null else person_art[posmod(variant,6)][side][frame]
+
 func paint_lamp(pos: Vector2, index: int) -> void:
-	var lit: bool = index < night.lamps.size() and night.is_lit(index,clock_hour,clock_day)
-	draw_line(pos,pos+Vector2(0,-30),Color("2b2622"),2.2,true)
-	draw_line(pos+Vector2(0,-30),pos+Vector2(5,-30),Color("2b2622"),1.6,true)
-	draw_circle(pos,2.6,Color(0.16,0.14,0.12,0.6))
-	var lantern := Rect2(pos+Vector2(2.6,-30),Vector2(4.8,6.0))
-	draw_rect(lantern,Color("f3c26b") if lit else Color("4a4036"))
-	draw_rect(lantern,Color("1d1a17"),false,1.0)
+	draw_texture_rect(shadow_art,Rect2(pos-Vector2(6,3),Vector2(12,6)),false,Color(1,1,1,0.56))
+	draw_texture_rect_region(STREET_LAMP,Rect2(pos-LAMP_ORIGIN,LAMP_REGION.size*LAMP_SCALE),LAMP_REGION)
+	var strength := night.brightness(index,clock_hour,clock_day)
+	if strength <= 0.0:
+		return
+	var flame := pos+LAMP_FLAME
+	draw_texture_rect(lamp_glow,Rect2(flame-Vector2(11,11),Vector2(22,22)),false,Color(1,0.64,0.24,0.49*strength))
+	draw_texture_rect(lamp_glow,Rect2(flame-Vector2(3.2,3.8),Vector2(6.4,7.6)),false,Color(1,0.86,0.52,strength))
+	draw_circle(flame,0.67,Color(1,0.94,0.70,0.95*strength),true,-1.0,true)
+
+func paint_scenery(pos: Vector2, asset: String) -> void:
+	var art: Dictionary = SCENERY_ART[asset]
+	var texture: Texture2D = art.texture
+	var source: Rect2 = art.region
+	var ratio: Vector2 = texture.get_size()/art.source
+	var dims := Vector2(art.width,art.width*source.size.y/source.size.x)
+	var shadow: Vector2 = art.shadow
+	draw_texture_rect(shadow_art,Rect2(pos-shadow*0.5,shadow),false,Color(1,1,1,0.75))
+	draw_texture_rect_region(texture,Rect2(pos-dims*art.anchor,dims),Rect2(source.position*ratio,source.size*ratio))
+
+func paint_lamplighter(pos: Vector2, lighter: Dictionary) -> void:
+	var heading: Vector2 = lighter.direction
+	var screen_heading := iso(heading.x,heading.y)
+	var lighting := lighter.has("lamp")
+	var frame := 0 if lighting else 1+posmod(int(float(lighter.elapsed)*NightLights.WALK_CELLS_PER_HOUR*8.0),4)
+	var tex := resident_frame(lighter.actor,int(lighter.variant),sprite_side(screen_heading),frame)
+	if tex == null:
+		return
+	var dims := Vector2(15,27)*RESIDENT_VISUAL_SCALE
+	draw_texture_rect(tex,Rect2(pos-Vector2(dims.x*0.5,dims.y*0.91),dims),false)
+	var hand := pos+Vector2(2,-6)
+	var tip := hand+Vector2(4,-4)
+	if lighting:
+		var cell := Vector2(night.lamps[int(lighter.lamp)].cell)+NightLights.LAMP_OFFSET
+		var wick := iso(cell.x,cell.y)+LAMP_FLAME
+		var reach := smoothstep(0.0,0.72,float(lighter.lighting))
+		tip = tip.lerp(wick,reach)
+	draw_line(hand,tip,Color("5e4937"),0.85,true)
+	draw_texture_rect(lamp_glow,Rect2(tip-Vector2(3,3),Vector2(6,6)),false,Color(1,0.70,0.31,0.94))
 
 # The buildings an event is about right now, and the ones it closed.
 func marks_for(state: Dictionary) -> Dictionary:
@@ -837,22 +1022,20 @@ static func status_of(p: Dictionary) -> String:
 const ICONS := {"thirst":["~",Color("5b8fc4")],"hunger":["o",Color("c98a3b")],"sick":["+",Color("b94a48")],"homeless":["^",Color("8a7f72")],"angry":["!",Color("c0392b")]}
 
 func paint_night(view_rect: Rect2, items: Array) -> void:
-	var dark: float = NightLights.darkness(clock_hour)
+	var dark: float = NightLights.night_darkness(clock_hour,clock_day)
 	if dark > 0.0:
 		draw_rect(view_rect.grow(40.0),Color(0.035,0.045,0.11,dark))
+		# The lamps shine through the night: the darker it is, the more they stand out.
+		var shine: float = dark/NightLights.MAX_DARKNESS
 		for item in items:
-			if str(item.kind) != "lamp" or not night.is_lit(int(item.index),clock_hour,clock_day): continue
-			var head: Vector2 = item.pos+Vector2(5,-27)
-			var strength: float = dark/NightLights.MAX_DARKNESS
-			for ring in [[46.0,0.05],[30.0,0.07],[18.0,0.10],[9.0,0.16]]:
-				draw_circle(head+Vector2(0,ring[0]*0.35),ring[0],Color(1.0,0.74,0.38,ring[1]*strength))
-			draw_circle(head,2.4,Color(1.0,0.86,0.55,0.95))
-		for lighter in night.lighters_at(clock_hour):
-			var at: Vector2 = iso(lighter.cell.x,lighter.cell.y)+Vector2(9,4)
-			draw_line(at,at+Vector2(0,-13),Color("1b1816"),3.0,true)
-			draw_circle(at+Vector2(0,-15),2.6,Color("1b1816"))
-			draw_line(at+Vector2(2,-11),at+Vector2(7,-29),Color("3a3029"),1.2,true)
-			draw_circle(at+Vector2(7,-29),1.8 if lighter.lighting else 1.2,Color("ffcf73"))
+			if str(item.kind) != "lamp": continue
+			var strength := night.brightness(int(item.index),clock_hour,clock_day)
+			if strength <= 0.0: continue
+			var flame: Vector2 = item.pos+LAMP_FLAME
+			var pool: Vector2 = item.pos+Vector2(LAMP_FLAME.x,0)
+			draw_texture_rect(lamp_glow,Rect2(pool-Vector2(40,20),Vector2(80,40)),false,Color(1,0.70,0.40,0.30*strength*shine))
+			draw_texture_rect(lamp_glow,Rect2(flame-Vector2(12,12),Vector2(24,24)),false,Color(1,0.66,0.28,0.45*strength*shine))
+			draw_circle(flame,1.1,Color(1,0.92,0.66,minf(1.0,0.8*strength*shine)),true,-1.0,true)
 	# Event markers stay readable by night: a pulsing sign above the building concerned.
 	var pulse: float = 0.6+0.4*sin(float(Time.get_ticks_msec())/260.0)
 	for item in items:

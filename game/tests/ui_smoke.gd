@@ -76,8 +76,12 @@ func run() -> void:
 				printerr("FAIL resident animation frames")
 				quit(1)
 				return
-	if main.map_view.prop_art.size() != 6 or main.map_view.prop_art.has(null):
-		printerr("FAIL textured props")
+	# Street scenery (0.0.150): salvage, generators, a wreck and tents, all textured.
+	var scenery_ok: bool = main.map_view.scenery.fixtures.size() > 0
+	for asset in main.map_view.SCENERY_ART:
+		if main.map_view.SCENERY_ART[asset].texture == null: scenery_ok = false
+	if not scenery_ok:
+		printerr("FAIL textured scenery")
 		quit(1)
 		return
 	if not env.available or env.ground_texture == null or env.wall_edges <= 0 or env.wall_modules <= 0 or env.burnt_objects <= 0 or env.forest_clusters <= 0 or env.decal_count <= 0:

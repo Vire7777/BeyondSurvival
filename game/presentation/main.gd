@@ -1997,6 +1997,8 @@ func set_speed(value: int) -> void:
 	if sim.state.has("events") and (not Simulation.Events.pending(sim).is_empty() or Simulation.Events.outcome_text(sim,language) != ""):
 		value = 0
 	speed = value
+	if is_instance_valid(map_view) and "time_scale" in map_view:
+		map_view.time_scale = float(SPEED_RATES.get(speed,0.0))
 	for key in time_buttons:
 		time_buttons[key].set_pressed_no_signal(int(key) == speed)
 	if is_instance_valid(status_label):
@@ -2185,6 +2187,8 @@ func activity_label(id: String) -> String:
 	return tr2(str(en.get(id,id)),str(fr.get(id,id)))
 
 func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
+	# Include the planned building plots in the first scenery update.
+	Simulation.Construction.Clearing.ensure(sim)
 	snapshot = sim.snapshot()
 	var summary: Dictionary = sim.overview()
 	city_label.text = str(snapshot.map.name) if not sim.is_debug() else "DEBUG · "+str(snapshot.map.name)

@@ -1090,3 +1090,34 @@ Toutes les sources de SOUPIR comptent : romans, The Bastion, In Search of Haven 
 - **Brûleurs** : la confirmation du refus du tribut donne aussi la relation en mots.
 - Textes traduits en espagnol et en hongrois.
 - Tests : `arrival_smoke` (41 vérifications) et `menu_smoke` complétés.
+
+# Version 0.0.149 — lampadaires et tournées du soir
+
+- Lampadaires à huile en fer patiné, avec un halo ambré autour de la lanterne et sur la cendre au pied du poteau.
+- Au crépuscule, des allumeurs partent des résidences, empruntent les rues, allument les lampes une à une puis rentrent. Leur apparence est tirée chaque soir parmi les personnages existants, sans effet sur la population ou les stocks.
+- Les tournées et la lumière suivent l’horloge de la partie. Les lampes s’éteignent progressivement à l’aube.
+
+# Version 0.0.153 — flocons en points, cendre à la vitesse du jeu
+
+- Les traînées disparaissent : les flocons de cendre sont de simples points, le vent se voit à leur dérive.
+- La cendre suit la vitesse du jeu : immobile en pause, ×4 et ×16 plus rapide en vitesse rapide et très rapide (redessinée plus souvent pour rester fluide).
+- Test `night_smoke` : 49 vérifications.
+
+# Version 0.0.152 — lune et météo de cendre
+
+- **Cycle de lune** sur quatre nuits : claire, demi-claire, vraiment noire, demi-claire. Les lampadaires sont redessinés par-dessus la nuit : plus elle est noire, plus ils ressortent.
+- **Cendre variable** : par périodes de trois heures, chute fine, ordinaire ou épaisse, temps calme, brise ou vent fort ; traînées obliques par vent. Les flocons ne sont plus alignés en grille.
+- **Tempête de cendre** : voile gris, nuages de cendre qui roulent et masquent la ville, flocons nombreux, gros et chassés par le vent.
+- Test `night_smoke` : 46 vérifications.
+
+# Version 0.0.151 — les sans-logis dorment dans leur tente
+
+- À l'heure du coucher, un habitant sans logement rejoint à pied la tente de sa famille (deux familles par tente) au lieu de rester devant une résidence ; il y dort hors de vue et en ressort le matin. C'est de l'affichage : la simulation ne change pas.
+- Vérifié sur cinq cartes (50, 75 et 100 habitants) : aucun objet de décor ni aucune tente sur une parcelle, une friche à défricher ou la bande prévue au-delà des murs.
+- Le test `ui_smoke` vérifie le nouveau décor au lieu des anciens objets ; `scenery_smoke` passe à 19 vérifications.
+
+# Version 0.0.150 — décors de rue et abris de fortune
+
+- Le décor des rues se compose de ferraille, de matériel industriel et d’une épave couverte de cendre, avec des ombres au contact du sol.
+- Une tente apparaît pour deux familles sans logement. Une famille seule compte pour une tente et les abris excédentaires disparaissent quand des familles retrouvent un logement ou quittent le bastion.
+- Les objets occupent du terrain libre, en dehors des parcelles, des futures parcelles déjà réservées et du trajet du camion.

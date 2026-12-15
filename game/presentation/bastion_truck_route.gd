@@ -230,11 +230,12 @@ func update_wear() -> void:
 func gate_in_use() -> bool:
 	return travelling and absf(distance-gate_distance) < 1.7
 
-func crosses_prop(position: Vector2) -> bool:
+func crosses_prop(position: Vector2, margin: float = 0.0) -> bool:
 	if curve == null:
 		return false
 	var cell := unproject(position)
-	return curve.get_closest_point(cell).distance_squared_to(cell) < 0.60*0.60
+	var radius := 0.60+margin
+	return curve.get_closest_point(cell).distance_squared_to(cell) < radius*radius
 
 func moving_item() -> Dictionary:
 	var pose := curve.sample_baked_with_rotation(distance)

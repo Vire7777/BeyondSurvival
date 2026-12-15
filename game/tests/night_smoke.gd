@@ -12,6 +12,26 @@ func run() -> void:
 	check(NightLights.darkness(23.0) == NightLights.MAX_DARKNESS and NightLights.darkness(3.0) == NightLights.MAX_DARKNESS,"full darkness in the night")
 	check(NightLights.darkness(19.0) > 0.0 and NightLights.darkness(19.0) < NightLights.MAX_DARKNESS,"the light falls gradually at dusk")
 	check(NightLights.darkness(5.75) > 0.0 and NightLights.darkness(5.75) < NightLights.MAX_DARKNESS,"and comes back gradually at dawn")
+	# Moon over four nights: clear, half, dark, half (2026-12-15).
+	var nights: Array = []
+	for d in range(8): nights.append(NightLights.night_darkness(23.0,d))
+	check(nights[0] < nights[1] and nights[1] < nights[2] and nights[3] == nights[1] and nights[4] == nights[0],"the night goes clear, half, dark, half, then again")
+	check(NightLights.night_darkness(3.0,3) == nights[2],"the small hours belong to the night before")
+	check(NightLights.night_darkness(13.0,2) == 0.0,"no moon effect by day")
+	# Ash weather: varied density and wind, a storm much thicker and windier.
+	var densities := {}
+	var winds := {}
+	for t in range(0,24*12,3):
+		var w: Dictionary = NightLights.ash_weather(t/24,float(t%24),12345,false)
+		densities[snappedf(float(w.density),0.01)] = true
+		winds[snappedf(absf(float(w.wind)),0.01)] = true
+	check(densities.size() >= 2 and winds.size() >= 2,"the ash falls thinner or thicker, calm or blown")
+	var calm: Dictionary = NightLights.ash_weather(2,10.0,12345,false)
+	var storm: Dictionary = NightLights.ash_weather(2,10.0,12345,true)
+	check(float(storm.density) > 2.0*float(calm.density) and absf(float(storm.wind)) > 2.0,"an ash storm fills the air and blows hard")
+	var a1: Dictionary = NightLights.ash_weather(2,10.0,12345,false)
+	var a2: Dictionary = NightLights.ash_weather(2,10.05,12345,false)
+	check(absf(float(a1.density)-float(a2.density)) < 0.1,"the weather drifts smoothly")
 	root.size = Vector2i(1280,800)
 	var main = load("res://presentation/main.tscn").instantiate()
 	main.language = "fr"
@@ -35,12 +55,29 @@ func run() -> void:
 	check(spaced,"lamps are spread along the streets")
 	var ordered := true
 	var lit_by_21 := true
-	for r in night.rounds:
+	var homes: Dictionary = {}
+	var lit_lamps: Dictionary = {}
+	for tour in night.rounds:
+		var r: Array = tour.steps
+		var home: Dictionary = sim.agents.building_by_id(tour.home)
+		check(str(home.definition_id) in NightLights.HOUSING,"the departure building is a residence")
+		check(r[0].path[0].is_equal_approx(tour.door) and tour.return_path[-1].is_equal_approx(tour.door),"round begins and ends at the residence door")
+		homes[tour.home] = true
+		var passing := true
 		for k in range(1,r.size()):
 			if float(r[k].lit) <= float(r[k-1].lit): ordered = false
 		for step in r:
+			lit_lamps[step.lamp] = true
 			if float(step.lit) > 21.5: lit_by_21 = false
-	check(night.rounds.size() == NightLights.LIGHTERS,"two lamplighters share the rounds")
+		for path in r.map(func(step): return step.path)+[tour.return_path]:
+			for j in range(1,path.size()-1):
+				var cell := Vector2i(path[j])
+				if not night.streets.roads.has(cell): passing = false
+				if j > 1 and (cell-Vector2i(path[j-1])).length_squared() != 1: passing = false
+		check(passing,"all walking segments between doors and lamps follow connected streets")
+	check(night.rounds.size() >= NightLights.MIN_LIGHTERS,"the lamplighters share the rounds")
+	check(homes.size() >= NightLights.MIN_LIGHTERS,"lamplighters start at distinct residences when possible")
+	check(lit_lamps.size() == n,"every lamp is on a round")
 	check(ordered,"each lamplighter lights the lamps one after another")
 	check(lit_by_21,"every lamp is lit before 21:30")
 	var lit_at := func(hour: float) -> int:
@@ -57,6 +94,15 @@ func run() -> void:
 	check(outs.size() >= 3,"the lamps run out of fuel at different moments")
 	check(night.lighters_at(19.0).size() >= 1,"the lamplighters are seen in the streets at dusk")
 	check(night.lighters_at(14.0).is_empty() and night.lighters_at(2.0).is_empty(),"and not by day or late at night")
+	var first: Dictionary = night.rounds[0].steps[0]
+	var using_wick: Array = night.lighters_at((float(first.arrive)+float(first.lit))*0.5)
+	check(using_wick.any(func(lighter): return lighter.get("lamp",-1) == first.lamp),"the lighter pauses beside the lamp before ignition")
+	check(not night.is_lit(first.lamp,float(first.arrive),3) and night.is_lit(first.lamp,float(first.lit)+0.04,3),"the lamp lights after the wick is reached")
+	var cast: Array = night.rounds.map(func(tour): return tour.variant)
+	night.prepare_evening(night.evening,sim.state.map.buildings,[])
+	check(night.rounds.map(func(tour): return tour.variant) == cast,"the same evening keeps its cast")
+	night.prepare_evening(night.evening+1,sim.state.map.buildings,sim.state.residents)
+	check(night.rounds.map(func(tour): return tour.variant) != cast,"the next evening reselects existing sprites")
 	# Status icons.
 	var p: Dictionary = sim.state.residents[0].duplicate()
 	p.satiety = 10
@@ -91,4 +137,23 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	check(true,"the map is drawn by night")
+	# The falling ash follows the game speed: frozen when paused, much faster at x16.
+	main.event_panel.hide()
+	sim.state.events.pending = {}
+	sim.Events.clear_outcome(sim)
+	main.set_speed(4)
+	check(view.time_scale == 16.0,"at x16 the ash falls sixteen times faster")
+	view.ash_weather = {"density":1.0,"wind":0.0}
+	var before: Vector2 = view.ash_flow
+	view._process(0.1)
+	var fast: float = (view.ash_flow-before).length()
+	main.set_speed(1)
+	before = view.ash_flow
+	view._process(0.1)
+	var slow: float = (view.ash_flow-before).length()
+	check(fast > 10.0*slow and slow > 0.0,"the flakes drift at the pace of the game")
+	main.set_speed(0)
+	before = view.ash_flow
+	view._process(0.1)
+	check(view.ash_flow == before,"paused, the ash hangs still")
 	finish()
