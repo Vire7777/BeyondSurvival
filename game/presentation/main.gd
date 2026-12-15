@@ -16,6 +16,13 @@ const EncyclopediaCatalog = preload("res://encyclopedia/catalog.gd")
 const Discoveries = preload("res://presentation/discoveries.gd")
 # Creatures revealed in the encyclopedia, across all games.
 var known_creatures: Array = Discoveries.load_known()
+const Achievements = preload("res://presentation/achievements.gd")
+# Achievements earned across all games (decision 2026-12-15).
+var achievement_profile: Dictionary = Achievements.load_profile()
+var achievement_banner: PanelContainer
+var achievement_label: Label
+var achievement_queue: Array = []
+var achievement_tick: int = -1
 var encyclopedia_overlay: Control
 const EvolutionArt = preload("res://presentation/evolution_art.gd")
 const Simulation = preload("res://simulation/simulation.gd")
@@ -125,6 +132,7 @@ var mini_label: Label
 var time_panel: PanelContainer
 var resources_panel: PanelContainer
 var utility_panel: PanelContainer
+var debug_storm_button: Button
 var bottom_panel: PanelContainer
 var mini_panel: PanelContainer
 var map_navigation: PanelContainer
@@ -499,6 +507,7 @@ func show_start_menu() -> void:
 	menu_action(tr2("NEW GAME","NOUVELLE PARTIE"),show_modes,true,"play")
 	menu_action(tr2("LOAD GAME","CHARGER"),menu_load,false,"journal")
 	menu_action(tr2("ENCYCLOPEDIA","ENCYCLOPÉDIE"),show_encyclopedia,false,"overview")
+	menu_action(tr2("ACHIEVEMENTS","SUCCÈS"),show_achievements,false,"high")
 	menu_action(tr2("OPTIONS","OPTIONS"),show_start_settings,false,"settings")
 	menu_action("DEBUG",begin_debug,false,"tools")
 	menu_action(tr2("QUIT","QUITTER"),func(): get_tree().quit(),false,"exit")
@@ -1089,6 +1098,67 @@ func add_volume_sliders(parent: Control) -> void:
 			map_view.queue_redraw())
 	parent.add_child(icons)
 
+# Achievements, across all games: earned ones with their date, the others locked; the
+# hidden ones show as "???" until earned.
+func show_achievements() -> void:
+	menu_page(tr2("Achievements","Succès"))
+	var earned: Dictionary = achievement_profile.unlocked
+	menu_column.add_child(FrontStyle.label(tr2("%d of %d earned, across all your games. DEBUG games earn none.","%d sur %d obtenus, toutes parties confondues. Les parties DEBUG n’en donnent aucun.") % [earned.size(),Achievements.ids().size()],15,FrontStyle.MUTED))
+	for id in Achievements.ids():
+		var got: bool = earned.has(id)
+		var words: Array = Achievements.text(id,language)
+		var secret: bool = Achievements.hidden(id) and not got
+		var line := FrontStyle.label(("✓  " if got else "·  ")+("???" if secret else str(words[0])),17,FrontStyle.GOLD if got else FrontStyle.MUTED)
+		line.name = "Achievement_"+id
+		menu_column.add_child(line)
+		var detail := FrontStyle.label(tr2("A hidden achievement.","Un succès caché.") if secret else str(words[1])+((" — "+tr2("earned on %s","obtenu le %s") % achievement_date(str(earned[id]))) if got else ""),13,FrontStyle.MUTED)
+		menu_column.add_child(detail)
+	menu_back(show_start_menu)
+
+func achievement_date(iso: String) -> String:
+	var parts: PackedStringArray = iso.split("-")
+	if parts.size() != 3: return iso
+	return "%s/%s/%s" % ([parts[1],parts[2],parts[0]] if language == "en" else [parts[2],parts[1],parts[0]])
+
+# Unlocks what the current game has earned; a banner tells each new one.
+func sync_achievements() -> void:
+	if sim == null or sim.state.is_empty() or int(sim.state.get("tick",0)) == achievement_tick: return
+	# The automated tests run headless and must never write into the player's achievements.
+	if DisplayServer.get_name() == "headless": return
+	achievement_tick = int(sim.state.get("tick",0))
+	var fresh: Array = Achievements.check(sim,achievement_profile,known_creatures)
+	if fresh.is_empty(): return
+	Achievements.save_profile(achievement_profile)
+	achievement_queue.append_array(fresh)
+	if not is_instance_valid(achievement_banner) or not achievement_banner.visible: show_next_achievement()
+
+func show_next_achievement() -> void:
+	if achievement_queue.is_empty() or not is_instance_valid(ui_root): return
+	if not is_instance_valid(achievement_banner):
+		achievement_banner = PanelContainer.new()
+		achievement_banner.name = "AchievementBanner"
+		achievement_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		achievement_banner.add_theme_stylebox_override("panel",MenuStyle.frame(Color("2a211af2"),MenuStyle.GOLD,8))
+		achievement_label = make_label("",16,MenuStyle.GOLD,false)
+		achievement_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		achievement_banner.add_child(achievement_label)
+		ui_root.add_child(achievement_banner)
+	var id: String = str(achievement_queue.pop_front())
+	var words: Array = Achievements.text(id,language)
+	achievement_label.text = tr2("Achievement earned · %s","Succès obtenu · %s") % str(words[0])+"\n"+str(words[1])
+	achievement_banner.reset_size()
+	var width: float = maxf(360.0,achievement_banner.get_combined_minimum_size().x)
+	achievement_banner.size = Vector2(width,achievement_banner.get_combined_minimum_size().y)
+	achievement_banner.position = Vector2((size.x-width)/2.0,150)
+	achievement_banner.modulate.a = 1.0
+	achievement_banner.show()
+	var tween := create_tween()
+	tween.tween_interval(4.0)
+	tween.tween_property(achievement_banner,"modulate:a",0.0,0.8)
+	tween.tween_callback(func():
+		achievement_banner.hide()
+		show_next_achievement())
+
 func show_credits() -> void:
 	menu_page(tr2("Credits","Crédits"))
 	var lines: Array[String] = [tr2("Sounds and music taken from SOUPIR: The Bastion.","Sons et musiques repris de SOUPIR : The Bastion."),""]
@@ -1300,6 +1370,8 @@ func build_ui() -> void:
 
 	utility_panel = hud_panel("UtilityHUD")
 	var utility := BastionUI.row(utility_panel)
+	debug_storm_button = hud_button(utility,tr2("Ash storm","Tempête de cendre"),"high",toggle_debug_storm)
+	debug_storm_button.hide()
 	hud_button(utility,tr2("Encyclopedia","Encyclopédie"),"journal",show_encyclopedia).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud_button(utility,tr2("Options","Options"),"settings",toggle_settings)
 
@@ -2196,6 +2268,7 @@ func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	snapshot = sim.snapshot()
 	var summary: Dictionary = sim.overview()
 	city_label.text = str(snapshot.map.name) if not sim.is_debug() else "DEBUG · "+str(snapshot.map.name)
+	update_debug_storm_button()
 	city_label.tooltip_text = FRONT_VERSION+" · "+tr2("Seed ","Graine ")+str(snapshot.seed)
 	date_label.text = "%s %d · %02d:00" % [tr2("Day","Jour"),sim.day(),sim.hour()]
 	var supply: Dictionary = sim.supply_report()
@@ -2262,6 +2335,7 @@ func refresh(reset: bool = false, preserve_progress: bool = false) -> void:
 	update_building()
 	update_journal()
 	update_defeat_panel()
+	sync_achievements()
 	if tabs.current_tab == 3 or reset:
 		update_debug()
 	if snapshot.status != "active":
@@ -3081,6 +3155,10 @@ func build_defeat_panel() -> void:
 			defeat_dismissed = false
 			refresh(false)
 			update_defeat_panel(),true)
+	BastionUI.button(buttons,tr2("Statistics","Statistiques"),func():
+		defeat_dismissed = true
+		update_defeat_panel()
+		management.open_stats())
 	BastionUI.button(buttons,tr2("Read the journal","Consulter le journal"),func():
 		defeat_dismissed = true
 		update_defeat_panel()
@@ -3910,6 +3988,23 @@ func check_invariants() -> void:
 	management.summary("debug_check",tr2("The current state passed the invariant check.","L’état actuel respecte les invariants.") if issues.is_empty() else "\n".join(issues))
 	update_debug()
 
+# DEBUG only: a button beside the Encyclopedia starts or ends an ash storm.
+func update_debug_storm_button() -> void:
+	if not is_instance_valid(debug_storm_button): return
+	var shown: bool = sim != null and sim.is_debug()
+	if debug_storm_button.visible != shown:
+		debug_storm_button.visible = shown
+		adapt_layout()
+	if not shown: return
+	var active: bool = Simulation.Events.ash_storm_active(sim.state)
+	debug_storm_button.text = tr2("End the storm","Arrêter la tempête") if active else tr2("Ash storm","Tempête de cendre")
+	debug_storm_button.tooltip_text = tr2("DEBUG · starts an ash storm for %d hours, or ends the one under way.","DEBUG · lance une tempête de cendre de %d heures, ou arrête celle en cours.") % Simulation.Events.ASH_STORM_HOURS
+
+func toggle_debug_storm() -> void:
+	if sim == null or not sim.is_debug(): return
+	sim.debug_toggle_ash_storm()
+	refresh()
+
 func update_debug() -> void:
 	management.update_diagnostics()
 
@@ -4084,6 +4179,7 @@ func build_partner_offer(parent: Node, index: int) -> void:
 	var trust := BastionUI.metric(facts,tr2("Trust","Confiance"))
 	var journey := BastionUI.metric(facts,tr2("Journey","Trajet"))
 	var risk := BastionUI.metric(facts,tr2("Risk","Risque"))
+	var situation := BastionUI.label(parent,"",14)
 	var data := BastionUI.card(parent,tr2("Current offers","Offres en cours"))
 	var renewal := BastionUI.label(data,"",13,MUTED)
 	var table := BastionUI.table(data,[tr2("Goods per lot","Biens par lot"),tr2("Lots","Lots"),tr2("Price","Prix")],220)
@@ -4094,7 +4190,8 @@ func build_partner_offer(parent: Node, index: int) -> void:
 		trust.text = "%d / 100" % int(current.trust)
 		journey.text = "%d %s" % [ExternalMarket.travel_days(current),tr2("days","jours")]
 		risk.text = "%d %%" % ExternalMarket.risk(current)
-		renewal.text = tr2("Offer renewal: day %d","Renouvellement des offres : jour %d") % (int(current.next)+1)
+		situation.text = tr2("Situation: %s · pacts: %s","Situation : %s · pactes : %s") % [Simulation.PartnerLife.situation(sim.state,index,Simulation.Intel.knowledge(sim.state,"partner%d" % index),language),Simulation.PartnerLife.pact_names(current,language)]
+		renewal.text = tr2("No trade with this bastion for now.","Pas de commerce avec ce bastion pour l’instant.") if ExternalMarket.closed(current) else tr2("Offer renewal: day %d","Renouvellement des offres : jour %d") % (int(current.next)+1)
 		var goods: Array = []
 		for key in current.goods:
 			var offer: Dictionary = current.offer.get(key,{})

@@ -8,6 +8,7 @@ extends RefCounted
 const Burners = preload("res://simulation/burners.gd")
 const Revolution = preload("res://simulation/revolution.gd")
 const ExternalMarket = preload("res://simulation/external_market.gd")
+const PartnerLife = preload("res://simulation/partner_life.gd")
 const Locale = preload("res://presentation/localization.gd")
 
 const MAX_BUDGET := 10 # jetons a day for the most detailed reports
@@ -190,7 +191,11 @@ static func report(sim, target: String, lang: String) -> Array:
 				if i >= m.partners.size(): return out
 				var partner: Dictionary = m.partners[i]
 				out.append(say2(lang,"%s sees you as %s.","%s vous considère comme %s.") % [partner.name,say2(lang,"a stranger","un inconnu") if int(partner.trust) < 30 else (say2(lang,"a partner","un partenaire") if int(partner.trust) < 70 else say2(lang,"a friend","un ami"))])
-				if k >= TIERS[1]: out.append(say2(lang,"Its stalls will be restocked on day %d.","Ses étals seront renouvelés le jour %d.") % (int(partner.next)+1))
+				out.append(say2(lang,"Its situation: %s.","Sa situation : %s.") % PartnerLife.situation(sim.state,i,k,lang))
+				if k >= TIERS[1] and not bool(partner.get("fallen",false)): out.append(say2(lang,"Its stalls will be restocked on day %d.","Ses étals seront renouvelés le jour %d.") % (int(partner.next)+1))
+				if k >= TIERS[2] and partner.has("prosperity") and not bool(partner.fallen):
+					var value: int = int(partner.prosperity)
+					out.append(say2(lang,"Its stores are %s.","Ses réserves sont %s.") % (say2(lang,"almost empty","presque vides") if value < 20 else (say2(lang,"thin","maigres") if value < 45 else (say2(lang,"fair","correctes") if value < 75 else say2(lang,"plentiful","abondantes")))))
 				if k >= TIERS[2]: out.append(say2(lang,"Your informants know its roads: caravan risk cut by a quarter.","Vos informateurs connaissent ses routes : risque des caravanes réduit d'un quart."))
 				if k >= TIERS[3]: out.append(say2(lang,"Your informants know every pass: caravan risk halved.","Vos informateurs connaissent chaque passage : risque des caravanes réduit de moitié."))
 	return out

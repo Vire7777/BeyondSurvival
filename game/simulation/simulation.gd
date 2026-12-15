@@ -18,6 +18,10 @@ const Research = preload("res://simulation/research.gd")
 const Burners = preload("res://simulation/burners.gd")
 const Events = preload("res://simulation/events.gd")
 const Revolution = preload("res://simulation/revolution.gd")
+const Elections = preload("res://simulation/elections.gd")
+const Demands = preload("res://simulation/advisor_demands.gd")
+const PartnerLife = preload("res://simulation/partner_life.gd")
+const Stats = preload("res://simulation/statistics.gd")
 const Society = preload("res://simulation/society.gd")
 const Intel = preload("res://simulation/intel.gd")
 const RootCult = preload("res://simulation/events_root.gd")
@@ -133,6 +137,7 @@ func hour() -> int:
 
 func log_fact(kind: String, data: Dictionary) -> void:
 	count_reign(kind,data)
+	Stats.on_fact(state,kind,data)
 	Scenario.on_fact(state,kind,data)
 	state.history.append({"tick":int(state.tick),"kind":kind,"data":data.duplicate(true)})
 	if state.history.size() > 200:
@@ -198,6 +203,15 @@ func smugglers_open() -> bool:
 	var den: Dictionary = agents.building_for("B28")
 	return not den.is_empty() and int(den.get("closed_until",0)) <= day()
 
+# Pacts with a partner bastion (partner_life.gd): trade, defence, welcome, alliance.
+func command_pact(partner: int, kind: String) -> bool:
+	if state.status != "active": return false
+	return PartnerLife.sign(self,partner,kind)
+
+func command_end_pact(partner: int, kind: String) -> bool:
+	if state.status != "active": return false
+	return PartnerLife.cancel(self,partner,kind)
+
 func command_trade_buy(partner: int, key: String, lots: int) -> int:
 	if state.status != "active" or not trading_post_open(): return 0
 	var bought: int = ExternalMarket.order_from(state,economy,partner,key,lots)
@@ -242,6 +256,11 @@ func command_intel_budget(target: String, jetons: int) -> bool:
 	if not Intel.set_budget(state,target,jetons): return false
 	log_fact("intel_budget",{"target":target,"jetons":clampi(jetons,0,Intel.MAX_BUDGET)})
 	return true
+
+# Election campaign (decision 2026-12-15): one of the actions, once per campaign.
+func command_campaign(action: String) -> Dictionary:
+	if state.status != "active": return {}
+	return Elections.campaign(self,action,day())
 
 # The Patient Root (decision 2026-12-14): with full knowledge, the guards raid the cult.
 func command_root_arrest() -> bool:
@@ -334,6 +353,14 @@ func unique_building_exists(definition_id: String) -> bool:
 
 func is_debug() -> bool:
 	return state.get("game_setup",{}).get("mode","") == "debug"
+
+# DEBUG only: starts an ash storm at once (or ends the one under way), without the event.
+func debug_toggle_ash_storm() -> bool:
+	if not is_debug(): return false
+	var ev: Dictionary = Events.ensure(self)
+	if Events.ash_storm_active(state): ev.ash_storm_until = 0
+	else: ev.ash_storm_until = int(state.tick)+Events.ASH_STORM_HOURS
+	return Events.ash_storm_active(state)
 
 func can_construct_at(definition_id: String, parcel_id: String, level: int = 1, debug_override: bool = false) -> bool:
 	if level not in [1,2,3] or unique_building_exists(definition_id):
@@ -674,14 +701,19 @@ func step() -> bool:
 				log_fact("death",{"id":departed_id,"cause":departed.death_cause,"hunger":departed.hunger_stress,"thirst":departed.thirst_stress})
 			else:
 				log_fact("emigration",{"id":departed_id})
+				PartnerLife.on_emigrant(self)
 			visual_paths.erase(departed_id)
 		economy.close_daily_accounts()
 		Burners.daily(self,d)
 		Intel.daily(self,d)
 		RootCult.daily(self,d)
 		Revolution.daily(self,d)
+		Elections.daily(self,d)
+		Demands.daily(self,d)
+		PartnerLife.daily(self,d)
 		Events.daily(self,d)
 		Support.weekly(self,d)
+		Stats.daily(self,d)
 		Scenario.daily(self,d)
 		count_reign("",{})
 		state.reign.peak = maxi(int(state.reign.peak),int(overview().alive))
@@ -896,6 +928,10 @@ func errors() -> Array[String]:
 	issues.append_array(Burners.errors(state))
 	issues.append_array(Events.errors(state))
 	issues.append_array(Revolution.errors(state))
+	issues.append_array(Elections.errors(state))
+	issues.append_array(Demands.errors(state))
+	issues.append_array(PartnerLife.errors(state))
+	issues.append_array(Stats.errors(state))
 	issues.append_array(Intel.errors(state))
 	issues.append_array(RootCult.errors(state))
 	issues.append_array(Scenario.errors(state))

@@ -31,6 +31,9 @@ const Revolution = preload("res://simulation/revolution.gd")
 const Scenario = preload("res://simulation/scenario.gd")
 const Bestiary = preload("res://simulation/events_bestiary.gd")
 const RootCult = preload("res://simulation/events_root.gd")
+const Elections = preload("res://simulation/elections.gd")
+const Demands = preload("res://simulation/advisor_demands.gd")
+const PartnerLife = preload("res://simulation/partner_life.gd")
 # Service buildings the residents may demand (ultimatum events).
 const DEMANDED := ["B41","B32","B12","B17","B13","B11","B36","B15"]
 const EVENT_IDS := ["rondes_children","mafia_first","mafia_next","assembly_request","food_strain","homeless","wage_petition","refugees","artist_mural","theft","burned_bastion","town_map","rare_object","ignifers","stray_animal","ultimatum","ghosts","voilard_hunt","brothel_question","faith_clash","mafia_racket","origin_demand","drug_trade","white_death","ash_storm","cendriers","sealed_warehouse","crocheuse_chant","offerts","bribed_councillor","meat_restaurant","lender","apple_counter","closed_ward","tribute_extra"]
@@ -143,6 +146,14 @@ static func daily(sim, day: int) -> void:
 	if forced != "":
 		open(sim,forced,day,rng_for(sim,"revolution%d" % day))
 		if not ev.pending.is_empty(): return
+	# The election calendar, an advisor's letter, then news of the partners, come before
+	# any drawn event.
+	# One letter at a time: a queue is only read when the ones before it are empty.
+	for source in [Elections,Demands,PartnerLife]:
+		var queued: String = source.next_event(sim)
+		if queued != "":
+			open(sim,queued,day,rng_for(sim,queued+str(day)))
+			if not ev.pending.is_empty(): return
 	if day < int(ev.next_day): return
 	var rng := rng_for(sim,"draw%d" % day)
 	ev.next_day = day+rng.randi_range(MIN_GAP,MAX_GAP)
@@ -274,6 +285,9 @@ static func weight(sim, id: String, day: int) -> float:
 # Facts fixed when the event opens (who, what, which building).
 static func prepare(sim, id: String, rng: RandomNumberGenerator) -> Dictionary:
 	if id in Revolution.ids(): return Revolution.prepare(sim,id)
+	if id in Elections.ids(): return Elections.prepare(sim,id)
+	if id in Demands.ids(): return Demands.prepare(sim,id)
+	if id in PartnerLife.ids(): return PartnerLife.prepare(sim,id)
 	if id in Politics.ids(): return Politics.prepare(sim,id,rng)
 	if id in Bestiary.ids(): return Bestiary.prepare(sim,id,rng)
 	if id in RootCult.ids(): return RootCult.prepare(sim,id,rng)
@@ -398,6 +412,9 @@ static func options(sim) -> Array:
 	if p.is_empty(): return []
 	var d: Dictionary = p.data
 	if str(p.id) in Revolution.ids(): return Revolution.options(sim,str(p.id))
+	if str(p.id) in Elections.ids(): return Elections.options(sim,str(p.id))
+	if str(p.id) in Demands.ids(): return Demands.options(sim,str(p.id))
+	if str(p.id) in PartnerLife.ids(): return PartnerLife.options(sim,str(p.id))
 	if str(p.id) in Politics.ids(): return Politics.options(sim,str(p.id),d)
 	if str(p.id) in Bestiary.ids(): return Bestiary.options(sim,str(p.id),d)
 	if str(p.id) in RootCult.ids(): return RootCult.options(sim,str(p.id),d)
@@ -507,7 +524,9 @@ static func options(sim) -> Array:
 # The faithful's request offers no advisor choices: they want the leader's word.
 static func council_allowed(sim) -> bool:
 	# An uprising is faced by the leader alone: the advisors cannot answer it.
-	return not str(pending(sim).get("id","")) in ["welcome","scenario_letter","assembly_request","ultimatum","insurrection","advisor_plot"]
+	var id: String = str(pending(sim).get("id",""))
+	if id in Elections.ids() or id in Demands.ids() or id in PartnerLife.ids(): return false
+	return not id in ["welcome","scenario_letter","assembly_request","ultimatum","insurrection","advisor_plot"]
 
 static func weights_of(advisor: Dictionary) -> Dictionary:
 	var weights: Dictionary = LEANINGS.get(str(advisor.leaning),{}).duplicate()
@@ -612,7 +631,7 @@ static func resolve(sim, option_id: String, by_council: bool = false) -> bool:
 	return true
 
 static func cooldown(id: String) -> int:
-	if id in Revolution.ids(): return 0
+	if id in Revolution.ids() or id in Elections.ids() or id in Demands.ids() or id in PartnerLife.ids(): return 0
 	if id in Politics.ids(): return Politics.cooldown(id)
 	if id in Bestiary.ids(): return Bestiary.cooldown(id)
 	if id in RootCult.ids(): return RootCult.cooldown(id)
@@ -626,6 +645,12 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> v
 		if result.has("key"):
 			ensure(sim).outcome = {"event":id,"key":str(result.key),"values":result.get("values",{})}
 			sim.log_fact("event_outcome",{"event":id,"outcome":str(result.key)})
+		return
+	if id in Elections.ids() or id in Demands.ids() or id in PartnerLife.ids():
+		var told: Dictionary = Elections.apply(sim,id,option,day) if id in Elections.ids() else (Demands.apply(sim,id,option,d,day) if id in Demands.ids() else PartnerLife.apply(sim,id,option,d,day))
+		if told.has("key"):
+			ensure(sim).outcome = {"event":id,"key":str(told.key),"values":told.get("values",{})}
+			sim.log_fact("event_outcome",{"event":id,"outcome":str(told.key)})
 		return
 	if id in Bestiary.ids():
 		Bestiary.apply(sim,id,option,d,day)
@@ -1370,7 +1395,9 @@ static func describe(sim, lang: String) -> Dictionary:
 	if d.has("stolen"): values.stolen = int(d.stolen)
 	if d.has("stock"): values.stock = say(all.get("stocks",{}).get(str(d.stock),{}),lang)
 	if str(p.id) == "root_foiled": values.action = RootCult.action_text(sim,str(d.get("kind","")),d,lang)
-	var body: String = say(t.variants.get(str(d.get("variant",d.get("building",""))),{}),lang) if t.has("variants") else say(t.get("text",""),lang)
+	# A letter with variants falls back on its plain text when the variant is not written.
+	var variant: String = str(d.get("variant",d.get("building","")))
+	var body: String = say(t.variants[variant],lang) if t.has("variants") and t.variants.has(variant) else say(t.get("text",""),lang)
 	if d.has("building") and str(p.id) == "ultimatum": values.building = say(all.services.get(str(d.building),{}),lang)
 	for k in ["faith_a","faith_b","dominant","faith"]:
 		if d.has(k): values[k] = say(all.faiths.get(str(int(d[k])),{}),lang)
@@ -1381,12 +1408,13 @@ static func describe(sim, lang: String) -> Dictionary:
 		values.merge({"Il":"Elle" if f else "Il","il":"elle" if f else "il","e":"e" if f else "","He":"She" if f else "He","he":"she" if f else "he","his":"her" if f else "his"},true)
 	if d.has("place"): values.place = say(sim.catalog.data.buildings.get(str(d.place),{}),lang)
 	if d.has("faction"): values.faction = say(all.get("factions",{}).get(str(d.faction),{}),lang)
+	if d.has("rival_leaning"): values.rival_leaning = say(all.leanings.get(str(d.rival_leaning),{}),lang)
 	for k in ["raw","fuel_wanted"]:
 		if d.has(k): values[k] = int(d[k]/1000)
 	var choices: Array = []
 	for option in options(sim):
 		choices.append({"id":option.id,"label":fill(say(t.options.get(str(option.id),option.id),lang),values)})
-	return {"id":p.id,"title":say(t.get("title",""),lang),"body":fill(body,values),"options":choices,"council":council_allowed(sim),"deadline":say(all.meta.wait,lang),"ask":say(all.meta.ask,lang),"let":say(all.meta.council,lang),"advice_title":say(all.meta.advice_title,lang)}
+	return {"id":p.id,"title":fill(say(t.get("title",""),lang),values),"body":fill(body,values),"options":choices,"council":council_allowed(sim),"deadline":say(all.meta.wait,lang),"ask":say(all.meta.ask,lang),"let":say(all.meta.council,lang),"advice_title":say(all.meta.advice_title,lang)}
 
 # One line per advisor: name, leaning, traits, trust.
 static func advisor_line(advisor: Dictionary, lang: String, trust_text: String = "") -> String:

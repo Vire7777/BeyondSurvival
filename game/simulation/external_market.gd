@@ -112,16 +112,44 @@ static func draw_goods(partner: Dictionary, rng: RandomNumberGenerator) -> void:
 		if int(GOODS[key].sellers) >= 3 or rng.randi_range(1,3) <= int(GOODS[key].sellers):
 			partner.goods.append(key)
 
+# --- The partners' own lives (partner_life.gd) ---------------------------------------------
+
+# A fallen or besieged partner, or one in quarantine, neither sells nor buys.
+static func closed(partner: Dictionary) -> bool:
+	return bool(partner.get("fallen",false)) or str(partner.get("crisis",{}).get("kind","")) == "siege" or int(partner.get("quarantine_until",-1)) >= 0
+
+# More to sell, a little cheaper, when it thrives; less and dearer when it struggles.
+static func life_lots(partner: Dictionary) -> float:
+	var value: int = int(partner.get("prosperity",60))
+	return 1.3 if value >= 75 else (1.0 if value >= 45 else 0.6)
+
+static func life_price(partner: Dictionary) -> float:
+	var value: int = int(partner.get("prosperity",60))
+	var factor: float = 0.95 if value >= 75 else (1.0 if value >= 45 else 1.15)
+	var pacts: Dictionary = partner.get("pacts",{})
+	if bool(pacts.get("alliance",false)): factor *= 0.85
+	elif bool(pacts.get("trade",false)): factor *= 0.9
+	return factor
+
+static func life_pay(partner: Dictionary) -> float:
+	var pacts: Dictionary = partner.get("pacts",{})
+	return 1.15 if bool(pacts.get("alliance",false)) else (1.1 if bool(pacts.get("trade",false)) else 1.0)
+
 static func refresh_offer(partner: Dictionary, today: int, rng: RandomNumberGenerator) -> void:
 	partner.next = today+rng.randi_range(5,10)
 	draw_goods(partner,rng)
 	partner.offer = {}
+	if closed(partner):
+		partner.demand = {}
+		return
+	var famine: bool = str(partner.get("crisis",{}).get("kind","")) == "famine"
 	for key in GOODS:
 		if not key in partner.goods: continue
+		if famine and key in ["R05.portion","R06.potable"]: continue
 		var spec: Dictionary = GOODS[key]
-		var lots: int = rng.randi_range(int(spec.lots[0]),int(spec.lots[1]))
+		var lots: int = maxi(1,int(round(rng.randi_range(int(spec.lots[0]),int(spec.lots[1]))*life_lots(partner))))
 		var factor: float = rng.randf_range(FACTOR_MIN,FACTOR_MAX)
-		partner.offer[key] = {"lots":lots,"price":whole(float(spec.price)*factor*trust_factor(partner))}
+		partner.offer[key] = {"lots":lots,"price":whole(float(spec.price)*factor*trust_factor(partner)*life_price(partner))}
 	refresh_demand(partner,rng)
 
 static func refresh_demand(partner: Dictionary, rng: RandomNumberGenerator) -> void:
@@ -134,7 +162,7 @@ static func refresh_demand(partner: Dictionary, rng: RandomNumberGenerator) -> v
 	for key in wanted.slice(0,rng.randi_range(2,3)):
 		var units: int = rng.randi_range(int(DEMANDS[key][0]),int(DEMANDS[key][1]))
 		var factor: float = rng.randf_range(FACTOR_MIN,FACTOR_MAX)
-		var price: int = maxi(100,int(round(float(EXPORTS[key])*factor*(0.8+float(int(partner.trust))*0.002)/100.0))*100)
+		var price: int = maxi(100,int(round(float(EXPORTS[key])*factor*(0.8+float(int(partner.trust))*0.002)*life_pay(partner)/100.0))*100)
 		partner.demand[key] = {"units":units,"sent":0,"price":price}
 
 # Units of a good a partner still wants this cycle.
@@ -155,7 +183,7 @@ static func daily(state: Dictionary, economy, ledger) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.state = int(m.rng)
 	for partner in m.partners:
-		if int(partner.next) <= today: refresh_offer(partner,today,rng)
+		if int(partner.next) <= today or (closed(partner) and not partner.offer.is_empty()): refresh_offer(partner,today,rng)
 	var waiting: Array = []
 	for caravan in m.caravans:
 		if int(caravan.arrival) > today or not arrive(state,m,caravan,economy,ledger,rng):
@@ -168,6 +196,21 @@ static func daily(state: Dictionary, economy, ledger) -> void:
 # Returns true once the caravan is done (delivered, paid or lost).
 static func arrive(state: Dictionary, m: Dictionary, caravan: Dictionary, economy, ledger, rng: RandomNumberGenerator) -> bool:
 	var partner: Dictionary = m.partners[int(caravan.partner)]
+	# A besieged partner's caravans wait for the siege to end.
+	if str(partner.get("crisis",{}).get("kind","")) == "siege": return false
+	if partner.has("prosperity") and not caravan.get("boosted",false):
+		caravan.boosted = true
+		partner.prosperity = mini(100,int(partner.prosperity)+1+int(int(caravan.value)/5000))
+	# Trading on with a partner in an epidemic may bring the sickness home.
+	if caravan.kind == "buy" and bool(partner.get("crisis",{}).get("open_trade",false)) and not caravan.get("checked",false):
+		caravan.checked = true
+		if rng.randf() < 0.4:
+			var people: Array = state.residents.filter(func(p): return p.alive and p.presence == "resident")
+			var count: int = mini(people.size(),rng.randi_range(3,6))
+			for i in range(count):
+				var p: Dictionary = people.pop_at(rng.randi_range(0,people.size()-1))
+				p.health = maxi(1,int(p.health)-15)
+			state.history.append({"tick":int(state.tick),"kind":"partner_sickness","data":{"partner":str(partner.name),"count":count}})
 	if not caravan.get("rolled",false):
 		caravan.rolled = true
 		if rng.randi_range(1,100) <= risk(partner):
@@ -230,7 +273,7 @@ static func order(state: Dictionary, economy, key: String, need: int, budget: in
 	while need-ordered > 0:
 		var best: int = -1
 		for i in range(m.partners.size()):
-			if i in tried: continue
+			if i in tried or closed(m.partners[i]): continue
 			var offer: Dictionary = m.partners[i].offer.get(key,{})
 			if offer.is_empty() or int(offer.lots) <= 0: continue
 			if max_price >= 0 and int(offer.price) > max_price: continue
@@ -282,6 +325,7 @@ static func order_from(state: Dictionary, economy, index: int, key: String, lots
 	var m: Dictionary = ensure(state)
 	if index < 0 or index >= m.partners.size() or not GOODS.has(key): return 0
 	var partner: Dictionary = m.partners[index]
+	if closed(partner): return 0
 	var offer: Dictionary = partner.offer.get(key,{})
 	if offer.is_empty(): return 0
 	var price: int = int(offer.price)
@@ -309,6 +353,7 @@ static func export_to(state: Dictionary, ledger, index: int, key: String, units:
 static func send(state: Dictionary, ledger, index: int, key: String, units: int, reason: String) -> int:
 	var m: Dictionary = ensure(state)
 	var partner: Dictionary = m.partners[index]
+	if closed(partner): return 0
 	units = mini(units,mini(demand_left(partner,key),int(ledger.amount(key)/1000)))
 	if units <= 0: return 0
 	var value: int = export_price(partner,key)*units

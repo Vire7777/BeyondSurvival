@@ -14,6 +14,9 @@ var people_pages: VBoxContainer
 var building_pages: VBoxContainer
 var economy_pages: VBoxContainer
 var politics_pages: VBoxContainer
+var journal_pages: VBoxContainer
+var stats_refs: Dictionary = {}
+const StatsView = preload("res://presentation/stats_view.gd")
 var expedition_pages: VBoxContainer
 var stock_filter := 0
 var people_filter := 0
@@ -298,9 +301,14 @@ func build_economy(parent: VBoxContainer) -> Array:
 	var trade_columns := UI.row(trade)
 	var trade_left := UI.column(trade_columns,1.65)
 	var partners := UI.card(trade_left,t("Trade partners","Bastions partenaires"))
-	table_for(partners,"trade",[t("Bastion","Bastion"),t("Trust","Confiance"),t("Journey","Trajet"),t("Risk","Risque"),t("Next offer","Nouvelle offre")],150)
+	table_for(partners,"trade",[t("Bastion","Bastion"),t("Situation","Situation"),t("Trust","Confiance"),t("Journey","Trajet"),t("Risk","Risque"),t("Next offer","Nouvelle offre")],150)
 	actions["partner"] = UI.button(partners,t("Show on the map","Voir sur la carte"),main.open_partner)
 	tables.trade.item_selected.connect(refresh_trade)
+	var pacts := UI.card(trade_left,t("Pacts with the selected bastion","Pactes avec le bastion sélectionné"))
+	summaries["pacts"] = UI.label(pacts,"")
+	var pact_row := UI.row(pacts)
+	for kind in PACTS:
+		actions["pact_"+kind] = UI.button(pact_row,"",toggle_pact.bind(kind))
 	var offer_card := UI.card(trade_left,t("Offer of the selected bastion","Offre du bastion sélectionné"))
 	table_for(offer_card,"offer",[t("Good","Bien"),t("Lots left","Lots restants"),t("Lot","Lot"),t("Price per lot","Prix du lot")],150).item_selected.connect(refresh_trade)
 	var buy_row := UI.row(offer_card)
@@ -331,7 +339,7 @@ func build_economy(parent: VBoxContainer) -> Array:
 	return [stocks,loan,trade_policy]
 
 func build_politics(parent: VBoxContainer) -> Array:
-	politics_pages = UI.pages(parent,[t("Rations and tax","Rations et impôt"),t("Laws","Lois"),t("Council","Conseil"),t("Organizations","Organisations"),t("Burners","Brûleurs"),t("Army","Armée"),t("Intelligence","Renseignement")])
+	politics_pages = UI.pages(parent,[t("Rations and tax","Rations et impôt"),t("Laws","Lois"),t("Council","Conseil"),t("Organizations","Organisations"),t("Burners","Brûleurs"),t("Army","Armée"),t("Intelligence","Renseignement"),t("Elections","Élections")])
 	var policies := UI.row(UI.view(politics_pages,0))
 	var ration := UI.card(UI.column(policies),t("Public rations","Rations publiques"))
 	var tax := UI.card(UI.column(policies),t("Income tax","Impôt sur le revenu"))
@@ -355,7 +363,71 @@ func build_politics(parent: VBoxContainer) -> Array:
 	var reply := summaries_for(UI.column(tribute),"tribute",t("Reply to the tribute","Répondre au tribut"))
 	build_army(UI.view(politics_pages,5))
 	build_intel(UI.view(politics_pages,6))
+	build_elections(UI.view(politics_pages,7))
 	return [ration,tax,org_controls,projects,demands,reply]
+
+# --- Elections and advisors' demands (decision 2026-12-15) -----------------------------------
+
+const CAMPAIGN := [
+	["feast","Public feast","Fête publique","One portion of food for every adult. Everyone's opinion rises a little.","Une portion de vivres par adulte. L’opinion de tous monte un peu."],
+	["tokens","Tokens for the poorest","Jetons aux plus pauvres","2 tokens to each adult in the poorer half. Their opinion rises.","2 jetons à chaque adulte de la moitié la plus pauvre. Leur opinion monte."],
+	["speech","Speech","Discours","Free. Convinces some of the undecided.","Gratuit. Convainc une partie des indécis."],
+	["promise_tax","Promise a lower tax","Promettre une baisse d’impôt","Everyone's opinion rises now. Once elected, you must lower the tax by 5 points within 10 days.","L’opinion de tous monte tout de suite. Une fois élu, il faudra baisser l’impôt de 5 points en 10 jours."],
+	["promise_rations","Promise full rations","Promettre des rations complètes","Everyone's opinion rises now. Once elected, rations must stay full for 15 days.","L’opinion de tous monte tout de suite. Une fois élu, les rations devront rester complètes pendant 15 jours."],
+	["intimidate","Send the guard to the rival's friends","Envoyer la garde chez les amis du rival","Weakens the rival, but pushes the bastion towards dictatorship, and may be found out.","Affaiblit le rival, mais pousse le bastion vers la dictature, et peut se savoir."],
+]
+
+func build_elections(page: VBoxContainer) -> void:
+	var columns := UI.row(page)
+	var left := UI.column(columns,1.3)
+	summaries_for(left,"election",t("The next vote","Le prochain scrutin"))
+	var campaign := UI.card(left,t("Campaign","Campagne"))
+	summaries["campaign_note"] = UI.label(campaign,"")
+	for item in CAMPAIGN:
+		var row := UI.row(campaign)
+		var b := UI.button(row,t(item[1],item[2]),run_campaign.bind(str(item[0])))
+		b.tooltip_text = t(item[3],item[4])
+		b.custom_minimum_size.x = 330
+		actions["campaign_"+str(item[0])] = b
+		summaries["campaign_"+str(item[0])] = UI.label(row,"",13)
+	summaries_for(UI.column(columns),"demands",t("Word given to the advisors","Parole donnée aux conseillers"),true)
+
+var campaign_message: String = ""
+
+func run_campaign(action: String) -> void:
+	if main.sim == null: return
+	var result: Dictionary = main.sim.command_campaign(action)
+	if result.is_empty(): return
+	main.refresh(false)
+	update_elections()
+	if action == "intimidate":
+		campaign_message = t("The guard's visit was found out: the whole bastion talks about it.","La visite de la garde s’est sue : tout le bastion en parle.") if bool(result.get("backfired",false)) else t("The rival's friends have understood. Nobody saw anything.","Les amis du rival ont compris. Personne n’a rien vu.")
+
+func campaign_status(why: String) -> String:
+	match why:
+		"": return t("possible","possible")
+		"no_campaign": return t("outside the campaign","hors campagne")
+		"done": return t("already done","déjà fait")
+		"food": return t("not enough food","pas assez de vivres")
+		"money": return t("treasury too low","trésor insuffisant")
+		"tax": return t("tax already minimal","impôt déjà minimal")
+		"no_rival": return t("no rival","aucun rival")
+		"no_guard": return t("no loyal guard","aucun garde fidèle")
+	return why
+
+func update_elections() -> void:
+	var sim = main.sim
+	if sim == null or not summaries.has("election"): return
+	summary("election","\n".join(Sim.Elections.lines(sim,main.language)))
+	var open: bool = Sim.Elections.campaigning(sim.state)
+	if not open: campaign_message = ""
+	summaries.campaign_note.text = campaign_message if campaign_message != "" else t("The campaign opens ten days before the vote. Each action can be taken once.","La campagne s’ouvre dix jours avant le scrutin. Chaque action ne peut être faite qu’une fois.") if not open else t("Each action can be taken once. Hover over an action to read what it does.","Chaque action ne peut être faite qu’une fois. Survolez une action pour lire son effet.")
+	for item in CAMPAIGN:
+		var why: String = Sim.Elections.blocked(sim,str(item[0]))
+		actions["campaign_"+str(item[0])].disabled = why != ""
+		summaries["campaign_"+str(item[0])].text = campaign_status(why)
+	var given: Array = Sim.Demands.lines(sim,main.language)
+	summary("demands",t("No word given to an advisor at the moment. Their requests arrive as letters; keeping your word raises their trust, and their followers' votes.","Aucune parole donnée à un conseiller en ce moment. Leurs demandes arrivent par lettre ; tenir parole fait monter leur confiance, et les voix de leurs partisans.") if given.is_empty() else "\n".join(given))
 
 # --- Intelligence (decision 2026-12-14) --------------------------------------------------
 # From the Council house: a daily budget per target fills a knowledge bar; the reports
@@ -441,7 +513,10 @@ func advisor_trust_text(a: Dictionary) -> String:
 	if k >= Sim.Intel.TIERS[1]: return Sim.Intel.trust_word(int(a.trust),main.language)
 	return t("unknown","inconnue")
 
-func build_journal(parent: VBoxContainer) -> void:
+func build_journal(root: VBoxContainer) -> void:
+	journal_pages = UI.pages(root,[t("Chronicle","Chronique"),t("Statistics","Statistiques")])
+	var parent := UI.view(journal_pages,0)
+	stats_refs = StatsView.build(UI.view(journal_pages,1),main.language)
 	var filter := OptionButton.new()
 	for caption in [t("All facts","Tous les faits"),t("Economy","Économie"),t("Population","Population"),t("Construction","Construction"),t("Expeditions","Expéditions"),t("Politics","Politiques")]:
 		filter.add_item(caption)
@@ -576,6 +651,19 @@ func update_overview(data: Dictionary, supply: Dictionary) -> void:
 		var definition: String = "B23" if promise.kind == "assembly" else str(promise.get("building",""))
 		var title: String = main.evolution_art.name_for(definition,1,main.language)
 		add_commitment(rows,"building:"+definition,title,int(promise.deadline),t("Promised","Promis") if promise.promised else t("Requested","Demandé"),"blueprint",definition)
+	# The vote, the campaign promises and the word given to the advisors.
+	var el: Dictionary = Sim.Elections.ensure(sim.state)
+	if Sim.Elections.campaigning(sim.state):
+		add_commitment(rows,"election",t("Election","Élection"),int(el.next_vote),t("Campaign under way","Campagne en cours"),"elections")
+	for i in range(el.promises.size()):
+		var promise: Dictionary = el.promises[i]
+		if bool(promise.get("pending",false)): continue
+		var what: String = t("Campaign promise: lower tax","Promesse de campagne : baisse d’impôt") if str(promise.kind) == "promise_tax" else t("Campaign promise: full rations","Promesse de campagne : rations complètes")
+		add_commitment(rows,"campaign:%d" % i,what,int(promise.deadline),t("Promised","Promis"),"elections")
+	var given: Array = Sim.Demands.ensure(sim.state).open
+	for i in range(given.size()):
+		var adv: Dictionary = Sim.Demands.advisor(sim,str(given[i].advisor))
+		add_commitment(rows,"demand:%d" % i,t("Word given to %s","Parole donnée à %s") % str(adv.get("name","")),int(given[i].deadline),t("Promised","Promis"),"elections")
 	var request: Dictionary = sim.state.economy.project
 	if not request.is_empty():
 		var project_name: String = main.evolution_art.name_for(str(request.bid),int(request.level),main.language)
@@ -608,6 +696,7 @@ func refresh_promise_detail() -> void:
 		"blueprint": actions.promise.text = t("Open the blueprint","Ouvrir la fiche de construction")
 		"project": actions.promise.text = t("Open the organization project","Voir le projet de l’organisation")
 		"site": actions.promise.text = t("Open construction site","Voir le chantier")
+		"elections": actions.promise.text = t("Open the elections","Voir les élections")
 
 func open_promise() -> void:
 	var row: Dictionary = commitments.get(UI.selection(tables.promises),{})
@@ -618,6 +707,7 @@ func open_promise() -> void:
 			main.choose_blueprint(str(row.target))
 		"project": open_politics(3)
 		"site": main.select_building(str(row.target))
+		"elections": open_politics(7)
 
 func update_people() -> void:
 	var content: Array = []
@@ -785,7 +875,9 @@ func update_economy() -> void:
 	var partners: Array = []
 	for i in market.partners.size():
 		var partner: Dictionary = market.partners[i]
-		partners.append([i,partner.name,"%d / 100" % int(partner.trust),t("%d days","%d jours") % Market.travel_days(partner),"%d %%" % Market.risk(partner),t("Day %d","Jour %d") % (int(partner.next)+1)])
+		var situation: String = Sim.PartnerLife.situation(sim.state,i,Sim.Intel.knowledge(sim.state,"partner%d" % i),main.language)
+		var closed: bool = Market.closed(partner)
+		partners.append([i,partner.name,situation,"%d / 100" % int(partner.trust),"—" if bool(partner.get("fallen",false)) else t("%d days","%d jours") % Market.travel_days(partner),"—" if bool(partner.get("fallen",false)) else "%d %%" % Market.risk(partner),"—" if closed else t("Day %d","Jour %d") % (int(partner.next)+1)])
 	UI.fill(tables.trade,partners)
 	refresh_trade()
 	var caravans: Array = []
@@ -843,6 +935,59 @@ func smuggle_selected() -> void:
 	main.sim.command_smuggler_buy(chosen(trade_inputs.smuggle_good),int(trade_inputs.smuggle.value))
 	main.update_economy()
 
+const PACTS := ["trade","defence","welcome","alliance"]
+
+func pact_label(kind: String) -> String:
+	match kind:
+		"trade": return t("trade pact","pacte commercial")
+		"defence": return t("defence pact","pacte de défense")
+		"welcome": return t("welcome pact","pacte d’accueil")
+		_: return t("full alliance","alliance complète")
+
+func pact_effect(kind: String) -> String:
+	match kind:
+		"trade": return t("Its goods cost 10 % less and it pays 10 % more for yours. Entry fee: 30 tokens. Needs trust 50.","Ses biens coûtent 10 % de moins et il paie 10 % de plus les vôtres. Droit d’entrée : 30 jetons. Confiance 50 requise.")
+		"defence": return t("It sends soldiers when the Burners attack us; we must help when it is besieged, or the pact breaks. Needs trust 60 and at least 2 soldiers.","Il envoie des soldats quand les Brûleurs nous attaquent ; nous devons l’aider quand il est assiégé, sinon le pacte se rompt. Confiance 60 et au moins 2 soldats requis.")
+		"welcome": return t("Its migrants come to us first, and more of its survivors if it falls; our emigrants go to it. Needs trust 40.","Ses migrants viennent d’abord chez nous, et davantage de rescapés s’il tombe ; nos émigrants partent chez lui. Confiance 40 requise.")
+		_: return t("The three pacts at once, with better prices and twice the help in battle. Needs the three pacts and trust 80.","Les trois pactes à la fois, avec de meilleurs prix et deux fois plus d’aide au combat. Les trois pactes et une confiance de 80 requis.")
+
+func toggle_pact(kind: String) -> void:
+	var index := selected_partner()
+	if index < 0: return
+	var partner: Dictionary = Sim.PartnerLife.partner(main.sim.state,index)
+	if bool(partner.get("pacts",{}).get(kind,false)): main.sim.command_end_pact(index,kind)
+	else: main.sim.command_pact(index,kind)
+	main.update_economy()
+
+func refresh_pacts(partner: Dictionary, index: int) -> void:
+	var sim = main.sim
+	if partner.is_empty():
+		summaries.pacts.text = t("Select a bastion to see its situation and the pacts you can sign with it.","Choisissez un bastion pour voir sa situation et les pactes possibles avec lui.")
+	else:
+		var lines: Array[String] = []
+		lines.append(t("Situation: %s.","Situation : %s.") % Sim.PartnerLife.situation(sim.state,index,Sim.Intel.knowledge(sim.state,"partner%d" % index),main.language))
+		if bool(partner.get("fallen",false)):
+			lines.append(t("Only ruins remain. Survivors may raise it again one day.","Il n’en reste que des ruines. Des survivants le relèveront peut-être un jour."))
+		else:
+			lines.append(t("Pacts in force: %s.","Pactes en vigueur : %s.") % Sim.PartnerLife.pact_names(partner,main.language))
+			if int(partner.get("quarantine_until",-1)) >= 0: lines.append(t("The road is closed by our quarantine until day %d.","La route est fermée par notre quarantaine jusqu’au jour %d.") % (int(partner.quarantine_until)+1))
+		summaries.pacts.text = "\n".join(lines)
+	for kind in PACTS:
+		var button: Button = actions["pact_"+kind]
+		var signed: bool = not partner.is_empty() and bool(partner.get("pacts",{}).get(kind,false))
+		button.text = (t("End the %s","Rompre le %s") if signed else t("Sign the %s","Signer le %s")) % pact_label(kind)
+		if kind == "alliance": button.text = (t("End the alliance","Rompre l’alliance") if signed else t("Form the alliance","Conclure l’alliance"))
+		var blocked: String = "" if partner.is_empty() else Sim.PartnerLife.pact_blocked(sim,index,kind)
+		button.disabled = partner.is_empty() or sim.state.status != "active" or (not signed and blocked != "")
+		var why: String = ""
+		match blocked:
+			"fallen": why = t("This bastion has fallen.","Ce bastion est tombé.")
+			"trust": why = t("Its trust is too low.","Sa confiance est trop basse.")
+			"pacts": why = t("The three pacts must be signed first.","Il faut d’abord les trois pactes.")
+			"soldiers": why = t("We need at least 2 soldiers.","Il nous faut au moins 2 soldats.")
+			"money": why = t("The treasury cannot pay the fee.","Le trésor ne peut pas payer le droit d’entrée.")
+		button.tooltip_text = pact_effect(kind)+("" if signed or why == "" else "\n"+why)+("\n"+t("Ending it lowers its trust a little.","Le rompre baisse un peu sa confiance.") if signed else "")
+
 func refresh_trade() -> void:
 	var sim = main.sim
 	if sim == null or trade_inputs.is_empty(): return
@@ -855,6 +1000,7 @@ func refresh_trade() -> void:
 	var index := selected_partner()
 	var partner: Dictionary = market.partners[index] if index >= 0 and index < market.partners.size() else {}
 	actions.partner.disabled = partner.is_empty()
+	refresh_pacts(partner,index)
 	var offers: Array = []
 	if not partner.is_empty():
 		for key in partner.offer:
@@ -866,6 +1012,8 @@ func refresh_trade() -> void:
 	var treasury: int = sim.economy.balance("public")
 	if partner.is_empty():
 		summaries.buy.text = t("Select a bastion, then a good.","Choisissez un bastion, puis un bien.")
+	elif Market.closed(partner):
+		summaries.buy.text = t("No trade with this bastion for now.","Pas de commerce avec ce bastion pour l’instant.")
 	elif not post:
 		summaries.buy.text = t("Trading with the partners needs an open trading post (B36).","Commercer avec les partenaires demande un comptoir (B36) ouvert.")
 	elif good == "" or not partner.offer.has(good):
@@ -935,6 +1083,7 @@ func update_politics() -> void:
 	UI.fill(tables.council,council,(str(council[0][0]) if not council.is_empty() else "") if selected == "" else selected)
 	refresh_councillor_detail()
 	update_intel()
+	update_elections()
 	var b: Dictionary = Sim.Burners.ensure(sim.state)
 	var relation := int(b.relation)
 	var refusal := maxi(0,relation-30)
@@ -1052,7 +1201,14 @@ func refresh_councillor_detail() -> void:
 	summary("councillor",t("Select a councillor.","Sélectionnez un conseiller."))
 	actions.councillor_advice.disabled = true
 
+# The end screen's "Statistics" button opens the Journal on its statistics page.
+func open_stats() -> void:
+	main.open_tab(2)
+	UI.activate(journal_pages,1)
+	StatsView.update_view(stats_refs,main.sim,main.language)
+
 func update_journal() -> void:
+	StatsView.update_view(stats_refs,main.sim,main.language)
 	var history: Array = main.sim.state.history
 	var content: Array = []
 	journal_facts.clear()

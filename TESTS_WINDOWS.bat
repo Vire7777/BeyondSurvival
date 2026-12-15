@@ -20,7 +20,7 @@ if errorlevel 1 (
 rem Every test runs even if a previous one failed. Tests stop themselves on a
 rem script error (watchdog in tests/test_base.gd), so this script cannot hang.
 set "FAILED="
-for %%T in (run_tests production_smoke mastery_smoke careers_ui_smoke maintenance_supply_smoke maintenance_ui_smoke ui_smoke management_ui_smoke storage_smoke bastion_setup_smoke economy_smoke leader_profile_smoke menu_smoke debug_mode_smoke determinism_smoke economy_loop_smoke scenery_smoke touch_smoke) do (
+for %%T in (run_tests production_smoke mastery_smoke careers_ui_smoke maintenance_supply_smoke maintenance_ui_smoke ui_smoke management_ui_smoke storage_smoke bastion_setup_smoke economy_smoke leader_profile_smoke menu_smoke debug_mode_smoke determinism_smoke economy_loop_smoke scenery_smoke touch_smoke elections_smoke partner_life_smoke stats_smoke) do (
   echo.
   echo ===== %%T =====
   "%GODOT%" --headless --path "%CD%\game" --script res://tests/%%T.gd

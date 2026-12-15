@@ -1097,6 +1097,25 @@ Toutes les sources de SOUPIR comptent : romans, The Bastion, In Search of Haven 
 - Au crépuscule, des allumeurs partent des résidences, empruntent les rues, allument les lampes une à une puis rentrent. Leur apparence est tirée chaque soir parmi les personnages existants, sans effet sur la population ou les stocks.
 - Les tournées et la lumière suivent l’horloge de la partie. Les lampes s’éteignent progressivement à l’aube.
 
+# Version 0.0.156 — vie des bastions partenaires, statistiques et succès
+
+- **Bouton DEBUG « Tempête de cendre »** sur l'écran du bastion : lance ou arrête une tempête de 6 heures (parties DEBUG seulement).
+- **Bastions partenaires vivants** : prospérité qui évolue et change leurs prix et leurs lots ; crises par lettre (famine, épidémie, siège des Brûleurs) où l'on aide ou non ; chute (ruine sur la carte, terres brûlées qui repoussent, rescapés à accueillir) puis renaissance au même endroit ou ailleurs ; quatre pactes (commercial, défense, accueil, alliance complète). La situation s'affiche dans le commerce, en rumeur sans informateurs.
+- **Statistiques** : courbes jour par jour, records, totaux du règne et moments marquants, dans Journal → Statistiques et depuis l'écran de fin.
+- **Succès** : 34 succès (dont 7 cachés), gardés d'une partie à l'autre, annoncés par une bannière, listés sur l'écran d'accueil. Aucun en DEBUG ; les tests automatiques n'écrivent jamais dans le fichier du joueur.
+- Correction : une seule lettre en attente à la fois entre élections, demandes et partenaires (elles étaient toutes retirées de leur file d'un coup) ; les titres d'événements remplissent maintenant leurs noms (« Les rescapés de {town} »).
+- Textes en quatre langues. Nouveaux tests `partner_life_smoke` (44 vérifications) et `stats_smoke` (31).
+
+# Version 0.0.155 — élections et demandes des conseillers
+
+- Une élection par an (tous les 30 jours), sauf en dictature. Dix jours avant, le conseiller le plus populaire se présente contre vous ; sans candidat, vote de confiance.
+- Chaque adulte vote selon son soutien, son attirance pour le rival et les consignes des autres conseillers.
+- Sondage avec marge d'erreur (resserrée par les informateurs), six actions de campagne dont deux promesses et l'intimidation par la garde.
+- Le jour du vote : laisser voter, truquer ou annuler. Une défaite honnête met fin au règne (écran de fin « Le bastion vous a remercié »).
+- Lettres de demande des conseillers selon leur orientation, avec délai ; tenir, refuser ou manquer sa parole change leur confiance.
+- Nouvel onglet Politiques → Élections ; engagements dans Projets et promesses. Textes en quatre langues.
+- Nouveau test `elections_smoke` (43 vérifications).
+
 # Version 0.0.154 — commandes tactiles
 
 - Pincer à deux doigts zoome sur le Bastion, le Plan et la Région ; glisser d'un doigt déplace la carte (comme la souris).

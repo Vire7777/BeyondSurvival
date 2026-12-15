@@ -139,7 +139,8 @@ func visible_terrain(coord: Vector2i) -> String:
 	# must use known terrain, never the underlying generated biome.
 	if not debug_reveal_all and int(region.get(REGION_SPEC.key(coord),{}).get("visited",-1)) < 0 and hex_distance(coord) > REVEAL_RADIUS:
 		return "unknown"
-	return str(cells.get(coord,"unknown"))
+	# The simulation's terrain wins: a fallen bastion's ruin, burned land growing back.
+	return str(region.get(REGION_SPEC.key(coord),{}).get("terrain",cells.get(coord,"unknown")))
 
 func toggle_debug_reveal() -> void:
 	debug_reveal_all = not debug_reveal_all

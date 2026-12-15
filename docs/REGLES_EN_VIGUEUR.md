@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.154** (15 décembre 2026).
+Version du jeu : **0.0.156** (15 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -175,6 +175,25 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
     | Prix de base | 2 j | 2 j | 3 j | 1 j | 3 j | 6 j | 5 j | 10 j | 20 j |
     | Quantité demandée | 10–40 | 10–40 | 5–25 | 10–40 | 10–30 | 2–10 | 2–10 | 1–6 | 1–2 |
   - **contrebandiers** : si leur comptoir (B28) existe, le Conseil peut leur acheter n'importe quel bien, livré tout de suite, au prix du lot dans le bastion multiplié par leur facteur du moment (1,5 à 2). Tout l'argent va à la pègre, qui paie 0,75 fois le prix du bastion à l'extérieur. Ces achats du Conseil n'entrent pas dans le bénéfice ponctionné.
+
+### La vie propre des bastions partenaires
+
+- **Prospérité** (0 à 100, 50 à 70 au départ) : elle dérive chaque jour (±3, avec un retour vers 60), baisse pendant une crise et monte un peu avec une alliance et chaque caravane reçue. Elle donne l'état du partenaire : florissant (75 et plus), stable (45 et plus), en difficulté, assiégé ou tombé.
+- **Effets sur le commerce** : un partenaire florissant vend des lots plus gros (×1,3) et moins cher (×0,95), un partenaire en difficulté des lots plus petits (×0,6) et plus cher (×1,15) mais paie mieux ses demandes (×1,1, ×1,15 en crise). Un pacte commercial baisse ses prix de 10 %, une alliance de 15 %. En famine, il ne vend ni vivres ni eau. Assiégé, tombé ou en quarantaine, il ne commerce plus : ses caravanes attendent la fin du siège.
+- **Crises** (pas avant le jour 12, une à la fois, plus probables quand la prospérité est basse) : chacune arrive par lettre.
+  - **famine** (10 jours) : donner ou vendre des portions, ou refuser ;
+  - **épidémie** (10 jours) : envoyer des médicaments, fermer les échanges (quarantaine) ou continuer à commercer, au risque qu'une caravane rapporte le mal (40 % : 3 à 6 habitants perdent de la santé) ;
+  - **siège des Brûleurs** (5 jours) : envoyer 3 soldats, des armes, 50 jetons, ou refuser. Le siège tombe d'autant moins que le partenaire est prospère et aidé. Les soldats envoyés reviennent ensuite, s'ils survivent.
+  Une aide fait monter la confiance ; un refus la fait baisser ; une famine ou une épidémie non aidée coûte 10 points de prospérité.
+- **Chute** (prospérité à 0 ou siège perdu) : le partenaire disparaît du commerce, ses pactes et caravanes sont perdus, sa case devient une ruine sur la carte, et les cases brûlées qui l'entouraient redeviennent peu à peu forêt ou plaine (10 à 30 jours chacune). Une lettre annonce ses rescapés (2 à 4 familles, 2 de plus avec un pacte d'accueil) : les accueillir, trier ou refuser.
+- **Renaissance** : 20 à 40 jours après la chute, des survivants le relancent, une fois sur deux sur le même site, sinon sous un nouveau nom ailleurs sur la carte (avec sa couronne de terre brûlée). Confiance 5, prospérité 35.
+- **Pactes** (Économie → Commerce extérieur, carte « Pactes avec le bastion sélectionné ») :
+  - **commercial** (confiance 50, droit d'entrée 30 jetons) : prix plus bas, demandes mieux payées ;
+  - **défense** (confiance 60) : il envoie ses soldats contre les assauts des Brûleurs (+8 de force par allié, le double avec une alliance) ; en retour, refuser de l'aider quand il est assiégé rompt le pacte de défense et l'alliance (−20 de confiance) ;
+  - **accueil** (confiance 40) : ses familles de migrants viennent chez vous (15 % de chance par jour), vos émigrants partent chez lui ;
+  - **alliance complète** (confiance 80, les trois autres signés) : tous les effets, renforcés.
+  Un pacte se rompt de lui-même si la confiance retombe 15 points sous son seuil ; l'annuler coûte 5 de confiance.
+- **Ce que le joueur sait** : les grandes nouvelles arrivent par lettre. Dans l'écran de commerce, la situation d'un partenaire n'est qu'une rumeur sans informateurs (connaissance sous 25), devient précise ensuite, avec sa tendance à partir de 50 et ses réserves à partir de 75 (rapport de renseignement).
 
 ## 8. Expéditions
 
@@ -372,6 +391,17 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Effets** : maillet à l'arrivée d'un événement (chuchotements pour un sabotage de la Racine), plume à la décision, chaîne au départ d'une expédition, papiers à la sauvegarde. Les sons d'une lettre (maillet, foule, radio, plume) s'arrêtent dès que la lettre se ferme.
 - **Volumes** (musique, sons d'ambiance, effets) réglables séparément dans les options et gardés d'une session à l'autre.
 
+## 12 quater bis. Élections et demandes des conseillers
+
+- **Calendrier** : une élection par an, soit tous les 30 jours (jour 31, puis 61…). Une dictature n'en tient pas : l'année passe sans vote.
+- **Le rival** : dix jours avant, une lettre ouvre la campagne. Se présente le conseiller qui attirerait le plus d'habitants : pour chaque adulte, une attirance de 0 à 1 selon l'orientation du conseiller (militaire : les gardes ; pègre : ses partisans ; marchand : les aisés ; fervent : les fidèles de son culte ; traditionaliste : les croyants et les anciens ; humaniste : les plus pauvres ; pragmatique : ceux qui ont faim). Un conseiller qui vous fait pleinement confiance (75 ou plus) ne se présente pas ; si aucun ne se présente, c'est un vote de confiance.
+- **Le vote** : chaque adulte vote seul. Pour vous : son soutien, ±4 pour chaque autre conseiller dont il partage l'orientation (+4 si ce conseiller vous fait confiance, 60 ou plus ; −4 s'il vous est hostile, 30 ou moins). Contre vous : 30 + 45 × son attirance pour le rival, ou 50 dans un vote de confiance. Un peu de hasard propre à chacun (±8). Il faut plus de la moitié des voix.
+- **Sondage** : une estimation, à ± 12 points près ; la marge se resserre jusqu'à ± 2 avec les informateurs sur le Conseil ou les dissidents.
+- **Campagne** (Politiques → Élections, chaque action une fois) : fête publique (une portion de vivres par adulte, soutien +3 pour tous) ; jetons aux plus pauvres (2 jetons à chaque adulte de la moitié la plus pauvre, +4) ; discours (gratuit, +2 aux indécis, soutien entre 35 et 65) ; promesse d'une baisse d'impôt de 5 points dans les 10 jours suivant l'élection (+3 pour tous) ; promesse de rations complètes pendant 15 jours (+3 pour tous) ; envoyer la garde chez les amis du rival (il faut un garde fidèle ; vers la dictature ; le rival perd 12 points d'attrait, mais 30 % de chances que cela se sache : soutien −4 pour tous, colère +10, le rival gagne 6 points).
+- **Le jour du vote**, vous choisissez : laisser voter (en cas de victoire, soutien +2, le bastion penche vers la république ; en cas de défaite, **fin du règne**, avec son écran de fin) ; truquer (vous gagnez toujours, le bastion penche vers la dictature ; 30 % de chances que cela se sache : soutien −6 pour tous, colère +20) ; annuler (soutien −4, colère +15, le bastion penche nettement vers la dictature ; les promesses tombent, comme rompues). Les promesses tenues donnent +2 à tous ; rompues, −5 et la colère monte.
+- **Demandes des conseillers** : tous les 6 à 10 jours (dès le jour 10), un conseiller écrit une lettre avec une demande selon son orientation : un militaire veut plus de soldats (s'il y a des postes) ou un impôt plus haut ; un marchand un impôt plus bas ; un traditionaliste un impôt plus haut ; un humaniste des rations complètes ou un impôt plus bas ; un pragmatique 6 jours de vivres en réserve ; un proche de la pègre 40 jetons pour ses amis ; un fervent 30 jetons pour son culte. Délai : 5 jours pour l'impôt, 10 pour le reste. Accepter et tenir parole : confiance +15 (un don payé tout de suite : +12) ; laisser passer le délai : −15 ; refuser : −8. La confiance pèse sur les élections (rival ou pas, consignes de vote).
+- Les engagements (élection, promesses de campagne, parole donnée) apparaissent dans Gestion → Projets et promesses.
+
 ## 12 quinquies. Révolution
 
 La seule façon de perdre le bastion de l'intérieur est d'être renversé. Deux chemins y mènent, et ils peuvent se rejoindre.
@@ -462,9 +492,19 @@ Un culte caché qui veut que le mycélium reprenne tout. Il est là dès le prem
 - **Biens des prisonniers** (après un attentat déjoué ou une rafle) : le Conseil confisque leur argent et leurs objets (outils, vêtements, meubles, reliques, qui rejoignent les réserves) : tout s'ils sont exécutés, 75 % s'ils sont chassés, 50 % s'ils sont relâchés. Relâchés, ils ne font plus partie de la Racine.
 
 
+## 12 octies. Statistiques et succès
+
+- **Statistiques** (Journal → Statistiques, et bouton « Statistiques » sur l'écran de fin) :
+  - courbes jour par jour : population, trésor, soutien moyen, jours de vivres et d'eau (un relevé chaque soir) ;
+  - records : plus d'habitants, plus gros trésor, plus haut soutien, plus longue période sans un mort ;
+  - totaux du règne : naissances, arrivées, départs, morts par cause, bâtiments, expéditions, lettres, élections, soulèvements, assauts, tributs refusés, pactes, partenaires tombés ;
+  - moments marquants : premier mort, identités atteintes, élections, assauts, chutes et renaissances de partenaires, alliances, créatures découvertes… (80 au plus).
+- **Succès** : 34, dont 7 cachés (« ??? » tant qu'ils ne sont pas obtenus). Ils valent pour toutes les parties et sont gardés sur l'ordinateur du joueur (`user://achievements.cfg`). Une bannière les annonce en jeu ; la page « Succès » de l'écran d'accueil les liste avec leur date. Les parties bac à sable et scénario en donnent, les parties DEBUG jamais.
+- **Bouton DEBUG « Tempête de cendre »** : en partie DEBUG seulement, il lance ou arrête une tempête de cendre de 6 heures.
+
 ## 13. Pas encore implémenté (prévu)
 
-- **Scénarios S07 Le Bastion des savants, S09 La République, S15 La Grande Alliance** : ils attendent les élections et les pactes entre bastions (la recherche existe depuis 0.0.144).
+- **Scénarios S07 Le Bastion des savants, S09 La République, S15 La Grande Alliance** : la recherche, les élections et les pactes existent désormais (0.0.144, 0.0.155, 0.0.156) ; il reste à les écrire.
 
 - **Équilibrage** : identités, révolution, Brûleurs, armée, complots et renseignement mesurés sur de longues parties (plus tard).
 - **Sauvegardes** : aucune compatibilité avec les anciennes sauvegardes avant la version 1.0.0.

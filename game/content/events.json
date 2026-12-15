@@ -3588,6 +3588,807 @@
           "en": "A discovery."
         }
       }
+    },
+    "election_called": {
+      "title": {
+        "fr": "La campagne s'ouvre",
+        "en": "The campaign opens",
+        "es": "Se abre la campaña",
+        "hu": "Megnyílik a kampány"
+      },
+      "variants": {
+        "rival": {
+          "fr": "Cher dirigeant, le bastion votera dans dix jours, le jour {vote_day}. Ce matin, {rival}, l'un des six conseillers ({rival_leaning}), a annoncé qu'{il} se présentait contre vous. {Il} a ses partisans, et {il} le sait.\n\nNotre premier sondage vous donne environ {poll} % des voix, à {margin} points près.\n\nVous pouvez faire campagne depuis Politiques → Élections : une fête publique, des jetons pour les plus pauvres, un discours, des promesses… ou une visite de la garde chez ses amis.",
+          "en": "Dear leader, the bastion will vote in ten days, on day {vote_day}. This morning {rival}, one of the six advisors ({rival_leaning}), announced that {he} is standing against you. {He} has followers, and {he} knows it.\n\nOur first poll gives you about {poll} % of the votes, give or take {margin} points.\n\nYou can campaign from Policies → Elections: a public feast, tokens for the poorest, a speech, promises… or a visit from the guard to {his} friends.",
+          "es": "Estimado dirigente, el bastión votará dentro de diez días, el día {vote_day}. Esta mañana {rival}, uno de los seis consejeros ({rival_leaning}), ha anunciado que se presenta contra usted. Tiene sus partidarios, y lo sabe.\n\nNuestro primer sondeo le da alrededor del {poll} % de los votos, con un margen de {margin} puntos.\n\nPuede hacer campaña desde Políticas → Elecciones: una fiesta pública, fichas para los más pobres, un discurso, promesas… o una visita de la guardia a sus amigos.",
+          "hu": "Kedves vezető, a bástya tíz nap múlva, a(z) {vote_day}. napon szavaz. Ma reggel {rival}, a hat tanácsos egyike ({rival_leaning}), bejelentette, hogy ellened indul. Vannak hívei, és ezt tudja is.\n\nAz első közvélemény-kutatás szerint a szavazatok körülbelül {poll} %-át kapnád, {margin} pont hibahatárral.\n\nKampányolni a Politika → Választások lapon lehet: nyilvános lakoma, zsetonok a legszegényebbeknek, beszéd, ígéretek… vagy az őrség látogatása a barátainál."
+        },
+        "confidence": {
+          "fr": "Cher dirigeant, le bastion votera dans dix jours, le jour {vote_day}. Aucun conseiller n'ose se présenter contre vous : ce sera un vote de confiance. Les habitants diront simplement s'ils veulent vous garder.\n\nNotre premier sondage donne environ {poll} % de oui, à {margin} points près. Si plus de la moitié répond non, votre règne s'achève.\n\nVous pouvez faire campagne depuis Politiques → Élections.",
+          "en": "Dear leader, the bastion will vote in ten days, on day {vote_day}. No advisor dares stand against you: it will be a vote of confidence. The residents will simply say whether they want to keep you.\n\nOur first poll gives about {poll} % yes, give or take {margin} points. If more than half say no, your reign ends.\n\nYou can campaign from Policies → Elections.",
+          "es": "Estimado dirigente, el bastión votará dentro de diez días, el día {vote_day}. Ningún consejero se atreve a presentarse contra usted: será un voto de confianza. Los habitantes dirán simplemente si quieren conservarle.\n\nNuestro primer sondeo da alrededor del {poll} % de síes, con un margen de {margin} puntos. Si más de la mitad dice que no, su mandato termina.\n\nPuede hacer campaña desde Políticas → Elecciones.",
+          "hu": "Kedves vezető, a bástya tíz nap múlva, a(z) {vote_day}. napon szavaz. Egyetlen tanácsos sem mer ellened indulni: bizalmi szavazás lesz. A lakók egyszerűen eldöntik, megtartanak-e.\n\nAz első közvélemény-kutatás körülbelül {poll} % igent mutat, {margin} pont hibahatárral. Ha a többség nemet mond, uralkodásod véget ér.\n\nKampányolni a Politika → Választások lapon lehet."
+        }
+      },
+      "options": {
+        "campaign": {
+          "fr": "Préparons la campagne.",
+          "en": "Let us prepare the campaign.",
+          "es": "Preparemos la campaña.",
+          "hu": "Készüljünk a kampányra."
+        }
+      },
+      "outcomes": {}
+    },
+    "election_day": {
+      "title": {
+        "fr": "Le jour du vote",
+        "en": "Election day",
+        "es": "El día de la votación",
+        "hu": "A szavazás napja"
+      },
+      "variants": {
+        "rival": {
+          "fr": "Le jour du vote est arrivé. Les urnes, de vieilles caisses de munitions, attendent dans la salle du Conseil. Face à vous : {rival}. Les derniers sondages vous donnent environ {poll} % des voix, à {margin} points près.\n\nLes assesseurs attendent vos ordres. Une élection honnête perdue met fin à votre règne.",
+          "en": "Election day has come. The ballot boxes, old ammunition crates, wait in the Council hall. Against you: {rival}. The last polls give you about {poll} % of the votes, give or take {margin} points.\n\nThe tellers await your orders. An honest election lost ends your reign.",
+          "es": "Ha llegado el día de la votación. Las urnas, viejas cajas de munición, esperan en la sala del Consejo. Frente a usted: {rival}. Los últimos sondeos le dan alrededor del {poll} % de los votos, con un margen de {margin} puntos.\n\nLos escrutadores esperan sus órdenes. Perder unas elecciones limpias pone fin a su mandato.",
+          "hu": "Eljött a szavazás napja. Az urnák, régi lőszeresládák, a tanácsteremben várnak. Ellenfeled: {rival}. Az utolsó felmérések szerint a szavazatok körülbelül {poll} %-át kapnád, {margin} pont hibahatárral.\n\nA szavazatszámlálók a parancsodra várnak. Egy tisztességesen elvesztett választás véget vet az uralkodásodnak."
+        },
+        "confidence": {
+          "fr": "Le jour du vote est arrivé. Les urnes, de vieilles caisses de munitions, attendent dans la salle du Conseil. Les habitants vont dire s'ils vous gardent. Les derniers sondages donnent environ {poll} % de oui, à {margin} points près.\n\nLes assesseurs attendent vos ordres. Une élection honnête perdue met fin à votre règne.",
+          "en": "Election day has come. The ballot boxes, old ammunition crates, wait in the Council hall. The residents will say whether they keep you. The last polls give about {poll} % yes, give or take {margin} points.\n\nThe tellers await your orders. An honest election lost ends your reign.",
+          "es": "Ha llegado el día de la votación. Las urnas, viejas cajas de munición, esperan en la sala del Consejo. Los habitantes dirán si le conservan. Los últimos sondeos dan alrededor del {poll} % de síes, con un margen de {margin} puntos.\n\nLos escrutadores esperan sus órdenes. Perder unas elecciones limpias pone fin a su mandato.",
+          "hu": "Eljött a szavazás napja. Az urnák, régi lőszeresládák, a tanácsteremben várnak. A lakók eldöntik, megtartanak-e. Az utolsó felmérések körülbelül {poll} % igent mutatnak, {margin} pont hibahatárral.\n\nA szavazatszámlálók a parancsodra várnak. Egy tisztességesen elvesztett választás véget vet az uralkodásodnak."
+        }
+      },
+      "options": {
+        "hold": {
+          "fr": "Laisser voter, et accepter le résultat",
+          "en": "Let them vote, and accept the result",
+          "es": "Dejar votar y aceptar el resultado",
+          "hu": "Hadd szavazzanak, és elfogadom az eredményt"
+        },
+        "rig": {
+          "fr": "Faire compter les voix par des hommes sûrs",
+          "en": "Have the votes counted by trusted men",
+          "es": "Hacer contar los votos por hombres de confianza",
+          "hu": "Megbízható emberekkel számoltatni a szavazatokat"
+        },
+        "cancel": {
+          "fr": "Annuler le scrutin : le bastion a d'autres urgences",
+          "en": "Cancel the vote: the bastion has other emergencies",
+          "es": "Anular la votación: el bastión tiene otras urgencias",
+          "hu": "Elhalasztani a szavazást: a bástyának más gondjai vannak"
+        }
+      },
+      "outcomes": {
+        "won": {
+          "fr": "Le bastion vous a gardé : {share} % des voix. Ceux qui ont voté contre vous attendront l'an prochain.",
+          "en": "The bastion kept you: {share} % of the votes. Those who voted against you will wait for next year.",
+          "es": "El bastión le ha conservado: {share} % de los votos. Quienes votaron en contra esperarán al año que viene.",
+          "hu": "A bástya megtartott: a szavazatok {share} %-a. Akik ellened szavaztak, jövőre próbálkozhatnak."
+        },
+        "rigged": {
+          "fr": "Les hommes sûrs ont bien compté : {share} % pour vous. Personne n'a rien vu… pour l'instant.",
+          "en": "The trusted men counted well: {share} % for you. Nobody saw anything… for now.",
+          "es": "Los hombres de confianza contaron bien: {share} % para usted. Nadie ha visto nada… por ahora.",
+          "hu": "A megbízható emberek jól számoltak: {share} % melletted. Senki nem látott semmit… egyelőre."
+        },
+        "rigged_found": {
+          "fr": "Un assesseur a parlé. Tout le bastion sait que le scrutin était truqué. Vous restez, mais la colère gronde.",
+          "en": "A teller talked. The whole bastion knows the vote was rigged. You stay, but anger rumbles.",
+          "es": "Un escrutador habló. Todo el bastión sabe que la votación estaba amañada. Usted se queda, pero la ira ruge.",
+          "hu": "Egy számláló beszélt. Az egész bástya tudja, hogy a szavazást elcsalták. Maradsz, de forr a düh."
+        },
+        "cancelled": {
+          "fr": "Le scrutin est annulé. Dans les files d'eau, on murmure que le Conseil a eu peur des urnes.",
+          "en": "The vote is cancelled. In the water queues, people whisper that the Council was afraid of the ballot boxes.",
+          "es": "La votación queda anulada. En las colas del agua se murmura que el Consejo tuvo miedo de las urnas.",
+          "hu": "A szavazás elmarad. A vízért állók sorában azt suttogják, hogy a Tanács félt az urnáktól."
+        },
+        "lost": {
+          "fr": "Vous n'avez obtenu que {share} % des voix.",
+          "en": "You won only {share} % of the votes.",
+          "es": "Solo ha obtenido el {share} % de los votos.",
+          "hu": "Csak a szavazatok {share} %-át kaptad."
+        }
+      }
+    },
+    "demand_guards": {
+      "title": {
+        "fr": "Une demande de {advisor_name}",
+        "en": "A request from {advisor_name}",
+        "es": "Una petición de {advisor_name}",
+        "hu": "{advisor_name} kérése"
+      },
+      "text": {
+        "fr": "Cher dirigeant, nos murs ne valent que par ceux qui les gardent. Je vous demande de porter la garde à {target} soldats d'ici {days} jours, soit {extra} de plus. Je saurai m'en souvenir.\n\n— {advisor_name}",
+        "en": "Dear leader, our walls are only worth the people who guard them. I ask you to bring the guard to {target} soldiers within {days} days, {extra} more. I will remember it.\n\n— {advisor_name}",
+        "es": "Estimado dirigente, nuestros muros valen lo que valen quienes los guardan. Le pido que lleve la guardia a {target} soldados en {days} días, {extra} más. Sabré recordarlo.\n\n— {advisor_name}",
+        "hu": "Kedves vezető, falaink annyit érnek, amennyit az őreik. Kérlek, {days} napon belül növeld az őrséget {target} katonára, vagyis {extra} fővel. Nem felejtem el.\n\n— {advisor_name}"
+      },
+      "options": {
+        "accept": {
+          "fr": "Vous les aurez.",
+          "en": "You will have them.",
+          "es": "Los tendrá.",
+          "hu": "Meglesznek."
+        },
+        "refuse": {
+          "fr": "La garde suffit telle qu'elle est.",
+          "en": "The guard is enough as it is.",
+          "es": "La guardia basta tal como está.",
+          "hu": "Az őrség így is elég."
+        }
+      },
+      "outcomes": {
+        "accepted": {
+          "fr": "{advisor} prend note de votre parole. Vous avez jusqu'au jour {day} pour la tenir.",
+          "en": "{advisor} takes note of your word. You have until day {day} to keep it.",
+          "es": "{advisor} toma nota de su palabra. Tiene hasta el día {day} para cumplirla.",
+          "hu": "{advisor} tudomásul veszi a szavadat. A(z) {day}. napig kell betartanod."
+        },
+        "refused": {
+          "fr": "{advisor} repose la lettre sans un mot. Sa confiance en vous en sort entamée.",
+          "en": "{advisor} puts the letter down without a word. Their trust in you is dented.",
+          "es": "{advisor} deja la carta sin decir nada. Su confianza en usted se resiente.",
+          "hu": "{advisor} szó nélkül leteszi a levelet. Bizalma irántad megcsappan."
+        },
+        "paid": {
+          "fr": "{advisor} vous remercie. Les {amount} jetons sont partis.",
+          "en": "{advisor} thanks you. The {amount} tokens have gone.",
+          "es": "{advisor} se lo agradece. Las {amount} fichas ya han salido.",
+          "hu": "{advisor} megköszöni. A(z) {amount} zseton elment."
+        },
+        "no_money": {
+          "fr": "Le trésor ne contient pas cette somme. {advisor} en prend note, sèchement.",
+          "en": "The treasury does not hold that sum. {advisor} takes note of it, coldly.",
+          "es": "El tesoro no tiene esa suma. {advisor} toma nota, con sequedad.",
+          "hu": "A kincstárban nincs ennyi. {advisor} ridegen tudomásul veszi."
+        }
+      }
+    },
+    "demand_tax_down": {
+      "title": {
+        "fr": "Une demande de {advisor_name}",
+        "en": "A request from {advisor_name}",
+        "es": "Una petición de {advisor_name}",
+        "hu": "{advisor_name} kérése"
+      },
+      "text": {
+        "fr": "Cher dirigeant, les ateliers étouffent. Baissez l'impôt à {target} % d'ici {days} jours, et les échanges reprendront. Ceux qui en profiteront sauront qui remercier.\n\n— {advisor_name}",
+        "en": "Dear leader, the workshops are choking. Lower the tax to {target} % within {days} days, and trade will pick up. Those who benefit will know whom to thank.\n\n— {advisor_name}",
+        "es": "Estimado dirigente, los talleres se asfixian. Baje el impuesto al {target} % en {days} días y el comercio se reanudará. Quienes se beneficien sabrán a quién agradecérselo.\n\n— {advisor_name}",
+        "hu": "Kedves vezető, a műhelyek fuldokolnak. Csökkentsd az adót {target} %-ra {days} napon belül, és újraindul a kereskedés. Akik hasznát látják, tudni fogják, kinek köszönhetik.\n\n— {advisor_name}"
+      },
+      "options": {
+        "accept": {
+          "fr": "C'est entendu.",
+          "en": "Agreed.",
+          "es": "De acuerdo.",
+          "hu": "Rendben."
+        },
+        "refuse": {
+          "fr": "Le trésor en a besoin.",
+          "en": "The treasury needs it.",
+          "es": "El tesoro lo necesita.",
+          "hu": "A kincstárnak szüksége van rá."
+        }
+      },
+      "outcomes": {
+        "accepted": {
+          "fr": "{advisor} prend note de votre parole. Vous avez jusqu'au jour {day} pour la tenir.",
+          "en": "{advisor} takes note of your word. You have until day {day} to keep it.",
+          "es": "{advisor} toma nota de su palabra. Tiene hasta el día {day} para cumplirla.",
+          "hu": "{advisor} tudomásul veszi a szavadat. A(z) {day}. napig kell betartanod."
+        },
+        "refused": {
+          "fr": "{advisor} repose la lettre sans un mot. Sa confiance en vous en sort entamée.",
+          "en": "{advisor} puts the letter down without a word. Their trust in you is dented.",
+          "es": "{advisor} deja la carta sin decir nada. Su confianza en usted se resiente.",
+          "hu": "{advisor} szó nélkül leteszi a levelet. Bizalma irántad megcsappan."
+        },
+        "paid": {
+          "fr": "{advisor} vous remercie. Les {amount} jetons sont partis.",
+          "en": "{advisor} thanks you. The {amount} tokens have gone.",
+          "es": "{advisor} se lo agradece. Las {amount} fichas ya han salido.",
+          "hu": "{advisor} megköszöni. A(z) {amount} zseton elment."
+        },
+        "no_money": {
+          "fr": "Le trésor ne contient pas cette somme. {advisor} en prend note, sèchement.",
+          "en": "The treasury does not hold that sum. {advisor} takes note of it, coldly.",
+          "es": "El tesoro no tiene esa suma. {advisor} toma nota, con sequedad.",
+          "hu": "A kincstárban nincs ennyi. {advisor} ridegen tudomásul veszi."
+        }
+      }
+    },
+    "demand_tax_up": {
+      "title": {
+        "fr": "Une demande de {advisor_name}",
+        "en": "A request from {advisor_name}",
+        "es": "Una petición de {advisor_name}",
+        "hu": "{advisor_name} kérése"
+      },
+      "text": {
+        "fr": "Cher dirigeant, un Conseil sans trésor est un Conseil sans pouvoir. Portez l'impôt à {target} % d'ici {days} jours. L'ordre a un prix, et il faut le payer.\n\n— {advisor_name}",
+        "en": "Dear leader, a Council without a treasury is a Council without power. Raise the tax to {target} % within {days} days. Order has a price, and it must be paid.\n\n— {advisor_name}",
+        "es": "Estimado dirigente, un Consejo sin tesoro es un Consejo sin poder. Suba el impuesto al {target} % en {days} días. El orden tiene un precio, y hay que pagarlo.\n\n— {advisor_name}",
+        "hu": "Kedves vezető, kincstár nélkül a Tanácsnak nincs hatalma. Emeld az adót {target} %-ra {days} napon belül. A rendnek ára van, és azt meg kell fizetni.\n\n— {advisor_name}"
+      },
+      "options": {
+        "accept": {
+          "fr": "Ce sera fait.",
+          "en": "It will be done.",
+          "es": "Así se hará.",
+          "hu": "Meglesz."
+        },
+        "refuse": {
+          "fr": "Le peuple paie déjà assez.",
+          "en": "The people pay enough already.",
+          "es": "El pueblo ya paga bastante.",
+          "hu": "A nép már így is eleget fizet."
+        }
+      },
+      "outcomes": {
+        "accepted": {
+          "fr": "{advisor} prend note de votre parole. Vous avez jusqu'au jour {day} pour la tenir.",
+          "en": "{advisor} takes note of your word. You have until day {day} to keep it.",
+          "es": "{advisor} toma nota de su palabra. Tiene hasta el día {day} para cumplirla.",
+          "hu": "{advisor} tudomásul veszi a szavadat. A(z) {day}. napig kell betartanod."
+        },
+        "refused": {
+          "fr": "{advisor} repose la lettre sans un mot. Sa confiance en vous en sort entamée.",
+          "en": "{advisor} puts the letter down without a word. Their trust in you is dented.",
+          "es": "{advisor} deja la carta sin decir nada. Su confianza en usted se resiente.",
+          "hu": "{advisor} szó nélkül leteszi a levelet. Bizalma irántad megcsappan."
+        },
+        "paid": {
+          "fr": "{advisor} vous remercie. Les {amount} jetons sont partis.",
+          "en": "{advisor} thanks you. The {amount} tokens have gone.",
+          "es": "{advisor} se lo agradece. Las {amount} fichas ya han salido.",
+          "hu": "{advisor} megköszöni. A(z) {amount} zseton elment."
+        },
+        "no_money": {
+          "fr": "Le trésor ne contient pas cette somme. {advisor} en prend note, sèchement.",
+          "en": "The treasury does not hold that sum. {advisor} takes note of it, coldly.",
+          "es": "El tesoro no tiene esa suma. {advisor} toma nota, con sequedad.",
+          "hu": "A kincstárban nincs ennyi. {advisor} ridegen tudomásul veszi."
+        }
+      }
+    },
+    "demand_rations": {
+      "title": {
+        "fr": "Une demande de {advisor_name}",
+        "en": "A request from {advisor_name}",
+        "es": "Una petición de {advisor_name}",
+        "hu": "{advisor_name} kérése"
+      },
+      "text": {
+        "fr": "Cher dirigeant, j'ai vu des enfants lécher le fond de leur écuelle. Rétablissez des rations complètes, et tenez-les pendant {days} jours. Personne ne devrait avoir faim derrière nos murs.\n\n— {advisor_name}",
+        "en": "Dear leader, I have seen children lick the bottom of their bowls. Restore full rations, and keep them for {days} days. Nobody should go hungry behind our walls.\n\n— {advisor_name}",
+        "es": "Estimado dirigente, he visto a niños lamer el fondo de sus cuencos. Restablezca las raciones completas y manténgalas durante {days} días. Nadie debería pasar hambre tras nuestros muros.\n\n— {advisor_name}",
+        "hu": "Kedves vezető, láttam gyerekeket, akik a tálkájuk alját nyalták. Állítsd vissza a teljes fejadagot, és tartsd meg {days} napig. Senki se éhezzen a falaink mögött.\n\n— {advisor_name}"
+      },
+      "options": {
+        "accept": {
+          "fr": "Les rations seront complètes.",
+          "en": "Rations will be full.",
+          "es": "Las raciones serán completas.",
+          "hu": "A fejadag teljes lesz."
+        },
+        "refuse": {
+          "fr": "Nos réserves ne le permettent pas.",
+          "en": "Our reserves do not allow it.",
+          "es": "Nuestras reservas no lo permiten.",
+          "hu": "A készleteink ezt nem engedik."
+        }
+      },
+      "outcomes": {
+        "accepted": {
+          "fr": "{advisor} prend note de votre parole. Vous avez jusqu'au jour {day} pour la tenir.",
+          "en": "{advisor} takes note of your word. You have until day {day} to keep it.",
+          "es": "{advisor} toma nota de su palabra. Tiene hasta el día {day} para cumplirla.",
+          "hu": "{advisor} tudomásul veszi a szavadat. A(z) {day}. napig kell betartanod."
+        },
+        "refused": {
+          "fr": "{advisor} repose la lettre sans un mot. Sa confiance en vous en sort entamée.",
+          "en": "{advisor} puts the letter down without a word. Their trust in you is dented.",
+          "es": "{advisor} deja la carta sin decir nada. Su confianza en usted se resiente.",
+          "hu": "{advisor} szó nélkül leteszi a levelet. Bizalma irántad megcsappan."
+        },
+        "paid": {
+          "fr": "{advisor} vous remercie. Les {amount} jetons sont partis.",
+          "en": "{advisor} thanks you. The {amount} tokens have gone.",
+          "es": "{advisor} se lo agradece. Las {amount} fichas ya han salido.",
+          "hu": "{advisor} megköszöni. A(z) {amount} zseton elment."
+        },
+        "no_money": {
+          "fr": "Le trésor ne contient pas cette somme. {advisor} en prend note, sèchement.",
+          "en": "The treasury does not hold that sum. {advisor} takes note of it, coldly.",
+          "es": "El tesoro no tiene esa suma. {advisor} toma nota, con sequedad.",
+          "hu": "A kincstárban nincs ennyi. {advisor} ridegen tudomásul veszi."
+        }
+      }
+    },
+    "demand_food": {
+      "title": {
+        "fr": "Une demande de {advisor_name}",
+        "en": "A request from {advisor_name}",
+        "es": "Una petición de {advisor_name}",
+        "hu": "{advisor_name} kérése"
+      },
+      "text": {
+        "fr": "Cher dirigeant, un bastion qui vit au jour le jour finit par mourir un jour. Je vous demande d'avoir {target} jours de vivres en réserve d'ici {days} jours. Les chiffres ne mentent pas.\n\n— {advisor_name}",
+        "en": "Dear leader, a bastion that lives from day to day ends up dying one day. I ask you to have {target} days of food in store within {days} days. Numbers do not lie.\n\n— {advisor_name}",
+        "es": "Estimado dirigente, un bastión que vive al día acaba muriendo un día. Le pido que tenga {target} días de víveres en reserva en {days} días. Las cifras no mienten.\n\n— {advisor_name}",
+        "hu": "Kedves vezető, a napról napra élő bástya egyszer elpusztul. Kérlek, {days} napon belül legyen {target} napnyi élelem a raktárban. A számok nem hazudnak.\n\n— {advisor_name}"
+      },
+      "options": {
+        "accept": {
+          "fr": "Nous remplirons les greniers.",
+          "en": "We will fill the granaries.",
+          "es": "Llenaremos los graneros.",
+          "hu": "Megtöltjük a raktárakat."
+        },
+        "refuse": {
+          "fr": "Nous avons d'autres priorités.",
+          "en": "We have other priorities.",
+          "es": "Tenemos otras prioridades.",
+          "hu": "Más a fontosabb."
+        }
+      },
+      "outcomes": {
+        "accepted": {
+          "fr": "{advisor} prend note de votre parole. Vous avez jusqu'au jour {day} pour la tenir.",
+          "en": "{advisor} takes note of your word. You have until day {day} to keep it.",
+          "es": "{advisor} toma nota de su palabra. Tiene hasta el día {day} para cumplirla.",
+          "hu": "{advisor} tudomásul veszi a szavadat. A(z) {day}. napig kell betartanod."
+        },
+        "refused": {
+          "fr": "{advisor} repose la lettre sans un mot. Sa confiance en vous en sort entamée.",
+          "en": "{advisor} puts the letter down without a word. Their trust in you is dented.",
+          "es": "{advisor} deja la carta sin decir nada. Su confianza en usted se resiente.",
+          "hu": "{advisor} szó nélkül leteszi a levelet. Bizalma irántad megcsappan."
+        },
+        "paid": {
+          "fr": "{advisor} vous remercie. Les {amount} jetons sont partis.",
+          "en": "{advisor} thanks you. The {amount} tokens have gone.",
+          "es": "{advisor} se lo agradece. Las {amount} fichas ya han salido.",
+          "hu": "{advisor} megköszöni. A(z) {amount} zseton elment."
+        },
+        "no_money": {
+          "fr": "Le trésor ne contient pas cette somme. {advisor} en prend note, sèchement.",
+          "en": "The treasury does not hold that sum. {advisor} takes note of it, coldly.",
+          "es": "El tesoro no tiene esa suma. {advisor} toma nota, con sequedad.",
+          "hu": "A kincstárban nincs ennyi. {advisor} ridegen tudomásul veszi."
+        }
+      }
+    },
+    "demand_pay_mafia": {
+      "title": {
+        "fr": "Une demande de {advisor_name}",
+        "en": "A request from {advisor_name}",
+        "es": "Una petición de {advisor_name}",
+        "hu": "{advisor_name} kérése"
+      },
+      "text": {
+        "fr": "Cher dirigeant, certains amis, dont je tairai le nom, rendent au bastion des services que la garde ne rend pas. Un geste de {amount} jetons du trésor serait apprécié. Ils n'oublient jamais un ami… ni un ingrat.\n\n— {advisor_name}",
+        "en": "Dear leader, certain friends, whose names I will keep to myself, do the bastion services the guard does not. A gesture of {amount} tokens from the treasury would be appreciated. They never forget a friend… nor an ingrate.\n\n— {advisor_name}",
+        "es": "Estimado dirigente, ciertos amigos, cuyos nombres callaré, prestan al bastión servicios que la guardia no presta. Un gesto de {amount} fichas del tesoro sería apreciado. Nunca olvidan a un amigo… ni a un ingrato.\n\n— {advisor_name}",
+        "hu": "Kedves vezető, bizonyos barátok, akiknek a nevét elhallgatom, olyan szolgálatokat tesznek a bástyának, amilyeneket az őrség nem. A kincstár {amount} zsetonnyi gesztusát nagyra értékelnék. Sosem felejtenek el egy barátot… sem egy hálátlant.\n\n— {advisor_name}"
+      },
+      "options": {
+        "accept": {
+          "fr": "Versez-leur la somme.",
+          "en": "Pay them the sum.",
+          "es": "Págueles la suma.",
+          "hu": "Fizessétek ki nekik."
+        },
+        "refuse": {
+          "fr": "Le trésor ne paie pas la pègre.",
+          "en": "The treasury does not pay the underworld.",
+          "es": "El tesoro no paga al hampa.",
+          "hu": "A kincstár nem fizet az alvilágnak."
+        }
+      },
+      "outcomes": {
+        "accepted": {
+          "fr": "{advisor} prend note de votre parole. Vous avez jusqu'au jour {day} pour la tenir.",
+          "en": "{advisor} takes note of your word. You have until day {day} to keep it.",
+          "es": "{advisor} toma nota de su palabra. Tiene hasta el día {day} para cumplirla.",
+          "hu": "{advisor} tudomásul veszi a szavadat. A(z) {day}. napig kell betartanod."
+        },
+        "refused": {
+          "fr": "{advisor} repose la lettre sans un mot. Sa confiance en vous en sort entamée.",
+          "en": "{advisor} puts the letter down without a word. Their trust in you is dented.",
+          "es": "{advisor} deja la carta sin decir nada. Su confianza en usted se resiente.",
+          "hu": "{advisor} szó nélkül leteszi a levelet. Bizalma irántad megcsappan."
+        },
+        "paid": {
+          "fr": "{advisor} vous remercie. Les {amount} jetons sont partis.",
+          "en": "{advisor} thanks you. The {amount} tokens have gone.",
+          "es": "{advisor} se lo agradece. Las {amount} fichas ya han salido.",
+          "hu": "{advisor} megköszöni. A(z) {amount} zseton elment."
+        },
+        "no_money": {
+          "fr": "Le trésor ne contient pas cette somme. {advisor} en prend note, sèchement.",
+          "en": "The treasury does not hold that sum. {advisor} takes note of it, coldly.",
+          "es": "El tesoro no tiene esa suma. {advisor} toma nota, con sequedad.",
+          "hu": "A kincstárban nincs ennyi. {advisor} ridegen tudomásul veszi."
+        }
+      }
+    },
+    "demand_pay_faith": {
+      "title": {
+        "fr": "Une demande de {advisor_name}",
+        "en": "A request from {advisor_name}",
+        "es": "Una petición de {advisor_name}",
+        "hu": "{advisor_name} kérése"
+      },
+      "text": {
+        "fr": "Cher dirigeant, les fidèles de {faith} prient pour le bastion, et pour vous. Un don de {amount} jetons du trésor à leur culte serait un signe de respect qu'ils n'oublieraient pas.\n\n— {advisor_name}",
+        "en": "Dear leader, the faithful of {faith} pray for the bastion, and for you. A gift of {amount} tokens from the treasury to their cult would be a sign of respect they would not forget.\n\n— {advisor_name}",
+        "es": "Estimado dirigente, los fieles de {faith} rezan por el bastión, y por usted. Un donativo de {amount} fichas del tesoro a su culto sería una muestra de respeto que no olvidarían.\n\n— {advisor_name}",
+        "hu": "Kedves vezető, {faith} hívei imádkoznak a bástyáért, és érted. A kincstár {amount} zsetonos adománya a kultuszuknak olyan tisztelet jele lenne, amit nem felejtenének el.\n\n— {advisor_name}"
+      },
+      "options": {
+        "accept": {
+          "fr": "Faites ce don.",
+          "en": "Make the gift.",
+          "es": "Haga ese donativo.",
+          "hu": "Add meg az adományt."
+        },
+        "refuse": {
+          "fr": "Le trésor n'a pas de religion.",
+          "en": "The treasury has no religion.",
+          "es": "El tesoro no tiene religión.",
+          "hu": "A kincstárnak nincs vallása."
+        }
+      },
+      "outcomes": {
+        "accepted": {
+          "fr": "{advisor} prend note de votre parole. Vous avez jusqu'au jour {day} pour la tenir.",
+          "en": "{advisor} takes note of your word. You have until day {day} to keep it.",
+          "es": "{advisor} toma nota de su palabra. Tiene hasta el día {day} para cumplirla.",
+          "hu": "{advisor} tudomásul veszi a szavadat. A(z) {day}. napig kell betartanod."
+        },
+        "refused": {
+          "fr": "{advisor} repose la lettre sans un mot. Sa confiance en vous en sort entamée.",
+          "en": "{advisor} puts the letter down without a word. Their trust in you is dented.",
+          "es": "{advisor} deja la carta sin decir nada. Su confianza en usted se resiente.",
+          "hu": "{advisor} szó nélkül leteszi a levelet. Bizalma irántad megcsappan."
+        },
+        "paid": {
+          "fr": "{advisor} vous remercie. Les {amount} jetons sont partis.",
+          "en": "{advisor} thanks you. The {amount} tokens have gone.",
+          "es": "{advisor} se lo agradece. Las {amount} fichas ya han salido.",
+          "hu": "{advisor} megköszöni. A(z) {amount} zseton elment."
+        },
+        "no_money": {
+          "fr": "Le trésor ne contient pas cette somme. {advisor} en prend note, sèchement.",
+          "en": "The treasury does not hold that sum. {advisor} takes note of it, coldly.",
+          "es": "El tesoro no tiene esa suma. {advisor} toma nota, con sequedad.",
+          "hu": "A kincstárban nincs ennyi. {advisor} ridegen tudomásul veszi."
+        }
+      }
+    },
+    "partner_famine": {
+      "title": {
+        "fr": "La faim à {partner}",
+        "en": "Hunger at {partner}",
+        "es": "Hambre en {partner}",
+        "hu": "Éhség {partner} falai között"
+      },
+      "text": {
+        "fr": "Un messager de {partner} arrive épuisé. Leurs réserves sont vides et les enfants ne mangent plus qu'un jour sur deux. Ils demandent {portions} portions de vivres. Ils peuvent payer un peu ({price} jetons), mais ils n'oublieront pas un don.",
+        "en": "A messenger from {partner} arrives exhausted. Their stores are empty and the children eat only every other day. They ask for {portions} portions of food. They can pay a little ({price} tokens), but they will not forget a gift.",
+        "es": "Un mensajero de {partner} llega agotado. Sus reservas están vacías y los niños solo comen un día de cada dos. Piden {portions} porciones de víveres. Pueden pagar un poco ({price} fichas), pero no olvidarán un regalo.",
+        "hu": "Egy hírnök érkezik {partner} felől, kimerülten. Kiürültek a raktáraik, a gyerekek csak minden második nap esznek. {portions} adag élelmet kérnek. Fizetni is tudnak egy keveset ({price} zsetont), de egy ajándékot sosem felejtenének el."
+      },
+      "options": {
+        "gift": {
+          "fr": "Leur donner les vivres",
+          "en": "Give them the food",
+          "es": "Darles los víveres",
+          "hu": "Odaadni nekik az élelmet"
+        },
+        "sell": {
+          "fr": "Leur vendre les vivres ({price} jetons)",
+          "en": "Sell them the food ({price} tokens)",
+          "es": "Venderles los víveres ({price} fichas)",
+          "hu": "Eladni nekik az élelmet ({price} zseton)"
+        },
+        "refuse": {
+          "fr": "Nous ne pouvons rien leur donner",
+          "en": "We can give them nothing",
+          "es": "No podemos darles nada",
+          "hu": "Semmit sem adhatunk nekik"
+        }
+      },
+      "outcomes": {
+        "gift": {
+          "fr": "Les vivres partent pour {partner}. On s'y souviendra de ce jour.",
+          "en": "The food leaves for {partner}. They will remember this day.",
+          "es": "Los víveres parten hacia {partner}. Recordarán este día.",
+          "hu": "Az élelem útnak indul {partner} felé. Emlékezni fognak erre a napra."
+        },
+        "sold": {
+          "fr": "{partner} paie {price} jetons et repart avec les vivres.",
+          "en": "{partner} pays {price} tokens and leaves with the food.",
+          "es": "{partner} paga {price} fichas y se va con los víveres.",
+          "hu": "{partner} kifizet {price} zsetont, és elviszi az élelmet."
+        },
+        "refused": {
+          "fr": "Le messager repart les mains vides. {partner} nous en voudra.",
+          "en": "The messenger leaves empty-handed. {partner} will hold it against us.",
+          "es": "El mensajero se va con las manos vacías. {partner} nos lo reprochará.",
+          "hu": "A hírnök üres kézzel távozik. {partner} ezt nem felejti el."
+        }
+      }
+    },
+    "partner_epidemic": {
+      "title": {
+        "fr": "Une fièvre à {partner}",
+        "en": "A fever at {partner}",
+        "es": "Una fiebre en {partner}",
+        "hu": "Láz {partner} falai között"
+      },
+      "text": {
+        "fr": "Une fièvre court dans {partner}. Leur guérisseur demande {medicine} doses de médicaments. Nos marchands, eux, demandent s'il faut encore laisser passer leurs caravanes.",
+        "en": "A fever is spreading through {partner}. Their healer asks for {medicine} doses of medicine. Our traders, for their part, ask whether their caravans should still be let through.",
+        "es": "Una fiebre recorre {partner}. Su curandero pide {medicine} dosis de medicinas. Nuestros comerciantes, por su parte, preguntan si hay que seguir dejando pasar sus caravanas.",
+        "hu": "Láz terjed {partner} falai között. A gyógyítójuk {medicine} adag gyógyszert kér. A kereskedőink pedig azt kérdezik, beengedjük-e még a karavánjaikat."
+      },
+      "options": {
+        "medicine": {
+          "fr": "Envoyer les médicaments",
+          "en": "Send the medicine",
+          "es": "Enviar las medicinas",
+          "hu": "Elküldeni a gyógyszert"
+        },
+        "quarantine": {
+          "fr": "Fermer la route le temps de la fièvre",
+          "en": "Close the road while the fever lasts",
+          "es": "Cerrar el camino mientras dure la fiebre",
+          "hu": "Lezárni az utat, amíg tart a láz"
+        },
+        "keep": {
+          "fr": "Continuer à commercer comme avant",
+          "en": "Keep trading as before",
+          "es": "Seguir comerciando como antes",
+          "hu": "Úgy kereskedni tovább, mint eddig"
+        }
+      },
+      "outcomes": {
+        "medicine": {
+          "fr": "Les médicaments partent pour {partner}.",
+          "en": "The medicine leaves for {partner}.",
+          "es": "Las medicinas parten hacia {partner}.",
+          "hu": "A gyógyszer útnak indul {partner} felé."
+        },
+        "quarantine": {
+          "fr": "La route de {partner} est fermée jusqu'au jour {day}.",
+          "en": "The road to {partner} is closed until day {day}.",
+          "es": "El camino a {partner} queda cerrado hasta el día {day}.",
+          "hu": "A {partner} felé vezető út a(z) {day}. napig zárva."
+        },
+        "keep": {
+          "fr": "Les caravanes de {partner} passent toujours. Espérons que la fièvre ne les suit pas.",
+          "en": "Caravans from {partner} still come through. Let us hope the fever does not follow them.",
+          "es": "Las caravanas de {partner} siguen pasando. Esperemos que la fiebre no las siga.",
+          "hu": "{partner} karavánjai továbbra is jönnek. Reméljük, a láz nem jön velük."
+        }
+      }
+    },
+    "partner_siege": {
+      "title": {
+        "fr": "{partner} est assiégé",
+        "en": "{partner} is under siege",
+        "es": "{partner} está sitiado",
+        "hu": "{partner} ostrom alatt"
+      },
+      "text": {
+        "fr": "Des feux brûlent autour de {partner} : les Brûleurs l'encerclent. Un coureur a passé leurs lignes pour nous demander de l'aide, des hommes, des armes ou de quoi tenir. Le siège se décidera dans {days} jours.",
+        "en": "Fires burn around {partner}: the Burners have surrounded it. A runner slipped through their lines to ask us for help, men, weapons or the means to hold out. The siege will be decided in {days} days.",
+        "es": "Arden fuegos alrededor de {partner}: los Quemadores lo han rodeado. Un corredor cruzó sus líneas para pedirnos ayuda, hombres, armas o con qué resistir. El asedio se decidirá en {days} días.",
+        "hu": "Tüzek égnek {partner} körül: az Égetők körülzárták. Egy futár átjutott a vonalaikon, hogy segítséget kérjen tőlünk: embereket, fegyvert, vagy amivel kitarthatnak. Az ostrom {days} nap múlva dől el."
+      },
+      "variants": {
+        "pact": {
+          "fr": "Des feux brûlent autour de {partner} : les Brûleurs l'encerclent. Un coureur nous rappelle notre pacte de défense : ils attendent nos hommes, nos armes ou de quoi tenir. Refuser romprait le pacte. Le siège se décidera dans {days} jours.",
+          "en": "Fires burn around {partner}: the Burners have surrounded it. A runner reminds us of our defence pact: they expect our men, our weapons or the means to hold out. Refusing would break the pact. The siege will be decided in {days} days.",
+          "es": "Arden fuegos alrededor de {partner}: los Quemadores lo han rodeado. Un corredor nos recuerda nuestro pacto de defensa: esperan nuestros hombres, nuestras armas o con qué resistir. Negarse rompería el pacto. El asedio se decidirá en {days} días.",
+          "hu": "Tüzek égnek {partner} körül: az Égetők körülzárták. Egy futár emlékeztet a védelmi szövetségünkre: embereinket, fegyvereinket vagy segítségünket várják. Ha megtagadjuk, felbontjuk a szövetséget. Az ostrom {days} nap múlva dől el."
+        }
+      },
+      "options": {
+        "soldiers": {
+          "fr": "Envoyer {soldiers} soldats",
+          "en": "Send {soldiers} soldiers",
+          "es": "Enviar {soldiers} soldados",
+          "hu": "{soldiers} katonát küldeni"
+        },
+        "weapons": {
+          "fr": "Envoyer {weapons} armes",
+          "en": "Send {weapons} weapons",
+          "es": "Enviar {weapons} armas",
+          "hu": "{weapons} fegyvert küldeni"
+        },
+        "money": {
+          "fr": "Envoyer {money} jetons",
+          "en": "Send {money} tokens",
+          "es": "Enviar {money} fichas",
+          "hu": "{money} zsetont küldeni"
+        },
+        "refuse": {
+          "fr": "Nous ne pouvons pas les aider",
+          "en": "We cannot help them",
+          "es": "No podemos ayudarlos",
+          "hu": "Nem segíthetünk nekik"
+        }
+      },
+      "outcomes": {
+        "helped": {
+          "fr": "Notre aide part pour {partner}. Il ne reste qu'à attendre.",
+          "en": "Our help leaves for {partner}. All we can do now is wait.",
+          "es": "Nuestra ayuda parte hacia {partner}. Solo queda esperar.",
+          "hu": "A segítségünk útnak indul {partner} felé. Most csak várhatunk."
+        },
+        "refused": {
+          "fr": "Le coureur repart seul vers {partner}.",
+          "en": "The runner goes back alone to {partner}.",
+          "es": "El corredor vuelve solo a {partner}.",
+          "hu": "A futár egyedül tér vissza {partner} felé."
+        },
+        "pact_broken": {
+          "fr": "Le coureur repart seul. Notre pacte avec {partner} est rompu.",
+          "en": "The runner goes back alone. Our pact with {partner} is broken.",
+          "es": "El corredor vuelve solo. Nuestro pacto con {partner} queda roto.",
+          "hu": "A futár egyedül tér vissza. A szövetségünk {partner} bástyával felbomlott."
+        }
+      }
+    },
+    "partner_siege_end": {
+      "title": {
+        "fr": "{partner} a tenu",
+        "en": "{partner} has held",
+        "es": "{partner} ha resistido",
+        "hu": "{partner} kitartott"
+      },
+      "text": {
+        "fr": "Les Brûleurs ont levé le camp devant {partner}. Les murs ont tenu, mais le bastion sort affaibli du siège.",
+        "en": "The Burners have broken camp before {partner}. The walls held, but the bastion comes out of the siege weakened.",
+        "es": "Los Quemadores han levantado el campamento ante {partner}. Las murallas resistieron, pero el bastión sale debilitado del asedio.",
+        "hu": "Az Égetők felszedték a tábort {partner} alól. A falak kitartottak, de a bástya meggyengülve került ki az ostromból."
+      },
+      "variants": {
+        "help": {
+          "fr": "Les Brûleurs ont levé le camp devant {partner}. Les murs ont tenu, et nos {sent} soldats rentrent tous. On parle de nous là-bas avec respect.",
+          "en": "The Burners have broken camp before {partner}. The walls held, and all {sent} of our soldiers are coming home. They speak of us there with respect.",
+          "es": "Los Quemadores han levantado el campamento ante {partner}. Las murallas resistieron, y nuestros {sent} soldados vuelven todos. Allí hablan de nosotros con respeto.",
+          "hu": "Az Égetők felszedték a tábort {partner} alól. A falak kitartottak, és mind a(z) {sent} katonánk hazatér. Tisztelettel beszélnek ott rólunk."
+        },
+        "losses": {
+          "fr": "Les Brûleurs ont levé le camp devant {partner}. Les murs ont tenu, mais {dead} de nos {sent} soldats ne reviendront pas.",
+          "en": "The Burners have broken camp before {partner}. The walls held, but {dead} of our {sent} soldiers will not come back.",
+          "es": "Los Quemadores han levantado el campamento ante {partner}. Las murallas resistieron, pero {dead} de nuestros {sent} soldados no volverán.",
+          "hu": "Az Égetők felszedték a tábort {partner} alól. A falak kitartottak, de {sent} katonánkból {dead} nem tér vissza."
+        }
+      },
+      "options": {
+        "noted": {
+          "fr": "Bien",
+          "en": "Very well",
+          "es": "Bien",
+          "hu": "Rendben"
+        }
+      },
+      "outcomes": {}
+    },
+    "partner_fallen": {
+      "title": {
+        "fr": "La chute de {partner}",
+        "en": "The fall of {partner}",
+        "es": "La caída de {partner}",
+        "hu": "{partner} eleste"
+      },
+      "text": {
+        "fr": "{partner} s'est éteint, faute de bras et de vivres. Ses survivants sont devant notre porte : {families} familles, après une route où {lost} des leurs sont morts. Nos caravanes en route vers lui sont perdues. Là-bas, il ne reste que des ruines.",
+        "en": "{partner} has died out, for want of hands and food. Its survivors stand at our gate: {families} families, after a road on which {lost} of them died. Our caravans on the way to it are lost. Only ruins remain there.",
+        "es": "{partner} se ha extinguido, por falta de brazos y de víveres. Sus supervivientes están ante nuestra puerta: {families} familias, tras un camino en el que murieron {lost} de los suyos. Nuestras caravanas en camino están perdidas. Allí solo quedan ruinas.",
+        "hu": "{partner} kihalt, mert nem maradt elég kéz és élelem. A túlélők a kapunk előtt állnak: {families} család, egy út után, amelyen {lost} társuk meghalt. Az oda tartó karavánjaink elvesztek. Ott már csak romok maradtak."
+      },
+      "variants": {
+        "siege": {
+          "fr": "Les Brûleurs ont pris {partner}. Ses survivants sont devant notre porte : {families} familles, après une route où {lost} des leurs sont morts. Nos caravanes en route vers lui sont perdues. Là-bas, il ne reste que des ruines.",
+          "en": "The Burners have taken {partner}. Its survivors stand at our gate: {families} families, after a road on which {lost} of them died. Our caravans on the way to it are lost. Only ruins remain there.",
+          "es": "Los Quemadores han tomado {partner}. Sus supervivientes están ante nuestra puerta: {families} familias, tras un camino en el que murieron {lost} de los suyos. Nuestras caravanas en camino están perdidas. Allí solo quedan ruinas.",
+          "hu": "Az Égetők elfoglalták {partner} bástyát. A túlélők a kapunk előtt állnak: {families} család, egy út után, amelyen {lost} társuk meghalt. Az oda tartó karavánjaink elvesztek. Ott már csak romok maradtak."
+        },
+        "famine": {
+          "fr": "La faim a vidé {partner}. Ses survivants sont devant notre porte : {families} familles, après une route où {lost} des leurs sont morts. Nos caravanes en route vers lui sont perdues. Là-bas, il ne reste que des ruines.",
+          "en": "Hunger has emptied {partner}. Its survivors stand at our gate: {families} families, after a road on which {lost} of them died. Our caravans on the way to it are lost. Only ruins remain there.",
+          "es": "El hambre ha vaciado {partner}. Sus supervivientes están ante nuestra puerta: {families} familias, tras un camino en el que murieron {lost} de los suyos. Nuestras caravanas en camino están perdidas. Allí solo quedan ruinas.",
+          "hu": "Az éhség kiürítette {partner} bástyát. A túlélők a kapunk előtt állnak: {families} család, egy út után, amelyen {lost} társuk meghalt. Az oda tartó karavánjaink elvesztek. Ott már csak romok maradtak."
+        },
+        "epidemic": {
+          "fr": "La fièvre a vidé {partner}. Ses survivants sont devant notre porte : {families} familles, après une route où {lost} des leurs sont morts. Nos caravanes en route vers lui sont perdues. Là-bas, il ne reste que des ruines.",
+          "en": "The fever has emptied {partner}. Its survivors stand at our gate: {families} families, after a road on which {lost} of them died. Our caravans on the way to it are lost. Only ruins remain there.",
+          "es": "La fiebre ha vaciado {partner}. Sus supervivientes están ante nuestra puerta: {families} familias, tras un camino en el que murieron {lost} de los suyos. Nuestras caravanas en camino están perdidas. Allí solo quedan ruinas.",
+          "hu": "A láz kiürítette {partner} bástyát. A túlélők a kapunk előtt állnak: {families} család, egy út után, amelyen {lost} társuk meghalt. Az oda tartó karavánjaink elvesztek. Ott már csak romok maradtak."
+        },
+        "decline": {
+          "fr": "{partner} s'est éteint, faute de bras et de vivres. Ses survivants sont devant notre porte : {families} familles, après une route où {lost} des leurs sont morts. Nos caravanes en route vers lui sont perdues. Là-bas, il ne reste que des ruines.",
+          "en": "{partner} has died out, for want of hands and food. Its survivors stand at our gate: {families} families, after a road on which {lost} of them died. Our caravans on the way to it are lost. Only ruins remain there.",
+          "es": "{partner} se ha extinguido, por falta de brazos y de víveres. Sus supervivientes están ante nuestra puerta: {families} familias, tras un camino en el que murieron {lost} de los suyos. Nuestras caravanas en camino están perdidas. Allí solo quedan ruinas.",
+          "hu": "{partner} kihalt, mert nem maradt elég kéz és élelem. A túlélők a kapunk előtt állnak: {families} család, egy út után, amelyen {lost} társuk meghalt. Az oda tartó karavánjaink elvesztek. Ott már csak romok maradtak."
+        }
+      },
+      "options": {
+        "accept": {
+          "fr": "Qu'ils entrent tous",
+          "en": "Let them all in",
+          "es": "Que entren todos",
+          "hu": "Jöjjenek be mind"
+        },
+        "select": {
+          "fr": "Seulement les adultes en état de travailler",
+          "en": "Only adults fit to work",
+          "es": "Solo los adultos aptos para trabajar",
+          "hu": "Csak a munkaképes felnőttek"
+        },
+        "refuse": {
+          "fr": "Nous ne pouvons pas les accueillir",
+          "en": "We cannot take them in",
+          "es": "No podemos acogerlos",
+          "hu": "Nem fogadhatjuk be őket"
+        }
+      },
+      "outcomes": {
+        "arrived": {
+          "fr": "{count} survivants de {partner} franchissent la porte.",
+          "en": "{count} survivors of {partner} come through the gate.",
+          "es": "{count} supervivientes de {partner} cruzan la puerta.",
+          "hu": "{partner} {count} túlélője lép be a kapun."
+        },
+        "refused": {
+          "fr": "Les survivants de {partner} reprennent la route.",
+          "en": "The survivors of {partner} take to the road again.",
+          "es": "Los supervivientes de {partner} retoman el camino.",
+          "hu": "{partner} túlélői újra útnak indulnak."
+        }
+      }
+    },
+    "partner_reborn": {
+      "title": {
+        "fr": "{partner} renaît",
+        "en": "{partner} rises again",
+        "es": "{partner} renace",
+        "hu": "{partner} újjászületik"
+      },
+      "text": {
+        "fr": "Des survivants ont relevé les murs : {partner} vit à nouveau, à l'endroit même de ses ruines. Ils ont tout à reconstruire, et peu de raisons de nous faire confiance pour l'instant.",
+        "en": "Survivors have raised the walls again: {partner} lives once more, on the very site of its ruins. They have everything to rebuild, and little reason to trust us for now.",
+        "es": "Unos supervivientes han levantado de nuevo las murallas: {partner} vive otra vez, en el mismo lugar de sus ruinas. Tienen todo por reconstruir, y pocas razones para confiar en nosotros por ahora.",
+        "hu": "Túlélők újra felhúzták a falakat: {partner} ismét él, a romjai helyén. Mindent újra kell építeniük, és egyelőre kevés okuk van megbízni bennünk."
+      },
+      "variants": {
+        "new": {
+          "fr": "Des voyageurs annoncent qu'un nouveau bastion est né sur la carte : {partner}, bâti par des rescapés. Ils cherchent des partenaires, mais ne nous connaissent pas encore.",
+          "en": "Travellers report that a new bastion has been born on the map: {partner}, built by survivors. They are looking for partners, but do not know us yet.",
+          "es": "Unos viajeros anuncian que ha nacido un nuevo bastión en el mapa: {partner}, construido por supervivientes. Buscan socios, pero aún no nos conocen.",
+          "hu": "Utazók hírül hozzák, hogy új bástya született a térképen: {partner}, túlélők építették. Partnereket keresnek, de még nem ismernek minket."
+        }
+      },
+      "options": {
+        "noted": {
+          "fr": "Bien",
+          "en": "Very well",
+          "es": "Bien",
+          "hu": "Rendben"
+        }
+      },
+      "outcomes": {}
     }
   },
   "services": {
@@ -3893,6 +4694,20 @@
       "text": {
         "fr": "Un matin, plus personne n'est venu prendre vos ordres. Les conseillers parlaient à voix basse et se taisaient quand vous entriez.\n\nLe bastion ne vous appartient plus. Il continue sans vous.",
         "en": "One morning, no one came for your orders. The advisors spoke in low voices and fell silent when you came in.\n\nThe bastion is no longer yours. It goes on without you."
+      }
+    },
+    "election_lost": {
+      "title": {
+        "fr": "Le bastion vous a remercié",
+        "en": "The bastion thanked you",
+        "es": "El bastión le ha dado las gracias",
+        "hu": "A bástya megköszönte a szolgálatodat"
+      },
+      "text": {
+        "fr": "Les caisses ont été vidées sur la grande table, et les voix comptées deux fois. Il n'en manquait pas : le bastion a choisi quelqu'un d'autre.\n\nVous avez rendu le sceau du Conseil sans un mot. Certains vous ont serré la main en sortant ; d'autres ont simplement détourné les yeux. Le règne s'achève comme il aurait toujours dû s'achever : par un vote.",
+        "en": "The crates were emptied onto the long table, and the votes counted twice. None were missing: the bastion chose someone else.\n\nYou handed back the Council's seal without a word. Some shook your hand on the way out; others simply looked away. The reign ends as it always should have: with a vote.",
+        "es": "Las cajas se vaciaron sobre la mesa larga y los votos se contaron dos veces. No faltaba ninguno: el bastión eligió a otra persona.\n\nUsted devolvió el sello del Consejo sin decir palabra. Algunos le estrecharon la mano al salir; otros simplemente apartaron la mirada. El mandato termina como siempre debió terminar: con un voto.",
+        "hu": "A ládákat a hosszú asztalra öntötték, a szavazatokat kétszer is megszámolták. Egy sem hiányzott: a bástya mást választott.\n\nSzó nélkül adtad vissza a Tanács pecsétjét. Néhányan kezet ráztak veled kifelé menet, mások egyszerűen elfordították a tekintetüket. Az uralkodás úgy ér véget, ahogy mindig is kellett volna: egy szavazással."
       }
     }
   },

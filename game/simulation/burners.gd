@@ -22,6 +22,7 @@ const Agents = preload("res://simulation/agents.gd")
 const Society = preload("res://simulation/society.gd")
 const Army = preload("res://simulation/army.gd")
 const Scenario = preload("res://simulation/scenario.gd")
+const PartnerLife = preload("res://simulation/partner_life.gd")
 const CHILD_AGES = [8,15] # light enough to cut Rondes
 const YOUNG_AGES = [16,25]
 const ESCORT_AGE := 40
@@ -157,7 +158,8 @@ static func strength(day: int, visits: int) -> int:
 static func assault(sim, day: int, rng: RandomNumberGenerator, factor: float = 1.0) -> void:
 	var b: Dictionary = sim.state.burners
 	var attack: int = int(round(strength(day,int(b.visits))*factor))
-	var report: Dictionary = Army.battle(sim,day,"burners",attack,rng)
+	# Partners bound by a defence pact send soldiers (partner_life.gd).
+	var report: Dictionary = Army.battle(sim,day,"burners",attack,rng,PartnerLife.defence_bonus(sim))
 	var outcome: String = str(report.outcome)
 	if outcome == "held":
 		for key in ["R05.raw","R05.portion","R04","R02"]:
