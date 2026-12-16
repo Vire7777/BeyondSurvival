@@ -864,7 +864,7 @@ func add_trait_row(parent: Control, row: Dictionary) -> void:
 		style.content_margin_right = 38
 		button.add_theme_stylebox_override(state,style)
 	button.button_pressed = row.id in leader_traits
-	button.tooltip_text = profile_text(row,"effect_")+"\n"+(tr2("Applied","Appliqué") if row.active else tr2("Planned","Prévu"))
+	button.tooltip_text = profile_text(row,"effect_")
 	button.toggled.connect(toggle_leader_trait.bind(str(row.id)))
 	parent.add_child(button)
 	trait_buttons[row.id] = button

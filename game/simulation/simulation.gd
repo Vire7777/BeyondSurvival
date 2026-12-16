@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 const Support = preload("res://simulation/support.gd")
 const BastionSetup = preload("res://simulation/bastion_setup.gd")
 const LeaderProfiles = preload("res://simulation/leader_profiles.gd")
@@ -119,6 +120,8 @@ func new_game(seed_value: int, options: Dictionary = {}) -> bool:
 		Scenario.start(self)
 	elif state.has("game_setup") and str(options.get("mode","")) != "debug":
 		Events.welcome(self)
+	Events.ensure(self)
+	LeaderEffects.start(self)
 	return true
 
 func new_player_profile(seed_value: int, options: Dictionary) -> Dictionary:
@@ -713,6 +716,7 @@ func step() -> bool:
 		PartnerLife.daily(self,d)
 		Events.daily(self,d)
 		Support.weekly(self,d)
+		LeaderEffects.weekly(self,d)
 		Stats.daily(self,d)
 		Scenario.daily(self,d)
 		count_reign("",{})

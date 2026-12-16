@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 # Research (decision 2026-12-14: a tree by domain, worked by researchers).
 #
 # Only the bare necessities can be built at the start (content/research.json,
@@ -84,7 +85,7 @@ static func hourly(sim, worked: Dictionary, day: int) -> void:
 		var rates: Array = science[def]
 		var rate: float = float(rates[clampi(int(b.get("level",1))-1,0,rates.size()-1)])
 		var spec: Dictionary = sim.production.definition(b)
-		var points: float = rate*sim.production.effective_fraction(float(worked[b.id]),maxi(1,int(spec.get("staff",1))),float(b.get("condition",100)))
+		var points: float = LeaderEffects.research(sim.state)*rate*sim.production.effective_fraction(float(worked[b.id]),maxi(1,int(spec.get("staff",1))),float(b.get("condition",100)))
 		if points <= 0.0: continue
 		today[str(b.id)] = float(today.get(str(b.id),0.0))+points
 		gained += points

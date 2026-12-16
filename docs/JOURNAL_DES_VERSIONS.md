@@ -1108,6 +1108,8 @@ Toutes les sources de SOUPIR comptent : romans, The Bastion, In Search of Haven 
   - S10 part penchée vers l'ordre (armée +25, pouvoir +15) ;
   - S13 demande 40 % de la carte avant le jour 150 au lieu de toute la carte avant le jour 180.
 - Test `scenario_smoke` complété.
+- **Traits et passé du dirigeant** : tous ont maintenant un effet réel (nouveau module `leader_effects.gd`). Avant, 12 traits sur 22 et 14 passés sur 15 n'étaient que décrits, avec la mention « Prévu ». Robuste et Maladif, qui parlaient de la santé du dirigeant (il n'a pas de corps), agissent sur la force des soldats. La mention « Appliqué / Prévu » disparaît des infobulles. Détail dans les règles, § 1.
+- **S05 Le Conseil des ombres** : départ avec un établissement de la pègre de niveau 1 déjà bâti, deux conseillers déjà achetés par la pègre (seuil du coup abaissé à 20, affiché dans l'objectif), 15 % des adultes déjà acquis à la pègre, et ses partisans suivent le coup même contents.
 - **Export Windows** : l'icône `icon.ico` contient maintenant les six tailles attendues (16, 32, 48, 64, 128 et 256 px) ; les avertissements « Icon size … is missing » disparaissent.
 
 # Version 0.0.156 — vie des bastions partenaires, statistiques et succès

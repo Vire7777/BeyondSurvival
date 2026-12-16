@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 # Advisors' personal demands (decision 2026-12-15). Every 6 to 10 days one advisor
 # writes to the leader with a request that fits their character: more guards, a lower
 # or higher tax, full rations, a food reserve, money for their faith or their friends
@@ -111,7 +112,7 @@ static func follow(sim, day: int) -> void:
 			dm.open.erase(demand)
 			sim.log_fact("demand_kept",{"advisor":str(a.name),"kind":str(demand.kind)})
 		elif day >= int(demand.deadline):
-			a.trust = clampi(int(a.trust)+BROKEN,0,100)
+			a.trust = clampi(int(a.trust)-LeaderEffects.refusal(sim.state,-BROKEN),0,100)
 			dm.open.erase(demand)
 			sim.log_fact("demand_broken",{"advisor":str(a.name),"kind":str(demand.kind)})
 
@@ -145,7 +146,7 @@ static func apply(sim, id: String, option: String, d: Dictionary, day: int) -> D
 	var kind: String = id.substr(7)
 	var name: String = str(a.name)
 	if option == "refuse":
-		a.trust = clampi(int(a.trust)+REFUSED,0,100)
+		a.trust = clampi(int(a.trust)-LeaderEffects.refusal(sim.state,-REFUSED),0,100)
 		sim.log_fact("demand_refused",{"advisor":name,"kind":kind})
 		return {"key":"refused","values":{"advisor":name}}
 	if PAY.has(kind):

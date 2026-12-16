@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 # Revolution (decisions 2026-12-13). The leader is the player and cannot die: the
 # only way to lose the bastion from within is to be overthrown.
 #
@@ -75,7 +76,7 @@ static func daily(sim, day: int) -> void:
 	var hungry: float = float(people.filter(func(p): return int(p.satiety) < 30).size())/n
 	var delta: int = int(round(discontent*20.0))-int(round(loyal*8.0))+int(round(hungry*10.0))+2*broken_promises(sim,day)+int(int(r.repression)/10)-1
 	if discontent < 0.1: delta = mini(delta,-3)
-	r.anger = clampi(int(r.anger)+delta,0,100)
+	r.anger = clampi(int(r.anger)+LeaderEffects.anger(sim.state,delta),0,100)
 	if day % 7 == 0: r.repression = maxi(0,int(r.repression)-5)
 	update_stage(sim,day)
 	update_strike(sim,day)
@@ -310,7 +311,7 @@ static func advisor_plots(sim, day: int) -> void:
 	for a in sim.state.council.get("advisors",[]):
 		if str(a.get("plot","")) != "":
 			# A plotting advisor may be uncovered: by loyal guards, by the Council's informants.
-			var chance: int = DISCOVERY+(3 if not loyal_guards(sim).is_empty() else 0)+int(sim.state.get("intel",{}).get("knowledge",{}).get("council",0))/4
+			var chance: int = DISCOVERY+LeaderEffects.plot_discovery(sim.state)+(3 if not loyal_guards(sim).is_empty() else 0)+int(sim.state.get("intel",{}).get("knowledge",{}).get("council",0))/4
 			if not bool(a.get("known",false)) and g.randi_range(1,100) <= chance:
 				a.known = true
 				r.unmasked = str(a.id)

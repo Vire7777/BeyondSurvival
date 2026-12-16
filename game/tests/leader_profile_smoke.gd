@@ -29,7 +29,8 @@ func run() -> void:
 	for i in range(sim.state.residents.size()):
 		var r: Dictionary = sim.state.residents[i]
 		var b: Dictionary = base.state.residents[i]
-		check(int(r.support)==mini(100,int(b.support)+(10 if r["class"]=="popular" else 5)),"support "+str(i))
+		# Charismatic and lower-district past add support; drinking rumours take 3 back.
+		check(int(r.support)==maxi(0,mini(100,int(b.support)+(10 if r["class"]=="popular" else 5))-3),"support "+str(i))
 	var restored = Simulation.new()
 	check(restored.restore(sim.snapshot()),"restore")
 	check(restored.state.player.leader_traits==p.leader_traits,"restore traits")
@@ -64,5 +65,33 @@ func run() -> void:
 	check(not main.setup_background.disabled,"a scenario leaves the leader free")
 	main.randomize_leader_profile()
 	check(main.setup_draft.seed == "3103","random keeps the scenario's locks")
+	# Every trait and every past that can be chosen now has a real effect (2026-12-16).
+	for row in Profiles.data().traits: check(bool(row.active),"trait has an effect: "+str(row.id))
+	for row in Profiles.data().backgrounds:
+		if bool(row.available): check(bool(row.active),"past has an effect: "+str(row.id))
+	var LE = load("res://simulation/leader_effects.gd")
+	var st := {"player":{"background":"cook","leader_traits":["inventive","empathetic","resolute","lucky","reckless"]}}
+	check(is_equal_approx(LE.work(st,"B10"),1.05) and is_equal_approx(LE.work(st,"B12"),1.0),"cook works the kitchen")
+	check(is_equal_approx(LE.research(st),1.10),"inventive science")
+	check(LE.anger(st,8) == 6 and LE.anger(st,-4) == -4,"empathetic anger")
+	check(LE.refusal(st,8) == 4,"resolute refusal")
+	check(is_equal_approx(LE.expedition_risk(st,"harvest"),0.9*1.15),"lucky and reckless risk")
+	var wary = Simulation.new()
+	wary.new_game(2026,{"background":"drifter","leader_traits":["wary","opportunistic"]})
+	var plain = Simulation.new()
+	plain.new_game(2026,{"background":"gatherer"})
+	check(int(wary.state.council.advisors[0].trust) == int(plain.state.council.advisors[0].trust)-5,"wary: advisors start warier")
+	check(float(wary.state.economy.relations.mafia) == float(plain.state.economy.relations.mafia)+5.0,"opportunist: closer to the mafia")
+	var newcomer: Dictionary = {"support":50}
+	wary.agents.mark_newcomer(newcomer)
+	check(int(newcomer.support) == 55,"drifter: newcomers trust the leader")
+	var gambler = Simulation.new()
+	gambler.new_game(2026,{"background":"gatherer","leader_traits":["gambler"]})
+	var paid: int = 0
+	for d in range(7,7*40,7):
+		var before: int = gambler.economy.balance("public")
+		LE.weekly(gambler,d)
+		if gambler.economy.balance("public") < before: paid += 1
+	check(paid > 0 and paid < 39,"gambler: debts some weeks (%d / 39)" % paid)
 	print("LEADER PROFILE: ",failures," failures")
 	quit(1 if failures else 0)

@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 # Native production from the Economic Lab catalogue. Physical stocks have one writer: Ledger.
 var state: Dictionary
 var definitions: Dictionary
@@ -69,7 +70,7 @@ func record(live: Array, agents, day: int) -> Dictionary:
 		if int(present.get(b.id,0)) >= limit: continue
 		if float(p.get("health",100)) < 60.0: continue
 		present[b.id] = int(present.get(b.id,0))+1
-		var efficiency: float = multiplier(p,role)
+		var efficiency: float = multiplier(p,role)*LeaderEffects.work(state,str(b.definition_id))
 		Mastery.learn(p,role)
 		if b.definition_id in ORDER or b.definition_id in ["B17","B32","B30","B31","B43","B23","B24","B25","B26","B27","B36","B28","B33","B34","B35","B01"]:
 			state.production.hours[b.id] = float(state.production.hours.get(b.id,0.0))+efficiency

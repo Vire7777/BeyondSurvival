@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 # External trade (decisions 2026-12-10 and 2026-12-11).
 #
 # Partner bastions stand on the regional map (region_resources.foreign_bastions; the
@@ -135,7 +136,7 @@ static func life_pay(partner: Dictionary) -> float:
 	var pacts: Dictionary = partner.get("pacts",{})
 	return 1.15 if bool(pacts.get("alliance",false)) else (1.1 if bool(pacts.get("trade",false)) else 1.0)
 
-static func refresh_offer(partner: Dictionary, today: int, rng: RandomNumberGenerator) -> void:
+static func refresh_offer(partner: Dictionary, today: int, rng: RandomNumberGenerator, state: Dictionary = {}) -> void:
 	partner.next = today+rng.randi_range(5,10)
 	draw_goods(partner,rng)
 	partner.offer = {}
@@ -149,10 +150,10 @@ static func refresh_offer(partner: Dictionary, today: int, rng: RandomNumberGene
 		var spec: Dictionary = GOODS[key]
 		var lots: int = maxi(1,int(round(rng.randi_range(int(spec.lots[0]),int(spec.lots[1]))*life_lots(partner))))
 		var factor: float = rng.randf_range(FACTOR_MIN,FACTOR_MAX)
-		partner.offer[key] = {"lots":lots,"price":whole(float(spec.price)*factor*trust_factor(partner)*life_price(partner))}
-	refresh_demand(partner,rng)
+		partner.offer[key] = {"lots":lots,"price":whole(float(spec.price)*factor*trust_factor(partner)*life_price(partner)*LeaderEffects.buy_price(state))}
+	refresh_demand(partner,rng,state)
 
-static func refresh_demand(partner: Dictionary, rng: RandomNumberGenerator) -> void:
+static func refresh_demand(partner: Dictionary, rng: RandomNumberGenerator, state: Dictionary = {}) -> void:
 	var wanted: Array = DEMANDS.keys().filter(func(k): return not k in partner.get("goods",[]))
 	wanted.sort()
 	for j in range(wanted.size()-1,0,-1):
@@ -162,7 +163,7 @@ static func refresh_demand(partner: Dictionary, rng: RandomNumberGenerator) -> v
 	for key in wanted.slice(0,rng.randi_range(2,3)):
 		var units: int = rng.randi_range(int(DEMANDS[key][0]),int(DEMANDS[key][1]))
 		var factor: float = rng.randf_range(FACTOR_MIN,FACTOR_MAX)
-		var price: int = maxi(100,int(round(float(EXPORTS[key])*factor*(0.8+float(int(partner.trust))*0.002)*life_pay(partner)/100.0))*100)
+		var price: int = maxi(100,int(round(float(EXPORTS[key])*factor*(0.8+float(int(partner.trust))*0.002)*life_pay(partner)*LeaderEffects.sell_price(state)/100.0))*100)
 		partner.demand[key] = {"units":units,"sent":0,"price":price}
 
 # Units of a good a partner still wants this cycle.
@@ -183,7 +184,7 @@ static func daily(state: Dictionary, economy, ledger) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.state = int(m.rng)
 	for partner in m.partners:
-		if int(partner.next) <= today or (closed(partner) and not partner.offer.is_empty()): refresh_offer(partner,today,rng)
+		if int(partner.next) <= today or (closed(partner) and not partner.offer.is_empty()): refresh_offer(partner,today,rng,state)
 	var waiting: Array = []
 	for caravan in m.caravans:
 		if int(caravan.arrival) > today or not arrive(state,m,caravan,economy,ledger,rng):
@@ -372,7 +373,7 @@ static func smuggler_lot_price(state: Dictionary, key: String) -> int:
 	if factor <= 0.0:
 		for k in m.smuggler: factor += float(m.smuggler[k])
 		factor = factor/maxf(1.0,float(m.smuggler.size()))
-	return whole(float(GOODS[key].price)*factor)
+	return whole(float(GOODS[key].price)*factor*LeaderEffects.smuggler_price(state))
 
 # The Council buys from the smugglers: delivered at once, paid to the mafia, which
 # buys outside at 0.75 times the bastion price. Returns the number of lots bought.

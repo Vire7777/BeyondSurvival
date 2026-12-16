@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 # Construction (decision 2026-12-11): a building costs wood, metal and stone, taken
 # from the public stores when the site opens, plus person-days of work. Each day the
 # site takes up to MAX_BUILDERS unemployed, healthy adults; the Council pays each one a
@@ -113,7 +114,10 @@ static func staff_site(sim, site: Dictionary, site_id: String, used: Dictionary)
 		sim.economy.transfer(p.id,"public",sim.economy.whole_round(wage*sim.economy.tax_rate()),"income_tax")
 		used[p.id] = true
 		crew += 1
-	site.done = int(site.done)+crew
+	# A leader who knows sites (worker past, pragmatic) gets more out of each day.
+	var extra: float = float(site.get("extra",0.0))+crew*(LeaderEffects.site_speed(sim.state)-1.0)
+	site.extra = extra-floorf(extra)
+	site.done = mini(int(site.work),int(site.done)+crew+int(floorf(extra)))
 	site.crew = crew
 
 # Lent workers (decision 2026-12-11): the player takes workers from their workplace to

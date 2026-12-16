@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 const Region = preload("res://simulation/region_resources.gd")
 const Society = preload("res://simulation/society.gd")
 
@@ -163,7 +164,7 @@ static func settle(sim) -> void:
 			e.completed.append({"mission":job.mission,"key":job.key,"loot":{},"losses":{},"tick":s.tick,"success":false,"outcome":"vanished","injured":[],"team":job.team.duplicate(),"survivors":[],"paid":0,"reserved":back,"refunded":back,"dead":[],"vanished":true})
 			sim.economy.sync_public()
 			continue
-		var success: bool = rng.randf()<float(job.get("chance",1.0))
+		var success: bool = rng.randf()<float(job.get("chance",1.0))*LeaderEffects.expedition_chance(s,str(job.mission))
 		var weights: Array = rules.success_weights if success else rules.failure_weights
 		var roll: float = rng.randf()
 		var idx: int = 0
@@ -186,6 +187,8 @@ static func settle(sim) -> void:
 			if job.mission == "rondes":
 				death_chance = rondes_risk(int(member.age))*(1.0 if success else 2.5)*Society.hum_factor(sim.state,sim.day())
 				injury_chance = death_chance*2.0
+			death_chance *= LeaderEffects.expedition_risk(s,str(job.mission))
+			injury_chance *= LeaderEffects.expedition_risk(s,str(job.mission))
 			if rng.randf()<death_chance:
 				member.alive = false
 				member.presence = "deceased"
@@ -205,7 +208,7 @@ static func settle(sim) -> void:
 				if rng.randf()<injury_chance:
 					member.health = maxi(1,int(member.health)-25)
 					injured.append(id)
-		var capacity: float = survivors.size()*20.0*fill*(0.1 if job.mission == "scout" else 1.0)
+		var capacity: float = survivors.size()*20.0*fill*(0.1 if job.mission == "scout" else 1.0)*LeaderEffects.expedition_haul(s,str(job.mission))
 		var preferred: Array = []
 		var other: Array = []
 		for k in cell.stock:

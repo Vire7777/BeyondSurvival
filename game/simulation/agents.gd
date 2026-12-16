@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 ## Persistent residents, households and exclusive hourly activities.
 const Support = preload("res://simulation/support.gd")
 const Beliefs = preload("res://simulation/beliefs.gd")
@@ -679,6 +680,7 @@ func immigrate(economy, day_index: int) -> int:
 # until an adult has done a first hour of work and a child has entered a home.
 func mark_newcomer(p: Dictionary) -> void:
 	p.newcomer = true
+	p.support = clampi(int(p.get("support",50))+LeaderEffects.newcomer_support(state),0,100)
 	p.arrived_tick = int(state.get("tick",0))
 
 static func settle_newcomer(p: Dictionary) -> void:

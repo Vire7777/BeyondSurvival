@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 # Catalogue maintenance costs in milli-parts; all changes go through Ledger.
 const ESSENTIAL = ["B06","B07","B09","B10","B11","B14","B15","B17","B18","B29","B39","B01","B02","B03","B04","B22"]
 const PARTS = "R15"
@@ -29,7 +30,7 @@ func close_day(production, ledger, economy, day: int) -> void:
 		return str(a.id) < str(b.id))
 	var reports: Dictionary = {}
 	for b in buildings:
-		var required: int = int(production.definition(b).get("maintenance_parts",0))
+		var required: int = int(round(int(production.definition(b).get("maintenance_parts",0))*LeaderEffects.parts(state)))
 		var before: float = float(b.get("condition",100))
 		var owner: String = economy.owner(b.definition_id)
 		var used: int = 0

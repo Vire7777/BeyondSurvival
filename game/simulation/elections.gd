@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 # Elections (decisions 2026-12-14 and 2026-12-15). Once a year (every 30 days), unless
 # the bastion has become a dictatorship, the residents vote. Ten days before, a rival
 # declares: the advisor most likely to be popular with the residents (an advisor who
@@ -109,7 +110,7 @@ static func likely_rival(sim) -> Dictionary:
 # Whether this adult votes for the leader. Deterministic for a given vote day.
 static func votes_for_leader(sim, p: Dictionary, rival: Dictionary, median: int, vote_day: int) -> bool:
 	var el: Dictionary = ensure(sim.state)
-	var leader: float = float(int(p.support))
+	var leader: float = float(int(p.support))+LeaderEffects.vote(sim.state)
 	var noise: float = float(abs(("%s|%d" % [str(p.id),vote_day]).hash()) % 17)-8.0
 	for a in advisors(sim):
 		if not rival.is_empty() and str(a.id) == str(rival.id): continue

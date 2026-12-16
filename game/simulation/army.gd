@@ -1,4 +1,5 @@
 extends RefCounted
+const LeaderEffects = preload("res://simulation/leader_effects.gd")
 # Army and combat (decisions 2026-12-13): a managed army, combat resolved by a
 # calculation in phases, with a report.
 #
@@ -51,7 +52,7 @@ static func equipment(sim) -> Dictionary:
 	return out
 
 static func soldier_force(sim, p: Dictionary, kit: Dictionary = {}) -> float:
-	var f: float = float(Society.guard_strength(sim.state))*Mastery.multiplier(p,"guard")
+	var f: float = float(Society.guard_strength(sim.state))*Mastery.multiplier(p,"guard")*LeaderEffects.defence(sim.state)
 	if bool(kit.get("weapon",false)): f *= 1.5
 	if bool(kit.get("armour",false)): f *= 1.25
 	return f
