@@ -1097,6 +1097,19 @@ Toutes les sources de SOUPIR comptent : romans, The Bastion, In Search of Haven 
 - Au crépuscule, des allumeurs partent des résidences, empruntent les rues, allument les lampes une à une puis rentrent. Leur apparence est tirée chaque soir parmi les personnages existants, sans effet sur la population ou les stocks.
 - Les tournées et la lumière suivent l’horloge de la partie. Les lampes s’éteignent progressivement à l’aube.
 
+# Version 0.0.157 — les trois derniers scénarios et un premier réglage
+
+- **S07 Le Bastion des savants** : achever 8 recherches dans au moins 3 domaines avant le jour 90.
+- **S09 La République** : gagner deux élections libres avant le jour 70 ; un scrutin truqué, annulé ou suspendu fait perdre.
+- **S15 La Grande Alliance** : partenaires à confiance 30 ; pactes de défense avec deux d'entre eux lors de la horde du jour 80, et la repousser. Objectifs secondaires : ne trahir aucun pacte, conclure une alliance complète, au plus 5 défenseurs tués.
+- Nouveaux types d'objectifs (recherches, élections libres, pactes à l'assaut) et nouvelle règle de départ des axes.
+- **Réglages après parties automatiques** :
+  - S04 part penchée vers le communautaire (propriété −30, égalité −15) ;
+  - S10 part penchée vers l'ordre (armée +25, pouvoir +15) ;
+  - S13 demande 40 % de la carte avant le jour 150 au lieu de toute la carte avant le jour 180.
+- Test `scenario_smoke` complété.
+- **Export Windows** : l'icône `icon.ico` contient maintenant les six tailles attendues (16, 32, 48, 64, 128 et 256 px) ; les avertissements « Icon size … is missing » disparaissent.
+
 # Version 0.0.156 — vie des bastions partenaires, statistiques et succès
 
 - **Bouton DEBUG « Tempête de cendre »** sur l'écran du bastion : lance ou arrête une tempête de 6 heures (parties DEBUG seulement).

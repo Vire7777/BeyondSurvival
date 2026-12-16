@@ -6,6 +6,8 @@ const Scenario = preload("res://simulation/scenario.gd")
 const Society = preload("res://simulation/society.gd")
 const Burners = preload("res://simulation/burners.gd")
 const Events = preload("res://simulation/events.gd")
+const Life = preload("res://simulation/partner_life.gd")
+const Research = preload("res://simulation/research.gd")
 
 func start(id: String):
 	var sim = Simulation.new()
@@ -22,7 +24,7 @@ func at(sim, d: int) -> void:
 	Scenario.daily(sim,d)
 
 func run_test() -> void:
-	check(Scenario.all().size() == 12,"twelve scenarios")
+	check(Scenario.all().size() == 15,"fifteen scenarios")
 	for spec in Scenario.all():
 		var sim = start(str(spec.id))
 		check(str(Events.pending(sim).get("id","")) == "scenario_letter","%s opens on its briefing" % spec.id)
@@ -134,4 +136,42 @@ func run_test() -> void:
 	var saved = start("S01")
 	var copy = Simulation.new()
 	check(copy.restore(saved.snapshot()) and str(copy.state.scenario.id) == "S01","a scenario survives a save")
+	# The three scenarios written last (0.0.157).
+	var scholars = start("S07")
+	check(not Scenario.evaluate(scholars,Scenario.current(scholars.state).main).get("done",false),"Scholars: not won at the start")
+	var techs: Array = Research.techs().keys()
+	var by_domain: Dictionary = {}
+	for id in techs: by_domain[str(Research.techs()[id].domain)] = by_domain.get(str(Research.techs()[id].domain),[])+[id]
+	var picked: Array = []
+	for round in range(3):
+		for dom in by_domain:
+			if round < by_domain[dom].size() and picked.size() < 8: picked.append(by_domain[dom][round])
+	for id in picked: scholars.log_fact("research_done",{"id":id,"day":5})
+	var ev7: Dictionary = Scenario.evaluate(scholars,Scenario.current(scholars.state).main)
+	check(bool(ev7.done) and int(ev7.domains) >= 3,"Scholars: eight research projects in three fields win")
+	var republic = start("S09")
+	republic.log_fact("election",{"outcome":"won","share":60,"rival":"X"})
+	check(not Scenario.evaluate(republic,Scenario.current(republic.state).main).get("done",false),"Republic: one election is not enough")
+	republic.log_fact("election",{"outcome":"won","share":55,"rival":"Y"})
+	check(bool(Scenario.evaluate(republic,Scenario.current(republic.state).main).get("done",false)),"Republic: two free elections win")
+	var rigged = start("S09")
+	rigged.log_fact("election",{"outcome":"rigged","share":60,"rival":"X"})
+	check(bool(Scenario.evaluate(rigged,Scenario.current(rigged.state).main).get("failed",false)),"Republic: a rigged vote fails it")
+	var alliance = start("S15")
+	check(alliance.state.external_market.partners.all(func(p): return int(p.trust) >= 30),"Great alliance: partners start at trust 30")
+	check(int(Scenario.current(alliance.state).rules.burner_assault.day) == 79,"Great alliance: the horde is announced")
+	var parts: Array = alliance.state.external_market.partners
+	Life.ensure(alliance.state)
+	parts[0].pacts.defence = true
+	parts[1].pacts.defence = true
+	alliance.log_fact("burner_assault",{"outcome":"repelled"})
+	Burners.ensure(alliance.state).assaults.append({"day":79,"outcome":"repelled","scripted":true})
+	check(bool(Scenario.evaluate(alliance,Scenario.current(alliance.state).main).get("done",false)),"Great alliance: two defence pacts at a repelled assault win")
+	var alone = start("S15")
+	Life.ensure(alone.state)
+	alone.log_fact("burner_assault",{"outcome":"repelled"})
+	Burners.ensure(alone.state).assaults.append({"day":79,"outcome":"repelled","scripted":true})
+	check(bool(Scenario.evaluate(alone,Scenario.current(alone.state).main).get("failed",false)),"Great alliance: holding alone does not count")
+	var oath = start("S04")
+	check(int(Society.ensure(oath.state).axes.property) <= -30,"All for one: the founders' oath already leans communal")
 	finish()

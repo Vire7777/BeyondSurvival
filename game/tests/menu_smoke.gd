@@ -44,7 +44,7 @@ func run() -> void:
 	main.advance_setup()
 	check(main.setup_leader.text == "Test Leader" and main.setup_age.value == 42,"back navigation preserves leader")
 	main.show_scenarios()
-	check(main.SCENARIOS.size() == 15 and main.Simulation.Scenario.all().size() == 12,"scenario catalogue")
+	check(main.SCENARIOS.size() == 15 and main.Simulation.Scenario.all().size() == 15,"scenario catalogue: all fifteen playable")
 	var scenario_titles := {"en":"The announced war","fr":"La Guerre annoncée","hu":"A bejelentett háború","es":"La guerra anunciada"}
 	for lang in scenario_titles:
 		main.language = lang

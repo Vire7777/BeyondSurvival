@@ -363,6 +363,10 @@
           "workshop_debt": 3.0,
           "wage_petition": 2.0,
           "homeless": 2.0
+        },
+        "axes": {
+          "property": -30,
+          "equality": -15
         }
       },
       "show_axes": [
@@ -489,7 +493,21 @@
           "meat_restaurant": 2.0,
           "drug_trade": 2.0,
           "bribed_councillor": 2.0
-        }
+        },
+        "start_building": {
+          "org": "mafia",
+          "choices": [
+            "B28",
+            "B30",
+            "B31",
+            "B43"
+          ]
+        },
+        "advisor_plots": {
+          "mafia": 2
+        },
+        "coup_followers": "mafia",
+        "mafia_supporters": 15
       },
       "briefing": {
         "title": {
@@ -714,6 +732,125 @@
       }
     },
     {
+      "id": "S07",
+      "code": "S07",
+      "title": {
+        "fr": "Le Bastion des savants",
+        "en": "The bastion of scholars"
+      },
+      "pitch": {
+        "fr": "Les vieux savoirs se perdent. Faites du bastion un foyer de connaissance.",
+        "en": "The old knowledge is fading. Make the bastion a hearth of learning."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3107
+      },
+      "rules": {
+        "event_factor": {
+          "school": 3.0,
+          "old_books": 3.0,
+          "library": 2.0,
+          "book_burning": 0.3,
+          "matrices": 2.0
+        }
+      },
+      "briefing": {
+        "title": {
+          "fr": "Les carnets du vieux Mathis",
+          "en": "Old Mathis's notebooks"
+        },
+        "text": {
+          "fr": "Cher dirigeant, le vieux Mathis est mort cette nuit. Il était le dernier à savoir réparer une pompe à piston, à reconnaître une moisissure qui tue d'une qui nourrit, à lire les plans d'avant. Il nous a laissé une malle de carnets que personne ne sait vraiment lire.\n\nSi nous ne faisons rien, ce savoir mourra avec ceux qui s'en souviennent encore. Il nous faut des chercheurs, une école, des expéditions qui ramènent des plans. Les anciens disent qu'un bastion qui apprend est un bastion qui dure.\n\nAchevez huit recherches, dans au moins trois domaines différents, avant le quatre-vingt-dixième jour.",
+          "en": "Dear leader, old Mathis died last night. He was the last who knew how to repair a piston pump, how to tell a mould that kills from one that feeds, how to read the plans from before. He left us a trunk of notebooks that no one can truly read.\n\nIf we do nothing, that knowledge will die with those who still remember it. We need researchers, a school, expeditions that bring back plans. The elders say a bastion that learns is a bastion that lasts.\n\nComplete eight research projects, in at least three different fields, before the ninetieth day."
+        },
+        "ok": {
+          "fr": "Au travail.",
+          "en": "To work."
+        }
+      },
+      "letters": [
+        {
+          "day": 30,
+          "title": {
+            "fr": "Un mois d'étude",
+            "en": "A month of study"
+          },
+          "text": {
+            "fr": "Les commis de la Maison du Conseil passent leurs nuits sur les carnets de Mathis. Ils avancent, mais lentement : une école ou un laboratoire multiplierait leurs efforts. Et les ruines regorgent de plans, pour qui sait chercher.",
+            "en": "The Council House clerks spend their nights over Mathis's notebooks. They are making progress, but slowly: a school or a laboratory would multiply their efforts. And the ruins are full of plans, for those who know how to look."
+          }
+        },
+        {
+          "day": 60,
+          "title": {
+            "fr": "Trente jours",
+            "en": "Thirty days"
+          },
+          "text": {
+            "fr": "Plus que trente jours. Choisissez bien les prochaines recherches : il nous faut aussi de la variété, pas seulement des fours et des filtres.",
+            "en": "Thirty days left. Choose the next research projects carefully: we also need variety, not just ovens and filters."
+          }
+        }
+      ],
+      "main": {
+        "type": "research",
+        "count": 8,
+        "domains": 3,
+        "deadline": 90,
+        "text": {
+          "fr": "Achever {count} recherches dans au moins {domains} domaines",
+          "en": "Complete {count} research projects in at least {domains} fields"
+        }
+      },
+      "secondary": [
+        {
+          "type": "research_min",
+          "value": 11,
+          "text": {
+            "fr": "Achever au moins 11 recherches",
+            "en": "Complete at least 11 research projects"
+          }
+        },
+        {
+          "type": "support_min",
+          "value": 50,
+          "text": {
+            "fr": "Soutien moyen d'au moins 50",
+            "en": "Average support of at least 50"
+          }
+        },
+        {
+          "type": "no_hunger_deaths",
+          "text": {
+            "fr": "Aucun mort de faim ou de soif",
+            "en": "No death from hunger or thirst"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "La malle est ouverte",
+          "en": "The trunk is open"
+        },
+        "text": {
+          "fr": "Les carnets de Mathis ont été recopiés, enseignés, dépassés. Les enfants du bastion apprennent ce que leurs parents avaient oublié. On dira de ce règne qu'il a rallumé le savoir.",
+          "en": "Mathis's notebooks have been copied, taught, surpassed. The bastion's children learn what their parents had forgotten. This reign will be said to have rekindled knowledge."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "Les carnets jaunissent",
+          "en": "The notebooks yellow"
+        },
+        "text": {
+          "fr": "Le temps a manqué. Les carnets dorment dans leur malle, et ceux qui savaient les lire s'en vont un à un.",
+          "en": "Time ran out. The notebooks sleep in their trunk, and those who could read them leave one by one."
+        }
+      }
+    },
+    {
       "id": "S08",
       "code": "S08",
       "title": {
@@ -823,6 +960,116 @@
       }
     },
     {
+      "id": "S09",
+      "code": "S09",
+      "title": {
+        "fr": "La République",
+        "en": "The republic"
+      },
+      "pitch": {
+        "fr": "Le peuple vous a confié le bastion. Gardez-le par les urnes, et seulement par elles.",
+        "en": "The people entrusted you with the bastion. Keep it through the ballot, and only through it."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3109
+      },
+      "rules": {
+        "event_factor": {
+          "wage_petition": 2.0,
+          "gate_register": 1.5,
+          "purge": 0.3,
+          "guard_first": 0.5
+        }
+      },
+      "show_axes": [
+        "power"
+      ],
+      "briefing": {
+        "title": {
+          "fr": "Le serment de la place",
+          "en": "The oath on the square"
+        },
+        "text": {
+          "fr": "Cher dirigeant, hier, sur la place, vous avez juré devant tout le bastion : plus de chef imposé, plus de garde qui décide à la place du peuple. Chaque année, les habitants voteront, et vous partirez s'ils le veulent.\n\nC'est une belle promesse, et une promesse dangereuse. Vos rivaux du Conseil vont se présenter contre vous. Il faudra gagner deux élections, honnêtement : la première dans un mois, la seconde dans deux. Truquer ou annuler un seul scrutin, et tout ce que vous avez juré s'effondre.\n\nLe peuple vote pour qui le nourrit, le loge et l'écoute. Je compte sur vous.",
+          "en": "Dear leader, yesterday, on the square, you swore before the whole bastion: no more imposed chief, no more guard deciding in the people's place. Every year the residents will vote, and you will go if they wish it.\n\nIt is a fine promise, and a dangerous one. Your rivals on the Council will stand against you. You must win two elections, honestly: the first in a month, the second in two. Rig or cancel a single vote, and everything you swore collapses.\n\nThe people vote for whoever feeds them, houses them and listens to them. I am counting on you."
+        },
+        "ok": {
+          "fr": "Que le peuple décide.",
+          "en": "Let the people decide."
+        }
+      },
+      "letters": [
+        {
+          "day": 35,
+          "title": {
+            "fr": "Après le premier vote",
+            "en": "After the first vote"
+          },
+          "text": {
+            "fr": "Le bastion a voté, et il a voté librement. On en parle encore dans les files d'attente. Le prochain scrutin viendra plus vite qu'on ne croit : tenez vos promesses de campagne.",
+            "en": "The bastion has voted, and voted freely. People still talk about it in the queues. The next vote will come sooner than you think: keep your campaign promises."
+          }
+        }
+      ],
+      "main": {
+        "type": "elections",
+        "won": 2,
+        "deadline": 70,
+        "text": {
+          "fr": "Gagner {won} élections libres, sans en truquer ni en annuler aucune",
+          "en": "Win {won} free elections, without rigging or cancelling any"
+        }
+      },
+      "secondary": [
+        {
+          "type": "regime",
+          "value": "republic",
+          "text": {
+            "fr": "Un bastion devenu république",
+            "en": "A bastion turned republic"
+          }
+        },
+        {
+          "type": "support_min",
+          "value": 55,
+          "text": {
+            "fr": "Soutien moyen d'au moins 55",
+            "en": "Average support of at least 55"
+          }
+        },
+        {
+          "type": "advisors_trust",
+          "value": 50,
+          "text": {
+            "fr": "Confiance moyenne du Conseil d'au moins 50",
+            "en": "Average Council trust of at least 50"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Deux fois élu",
+          "en": "Elected twice"
+        },
+        "text": {
+          "fr": "Deux fois, le bastion a eu le choix, et deux fois il vous a choisi. La république n'est plus une promesse de place publique : c'est une habitude.",
+          "en": "Twice the bastion had the choice, and twice it chose you. The republic is no longer a promise made on a square: it is a habit."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "Le serment rompu",
+          "en": "The broken oath"
+        },
+        "text": {
+          "fr": "Le serment de la place n'a pas tenu. Le bastion se souviendra de ce jour comme de celui où la république est morte avant d'avoir vécu.",
+          "en": "The oath on the square did not hold. The bastion will remember this as the day the republic died before it had lived."
+        }
+      }
+    },
+    {
       "id": "S10",
       "code": "S10",
       "title": {
@@ -845,6 +1092,10 @@
           "women_guard": 2.0,
           "gate_register": 2.0,
           "military_coup": 0.5
+        },
+        "axes": {
+          "army": 25,
+          "power": 15
         }
       },
       "show_axes": [
@@ -1159,8 +1410,8 @@
         "en": "The great desert"
       },
       "pitch": {
-        "fr": "Cartographier toute la région avant le jour 180.",
-        "en": "Map the whole region before day 180."
+        "fr": "Cartographier une bonne partie de la région avant le jour 150.",
+        "en": "Map a good part of the region before day 150."
       },
       "start": {
         "population": 50,
@@ -1180,8 +1431,8 @@
           "en": "The blank map"
         },
         "text": {
-          "fr": "Cher dirigeant, regardez cette carte : quelques cases dessinées autour de nos murs, les bastions voisins, et du blanc partout ailleurs. Nous ne savons rien de ce qui nous entoure : où sont les ruines, les forêts, les lacs, les dangers.\n\nLes anciens rêvent depuis longtemps d'une vraie carte. Envoyez des expéditions de découverte jusqu'aux bords de la région. Il faudra des équipes, du carburant, du courage, et accepter de perdre parfois des gens dans le désert de cendre.",
-          "en": "Dear leader, look at this map: a few tiles drawn around our walls, the neighbouring bastions, and white everywhere else. We know nothing of what surrounds us: where the ruins, the forests, the lakes, the dangers are.\n\nThe elders have long dreamed of a true map. Send discovery expeditions to the edges of the region. It will take teams, fuel, courage, and accepting that sometimes we will lose people in the ash desert."
+          "fr": "Cher dirigeant, regardez cette carte : quelques cases dessinées autour de nos murs, les bastions voisins, et du blanc partout ailleurs. Nous ne savons rien de ce qui nous entoure : où sont les ruines, les forêts, les lacs, les dangers.\n\nLes anciens rêvent depuis longtemps d'une vraie carte. Envoyez des expéditions de découverte aussi loin que possible : il nous faut au moins 40 % de la région avant le cent-cinquantième jour. Il faudra des équipes, du carburant, du courage, et accepter de perdre parfois des gens dans le désert de cendre.",
+          "en": "Dear leader, look at this map: a few tiles drawn around our walls, the neighbouring bastions, and white everywhere else. We know nothing of what surrounds us: where the ruins, the forests, the lakes, the dangers are.\n\nThe elders have long dreamed of a true map. Send discovery expeditions as far as possible: we need at least 40% of the region before the hundred and fiftieth day. It will take teams, fuel, courage, and accepting that sometimes we will lose people in the ash desert."
         },
         "ok": {
           "fr": "Partons.",
@@ -1190,7 +1441,7 @@
       },
       "letters": [
         {
-          "day": 90,
+          "day": 75,
           "title": {
             "fr": "La moitié du temps",
             "en": "Half the time"
@@ -1203,8 +1454,8 @@
       ],
       "main": {
         "type": "explore",
-        "share": 100,
-        "deadline": 180,
+        "share": 40,
+        "deadline": 150,
         "text": {
           "fr": "Explorer {share} % de la carte de la région",
           "en": "Explore {share}% of the region's map"
@@ -1355,6 +1606,120 @@
         "text": {
           "fr": "Le bastion n'a pas su s'affranchir. Le peuple, qui vous avait cru, ne vous pardonne pas la promesse trahie.",
           "en": "The bastion could not break free. The people, who had believed you, do not forgive the broken promise."
+        }
+      }
+    },
+    {
+      "id": "S15",
+      "code": "S15",
+      "title": {
+        "fr": "La Grande Alliance",
+        "en": "The great alliance"
+      },
+      "pitch": {
+        "fr": "Les Brûleurs rassemblent une horde. Seuls, nous tomberons ; ensemble, peut-être pas.",
+        "en": "The Burners are gathering a horde. Alone, we will fall; together, perhaps not."
+      },
+      "start": {
+        "population": 50,
+        "difficulty": "normal",
+        "seed": 3115
+      },
+      "rules": {
+        "burner_assault": {
+          "day": 79,
+          "factor": 2.5
+        },
+        "partner_trust": 30
+      },
+      "briefing": {
+        "title": {
+          "fr": "Trois messagers",
+          "en": "Three messengers"
+        },
+        "text": {
+          "fr": "Cher dirigeant, trois messagers sont arrivés cette semaine, un de chaque bastion voisin, et tous portaient la même nouvelle : les Brûleurs rassemblent leurs clans. Une horde comme on n'en a pas vu depuis des années. Elle frappera ici dans quatre-vingts jours.\n\nAucun bastion ne tiendra seul. Les voisins nous connaissent à peine, mais ils ont peur, eux aussi. Gagnez leur confiance, commercez, aidez-les quand ils souffrent, et signez des pactes de défense avec au moins deux d'entre eux. Le jour de l'assaut, leurs soldats seront sur nos murs.\n\nEt n'oubliez pas : un pacte trahi ne se reprend pas.",
+          "en": "Dear leader, three messengers arrived this week, one from each neighbouring bastion, and all carried the same news: the Burners are gathering their clans. A horde such as has not been seen in years. It will strike here in eighty days.\n\nNo bastion will hold alone. The neighbours barely know us, but they are afraid too. Earn their trust, trade, help them when they suffer, and sign defence pacts with at least two of them. On the day of the assault, their soldiers will be on our walls.\n\nAnd do not forget: a betrayed pact cannot be taken back."
+        },
+        "ok": {
+          "fr": "Envoyez des émissaires.",
+          "en": "Send envoys."
+        }
+      },
+      "letters": [
+        {
+          "day": 40,
+          "title": {
+            "fr": "La horde grossit",
+            "en": "The horde grows"
+          },
+          "text": {
+            "fr": "Nos éclaireurs ont compté les feux : la horde a doublé. Quarante jours. Où en sont nos pactes ? Un voisin qui nous fait confiance se bat mieux à nos côtés.",
+            "en": "Our scouts have counted the fires: the horde has doubled. Forty days. How are our pacts? A neighbour who trusts us fights better at our side."
+          }
+        },
+        {
+          "day": 70,
+          "title": {
+            "fr": "Dix jours",
+            "en": "Ten days"
+          },
+          "text": {
+            "fr": "Dix jours. Les alliés attendent notre signal. Remplissez les réserves, armez la garde : ils viendront nous aider, pas se battre à notre place.",
+            "en": "Ten days. The allies await our signal. Fill the stores, arm the guard: they will come to help us, not fight in our place."
+          }
+        }
+      ],
+      "main": {
+        "type": "pacts",
+        "partners": 2,
+        "text": {
+          "fr": "Avoir des pactes de défense avec {partners} bastions lors de l'assaut du jour 80, et le repousser",
+          "en": "Have defence pacts with {partners} bastions at the assault on day 80, and repel it"
+        }
+      },
+      "secondary": [
+        {
+          "type": "pacts_kept",
+          "text": {
+            "fr": "Ne trahir aucun pacte",
+            "en": "Betray no pact"
+          }
+        },
+        {
+          "type": "alliance",
+          "text": {
+            "fr": "Conclure une alliance complète",
+            "en": "Form a full alliance"
+          }
+        },
+        {
+          "type": "soldiers_lost_max",
+          "value": 5,
+          "text": {
+            "fr": "Au plus 5 défenseurs tués",
+            "en": "At most 5 defenders killed"
+          }
+        }
+      ],
+      "victory": {
+        "title": {
+          "fr": "Les bannières sur les murs",
+          "en": "The banners on the walls"
+        },
+        "text": {
+          "fr": "Quand la horde est arrivée, trois couleurs flottaient sur nos murs. Les Brûleurs ont reculé devant une alliance qu'ils ne croyaient pas possible. On racontera longtemps comment les bastions ont appris à se tenir la main.",
+          "en": "When the horde arrived, three colours flew on our walls. The Burners fell back before an alliance they did not believe possible. People will long tell how the bastions learned to hold hands."
+        }
+      },
+      "failure": {
+        "title": {
+          "fr": "Seuls",
+          "en": "Alone"
+        },
+        "text": {
+          "fr": "Le jour venu, nos murs étaient seuls. Les voisins ont regardé brûler ce que nous n'avions pas su unir.",
+          "en": "When the day came, our walls stood alone. The neighbours watched burn what we had failed to unite."
         }
       }
     }

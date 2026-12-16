@@ -178,7 +178,9 @@ static func partisans(sim, faction: String) -> Array:
 		"mafia":
 			var k: int = conspirators(sim,"mafia").size()
 			if float(influence.get("mafia",0.0)) < 50.0-15.0*k: return []
-			var list: Array = people.filter(func(p): return bool(p.get("mafia_support",false)) and int(p.support) < 50)
+			# Scenario S05: the leader is the mafia's man, so its followers rise with him, content or not.
+			var with_leader: bool = str(sim.state.get("scenario",{}).get("coup_followers","")) == "mafia"
+			var list: Array = people.filter(func(p): return bool(p.get("mafia_support",false)) and (with_leader or int(p.support) < 50))
 			return list if list.size() >= int(ceil(n*maxf(0.05,0.2-0.05*k))) else []
 		"lower":
 			if not Society.has(sim.state,"segregated"): return []

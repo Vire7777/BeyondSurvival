@@ -1,6 +1,6 @@
 # SOUPIR : Beyond Survival — règles en vigueur
 
-Version du jeu : **0.0.156** (15 décembre 2026).
+Version du jeu : **0.0.157** (15 décembre 2026).
 
 Ce document décrit ce que le jeu **fait réellement** aujourd'hui. Il prime sur le GDD, le TDD et la Fondation (`reference/`), qui restent les documents de vision. Il est mis à jour à chaque version. L'historique détaillé de chaque changement est dans `JOURNAL_DES_VERSIONS.md`.
 
@@ -26,19 +26,23 @@ Les valeurs marquées *(provisoire)* fonctionnent mais ne sont pas encore équil
 - **Objectifs secondaires** : 2 ou 3, facultatifs. À la victoire : 1 étoile, 2 si au moins un objectif secondaire est atteint, 3 s'ils le sont tous.
 - **Victoire** : un écran raconte la victoire, donne les étoiles et le bilan du règne, puis propose de continuer librement (plus d'objectif ni d'échéance) ou de revenir au menu.
 - **Identités** : elles restent cachées, sauf l'axe visé par le scénario, montré sous forme de jauge dans le panneau des objectifs.
-- **Les 12 scénarios** :
+- **Les 15 scénarios** :
   - **S01 La Guerre annoncée** : aucune visite des Brûleurs, puis un assaut deux fois plus fort que la normale au jour 90. Tenir l'assaut et rester au pouvoir.
   - **S02 Les Jours de cendre** (difficile) : tempêtes de cendre six fois plus fréquentes. Tenir 45 jours avec au moins 80 % des habitants du départ et 5 jours de réserves d'eau et de vivres ; passer sous 80 % fait perdre aussitôt.
   - **S03 L'Âge des marchands** : 1 500 j au trésor public 7 jours de suite, avant le jour 75 (départ : 1 000 j).
-  - **S04 Tous pour un** : jauge communautaire ↔ capitalisme visible ; événements sur la propriété plus fréquents. Être communautaire 14 jours de suite avant le jour 100.
+  - **S04 Tous pour un** : jauge communautaire ↔ capitalisme visible ; événements sur la propriété plus fréquents ; le serment des fondateurs fait partir la société déjà penchée vers le communautaire et l’égalité (propriété −30, égalité −15). Être communautaire 14 jours de suite avant le jour 100.
   - **S05 Le Conseil des ombres** : le dirigeant est à la solde de la pègre (influence de départ 25, proposition d'établissement au jour 4, lettres anonymes). Un coup d'État de la pègre est une victoire, avant le jour 120 ; toute autre perte du pouvoir est une défaite.
   - **S06 La Foi nouvelle** : un quart des adultes suit la Dernière Flamme ; maison des assemblées et chapelle de la Flamme constructibles. Bâtir la chapelle et avoir 50 % d'adultes dont la croyance la plus forte est la Flamme, 7 jours de suite, avant le jour 90.
+  - **S07 Le Bastion des savants** : école, livres et matrices plus fréquents, bûchers rares. Achever 8 recherches dans au moins 3 domaines avant le jour 90.
   - **S08 Les Portes ouvertes** : relais des Passeurs interdit (immigration non réglable) ; réfugiés plus fréquents. 130 habitants avec moins de 10 % sans abri avant le jour 60.
-  - **S10 Le Poing de fer** : jauges pouvoir et armée visibles. Être une dictature et un bastion militaire 14 jours de suite avant le jour 100.
+  - **S09 La République** : jauge du pouvoir visible ; purges et privilèges de la garde rares. Gagner 2 élections libres (jours 31 et 61) avant le jour 70 ; truquer, annuler ou suspendre un scrutin fait perdre aussitôt.
+  - **S10 Le Poing de fer** : jauges pouvoir et armée visibles ; la société part penchée vers l’ordre (armée +25, pouvoir +15). Être une dictature et un bastion militaire 14 jours de suite avant le jour 100.
   - **S11 Les Affamés** : 3 jours de vivres, manufacture d'insectes à 45 % d'état. Produire chaque jour au moins la consommation, avec 10 jours de réserve, 7 jours de suite, avant le jour 60.
   - **S12 La Mort Blanche** : mycélium blanc cinq fois plus fréquent. Tenir 60 jours avec au plus 10 morts.
-  - **S13 Le Grand Désert** : explorer toute la carte de la région avant le jour 180.
+  - **S13 Le Grand Désert** : explorer 40 % de la carte de la région avant le jour 150.
   - **S14 Le Dernier Tribut** : Brûleurs hostiles dès le départ (relation 25). Repousser deux assauts avant le jour 150.
+  - **S15 La Grande Alliance** : les trois partenaires partent à confiance 30 ; une horde des Brûleurs (assaut deux fois et demie plus fort) frappe au jour 80. Avoir des pactes de défense avec 2 partenaires au moment de l’assaut, et le repousser.
+- **Règle d'axes de départ** : un scénario peut faire partir la société déjà penchée sur certains axes (`rules.axes`).
 
 ### Comprendre ce qui se passe
 
@@ -504,7 +508,6 @@ Un culte caché qui veut que le mycélium reprenne tout. Il est là dès le prem
 
 ## 13. Pas encore implémenté (prévu)
 
-- **Scénarios S07 Le Bastion des savants, S09 La République, S15 La Grande Alliance** : la recherche, les élections et les pactes existent désormais (0.0.144, 0.0.155, 0.0.156) ; il reste à les écrire.
 
 - **Équilibrage** : identités, révolution, Brûleurs, armée, complots et renseignement mesurés sur de longues parties (plus tard).
 - **Sauvegardes** : aucune compatibilité avec les anciennes sauvegardes avant la version 1.0.0.

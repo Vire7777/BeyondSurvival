@@ -10,6 +10,7 @@ const Locale = preload("res://presentation/localization.gd")
 const Society = preload("res://simulation/society.gd")
 const Army = preload("res://simulation/army.gd")
 const Beliefs = preload("res://simulation/beliefs.gd")
+const Research = preload("res://simulation/research.gd")
 const SOURCE := "res://content/scenarios.json"
 const FOOD := "R05.portion"
 const RAW := "R05.raw"
@@ -71,7 +72,7 @@ static func start(sim) -> void:
 	var id: String = str(sim.state.get("game_setup",{}).get("scenario_id",""))
 	var spec: Dictionary = find(id)
 	if spec.is_empty(): return
-	sim.state.scenario = {"id":id,"result":"","day":sim.day(),"deaths_start":int(sim.state.get("deaths",0)),"held":0,"best":0,"counts":{"hunger_deaths":0,"soldiers_lost":0,"tributes":0,"repelled":0,"assaults":0},"letters":[],"stars":0,"secondary":[]}
+	sim.state.scenario = {"id":id,"result":"","day":sim.day(),"deaths_start":int(sim.state.get("deaths",0)),"held":0,"best":0,"counts":{"hunger_deaths":0,"soldiers_lost":0,"tributes":0,"repelled":0,"assaults":0,"research":[],"elections_won":0,"elections_unfree":0,"pacts_broken":0,"defence_pacts_at_assault":-1},"letters":[],"stars":0,"secondary":[]}
 	var r: Dictionary = spec.get("rules",{})
 	if r.has("food_days"):
 		var alive: int = int(sim.overview().alive)
@@ -94,11 +95,40 @@ static func start(sim) -> void:
 			p.faith = faith
 			p.beliefs = [0.0,0.0,0.0,0.0,0.0]
 			p.beliefs[faith] = 1.0
+	# The scenario's own past: the society already leans one way at the start.
+	for axis in r.get("axes",{}):
+		var soc: Dictionary = Society.ensure(sim.state)
+		if soc.axes.has(axis): soc.axes[axis] = clampi(int(soc.axes[axis])+int(r.axes[axis]),-100,100)
+	if r.has("partner_trust"):
+		for p in sim.ExternalMarket.ensure(sim.state).partners: p.trust = maxi(int(p.get("trust",0)),int(r.partner_trust))
 	if r.has("burner_relation"):
 		burners().ensure(sim.state).relation = int(r.burner_relation)
 	if r.has("influence"):
 		sim.economy.ensure_organizations()
 		for org in r.influence: sim.state.economy.influence[org] = float(r.influence[org])
+	# An establishment already standing at the start (S05: the mafia is already here).
+	if r.has("start_building"):
+		var sb: Dictionary = r.start_building
+		var pick := RandomNumberGenerator.new()
+		pick.seed = int(sim.state.seed)*31+7
+		var choices: Array = sb.get("choices",[])
+		if not choices.is_empty():
+			var bid: String = str(choices[pick.randi_range(0,choices.size()-1)])
+			var plot: String = sim.economy.free_plot(sim,bid)
+			if plot != "":
+				var created: String = sim.construct(bid,plot,1)
+				if created != "": sim.agents.building_by_id(created).owner = str(sb.get("org","public"))
+	# Advisors already in a faction's pocket at the start (they plot for it).
+	if r.has("mafia_supporters"):
+		var adults: Array = sim.state.residents.filter(func(p): return p.alive and int(p.age) >= 18)
+		adults.sort_custom(func(a,b): return str(a.id) < str(b.id))
+		for p in adults.slice(0,int(ceil(adults.size()*float(r.mafia_supporters)/100.0))): p.mafia_support = true
+	if r.has("coup_followers"): sim.state.scenario.coup_followers = str(r.coup_followers)
+	if r.has("advisor_plots"): events().ensure(sim)
+	for faction in r.get("advisor_plots",{}):
+		var bought: Array = sim.state.get("council",{}).get("advisors",[]).filter(func(a): return str(a.get("plot","")) == "")
+		bought.sort_custom(func(a,b): return str(a.id) < str(b.id))
+		for a in bought.slice(0,int(r.advisor_plots[faction])): a.plot = str(faction)
 	if r.has("treasury"):
 		var cash: int = sim.economy.balance("public")
 		var target: int = int(r.treasury)*100
@@ -150,6 +180,29 @@ static func on_fact(state: Dictionary, kind: String, data: Dictionary) -> void:
 		"burner_assault":
 			c.assaults = int(c.assaults)+1
 			if str(data.get("outcome","")) == "repelled": c.repelled = int(c.repelled)+1
+			if int(c.get("defence_pacts_at_assault",-1)) < 0: c.defence_pacts_at_assault = defence_pacts(state)
+		"research_done":
+			if not c.has("research"): c.research = []
+			c.research.append(str(data.get("id","")))
+		"election":
+			var outcome: String = str(data.get("outcome",""))
+			if outcome == "won": c.elections_won = int(c.get("elections_won",0))+1
+			elif outcome in ["rigged","rigged_found","cancelled"]: c.elections_unfree = int(c.get("elections_unfree",0))+1
+		"election_suspended": c.elections_unfree = int(c.get("elections_unfree",0))+1
+		"pact_broken": c.pacts_broken = int(c.get("pacts_broken",0))+1
+
+# Partners bound by a defence pact (or a full alliance), still standing.
+static func defence_pacts(state: Dictionary) -> int:
+	var count: int = 0
+	for p in state.get("external_market",{}).get("partners",[]):
+		if bool(p.get("pacts",{}).get("defence",false)) and not bool(p.get("fallen",false)): count += 1
+	return count
+
+static func research_domains(c: Dictionary) -> int:
+	var techs: Dictionary = Research.techs()
+	var seen: Dictionary = {}
+	for id in c.get("research",[]): seen[str(techs.get(id,{}).get("domain",""))] = true
+	return seen.size()
 
 
 # A main objective: {done, failed, value (for progress), target}.
@@ -167,7 +220,7 @@ static func evaluate(sim, o: Dictionary) -> Dictionary:
 			var homeless_ok: bool = int(ov.homeless)*100 <= int(o.get("homeless_pct",100))*maxi(1,int(ov.alive))
 			return {"done":int(ov.alive) >= int(o.count) and homeless_ok,"value":int(ov.alive),"target":int(o.count)}
 		"takeover":
-			return {"value":int(round(float(state.get("economy",{}).get("influence",{}).get("mafia",0.0)))),"target":50}
+			return {"value":int(round(float(state.get("economy",{}).get("influence",{}).get("mafia",0.0)))),"target":maxi(5,50-15*sim.state.get("council",{}).get("advisors",[]).filter(func(a): return str(a.get("plot","")) == "mafia").size())}
 		"treasury":
 			var cash: int = sim.economy.balance("public")/100
 			s.held = int(s.held)+1 if cash >= int(o.amount) else 0
@@ -206,6 +259,20 @@ static func evaluate(sim, o: Dictionary) -> Dictionary:
 			return {"done":day >= int(o.days),"value":day,"target":int(o.days),"dead":dead}
 		"repel":
 			return {"done":int(s.counts.repelled) >= int(o.count),"value":int(s.counts.repelled),"target":int(o.count)}
+		"research":
+			var done_count: int = s.counts.get("research",[]).size()
+			var domains: int = research_domains(s.counts)
+			return {"done":done_count >= int(o.count) and domains >= int(o.domains),"value":done_count,"target":int(o.count),"domains":domains}
+		"elections":
+			var won: int = int(s.counts.get("elections_won",0))
+			return {"done":won >= int(o.won),"failed":int(s.counts.get("elections_unfree",0)) > 0,"value":won,"target":int(o.won)}
+		"pacts":
+			var now: int = defence_pacts(state)
+			for a in burners().ensure(state).assaults:
+				if bool(a.get("scripted",false)):
+					var held: bool = str(a.outcome) != "overrun" and int(s.counts.get("defence_pacts_at_assault",0)) >= int(o.partners)
+					return {"done":held,"failed":not held,"value":int(s.counts.get("defence_pacts_at_assault",0)),"target":int(o.partners)}
+			return {"value":now,"target":int(o.partners),"assault":int(rules(state).get("burner_assault",{}).get("day",0))}
 	return {}
 
 # The faith a resident holds most strongly (beliefs grow with visits to the houses of
@@ -250,6 +317,12 @@ static func secondary_met(sim, o: Dictionary) -> bool:
 		"tax_max": return int(sim.economy.tax_percent()) <= int(o.value)
 		"regime": return Society.has(state,str(o.value))
 		"no_regime": return not Society.has(state,str(o.value))
+		"pacts_kept": return int(c.get("pacts_broken",0)) == 0
+		"alliance":
+			for p in state.get("external_market",{}).get("partners",[]):
+				if bool(p.get("pacts",{}).get("alliance",false)): return true
+			return false
+		"research_min": return c.get("research",[]).size() >= int(o.value)
 		"advisors_trust":
 			var list: Array = state.get("events",{}).get("advisors",[])
 			return list.filter(func(a): return int(a.trust) >= int(o.value)).size()*2 >= list.size()
@@ -351,7 +424,7 @@ static func progress_text(o: Dictionary, e: Dictionary, lang: String) -> String:
 	match str(o.type):
 		"survive_assault": return say2(lang,"Assault announced for day %d","Assaut annoncé pour le jour %d") % (int(e.target)+1)
 		"population": return say2(lang,"%d / %d residents","%d / %d habitants") % [int(e.value),int(e.target)]
-		"takeover": return say2(lang,"Mafia influence: %d / 50","Influence de la pègre : %d / 50") % int(e.value)
+		"takeover": return say2(lang,"Mafia influence: %d / %d","Influence de la pègre : %d / %d") % [int(e.value),int(e.target)]
 		"treasury": return say2(lang,"Treasury %d / %d j · held %d / %d days","Trésor %d / %d j · tenu %d / %d jours") % [int(e.value),int(e.target),int(e.held),int(o.days)]
 		"regime": return say2(lang,"Held %d / %d days","Tenu %d / %d jours") % [int(e.held),int(o.days)]
 		"explore": return say2(lang,"Map explored: %d / %d %%","Carte explorée : %d / %d %%") % [int(e.value),int(e.target)]
@@ -360,6 +433,11 @@ static func progress_text(o: Dictionary, e: Dictionary, lang: String) -> String:
 		"food_autonomy": return say2(lang,"Self-sufficient days in a row: %d / %d","Jours autonomes de suite : %d / %d") % [int(e.held),int(o.days)]
 		"deaths_max": return say2(lang,"Day %d / %d · deaths %d / %d at most","Jour %d / %d · morts %d / %d au plus") % [int(e.value)+1,int(e.target),int(e.get("dead",0)),int(o.max)]
 		"repel": return say2(lang,"Assaults repelled: %d / %d","Assauts repoussés : %d / %d") % [int(e.value),int(e.target)]
+		"research": return say2(lang,"Research completed: %d / %d · domains %d / %d","Recherches achevées : %d / %d · domaines %d / %d") % [int(e.value),int(e.target),int(e.get("domains",0)),int(o.domains)]
+		"elections": return say2(lang,"Free elections won: %d / %d","Élections libres gagnées : %d / %d") % [int(e.value),int(e.target)]
+		"pacts":
+			if e.has("assault"): return say2(lang,"Defence pacts: %d / %d · assault on day %d","Pactes de défense : %d / %d · assaut au jour %d") % [int(e.value),int(e.target),int(e.assault)+1]
+			return say2(lang,"Defence pacts at the assault: %d / %d","Pactes de défense lors de l’assaut : %d / %d") % [int(e.value),int(e.target)]
 	return ""
 
 static func axis_text(state: Dictionary, axis: String, lang: String) -> String:
